@@ -206,6 +206,14 @@ fn a_malformed_reload_leaves_every_field_structure_unchanged() {
     let cave_behaviour = engine.behaviour(200).cloned();
     assert!(cave_behaviour.is_some());
 
+    for radius in [-1.0, 50.1] {
+        let mut file = shipped.clone();
+        file["battles"][0]["roam"] = json!(radius);
+        let path = fixture.write("bad-radius.json", &file);
+        assert!(engine.reload_field_battles(&path).is_err());
+        assert_eq!(engine.battle_spawners(), spawners);
+    }
+
     // A bad preset fails `load_field_battles` after it has already appended the
     // new dungeon and battle row, so the refusal has to roll both back.
     let mut file = shipped.clone();

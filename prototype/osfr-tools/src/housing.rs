@@ -775,6 +775,9 @@ impl Housing {
         self.lots.iter().filter_map(|(&id, lot)| Some((id, lot.farm.as_deref()?)))
     }
 
+    pub(crate) fn owner_of(&self, house: u64) -> Option<u64> {
+        self.lots.get(&house).map(|lot| lot.owner_guid)
+    }
     pub fn has_lot(&self, house_guid: u64) -> bool {
         self.lots.contains_key(&house_guid)
     }
@@ -951,6 +954,9 @@ impl Housing {
         if lot.owner_guid == actor_guid {
             return Ok(());
         }
+        if lot.locked {
+            return Err(HousingError::LotLocked);
+        }
         match lot.permissions.get(&actor_guid) {
             Some(level) if *level >= PERMISSION_CAN_EDIT => Ok(()),
             _ => Err(HousingError::NotPropertyOwner),
@@ -1044,9 +1050,6 @@ impl Housing {
     ) -> Result<PlacementOutcome, HousingError> {
         let staged_lot = self.clone_lot(house_guid)?;
         self.permission_for(&staged_lot, owner_guid)?;
-        if staged_lot.locked {
-            return Err(HousingError::LotLocked);
-        }
         if fixture_definition_id <= 0 || item_instance_id == 0 {
             return Err(HousingError::InvalidPlacement);
         }
@@ -1122,9 +1125,6 @@ impl Housing {
     ) -> Result<PickupOutcome, HousingError> {
         let staged_lot = self.clone_lot(house_guid)?;
         self.permission_for(&staged_lot, owner_guid)?;
-        if staged_lot.locked {
-            return Err(HousingError::LotLocked);
-        }
         let fixture = staged_lot
             .fixtures
             .get(&fixture_guid)
@@ -1174,9 +1174,6 @@ impl Housing {
     ) -> Result<FixtureTransform, HousingError> {
         let staged_lot = self.clone_lot(house_guid)?;
         self.permission_for(&staged_lot, owner_guid)?;
-        if staged_lot.locked {
-            return Err(HousingError::LotLocked);
-        }
         if !staged_lot.fixtures.contains_key(&fixture_guid) {
             return Err(HousingError::UnknownFixture);
         }
@@ -1210,9 +1207,6 @@ impl Housing {
     ) -> Result<SaveFixtureProposal, HousingError> {
         let staged_lot = self.clone_lot(command.house_guid)?;
         self.permission_for(&staged_lot, command.owner_guid)?;
-        if staged_lot.locked {
-            return Err(HousingError::LotLocked);
-        }
         if command.placed.item_instance_id == 0 || command.placed.fixture_definition_id <= 0 {
             return Err(HousingError::InvalidPlacement);
         }
@@ -1334,6 +1328,11 @@ impl Housing {
         self.lots.values().flat_map(|lot| lot.fixtures.values())
     }
 
+    pub(crate) fn fixtures_on_other_lots(&self, house: u64) -> usize {
+        let owner = self.lots[&house].owner_guid;
+        self.lots.values().filter(|lot| lot.owner_guid == owner && lot.lot_guid != house)
+            .map(|lot| lot.fixtures.len()).sum()
+    }
     pub(crate) fn placed_instance_ids(&self) -> impl Iterator<Item = u32> + '_ {
         self.lots.values().flat_map(|lot| lot.fixtures.values()).map(|f| f.item_instance_id)
     }

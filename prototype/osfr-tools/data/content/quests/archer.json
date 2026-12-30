@@ -1109,34 +1109,8 @@
       ],
       "objectives": [
         {
-          "kind": "visit_position",
-          "id": 1,
-          "zone_id": 0,
-          "position": [
-            -2161.46,
-            -31.96,
-            371.82
-          ],
-          "radius": 15.0,
-          "text_string_id": 77598,
-          "source": [
-            {
-              "kind": "client",
-              "evidence": "Global.Text 77598 'Hilforn wants you to travel to Farnum Farmstead to see if you can find Vicki, another archer recruit.' and 18735 'Farnum Farmstead' (lab/reports/locale-id-to-text.json); lab/references/quest-lines/objective-specs.json q3010012 gives the visit geometry."
-            },
-            {
-              "kind": "client",
-              "evidence": "The point is point of interest 23 (name 382813) in data/content/startup/snapshot.json world.points_of_interest, the client's own POI row for the farmstead."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T671: radius 15 m (the spec drafted 8): the POI is a map marker, not a measured standing spot, and the check is a 3D sphere, so the wider tunable radius keeps it reachable on uneven ground."
-            }
-          ]
-        },
-        {
           "kind": "talk_to_npc",
-          "id": 2,
+          "id": 1,
           "npc_id": 9000000230,
           "text_string_id": 77638,
           "source": [
@@ -1146,7 +1120,11 @@
             },
             {
               "kind": "video",
-              "evidence": "EY5_dpCkJVo 660-670s: farm Vicki closes Departure and immediately offers No Arrows."
+              "evidence": "EY5_dpCkJVo 618s and 660s: the tracker shows just Find Vicki under 115413. At 664s farm Vicki closes Departure; the reward follows at 668s."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_archer_archer_departure_93a803.html:197–198: targeting Vicki in Farnum Farmstead completes the objective."
             }
           ]
         }
@@ -1159,10 +1137,6 @@
             "35": 88
           },
           "source": [
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T671: quest-lines/quests.json q3010012 states no reward ('none confirmed'). 10 coins and 20 Archer (profile 35) XP follow the shipped Archer step ladder (Oath of Honor 3010006, T194); the numbers are ours and live in data."
-            },
             {
               "kind": "wiki",
               "evidence": "L926: job XP 88 = the fanbyte wiki star reward (lab/kg/dossiers/jobs/archer.json, record 3010012)"
@@ -1198,10 +1172,6 @@
         {
           "kind": "client",
           "evidence": "Global.Text 77617 Hilforn intro, 115413 helper, 77638 Find Vicki, 77620 Vicki reply. 77598 is a genuine journal synopsis, not the goal. 77599 That looks perfect! is not the observed close."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Preserve visit objective 1, then talk 2, plus the existing 88 stars / seven base coins. Remove obsolete 10 coins / 20 XP and title-offset source claims if updating this record."
         }
       ],
       "description_string_id": 115413,

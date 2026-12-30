@@ -727,6 +727,10 @@ fn clip_ends(now_ms: u64, clip: Clip, blend_ms: u32) -> u64 {
 /// Inner packets to queue, each for one session. The gateway wraps and sends them.
 pub type Sends = Vec<(SessionId, Vec<u8>)>;
 
+mod fixtures;
+pub use fixtures::FixtureMusic;
+pub(crate) use fixtures::Playback;
+
 /// One box in the world: what a viewer is sent, when it ends and who has been sent it.
 #[derive(Clone, Debug)]
 struct Placed {
@@ -737,7 +741,9 @@ struct Placed {
     /// The song's effect tag: unique per live box, so a tag can never name two songs.
     tag: i32,
     song: Option<i32>,
-    /// The box's AddNpc, built once. Empty for a permanent box, whose prop is already an NPC.
+    /// A fixture already has an actor: store its lot and off-animation, not a second NPC.
+    fixture: Option<(u64, i32)>,
+    /// AddNpc for a pressed box, SetAnimation for furniture, empty for a permanent radio.
     add: Vec<u8>,
     /// When the box ends. `None` is a permanent box (T536): it never ends, and it is never shown,
     /// taken back or replaced, because its prop is the NPC list's. This one field decides it.
@@ -808,6 +814,10 @@ impl Placed {
         if self.song.is_some() {
             let stop = effect_packets::encode_remove_composite_effect(self.guid, self.tag);
             sends.push((session, stop));
+        }
+        if let Some((_, off)) = self.fixture {
+            sends.push((session, animation_packet(self.guid, off, true)));
+            return;
         }
         if poof {
             sends.push((
@@ -885,6 +895,7 @@ impl Boomboxes {
                 tag: 0,
                 song: None,
                 add: Vec::new(),
+                fixture: None,
                 ends_ms: None,
                 seen_by: BTreeSet::new(),
                 priority: row.priority,
@@ -982,6 +993,7 @@ impl Boomboxes {
             tag: guid as u32 as i32,
             song: (tint.song_effect_id > 0).then_some(tint.song_effect_id),
             add,
+            fixture: None,
             ends_ms: Some(now_ms.saturating_add(u64::from(row.duration_ms))),
             seen_by: BTreeSet::new(),
             priority: row.priority,
@@ -1014,7 +1026,7 @@ impl Boomboxes {
         let at = self
             .live
             .iter()
-            .position(|b| !b.permanent() && b.owner == owner);
+            .position(|b| !b.permanent() && b.fixture.is_none() && b.owner == owner);
         if let Some(mut old) = at.map(|at| self.live.remove(at)) {
             self.released.extend(old.release());
             old.end(&mut sends);
@@ -1050,10 +1062,14 @@ impl Boomboxes {
         }
         let (ended, live): (Vec<_>, Vec<_>) = std::mem::take(&mut self.live)
             .into_iter()
-            .partition(|b| b.ends_ms.is_some_and(|ends| now_ms >= ends));
+            .partition(|b| b.ends_ms.is_some_and(|ends| now_ms >= ends)
+                || (b.fixture.is_some() && players.sessions_in(b.zone).next().is_none()));
         self.live = live;
         for mut placed in ended {
             self.released.extend(placed.release());
+            if placed.fixture.is_some() {
+                placed.seen_by.retain(|viewer| players.get(*viewer).is_some_and(|p| p.zone == placed.zone));
+            }
             placed.end(&mut sends);
         }
         let mut nears = Vec::with_capacity(self.live.len());
@@ -1629,6 +1645,24 @@ mod tests {
         assert_eq!(steps(&beat(next, &field), 2), [vec![(other_crop | (1 << 54), 3201), (601, 3565)]]);
     }
 
+    #[test]
+    fn a_placed_dance_floor_dances_only_listeners_in_this_lot_and_releases_on_off() {
+        let zone = ZoneInstance { zone_id: 25, instance_id: 9 };
+        let other = ZoneInstance { instance_id: 10, ..zone };
+        let mut players = world(10, &[(1, 1, 0., 0., zone), (2, 60, 1., 1., zone), (3, 1, 0., 0., other)]);
+        let mut boxes = Boomboxes::default();
+        let command = |action| FixtureMusic { house: 9, actor: 55, position: [0., 1., 0.], action };
+        let radio = Playback::Radio { animation: 2130, dance: Some(Arc::new(row(878))) };
+        boxes.play_fixture(command(radio), zone, 1_000, &players);
+        let beat = boxes.tick(1_001, &mut players);
+        let dancers: BTreeSet<_> = steps(&beat, 1).into_iter().flatten().map(|(id, _)| id).collect();
+        assert_eq!(dancers, BTreeSet::from([601, 602]));
+        assert!(to(&beat, 3).is_empty());
+        boxes.play_fixture(command(Playback::Off), zone, 1_500, &players);
+        let stopped = boxes.tick(1_501, &mut players);
+        assert!(idles(&stopped, 1).contains(&601));
+        assert!(steps(&stopped, 1).is_empty());
+    }
     #[test]
     fn a_press_shows_the_box_its_poof_and_song_to_those_in_range_only() {
         let rainbow = row(RAINBOW);

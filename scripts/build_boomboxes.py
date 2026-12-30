@@ -1,10 +1,10 @@
 """T459: the boombox catalogue; run with python -I scripts/build_boomboxes.py.
 
-Writes prototype/osfr-tools/data/content/boomboxes.json for the 15 client boombox items (the
-Class 171 rows of the reference item definitions W84's item catalogue is built from). Each row
+Imports the 15 original Class 171 items. When the runtime catalogue exists, refresh only
+the corrected native bindings, preserving later additions, clips, pets and tints. Each row
 comes from Sanctuary's Consumables.json `Boomboxes` row (AGPL data rows only, no code copied).
-Client evidence wins: where the client item names a model file, model_id is that file's
-Models.txt id, and the aliases come from the same item row. Sanctuary-only boxes are left out.
+The original T459 import predates the enriched catalogue. Keep the Legacy model unless
+client image sets and actor bindings confirm Sanctuary's model instead.
 """
 import json
 from pathlib import Path
@@ -43,16 +43,53 @@ def line_of(text, pattern):
     return lines[0]
 
 
+# Legacy's Chiller points to Realmshake and Pop-Dance points to Chiller. These
+# native actors agree with both the PC icons and the measured dance definitions.
+ACTOR_LOOKS = {
+    69825: (1062, 4742, "bw-boombox-electricslide-M", "bw-boombox-electricslide-M"),
+    76927: (4076, 8033, "boombox-kpop-P", ""),
+}
+
+
+def refresh_actors(catalogue, boxes, models):
+    by_id = {row["item_id"]: row for row in catalogue["boomboxes"]}
+    for item_id, (model, icon, texture, tint) in ACTOR_LOOKS.items():
+        row = by_id[item_id]
+        line, file, _ = models[model]
+        assert model == boxes[item_id]["ModelId"] and row["dance_sequence"] == boxes[item_id]["DanceSequence"]
+        only_tint, = row["tints"]
+        assert only_tint["song_effect_id"] == 0
+        row.update(model_id=model, texture_alias=texture)
+        only_tint["alias"] = tint
+        note = ("ghost effects on loops 01-04 and a quiet stand on loop 05" if item_id == 69825
+                else "Pop-Dance on loop 01, no tint aliases")
+        row["source"] = [s for s in row["source"] if s["kind"] == "reference"] + [
+            {"kind": "client", "evidence": f"Models.txt:{line} {model}^{file}"},
+            {"kind": "client", "evidence": f"{file}: actor texture {texture}, tint {tint or 'none'}; {note}."},
+            {"kind": "reconstructed", "evidence": TUNABLES},
+            {"kind": "reconstructed", "evidence": f"(R) Legacy names the wrong actor. PC image set {icon} names "
+                f"{Path(file).stem}, matching Sanctuary ModelId {model}."},
+        ]
+
+
 def main():
     boxes_text = git_show(SANCTUARY, SANCTUARY_REV, BOXES)
-    items_text = git_show(LEGACY, LEGACY_REV, ITEMS)
     boxes = {row["ItemId"]: row for row in json.loads(boxes_text)["Boomboxes"]}
-    items = {row["Id"]: row for row in json.loads(items_text)}
     models = {}
     for n, line in enumerate(MODELS.read_text(encoding="latin-1").splitlines(), 1):
         cells = line.split("^")
         if cells[0].strip().isdigit():
             models[int(cells[0])] = (n, cells[1].strip(), cells[4].strip())
+    if OUT.is_file():
+        original = OUT.read_text(encoding="utf-8")
+        catalogue = json.loads(original)
+        if "pets" in catalogue:
+            refresh_actors(catalogue, boxes, models)
+            if catalogue != json.loads(original):
+                OUT.write_text(json.dumps(catalogue, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+            return
+    items_text = git_show(LEGACY, LEGACY_REV, ITEMS)
+    items = {row["Id"]: row for row in json.loads(items_text)}
     by_file = {}
     for model_id, (_, name, _) in models.items():
         by_file.setdefault(name.lower(), []).append(model_id)
@@ -73,7 +110,13 @@ def main():
         name = box["Comment"]
         model_file = item.get("ModelName")
         notes = []
-        if model_file:
+        texture, tint = item.get("TextureAlias", ""), item["TintAlias"]
+        if item_id in ACTOR_LOOKS:
+            model_id, icon, texture, tint = ACTOR_LOOKS[item_id]
+            assert model_id == box["ModelId"], item_id
+            notes.append(f"(R) Legacy names the wrong actor. PC image set {icon} names "
+                         f"{Path(models[model_id][1]).stem}, matching Sanctuary ModelId {model_id}.")
+        elif model_file:
             (model_id,) = by_file[model_file.lower()]
             if model_id != box["ModelId"]:
                 other = models[box["ModelId"]]
@@ -125,8 +168,8 @@ def main():
             "range_m": RANGE_M,
             "spawn_offset_m": SPAWN_OFFSET_M,
             "recast_ms": max(DURATION_MS, MIN_RECAST_MS),
-            "texture_alias": item.get("TextureAlias", ""),
-            "tint_alias": item["TintAlias"],
+            "texture_alias": texture,
+            "tint_alias": tint,
             "source": source,
         })
     text = json.dumps({"schema_version": 1, "boomboxes": out}, indent=2, ensure_ascii=False)

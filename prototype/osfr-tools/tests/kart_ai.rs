@@ -425,6 +425,94 @@ fn tangletrack_rivals_cross_both_banked_seams_without_popping() {
 }
 
 #[test]
+fn tangletrack_outer_pass_follows_the_bank_exit() {
+    let scene = "bw_kt_track";
+    let ai = KartAi::load(&content()).unwrap().unwrap();
+    let tracks = kart_tracks::load(&content()).unwrap();
+    let track = &tracks[scene];
+    let mut field = ai.field(Some(38), scene, &track.race, track.start_basis()).unwrap();
+    field.start(0);
+    let mut last = [None; 8];
+    let mut banked = [false; 8];
+    let mut crossed = [false; 8];
+    for now in (0..40_000).step_by(50) {
+        let (frames, _) = field.tick(now, PLAYER, false);
+        for p in frames.iter().filter(|p| sub(p) == Some(5)) {
+            let slot = ((p[80] >> 3) & 7) as usize;
+            if !matches!(slot, 1 | 3) || p[80] & 0x40 == 0 {
+                continue;
+            }
+            let (x, y, z) = (f32_at(p, 40), f32_at(p, 44), f32_at(p, 48));
+            let vy = f32_at(p, 56);
+            let pitch = f32_at(p, 32).asin().to_degrees();
+            let Some((old_y, old_vy, old_pitch)) = last[slot].replace((y, vy, pitch)) else {
+                continue;
+            };
+            if (417.0..421.0).contains(&x) && (384.0..385.0).contains(&z) {
+                let roll = f32_at(p, 8).atan2(f32_at(p, 20)).to_degrees();
+                banked[slot] |= roll > 50.0;
+            }
+            if (398.0..409.0).contains(&x) && (382.0..389.0).contains(&z) {
+                let jump = y - old_y - 0.025 * (old_vy + vy);
+                assert!(jump.abs() < 0.4, "slot {slot} popped {jump} m at ({x}, {z})");
+                assert!((pitch - old_pitch).abs() < 10.0, "slot {slot}: {old_pitch} -> {pitch}");
+            }
+            if (403.0..404.0).contains(&x) && (387.0..387.5).contains(&z) {
+                // Independent collision cuts + 0.11 m chassis clearance: 51.846 and 51.859.
+                assert!(banked[slot], "slot {slot} missed the outer bank");
+                assert!((y - 51.85).abs() < 0.20, "slot {slot} at ({x}, {z}): {y}");
+                crossed[slot] = true;
+            }
+        }
+    }
+    assert!(crossed[1] && crossed[3], "missing outer passes: {crossed:?}");
+}
+
+#[test]
+fn tangletrack_lapping_pass_stays_on_the_shoulder_when_the_player_brakes() {
+    let scene = "bw_kt_track";
+    let ai = KartAi::load(&content()).unwrap().unwrap();
+    let tracks = kart_tracks::load(&content()).unwrap();
+    let track = &tracks[scene];
+    // Local offset, final speed, expected passing line Z and collision Y + 0.11 m.
+    // Changing sides reverses the pass; holding speed leaves the leader in the middle.
+    for (lane, speed, line, deck) in [
+        (-0.30, 6.0, 383.91, 51.610),
+        (0.30, 6.0, 381.86, 51.410),
+        (-0.30, 9.04, 382.88, 51.454),
+    ] {
+        let mut field = ai.field(Some(38), scene, &track.race, track.start_basis()).unwrap();
+        field.start(0);
+        let mut crossed = false;
+        for now in (96_000..=100_500).step_by(50) {
+            // First-lap player on the straight, braking uniformly over 1.5 seconds.
+            // All seven rivals advance normally; slot 6 catches up on its second lap.
+            let t = (now - 96_000) as f32 / 1000.0;
+            let braking = t.min(1.5);
+            let d = speed * t + (9.04 - speed) * braking * (1.0 - braking / 3.0);
+            let player = [
+                413.76624 - 0.9749764 * d + 0.2223083 * lane,
+                51.31 + 0.03 * d + 0.06 * (d - 24.0).max(0.0),
+                381.83084 + 0.2223083 * d + 0.9749764 * lane,
+            ];
+            field.observe_local(player, 0, now);
+            let (frames, _) = field.tick(now, PLAYER, false);
+            for p in frames.iter().filter(|p| sub(p) == Some(5) && (p[80] >> 3) & 7 == 6) {
+                let (x, y, z) = (f32_at(p, 40), f32_at(p, 44), f32_at(p, 48));
+                if (408.6..409.6).contains(&x) {
+                    let pace = f32_at(p, 52).hypot(f32_at(p, 60));
+                    assert_eq!(pace < 30.0, speed < 9.04, "slot 6 speed: {pace}");
+                    assert!((z - line).abs() < 0.15, "wrong pass at ({x}, {z})");
+                    assert!((y - deck).abs() < 0.15, "slot 6 at ({x}, {z}): {y} vs {deck}");
+                    crossed = true;
+                }
+            }
+        }
+        assert!(crossed, "missed shoulder for offset {lane}, speed {speed}");
+    }
+}
+
+#[test]
 fn the_two_thunder_falls_decks_do_not_alias_on_the_board() {
     let ai = KartAi::load(&content()).unwrap().unwrap();
     let tracks = kart_tracks::load(&content()).unwrap();

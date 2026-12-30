@@ -5444,14 +5444,17 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Rockstar who performed on the Snowhill stage. Not a quest giver."
+        "Rockstar who performed on the Snowhill stage. Not a quest giver.",
+        "Queensfields merchant by the music blocks."
       ],
       "roles": [
-        "quest_giver"
+        "quest_giver",
+        "vendor"
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "The stage, 2009 (wiki: \"semiretired ... now in Queensfields, Sanctuary as a merchant\"). Client dialog: \"Bruce, the rockstar in Snowhill\" (2106194049), \"Bruce is playing a show in Snowhill today\" (2563916485)."
+        "The stage, 2009 (wiki: \"semiretired ... now in Queensfields, Sanctuary as a merchant\"). Client dialog: \"Bruce, the rockstar in Snowhill\" (2106194049), \"Bruce is playing a show in Snowhill today\" (2563916485).",
+        "Legacy 3549 beside music blocks 3550–3561. Snowhill 13 is the source catalog, not the scene: this is open world 0, inside the Sanctuary region 5 sphere at (-1488, 460), outside the narrow Queensfields banner triggers."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -5460,10 +5463,10 @@
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": null,
-      "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
+      "vendor_stock": "Merchant (stock not listed in the source)",
+      "vendor_stock_reason": null,
       "services": [
-        "None in Snowhill now."
+        "Merchant (stock not listed in the source)"
       ],
       "services_reason": null,
       "position": [
@@ -5504,6 +5507,14 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) T695: spawn joined to this existing regional key by the client name its Npcs.json NameId resolves (talk_spawns.py); medium confidence, not a captured actor or native appearance check."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "https://freerealms.fandom.com/wiki/Bruce distinguishes the current Queensfields merchant from his earlier shows. BruceQueensfields.jpg and Img 20140330-19-04-15.jpg show the music-block setting; no exact coordinates inferred from images."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Consolidate the POI 24 shop into the matching human_rockstar_m.adr, Global.Text.201 actor at Legacy 3549. The two timed stage shows are separate from this permanent merchant."
         }
       ],
       "field_sources": {
@@ -5657,6 +5668,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Snowhill.md#Town centre: town hall, Clocktower, gates, Post Office, stage, row 33; source cell: [client][wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "https://freerealms.fandom.com/wiki/Bruce distinguishes the current Queensfields merchant from his earlier shows. BruceQueensfields.jpg and Img 20140330-19-04-15.jpg show the music-block setting; no exact coordinates inferred from images."
           }
         ],
         "roles": [
@@ -5675,6 +5690,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Consolidate the POI 24 shop into the matching human_rockstar_m.adr, Global.Text.201 actor at Legacy 3549. The two timed stage shows are separate from this permanent merchant."
           }
         ],
         "enemy_kind": [
@@ -5691,6 +5710,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Snowhill.md#Town centre: town hall, Clocktower, gates, Post Office, stage, row 33; source cell: [client][wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "https://freerealms.fandom.com/wiki/Bruce distinguishes the current Queensfields merchant from his earlier shows. BruceQueensfields.jpg and Img 20140330-19-04-15.jpg show the music-block setting; no exact coordinates inferred from images."
           }
         ],
         "quests_given": [
@@ -5733,38 +5756,42 @@
         ],
         "vendor_stock": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The page provides no vendor stock for this NPC."
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part B. Merchants and shops, row 92; source cell: [client name] [wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part B. Merchants and shops, row 92; source cell: [client name] [wiki]"
           }
         ],
         "vendor_stock_reason": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Snowhill.md#Town centre: town hall, Clocktower, gates, Post Office, stage, row 33; source cell: [client][wiki]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part B. Merchants and shops, row 92; source cell: [client name] [wiki]"
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Snowhill.md#Town centre: town hall, Clocktower, gates, Post Office, stage, row 33; source cell: [client][wiki]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part B. Merchants and shops, row 92; source cell: [client name] [wiki]"
           }
         ],
         "services": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Snowhill.md#Town centre: town hall, Clocktower, gates, Post Office, stage, row 33; source cell: [client][wiki]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part B. Merchants and shops, row 92; source cell: [client name] [wiki]"
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Snowhill.md#Town centre: town hall, Clocktower, gates, Post Office, stage, row 33; source cell: [client][wiki]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part B. Merchants and shops, row 92; source cell: [client name] [wiki]"
           }
         ],
         "services_reason": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Snowhill.md#Town centre: town hall, Clocktower, gates, Post Office, stage, row 33; source cell: [client][wiki]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part B. Merchants and shops, row 92; source cell: [client name] [wiki]"
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Snowhill.md#Town centre: town hall, Clocktower, gates, Post Office, stage, row 33; source cell: [client][wiki]"
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part B. Merchants and shops, row 92; source cell: [client name] [wiki]"
           }
         ],
         "position": [
@@ -11294,29 +11321,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        406.094597,
-        47.3062,
-        349.129653
+        468.5032,
+        47.11174,
+        226.5818
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.5576068075579965,
+        0.5329359151673706,
         0.0,
-        0.8301052030706586
+        0.8461556064487886
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 30,
-          "poi_name": "Singing Crystal Mines",
-          "match_score": 21
-        }
-      ],
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 30 by longest normalized whole-name score 21; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "Legacy built-content spawn coordinates copied from lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2359; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3679 (ModelId=382, ModelFileName=dwarf_miner_m.adr, NameId=74913).",
       "source": [
         {
           "kind": "wiki",
@@ -11325,6 +11346,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2359; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3679 (ModelId=382, ModelFileName=dwarf_miner_m.adr, NameId=74913)."
+        },
+        {
+          "kind": "client",
+          "evidence": "FabledRealmsAreas.xml: Mines_Bed 7 and Mine_ConveyorBelt_Room 24. The floor at 47.07174 is under the mine roof, level with Trixi (3655) and the chugawug miner (3680). POI 30 is the entrance, not the work station."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2225 retains 3679, not the off-map namesake 2317 (different model 37). Cronyn.jpg (Freerealms Wiki, SHA1 39f6b34b590e3afca403b8675e66a109c61cad04) shows the named bearded dwarf with hard hat and pick, not a coordinate."
         }
       ],
       "field_sources": {
@@ -11518,18 +11551,14 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=30 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=30 NameId=4806 matches native name_string_id."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2359; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3679 (ModelId=382, ModelFileName=dwarf_miner_m.adr, NameId=74913)."
           }
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2359; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3679 (ModelId=382, ModelFileName=dwarf_miner_m.adr, NameId=74913)."
           }
         ],
         "position_w": [
@@ -11540,36 +11569,36 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=30 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=30 NameId=4806 matches native name_string_id."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2359; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3679 (ModelId=382, ModelFileName=dwarf_miner_m.adr, NameId=74913)."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2359; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3679 (ModelId=382, ModelFileName=dwarf_miner_m.adr, NameId=74913)."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2359; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3679 (ModelId=382, ModelFileName=dwarf_miner_m.adr, NameId=74913)."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2359; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3679 (ModelId=382, ModelFileName=dwarf_miner_m.adr, NameId=74913)."
+          },
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:2225 retains 3679, not the off-map namesake 2317 (different model 37). Cronyn.jpg (Freerealms Wiki, SHA1 39f6b34b590e3afca403b8675e66a109c61cad04) shows the named bearded dwarf with hard hat and pick, not a coordinate."
           }
         ],
         "placement_candidates": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2359; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3679 (ModelId=382, ModelFileName=dwarf_miner_m.adr, NameId=74913)."
           }
         ],
         "capture_match": [
@@ -11580,19 +11609,26 @@
         ],
         "model_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) L1248: Legacy's Npcs.json Id=2317 gives model 37 dwarf_m_miner_01.adr, which has a Models.txt row but no asset in the client (not in Assets_manifest.txt; native 2026-11-24: 'Actor definition dwarf_m_miner_01.adr ... failed to load'), so he never drew. Model 382 dwarf_miner_m.adr, the body of his Singing Crystal Mines neighbours Sorin, Tennin, Spruce Waynehammer and Bruno Battlerock, matches the wiki picture (freerealms.fandom.com/wiki/Cronyn: a red-bearded dwarf in a lamp helmet and orange miner's clothes; lab model-view render)."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2359; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3679 (ModelId=382, ModelFileName=dwarf_miner_m.adr, NameId=74913)."
           }
         ],
         "model_file_name": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) L1248: Legacy's Npcs.json Id=2317 gives model 37 dwarf_m_miner_01.adr, which has a Models.txt row but no asset in the client (not in Assets_manifest.txt; native 2026-11-24: 'Actor definition dwarf_m_miner_01.adr ... failed to load'), so he never drew. Model 382 dwarf_miner_m.adr, the body of his Singing Crystal Mines neighbours Sorin, Tennin, Spruce Waynehammer and Bruno Battlerock, matches the wiki picture (freerealms.fandom.com/wiki/Cronyn: a red-bearded dwarf in a lamp helmet and orange miner's clothes; lab model-view render)."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2359; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3679 (ModelId=382, ModelFileName=dwarf_miner_m.adr, NameId=74913)."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2359; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3679 (ModelId=382, ModelFileName=dwarf_miner_m.adr, NameId=74913)."
           }
         ]
       },
       "model_id": 382,
-      "model_file_name": "dwarf_miner_m.adr"
+      "model_file_name": "dwarf_miner_m.adr",
+      "heading": 1.124133
     },
     {
       "npc_id": 9500000741,
@@ -20699,29 +20735,23 @@
       ],
       "services_reason": null,
       "position": [
-        44.444829,
-        30.5691,
-        366.72066
+        236.3,
+        25.56,
+        432.8
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.676868416297486,
+        -0.995880845,
         0.0,
-        0.7361040327419306
+        0.090671624
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 3,
-          "poi_name": "Snowhill",
-          "match_score": 8
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 3 by longest normalized whole-name score 8; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) On the snow in front of the crate stack, clear of Dempsy and opposite Boomi. Earlier vendor retained without moving later traders.",
       "source": [
         {
           "kind": "client",
@@ -21008,17 +21038,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=3 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=3 NameId=3961 matches native name_string_id."
+            "evidence": "Snowhill terrain objects 1259130178 (crates and barrel) and 1259130180 (red cart)."
+          },
+          {
+            "kind": "video",
+            "evidence": "Og-juPzCe08 138–140s: Hackum prompt at the crates left of the cart; kVNtK3A_Luo 66s: sellers on either side facing open snow. WaBJ4vFVjAg 48–50s: close to Boomi McBam."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) On the snow in front of the crate stack, clear of Dempsy and opposite Boomi. Earlier vendor retained without moving later traders."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) On the snow in front of the crate stack, clear of Dempsy and opposite Boomi. Earlier vendor retained without moving later traders."
           }
         ],
         "position_w": [
@@ -21029,36 +21063,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=3 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=3 NameId=3961 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) On the snow in front of the crate stack, clear of Dempsy and opposite Boomi. Earlier vendor retained without moving later traders."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Snowhill terrain objects 1259130178 (crates and barrel) and 1259130180 (red cart)."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Snowhill terrain objects 1259130178 (crates and barrel) and 1259130180 (red cart)."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -21066,8 +21096,15 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On the snow in front of the crate stack, clear of Dempsy and opposite Boomi. Earlier vendor retained without moving later traders."
+          }
         ]
-      }
+      },
+      "heading": -2.96
     },
     {
       "npc_id": 9500000751,
@@ -28928,10 +28965,14 @@
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
         ],
-        "greeting_reason": [
+        "greeting_string_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
+            "kind": "client",
+            "evidence": "Global.Text 6304 directs visitors to the speaker's brother Big J for fishing gear. Global.Text 93003, 93005 and 93012 identify Little J."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob_little_j_a3115c.html: Little J in Snowhill."
           }
         ],
         "heading": [
@@ -28941,7 +28982,7 @@
           }
         ]
       },
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_string_id": 6304
     },
     {
       "npc_id": 9500000757,
@@ -36513,29 +36554,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        52.606962,
-        26.5273,
-        354.440581
+        -147.1,
+        11.0,
+        417.8
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.676868416297486,
+        -0.407760453,
         0.0,
-        0.7361040327419306
+        0.91308894
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 3,
-          "poi_name": "Snowhill",
-          "match_score": 8
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 3 by longest normalized whole-name score 8; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) On the open grass beside the barrel, facing the gap between the tables. The challenge starter uses the same position and yaw.",
       "source": [
         {
           "kind": "client",
@@ -36902,17 +36937,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=3 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=3 NameId=3961 matches native name_string_id."
+            "evidence": "FabledRealms terrain objects 1254789765 (streetlamp), 1254789772 (barrel) and 1254789766–1254789769 (four picnic tables) south of Snowhill. Text 3842204484 and 2826198928."
+          },
+          {
+            "kind": "video",
+            "evidence": "vokALCeGZqY 0–10s: Sampson hovers between the bench ends and the barrel below the bent lamp. Conversation and challenge share this spot."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) On the open grass beside the barrel, facing the gap between the tables. The challenge starter uses the same position and yaw."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) On the open grass beside the barrel, facing the gap between the tables. The challenge starter uses the same position and yaw."
           }
         ],
         "position_w": [
@@ -36923,36 +36962,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=3 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=3 NameId=3961 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) On the open grass beside the barrel, facing the gap between the tables. The challenge starter uses the same position and yaw."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "FabledRealms terrain objects 1254789765 (streetlamp), 1254789772 (barrel) and 1254789766–1254789769 (four picnic tables) south of Snowhill. Text 3842204484 and 2826198928."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "FabledRealms terrain objects 1254789765 (streetlamp), 1254789772 (barrel) and 1254789766–1254789769 (four picnic tables) south of Snowhill. Text 3842204484 and 2826198928."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -37008,12 +37043,19 @@
             "kind": "reconstructed",
             "evidence": "(R) Match the winged Snowhill actor to the card, not a captured packet or the separate Sanctuary NPC."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On the open grass beside the barrel, facing the gap between the tables. The challenge starter uses the same position and yaw."
+          }
         ]
       },
       "model_id": 398,
       "model_file_name": "fairy_sanctuary_m_01.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
-      "texture_alias": "sanctuary-m-02"
+      "texture_alias": "sanctuary-m-02",
+      "heading": -0.84
     },
     {
       "npc_id": 9000000195,
@@ -42599,6 +42641,17 @@
       ],
       "quests_accepted": [
         {
+          "quest_id": 3150004,
+          "title": "Warrior: One With Your Weapon",
+          "title_string_id": 22580,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_warrior_one_with_your_weapon_e49a3e.html:200-204: Steele assigns practice and receives the returning Warrior (Global.Text 41559, 91729, 2140)."
+            }
+          ]
+        },
+        {
           "quest_id": 3150019,
           "title": "Warrior: Asking Old Folks",
           "title_string_id": 71480,
@@ -42614,7 +42667,7 @@
           ]
         }
       ],
-      "quests_accepted_reason": "T675: the last goal of Warrior: Asking Old Folks is the Talk to Steele; the hand-in NPC is Steele, not the giver Sir Whittington (R).",
+      "quests_accepted_reason": "Both One With Your Weapon and Asking Old Folks end at Steele, not at their givers Morninglory and Sir Whittington.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -50584,6 +50637,10 @@
             "evidence": "Global.Text 72489: Willie asks whether the poem has been read to Carrie. Only before the reading."
           },
           {
+            "kind": "client",
+            "evidence": "Global.Text 141127: Willie asks for the flowers from the Pixie Nursery only before collection."
+          },
+          {
             "kind": "reconstructed",
             "evidence": "(R) Use the single Exit response; no reply label recovered."
           }
@@ -50595,6 +50652,14 @@
         {
           "quest_id": 3953151,
           "text_id": 72489,
+          "response_text_id": 4826,
+          "objective_ids": [
+            1
+          ]
+        },
+        {
+          "quest_id": 3953383,
+          "text_id": 141127,
           "response_text_id": 4826,
           "objective_ids": [
             1
@@ -58591,6 +58656,1058 @@
       "placement_candidates": [],
       "position_reason": "qMVNGix9zZM 0:06–0:14. Three barrels at the summit, separate from the teleport arrival. (R) Minimap fit on FabledRealms; snow height from the client terrain.",
       "greeting_reason": "The barrel opens the course; Tad speaks in the village."
+    },
+    {
+      "npc_id": 100000004284,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Defenseman Dan",
+      "name_string_id": 410107,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 410107
+        }
+      ],
+      "zone": "Snowhill",
+      "zone_id": 13,
+      "region_pages": [
+        "Snowhill"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Merchant"
+      ],
+      "roles": [
+        "vendor"
+      ],
+      "location_evidence": [
+        "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "vendor_stock": "Elite Black and Elite Pink Star Sweeper bandanas, jerseys, shorts, shin guards and cleats.",
+      "services": [],
+      "position": [
+        -155.5718,
+        11.03603,
+        449.6047
+      ],
+      "position_w": null,
+      "heading": -2.709994,
+      "rotation": [
+        0.0,
+        -0.9768055478024725,
+        0.0,
+        0.21412828347117444
+      ],
+      "model_id": 1085,
+      "model_file_name": "human_m_soccerred.agr",
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Legacy built-content spawn coordinates copied from ../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107).",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 410107 Defenseman Dan, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Keep the existing actor key for Legacy 4284; not a captured ID."
+        },
+        {
+          "kind": "video",
+          "evidence": "m8CYOdMqTJU 146: Defenseman Dan <Merchant>, white shirt and red shorts under the tent."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4284; not a captured ID."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4284; not a captured ID."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4284; not a captured ID."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410107 Defenseman Dan, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410107 Defenseman Dan, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410107 Defenseman Dan, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "m8CYOdMqTJU 146: Defenseman Dan <Merchant>, white shirt and red shorts under the tent."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "services": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410107 Defenseman Dan, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410107 Defenseman Dan, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 100000004285,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Ben Kickback",
+      "name_string_id": 410098,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 410098
+        }
+      ],
+      "zone": "Snowhill",
+      "zone_id": 13,
+      "region_pages": [
+        "Snowhill"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Merchant"
+      ],
+      "roles": [
+        "vendor"
+      ],
+      "location_evidence": [
+        "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "vendor_stock": "Elite Black and Elite Pink Snowhill Stopper bandanas, jerseys, shorts, shin guards and cleats.",
+      "services": [],
+      "position": [
+        -164.1124,
+        11.03483,
+        428.2341
+      ],
+      "position_w": null,
+      "heading": 1.918966,
+      "rotation": [
+        0.0,
+        0.8188949490009627,
+        0.0,
+        0.5739434314466111
+      ],
+      "model_id": 1084,
+      "model_file_name": "human_m_soccerblue.agr",
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Legacy built-content spawn coordinates copied from ../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098).",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 410098 Ben Kickback, 3227 Merchant; Models.txt 1084 human_m_soccerblue.agr."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Keep the existing actor key for Legacy 4285; not a captured ID."
+        },
+        {
+          "kind": "video",
+          "evidence": "m8CYOdMqTJU 150: Ben Kickback <Merchant> in blue under the coin marker."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4285; not a captured ID."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4285; not a captured ID."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4285; not a captured ID."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410098 Ben Kickback, 3227 Merchant; Models.txt 1084 human_m_soccerblue.agr."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410098 Ben Kickback, 3227 Merchant; Models.txt 1084 human_m_soccerblue.agr."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410098 Ben Kickback, 3227 Merchant; Models.txt 1084 human_m_soccerblue.agr."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "m8CYOdMqTJU 150: Ben Kickback <Merchant> in blue under the coin marker."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "services": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410098 Ben Kickback, 3227 Merchant; Models.txt 1084 human_m_soccerblue.agr."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410098 Ben Kickback, 3227 Merchant; Models.txt 1084 human_m_soccerblue.agr."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 100000004286,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Cobi Slide-by",
+      "name_string_id": 410065,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 410065
+        }
+      ],
+      "zone": "Snowhill",
+      "zone_id": 13,
+      "region_pages": [
+        "Snowhill"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Merchant"
+      ],
+      "roles": [
+        "vendor"
+      ],
+      "location_evidence": [
+        "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "vendor_stock": "Elite Black and Elite Pink Durable Defender bandanas, jerseys, shorts, shin guards and cleats.",
+      "services": [],
+      "position": [
+        -161.2231,
+        11.03606,
+        427.5063
+      ],
+      "position_w": null,
+      "heading": -1.174466,
+      "rotation": [
+        0.0,
+        -0.5540596831585879,
+        0.0,
+        0.8324769471271893
+      ],
+      "model_id": 1085,
+      "model_file_name": "human_m_soccerred.agr",
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Legacy built-content spawn coordinates copied from ../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065).",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 410065 Cobi Slide-by, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Keep the existing actor key for Legacy 4286; not a captured ID."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4286; not a captured ID."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4286; not a captured ID."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4286; not a captured ID."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410065 Cobi Slide-by, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410065 Cobi Slide-by, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410065 Cobi Slide-by, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merchant 3227 as on Defenseman Dan and Ben Kickback at the same camp (m8CYOdMqTJU 146–150)."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "services": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410065 Cobi Slide-by, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410065 Cobi Slide-by, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 100000004287,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Tad Thrasher",
+      "name_string_id": 409951,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 409951
+        }
+      ],
+      "zone": "Snowhill",
+      "zone_id": 13,
+      "region_pages": [
+        "Snowhill"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Merchant"
+      ],
+      "roles": [
+        "vendor"
+      ],
+      "location_evidence": [
+        "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "vendor_stock": "Elite Black and Elite Pink Silent Screen bandanas, jerseys, shorts, shin guards and cleats.",
+      "services": [],
+      "position": [
+        -178.4731,
+        10.68299,
+        445.9513
+      ],
+      "position_w": null,
+      "heading": -2.753848,
+      "rotation": [
+        0.0,
+        -0.9812655510597629,
+        0.0,
+        0.19266011082572285
+      ],
+      "model_id": 1085,
+      "model_file_name": "human_m_soccerred.agr",
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Legacy built-content spawn coordinates copied from ../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951).",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 409951 Tad Thrasher, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Keep the existing actor key for Legacy 4287; not a captured ID."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4287; not a captured ID."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4287; not a captured ID."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4287; not a captured ID."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 409951 Tad Thrasher, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 409951 Tad Thrasher, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 409951 Tad Thrasher, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merchant 3227 as on Defenseman Dan and Ben Kickback at the same camp (m8CYOdMqTJU 146–150)."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "services": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 409951 Tad Thrasher, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 409951 Tad Thrasher, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ]
+      }
     }
   ]
 }

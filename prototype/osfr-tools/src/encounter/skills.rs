@@ -57,14 +57,19 @@ pub(super) struct SkillEffects {
 }
 
 impl SkillEffects {
-    pub(super) fn clear(&mut self) {
+    pub(super) fn clear_player(&mut self) {
         self.dots.clear();
-        self.stuns.clear();
-        self.holds.clear();
         self.caster_buffs.clear();
         self.power_up_loops.clear();
+        self.kit.reset_player();
+    }
+
+    pub(super) fn clear(&mut self) {
+        self.clear_player();
+        self.stuns.clear();
+        self.holds.clear();
         self.target_buffs.clear();
-        self.kit.reset();
+        self.kit.book.enemies = Default::default();
     }
 
     /// A defeated or evaded incarnation ends: drop every effect on it.

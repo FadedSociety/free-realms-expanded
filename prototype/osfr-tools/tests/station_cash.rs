@@ -1054,6 +1054,37 @@ fn moved_rows_are_station_cash_only_and_vendor_stock_keeps_coins() {
 }
 
 #[test]
+fn farming_ad_prices_scale_once_from_shelf_to_receipt() {
+    // K9o1agTLmuo at 46s: Cropduster 900, Scarecrow 200, Sprinkler 200, Farm 550.
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let mut shop = CoinShop::new(
+        &dir,
+        Inventory::load(&dir, None).unwrap(),
+        StoreCatalogue::load(&stores()).unwrap(),
+        usize::MAX,
+        None,
+        wallet(275),
+    )
+    .unwrap();
+    let tiles = read_store_tiles(&shop);
+    for (id, expected) in [(11_494, 225), (15_971, 50), (15_972, 50), (11_524, 138)] {
+        let (regular, member, on_sale, _) = tiles[&id];
+        assert_eq!((regular, member, on_sale), (expected, expected, 0), "item {id}");
+    }
+
+    for (id, cost) in [(11_494, 225), (15_971, 50)] {
+        let balance = shop.sc_wallet().balance;
+        let owned = count_definition(shop.inventory().state(), id as i32);
+        let order = order_packet(3, id, id, STORE, 1, "", "", "", "0");
+        let outcome = shop.handle(&order).unwrap();
+        let (_, result, _, discount, total) = client_order_response(order_reply(&outcome.replies));
+        assert_eq!((result, discount, total), (station_cash::ORDER_SUCCESS, 0, cost));
+        assert_eq!(shop.sc_wallet().balance, balance - cost);
+        assert_eq!(count_definition(shop.inventory().state(), id as i32), owned + 1);
+    }
+}
+
+#[test]
 fn farming_packets_deliver_their_contents_once_and_keep_soil_in_the_coin_shop() {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
     let mut inventory = Inventory::load(&dir, None).unwrap();

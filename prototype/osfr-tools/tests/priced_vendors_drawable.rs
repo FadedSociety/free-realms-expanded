@@ -93,7 +93,6 @@ const VENDOR_STOCK_SPAWNS: &[u64] = &[
     9_500_000_442,
     9_500_000_445,
     9_500_000_454,
-    9_500_000_455,
     9_500_000_457,
     9_500_000_466,
     9_500_000_540,
@@ -119,6 +118,10 @@ const TRAVELLER: [u64; 6] = [
 const REPRESENTATIVE: &[(u64, Option<(i32, u32)>)] = &[
     (9_600_000_502, Some((52, 20))), // Bicycle Kick Sam, Briarwood Blaster
     (9_000_000_162, Some((52, 20))), // Offside Oscar, Wild Winger
+    (100_000_004_284, Some((52, 20))), // Defenseman Dan, Star Sweeper
+    (100_000_004_285, Some((52, 20))), // Ben Kickback, Snowhill Stopper
+    (100_000_004_286, Some((52, 20))), // Cobi Slide-by, Durable Defender
+    (100_000_004_287, Some((52, 20))), // Tad Thrasher, Silent Screen
     (9_500_000_067, Some((2, 12))),  // Striking Cheetah, Ninja
     (9_500_000_074, Some((43, 20))), // Trent Gingertuft, Brawler
     (9_500_000_720, None), // Twiggi Truespirit, Pet Supplies
@@ -655,6 +658,56 @@ fn every_priced_vendor_is_drawable() {
             );
         }
     }
+}
+
+#[test]
+fn queensfields_bruce_is_one_talker_and_merchant() {
+    use gateway_vendor::{coin_buy_packet, completions, count_definition, inventory_of};
+
+    const BRUCE: u64 = 9_500_000_729;
+    const SURROGATE: u64 = 9_500_000_455;
+    const VEST: i32 = 2605;
+    let content = content_dir();
+    let visibility = NpcVisibility::load(&content).unwrap();
+    let mut performers = visibility.drawn_spawns()
+        .filter(|(_, actor)| actor.model_id == 20 && actor.name_string_id == 201);
+    let (zone, actor) = performers.next().expect("Bruce by the music blocks");
+    assert!(performers.next().is_none(), "duplicate permanent Bruce");
+    assert_eq!((zone, actor.actor_id), (0, BRUCE));
+    assert_eq!(visibility.content_key(SURROGATE), None);
+    let position = [actor.position[0], actor.position[1], actor.position[2]];
+    assert!(position_matches(position, [-1405.09, -34.49589, 496.5363]), "Legacy 3549");
+
+    let mut service = NpcInteraction::load(&content.join("npcs"), &content.join("stores.json")).unwrap();
+    assert!(service.location(SURROGATE).is_none());
+    let menu = service.interact(BRUCE, zone, position, None).unwrap();
+    let choice = |action| menu.options.iter().find(|o| o.action == action).unwrap().id;
+    let talk = choice(NpcAction::Talk);
+    let shop = choice(NpcAction::Shop);
+    assert_ne!(talk, shop);
+    let mut state = base_state().clone();
+    state.inventory.coins = 1_000;
+    let mut player = connect(character_at(position), state);
+    let listed = send(&mut player, &interact(BRUCE));
+    let ids = menu_option_ids(menu_packet(&listed));
+    assert!(ids.contains(&talk) && ids.contains(&shop));
+    let opened = send(&mut player, &select(BRUCE, shop as u32));
+    let group = decode_coin_merchant_list_165_10(merchant_packet(&opened)).unwrap();
+    let seller = u64::from(group.fields[3]) | (u64::from(group.fields[4]) << 32);
+    assert_eq!(seller, BRUCE);
+    let stock: BTreeSet<_> = group.entries.iter().map(|entry| entry.item_id).collect();
+    assert_eq!(stock, BTreeSet::from([2605, 2607, 2611, 2615, 2919, 9026, 6843, 35939]));
+
+    let before = inventory_of(&player);
+    let replies = send(&mut player, &coin_buy_packet(seller, group.fields[0], VEST, 1));
+    let receipts = completions(&replies);
+    let [receipt] = receipts.as_slice() else { panic!("expected one vest purchase: {receipts:?}") };
+    assert_eq!(receipt.result, osfr_tools::coin_shop::RESULT_SUCCESS);
+    assert_eq!((receipt.merchant, receipt.definition, receipt.quantity), (BRUCE, VEST, 1));
+    assert!(matches!(receipt.price, 270 | 243), "regular or member vest price");
+    let after = inventory_of(&player);
+    assert_eq!(after.coins, before.coins - receipt.price);
+    assert_eq!(count_definition(&after, VEST), count_definition(&before, VEST) + 1);
 }
 
 #[test]

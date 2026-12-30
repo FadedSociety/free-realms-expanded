@@ -228,6 +228,238 @@ fn start_selvi(game: &mut Gameplay) -> (ZoneTransition, i32) {
     (scene, instance)
 }
 
+fn album_content() -> Content {
+    let content = Content::new();
+    for file in ["collection_catalogue.json", "collection_coins.json"] {
+        fs::copy(manifest().join("data/content").join(file), content.0.join(file)).unwrap();
+    }
+    fs::copy(manifest().join("data/release/item-table.json"), content.0.join("item-table.json")).unwrap();
+    content
+}
+
+fn album_game() -> (Content, Gameplay) {
+    let content = album_content();
+    let game = content.game();
+    (content, game)
+}
+
+fn fish_entries(replies: &[Vec<u8>]) -> Vec<i32> {
+    replies.iter().filter(|p| p.starts_with(&[38, 0, 10, 0]))
+        .map(|p| i32::from_le_bytes(p[4..8].try_into().unwrap())).collect()
+}
+
+fn held(game: &Gameplay, item: i32) -> u32 {
+    game.inventory_state().items.iter().filter(|i| i.definition_id == item).map(|i| i.count).sum()
+}
+
+fn hook_at_school(game: &mut Gameplay, who: &CharacterState, cast: u64) -> u64 {
+    game.tick(who, cast - 100).unwrap();
+    let out = game.handle_in_world(&cast_at(ACTOR, who.position, 10.0), who, cast).unwrap();
+    assert!(starts(&out.replies, &[138, 0, 8, 0]));
+    game.tick(who, cast + fishing_packets::bite_ms()).unwrap();
+    game.tick(who, cast + fishing_packets::hook_ms()).unwrap();
+    cast + fishing_packets::hook_ms() + 10
+}
+
+fn reel_at_school(game: &mut Gameplay, who: &CharacterState, cast: u64) -> u64 {
+    let now = hook_at_school(game, who, cast);
+    let paid = game.handle_in_world(&fishing_packets::reel(ACTOR), who, now).unwrap();
+    assert!(paid.changed && fish_entries(&paid.replies).is_empty());
+    now
+}
+
+// Rainbow Lake's first school has only Flutterfish at rank 1. The given cast
+// times roll XL on the first two casts for GUID 1, using the shipped bindings.
+fn reel_flutterfish(game: &mut Gameplay, cast: u64) -> (CharacterState, u64) {
+    let who = in_hole([347.0, -62.17, 369.0]);
+    let before = held(game, 68_044);
+    let now = reel_at_school(game, &who, cast);
+    assert_eq!(held(game, 68_044), before + 1);
+    (who, now)
+}
+
+#[test]
+fn bayou_betta_has_one_pond_entry_and_globfish_uses_the_second_xl_set() {
+    let (_content, mut game) = album_game();
+    let guide = 9_600_000_321;
+    let scene = go_fish(&mut game, guide, &at(guide), 1_000).scene_zoning.unwrap();
+    assert_eq!(scene.id, 561);
+    let spawn = in_scene(561, scene.position[..3].try_into().unwrap());
+    let instance = offer_instance(&game.initialize_world(&spawn, 2_000).unwrap().replies);
+    game.handle_in_world(&lifecycle(5, instance), &spawn, 3_000).unwrap();
+    game.handle_in_world(&register(ACTOR), &spawn, 3_100).unwrap();
+    let betta = in_scene(561, [253.0, 0.0, 191.0]);
+    let first = reel_at_school(&mut game, &betta, 5_000);
+    let pulled = game.tick(&betta, first + fishing_packets::landed_ms()).unwrap();
+    assert_eq!(fish_entries(&pulled.replies), [2136], "Bitter Betta is a pond entry even in the Bayou");
+    let globfish = in_scene(561, [355.0, 0.0, 211.0]);
+    let second = reel_at_school(&mut game, &globfish, 16_017);
+    assert_eq!(held(&game, 68_080), 1);
+    let pulled = game.tick(&globfish, second + fishing_packets::landed_ms()).unwrap();
+    assert_eq!(fish_entries(&pulled.replies), [2139, 2167]);
+}
+
+fn release_fishing_content() -> Content {
+    let content = album_content();
+    for file in ["profiles.json", "job_xp_curve.json"] {
+        fs::copy(manifest().join("data/release").join(file), content.0.join(file)).unwrap();
+    }
+    content
+}
+
+#[test]
+fn bayou_xl_globfish_earns_rank_two_and_survives_reel_replay() {
+    use osfr_tools::fishing_service::FISHERMAN_PROFILE;
+
+    let content = release_fishing_content();
+    let enter = |game: &mut Gameplay, now: u64| {
+        let guide = 9_600_000_321;
+        let scene = go_fish(game, guide, &at(guide), now).scene_zoning.unwrap();
+        assert_eq!(scene.id, 561);
+        let spawn = in_scene(561, scene.position[..3].try_into().unwrap());
+        let loaded = game.initialize_world(&spawn, now + 1_000).unwrap();
+        let instance = offer_instance(&loaded.replies);
+        game.handle_in_world(&lifecycle(5, instance), &spawn, now + 2_000).unwrap();
+        let registered = game.handle_in_world(&register(ACTOR), &spawn, now + 2_100).unwrap();
+        assert!(starts(&registered.replies, &[138, 0, 3, 0]));
+        spawn
+    };
+    let mut game = content.game();
+    enter(&mut game, 1_000);
+    let initial = game.state().profiles.unwrap();
+    assert_eq!(initial.active, FISHERMAN_PROFILE);
+    assert_eq!(initial.experience.get(&FISHERMAN_PROFILE).copied().unwrap_or(0), 0);
+    assert_eq!(held(&game, 68_080), 0);
+
+    let betta = in_scene(561, [253.0, 0.0, 191.0]);
+    let first = reel_at_school(&mut game, &betta, 5_000);
+    let landed = game.tick(&betta, first + fishing_packets::landed_ms()).unwrap();
+    assert_eq!(fish_entries(&landed.replies), [2136]);
+    assert_eq!(game.state().profiles.unwrap().experience[&FISHERMAN_PROFILE], 8);
+    assert!(starts(&landed.replies, &[38, 0, 14, 0, 137, 0, 0, 0, 1, 0, 0, 0]));
+
+    // The release curve reaches rank two at 11 XP. Payment precedes the visible catch.
+    let globfish = in_scene(561, [355.0, 0.0, 211.0]);
+    let second = hook_at_school(&mut game, &globfish, 16_017);
+    let reel = fishing_packets::reel(ACTOR);
+    let paid = game.handle_in_world(&reel, &globfish, second).unwrap();
+    assert!(paid.changed && starts(&paid.replies, &[138, 0, 4, 0]));
+    assert!(fish_entries(&paid.replies).is_empty());
+    let check_paid = |game: &Gameplay| {
+        let state = game.state();
+        assert_eq!(state.profiles.unwrap().experience[&FISHERMAN_PROFILE], 16);
+        assert_eq!(held(game, 68_080), 1);
+        let ledger = state.progression_extras.unwrap().collections;
+        assert!(ledger.is_collected(2136) && ledger.is_collected(2139));
+        for entry in 2164..=2169 {
+            assert_eq!(ledger.is_collected(entry), entry == 2167, "XL entry {entry}");
+        }
+        assert!(!ledger.is_completed(308));
+        assert_eq!(held(game, 2734), 0);
+    };
+    check_paid(&game);
+    let saved = serde_json::to_vec(&game.state()).unwrap();
+    let landed = game.tick(&globfish, second + fishing_packets::landed_ms()).unwrap();
+    assert!(starts(&landed.replies, &[38, 0, 18, 0, 137, 0, 0, 0, 2, 0, 0, 0]));
+    assert!(starts(&landed.replies, &[38, 0, 14, 0, 137, 0, 0, 0, 2, 0, 0, 0]));
+    assert_eq!(fish_entries(&landed.replies), [2139, 2167]);
+
+    // Register the same handle again: the stale reel reaches fishing, but has no new hook.
+    let mut resumed = Gameplay::load(&content.0, Some(serde_json::from_slice(&saved).unwrap())).unwrap();
+    check_paid(&resumed);
+    let spawn = enter(&mut resumed, 30_000);
+    let stale = resumed.handle_in_world(&reel, &spawn, 33_000).unwrap();
+    assert!(!stale.changed && stale.replies.is_empty());
+    let later = resumed.tick(&spawn, 33_000 + fishing_packets::landed_ms()).unwrap();
+    assert!(fish_entries(&later.replies).is_empty());
+    assert!(!starts(&later.replies, &[38, 0, 14, 0]));
+    check_paid(&resumed);
+}
+
+#[test]
+fn a_paid_xl_catch_survives_disconnect_before_presentation_and_never_fills_the_other_hole() {
+    let (content, mut game) = album_game();
+    start_selvi(&mut game);
+    let (who, at) = reel_flutterfish(&mut game, 5_024);
+    let saved = serde_json::to_vec(&game.state()).unwrap();
+    let mut resumed = Gameplay::load(&content.0, Some(serde_json::from_slice(&saved).unwrap())).unwrap();
+    let ledger = resumed.state().progression_extras.unwrap().collections;
+    assert!(ledger.is_collected(2124) && ledger.is_collected(2162));
+    assert!(!ledger.is_collected(2131), "Reed's stream is a different set");
+    assert_eq!(held(&resumed, 68_044), 1);
+    let _ = resumed.handle_in_world(&fishing_packets::reel(ACTOR), &self::at(SELVI), at + 1);
+    assert_eq!(held(&resumed, 68_044), 1);
+
+    let landed = game.tick(&who, at + fishing_packets::fight_ms()).unwrap();
+    assert_eq!(fish_entries(&landed.replies), [2124, 2162]);
+    game.tick(&who, at + fishing_packets::landed_ms()).unwrap();
+    let (who, at) = reel_flutterfish(&mut game, 16_037);
+    assert!(fish_entries(&game.tick(&who, at + fishing_packets::landed_ms()).unwrap().replies).is_empty());
+    assert_eq!(held(&game, 68_044), 2);
+}
+
+#[test]
+fn quitting_after_the_reel_flushes_region_expert_and_xl_once() {
+    let (content, game) = album_game();
+    let mut state = game.state();
+    let mut extras = state.progression_extras.take().unwrap_or_default();
+    extras.collections = serde_json::from_value(serde_json::json!({
+        "collected": [2119, 2120, 2121, 2122, 2123, 2150, 2151, 2153, 2154, 2155,
+                      2157, 2158, 2159, 2160, 2161, 2163],
+        "completed": []
+    })).unwrap();
+    state.progression_extras = Some(extras);
+    let mut game = Gameplay::load(&content.0, Some(state)).unwrap();
+    let (_, instance) = start_selvi(&mut game);
+    let coins = game.inventory_state().coins;
+    let (who, at) = reel_flutterfish(&mut game, 5_024);
+    let quit = game.handle_in_world(&lifecycle(6, instance), &who, at + 1).unwrap();
+    assert_eq!(fish_entries(&quit.replies), [2124, 2152, 2162]);
+    assert_eq!(game.inventory_state().coins, coins + 4);
+    assert_eq!((held(&game, 2733), held(&game, 2735)), (1, 1));
+    let later = game.tick(&self::at(SELVI), at + fishing_packets::landed_ms()).unwrap();
+    assert!(fish_entries(&later.replies).is_empty());
+    let restored = Gameplay::load(&content.0, Some(game.state())).unwrap();
+    assert_eq!((held(&restored, 2733), held(&restored, 2735)), (1, 1));
+    assert_eq!(restored.inventory_state().coins, coins + 4);
+}
+
+#[test]
+fn a_full_trophy_bag_keeps_the_fish_and_other_album_but_leaves_xl_retryable() {
+    let (content, game) = album_game();
+    let mut state = game.state();
+    let filler = state.inventory.items[0].clone();
+    let needed = osfr_tools::inventory::BAG_STACKS - state.inventory.bag_stacks();
+    let fillers = 50_000..50_000 + needed as i32;
+    for id in fillers.clone() {
+        let mut stack = filler.clone();
+        stack.id = id;
+        state.inventory.items.push(stack);
+    }
+    assert_eq!(state.inventory.bag_stacks(), osfr_tools::inventory::BAG_STACKS);
+    let mut extras = state.progression_extras.take().unwrap_or_default();
+    extras.collections = serde_json::from_value(serde_json::json!({
+        "collected": [2157, 2158, 2159, 2160, 2161, 2163], "completed": []
+    })).unwrap();
+    state.progression_extras = Some(extras);
+    let mut game = Gameplay::load(&content.0, Some(state)).unwrap();
+    start_selvi(&mut game);
+    let (who, at) = reel_flutterfish(&mut game, 5_024);
+    let landed = game.tick(&who, at + fishing_packets::landed_ms()).unwrap();
+    assert_eq!(fish_entries(&landed.replies), [2124]);
+    let mut saved = game.state();
+    assert!(!saved.progression_extras.as_ref().unwrap().collections.is_collected(2162));
+    assert_eq!(held(&game, 2735), 0);
+    saved.inventory.items.retain(|item| !fillers.contains(&item.id));
+    let mut retry = Gameplay::load(&content.0, Some(saved)).unwrap();
+    assert_eq!(held(&retry, 68_044), 1);
+    assert_eq!(held(&retry, 2735), 0, "held fish never backfill a set");
+    start_selvi(&mut retry);
+    let (who, at) = reel_flutterfish(&mut retry, 5_024);
+    assert_eq!(fish_entries(&retry.tick(&who, at + fishing_packets::landed_ms()).unwrap().replies), [2162]);
+    assert_eq!(held(&retry, 2735), 1);
+}
+
 /// The world return: the world scene's name and geometry, the kept zone id and pose.
 fn assert_world_return(scene: &ZoneTransition, world: &osfr_tools::encounter::ZoneTransition) {
     let kept = at(SELVI);
@@ -798,6 +1030,121 @@ fn zoning(replies: &[Vec<u8>]) -> ZoneTransition {
         .find(|r| r.get(7..9) == Some(&[31, 0][..]))
         .expect("an opcode-31 begin-zoning frame");
     zone_transition::decode(frame).unwrap()
+}
+
+#[test]
+fn reed_gateway_quit_keeps_both_catches_and_rejects_a_previous_visit() {
+    use fishing_packets::{bite_ms, fight_ms, hook_ms, landed_ms, reel};
+    use osfr_tools::{account_store::AccountRole, fishing_service::FISHERMAN_PROFILE};
+
+    let content = release_fishing_content();
+    let reference = manifest().join("../../../lab/references/rust-gateway-reference");
+    let mut kept = Gateway::reference_state(&reference).unwrap();
+    kept.position = guide_position(REED);
+    let mut gateway = Gateway::load_gameplay(&reference, kept.clone(), &content.0, None).unwrap();
+    gateway.set_dev_tools(false);
+    gateway.set_role(AccountRole::Player);
+    let load = |g: &mut Gateway, now| {
+        g.handle_at(&wrap(&[13, 0]), now).unwrap();
+        let loaded = g.handle_at(&wrap(&[10, 0]), now).unwrap();
+        assert!(g.is_world_loaded());
+        inner(&loaded.replies)
+    };
+    gateway.handle_at(&login(), 10_000).unwrap();
+    load(&mut gateway, 10_000);
+
+    let enter = |g: &mut Gateway, now: u64| {
+        let menu = g.handle_at(&wrap(&npc(8, REED, None)), now).unwrap();
+        let option = fish_option(&inner(&menu.replies), menu_label()).unwrap();
+        let trip = g.handle_at(&wrap(&npc(10, REED, Some(option))), now + 100).unwrap();
+        assert!(trip.began_zoning && !g.is_world_loaded());
+        assert_eq!(zoning(&trip.replies).id, 562);
+        let loaded = load(g, now + 1_000);
+        let instance = offer_instance(&loaded);
+        assert!(instance > 0);
+        let mut ready = vec![41, 0, 107, 0];
+        ready.extend(599_i32.to_le_bytes());
+        ready.extend(instance.to_le_bytes());
+        assert!(loaded.contains(&ready));
+        let go = g.handle_at(&wrap(&lifecycle(5, instance)), now + 2_000).unwrap();
+        let replies = inner(&go.replies);
+        let mut ack = lifecycle(17, instance);
+        ack[11..15].copy_from_slice(&599_i32.to_le_bytes());
+        assert!(replies.contains(&ack));
+        assert_eq!(status_flags(&replies), [0x40_0001]);
+        let registered = g.handle_at(&wrap(&register(ACTOR)), now + 2_100).unwrap();
+        assert!(starts(&inner(&registered.replies), &[138, 0, 3, 0]));
+        instance
+    };
+    let fish = fishing_packets::fish_item_ids();
+    let receipt = |g: &Gateway| {
+        let saved = g.snapshot().gameplay.unwrap();
+        let mut stacks: Vec<_> = saved.inventory.items.iter()
+            .filter(|item| fish.contains(&item.definition_id))
+            .map(|item| (item.id, item.definition_id, item.count))
+            .collect();
+        stacks.sort_unstable();
+        let profiles = saved.profiles.unwrap();
+        let xp = profiles.experience.get(&FISHERMAN_PROFILE).copied().unwrap_or(0);
+        (stacks, xp, saved.inventory.coins)
+    };
+    let first = enter(&mut gateway, 11_000);
+    let mut paid = receipt(&gateway);
+    assert!(paid.0.is_empty());
+    assert_eq!(paid.1, 0);
+    let mut now = 14_000;
+    for count in 1..=2 {
+        let cast = cast_at(ACTOR, gateway.state().position, 10.0);
+        let sent = gateway.handle_at(&wrap(&cast), now).unwrap();
+        assert!(starts(&inner(&sent.replies), &[138, 0, 8, 0]));
+        gateway.tick_at(now + bite_ms()).unwrap();
+        gateway.tick_at(now + hook_ms()).unwrap();
+        now += hook_ms() + 10;
+        gateway.handle_at(&wrap(&reel(ACTOR)), now).unwrap();
+        let result = gateway.tick_at(now + fight_ms()).unwrap();
+        assert!(starts(&inner(&result.replies), &[138, 0, 14, 0]));
+        gateway.tick_at(now + landed_ms()).unwrap();
+        paid = receipt(&gateway);
+        assert_eq!(paid.0.iter().map(|item| item.2).sum::<u32>(), count);
+        assert_eq!(paid.1, 8 * count);
+        now += landed_ms() + 1_000;
+    }
+
+    let ignored = |g: &mut Gateway, request: &[u8], when| {
+        let out = g.handle_at(&wrap(request), when).unwrap();
+        assert!(!out.began_zoning && g.is_world_loaded());
+        assert_eq!(g.state().zone_id, 562);
+        let replies = inner(&out.replies);
+        assert!(!starts(&replies, &[39, 0, 19]));
+        assert!(status_flags(&replies).is_empty());
+        assert_eq!(receipt(g), paid);
+    };
+    let quit = |g: &mut Gateway, instance, when| {
+        let out = g.handle_at(&wrap(&lifecycle(6, instance)), when).unwrap();
+        assert!(out.began_zoning && !g.is_world_loaded());
+        let replies = inner(&out.replies);
+        assert_eq!(replies.iter().filter(|p| p.starts_with(&[31, 0])).count(), 1);
+        assert!(starts(&replies, &lifecycle(19, instance)[..11]));
+        assert_eq!(status_flags(&replies), [1]);
+        let back = zoning(&out.replies);
+        assert_eq!(back.id, kept.zone_id as i32);
+        assert_eq!(&back.position[..3], &kept.position);
+        assert_eq!(&back.rotation[..3], &kept.rotation);
+        load(g, when + 1_000);
+        assert_eq!(g.state(), &kept);
+        assert_eq!(receipt(g), paid);
+    };
+    for (offset, value) in [(7, 0_i32), (11, 599)] {
+        let mut wrong = lifecycle(6, first);
+        wrong[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
+        ignored(&mut gateway, &wrong, now);
+        now += 100;
+    }
+    quit(&mut gateway, first, now);
+    let second = enter(&mut gateway, now + 2_000);
+    assert_ne!(second, first);
+    ignored(&mut gateway, &lifecycle(6, first), now + 5_000);
+    quit(&mut gateway, second, now + 5_100);
 }
 
 #[test]

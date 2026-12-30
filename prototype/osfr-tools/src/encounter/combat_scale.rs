@@ -388,6 +388,8 @@ let steps = (level.clamp(1, self.max_level) - 1) as f32 / self.health_step_level
     /// tier 3 behind its level-5 gate (tier 2), out of reach of the level it asks for.
     pub(super) fn scale_battle_enemy(&self, a: &mut Actor, difficulty: i32) {
         let level = difficulty_level(difficulty);
+        // Keep the same difficulty floor for kill XP as for health and damage.
+        a.level = a.level.max(level);
         if !self.rank_enemy(a, self.tier(level) as u8) {
             let factor = self.health_factor(level);
             self.scale_enemy(a, factor, factor);

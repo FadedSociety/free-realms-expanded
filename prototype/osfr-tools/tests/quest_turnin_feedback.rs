@@ -617,7 +617,7 @@ fn a_full_bag_turn_in_is_a_chat_refusal_that_keeps_the_end_screen() {
     assert_eq!(pending_turnin(&gateway), Some(QUEST));
 
     let mut full = fixture.state_after(&gateway);
-    fill_bag(&mut full.inventory, BAG_SLOTS);
+    fill_bag(&mut full.inventory, BAG_SLOTS + 11);
     let mut gateway = fixture.entered(CHARACTER, Some(full), &mut now);
     let coins_before = coins(&gateway);
     let xp_before = profile_xp(&gateway, 1);
@@ -630,7 +630,7 @@ fn a_full_bag_turn_in_is_a_chat_refusal_that_keeps_the_end_screen() {
     let lines = chat_texts(&refused.replies);
     assert_eq!(
         lines,
-        vec![QuestDenial::NeedSpace.message().unwrap().to_owned()],
+        ["111/100 stacks. Your bag is full. Bank whole stacks, then turn the quest in again."],
         "a full bag is one player-facing refusal line"
     );
     assert!(
@@ -670,7 +670,11 @@ fn a_full_bag_turn_in_is_a_chat_refusal_that_keeps_the_end_screen() {
     let quests = fixed.npc_quests.as_ref().expect("the save has quest state");
     assert_eq!(quests.pending_turnin, Some(QUEST));
     assert_eq!(quests.pending_turnin_actor, Some(GIVER));
-    fixed.inventory.items.pop();
+    // Banking whole stacks leaves every owned record in the save.
+    for item in &mut fixed.inventory.items[BAG_SLOTS - 1..] {
+        item.stored_count = item.count;
+    }
+    assert_eq!(fixed.inventory.bag_stacks(), BAG_SLOTS - 1);
     let mut gateway = fixture.entered(CHARACTER, Some(fixed), &mut now);
     let screen = open_end_screen(&mut gateway, QUEST, &mut now);
     assert!(
@@ -1182,7 +1186,7 @@ fn two_players_each_get_their_own_denial_and_payout() {
     let refused = turn_in(&mut a, QUEST, now);
     assert_eq!(
         chat_texts(&refused.replies),
-        vec![QuestDenial::NeedSpace.message().unwrap().to_owned()]
+        [format!("100/100 stacks. {}", QuestDenial::NeedSpace.message().unwrap())]
     );
     assert_eq!(pending_turnin(&a), Some(QUEST));
     assert_eq!(quest_status(&a, QUEST), QuestStatus::Active);

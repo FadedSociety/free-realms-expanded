@@ -147,8 +147,10 @@ fn grumpore_holds_the_level_fifteen_gate_until_the_rank_is_real() {
     let mut game = zone_player(&fixture, CHARACTER, MINER);
     let level_fifteen =
         ZoneQuest::from_record(shipped_quest(LEVEL_FIFTEEN), GRUMPORE, GRUMPORE, MINER);
-    let see_for_yourself =
-        ZoneQuest::from_record(shipped_quest(SEE_FOR_YOURSELF), GRUMPORE, SILVERRAY, MINER);
+    let errand = shipped_quest(SEE_FOR_YOURSELF);
+    assert_eq!(as_u32(&errand.objectives[0]["text_string_id"]), Some(77688));
+    let see_for_yourself = ZoneQuest::from_record(errand, GRUMPORE, SILVERRAY, MINER);
+    assert_eq!(see_for_yourself.card[2], 77624);
     let grumpore = MAP.at(CHARACTER, GRUMPORE);
     let mut now = 1_000;
 

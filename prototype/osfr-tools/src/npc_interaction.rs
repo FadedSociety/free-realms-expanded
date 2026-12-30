@@ -981,7 +981,8 @@ impl NpcInteraction {
     }
 
     pub(crate) fn has_challenges(&self, npc: u64) -> bool {
-        self.content.challenge_gates.contains_key(&npc)
+        self.content.npcs.get(&npc).is_some_and(|entry| entry.challenge_prop)
+            && self.content.challenge_gates.contains_key(&npc)
     }
 
     /// L937: list each `(giver, challenge id, label locale id)` in the giver's menu. Returns the
@@ -1836,6 +1837,12 @@ impl NpcInteraction {
             if id == crate::world_challenge::SHOOSHBOOMING {
                 options.retain(|(action, _)| !matches!(action, NpcAction::Talk));
                 if !crate::world_challenge::summit_unlocked(quests) {
+                    continue;
+                }
+            }
+            if let Some(gate) = crate::world_challenge::chef_starter_gate(id) {
+                options.retain(|(action, _)| !matches!(action, NpcAction::Talk));
+                if !gate.open(quests) {
                     continue;
                 }
             }

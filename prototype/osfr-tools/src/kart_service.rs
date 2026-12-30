@@ -22,8 +22,8 @@
 //!   `33/9`+`33/2` and the state-3/players-1 bundle, so this service's schedule starts at state 4.
 //!
 //! AUTHORITY. A client gate hit is a claim, never evidence: it must name the owned player guid, the
-//! position must fall inside the expected gate volume, the server clock must have advanced and the
-//! implied movement must stay inside the bounded budget (see `claim_credit_m`). Attribution prefers
+//! position must hit the expected volume or end a witnessed step across its leaf, the clock and
+//! movement must stay inside the bounded budget (see `claim_credit_m`). Attribution prefers
 //! the expected gate, so physical volumes may overlap without letting a skipped or stale claim
 //! advance. Refused claims change nothing, so an arbitrary stream of gate hits - including a
 //! whole-lap replay at teleport speed - cannot finish a race or produce a reward. Laps and lap times
@@ -1000,6 +1000,8 @@ pub struct KartService {
     shield_expiry: Option<u64>,
     weapons: WeaponState,
     weapon_pose: Option<WeaponObservation>,
+    /// Start of the latest validated frame, never persisted or reused after a movement claim.
+    sweep_start: Option<[f32; 3]>,
     reward_taken: bool,
     /// When state 11 goes out. Not saved: a reconnect keeps the race, not this hold.
     close_at_ms: Option<u64>,
@@ -1499,6 +1501,7 @@ impl KartService {
             shield_expiry: None,
             weapons: WeaponState::default(),
             weapon_pose: None,
+            sweep_start: None,
             reward_taken: false,
             close_at_ms: None,
             ai: None,
@@ -1623,6 +1626,7 @@ impl KartService {
         self.shield_expiry = None;
         self.weapons = WeaponState::default();
         self.weapon_pose = None;
+        self.sweep_start = None;
         self.race_started_ms = now_ms;
         self.last_position = self.content.start_position;
         self.last_claim_ms = now_ms;
@@ -2069,6 +2073,7 @@ impl KartService {
                 })
             }
             SERVER_DATA_SUBTYPE => {
+                self.sweep_start = None;
                 self.decode_exact(
                     SERVER_DATA_SUBTYPE,
                     payload,
@@ -2126,6 +2131,15 @@ impl KartService {
                         .sqrt();
                     if distance > allowance {
                         return Ok(ServiceOutcome::Refused(ServiceRefusal::WeaponUnavailable));
+                    }
+                    // Low-frame-rate Wildwood: adjacent 33/6 reports were up to 1,478 ms
+                    // apart at a gate. Never sweep a quiet period or bridge a newer claim.
+                    if self.content.gate_rule.is_none()
+                        && self.curtains.is_some()
+                        && (MIN_CLAIM_DELTA_MS..=1_500).contains(&(now_ms - stamp))
+                        && self.weapon_pose.is_some_and(|p| p.at_ms == stamp)
+                    {
+                        self.sweep_start = Some(previous);
                     }
                     self.weapon_pose = Some(WeaponObservation {
                         pose,
@@ -2509,6 +2523,7 @@ impl KartService {
             shield_expiry: snapshot.shield_expiry,
             weapons: snapshot.weapons,
             weapon_pose: snapshot.weapon_pose,
+            sweep_start: None,
             reward_taken: snapshot.reward_taken,
             close_at_ms: None,
             ai: None,
@@ -2600,6 +2615,7 @@ impl KartService {
     /// Applies an accepted charge: the anchor moves and the unused allowance banks (bounded, and
     /// only ever from travelled time).
     fn accept_movement(&mut self, position: [f32; 3], now_ms: u64, charge: &MovementCharge) {
+        self.sweep_start = None;
         self.last_position = position;
         self.last_claim_ms = now_ms;
         let credit_cap = CLAIM_CREDIT_CAP_SECONDS * self.content.bounds.max_speed_mps;
@@ -2717,10 +2733,56 @@ impl KartService {
                 }));
             }
             GateAttribution::Outside => {
-                return Ok(ServiceOutcome::Refused(ServiceRefusal::OutsideGates));
+                if !self.crossed_expected_leaf(expected as usize - 1, position, now_ms) {
+                    return Ok(ServiceOutcome::Refused(ServiceRefusal::OutsideGates));
+                }
             }
         }
         self.settle_checkpoint(position, now_ms, charge, expected)
+    }
+
+    /// All 31 original Wildwood 33/7 claims follow a same-frame 33/6 with identical XYZ.
+    /// A slow frame can end beyond the thin trigger. Require the actual bounded face,
+    /// forward travel and exactly one gate, not a larger radius around the endpoint.
+    fn crossed_expected_leaf(&self, index: usize, end: [f32; 3], now_ms: u64) -> bool {
+        let (Some(start), Some(last), Some(volume)) =
+            (self.sweep_start, self.weapon_pose, &self.curtains)
+        else {
+            return false;
+        };
+        if end != last.pose.position
+            || !matches!(now_ms.checked_sub(last.at_ms), Some(0..=MIN_CLAIM_DELTA_MS))
+        {
+            return false;
+        }
+        let step = subtract(end, start);
+        if dot(step, last.pose.heading()) <= 0.0 {
+            return false;
+        }
+        let approach = index.checked_sub(1).map_or(self.content.start_position, |i| {
+            self.content.gates[i].position
+        });
+        let mut crossed = false;
+        for (i, leaves) in volume.leaves.iter().enumerate() {
+            for quad in leaves {
+                let normal = cross(subtract(quad[1], quad[0]), subtract(quad[2], quad[0]));
+                let from = dot(subtract(start, quad[0]), normal);
+                let to = dot(subtract(end, quad[0]), normal);
+                if from * to >= 0.0 {
+                    continue;
+                }
+                let t = from / (from - to);
+                let hit = std::array::from_fn(|axis| start[axis] + t * step[axis]);
+                if curtain_distance(hit, quad) > MAX_GATE_CURTAIN_PLANARITY_M {
+                    continue;
+                }
+                if i != index || from * dot(subtract(approach, quad[0]), normal) <= 0.0 {
+                    return false;
+                }
+                crossed = true;
+            }
+        }
+        crossed
     }
 
     /// (R) [`GateRule::Coverage`]: the claim is attributed to the first gate volume holding it. Any

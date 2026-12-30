@@ -495,25 +495,21 @@ fn the_existing_camps_and_rewards_are_unchanged() {
         );
     }
     let overrides = rewards["definition_overrides"].as_array().unwrap();
-    // TEST DIET (L1193): no total. The wolf override stands, and every 0/0 override belongs to a
-    // quest-gated field target (its defeat reports to its quest and pays nothing).
-    assert!(
-        overrides.iter().any(|row| row["definition_id"] == 3156),
-        "the wolf definition override"
-    );
-    for row in overrides.iter().filter(|row| row["coins"] == 0 && row["job_xp"] == 0) {
+    // Quest-gated targets pay stars without a coin drop.
+    let wolf = overrides.iter().find(|row| row["definition_id"] == 3156).expect("the wolf definition override");
+    for row in overrides.iter().filter(|row| row["coins"] == 0) {
+        assert!(row["job_xp"].as_u64().unwrap() > 0);
         let id = &row["definition_id"];
         assert!(
             enemies.iter().any(|enemy| &enemy["definition_id"] == id
                 && enemy["quest_ids"].as_array().is_some_and(|quests| !quests.is_empty())),
-            "the 0/0 override for definition {id} has a quest-gated field target"
+            "the stars-only override for definition {id} has a quest-gated field target"
         );
     }
     assert_eq!(
-        digest(&overrides[0]),
+        digest(wolf),
         EXISTING_OVERRIDE,
-        "the 3156 definition override changed: {}",
-        overrides[0]
+        "the 3156 definition override changed: {wolf}"
     );
 }
 
@@ -633,10 +629,11 @@ fn the_level_thirteen_and_ten_controls_keep_the_nine_thirteen_band() {
     );
     assert_eq!(
         packet(&lethal.replies, 38, 14),
-        carrier(38, 14, &[43, 1, 25, 0, 0, 0]).as_slice()
+        carrier(38, 14, &[43, 1, 13, 0, 0, 0]).as_slice(),
+        "the same band pays fewer stars for a minion than for the shaman"
     );
     assert_eq!(b.state().inventory.coins, 12);
-    assert_eq!(b.state().profiles.unwrap().experience.get(&43), Some(&25));
+    assert_eq!(b.state().profiles.unwrap().experience.get(&43), Some(&13));
 }
 
 #[test]

@@ -238,11 +238,36 @@ fn document_from_bytes(bytes: &[u8]) -> io::Result<Document> {
     Ok(document)
 }
 
-fn write_document(path: &Path, document: &Document) -> io::Result<()> {
-    let bytes = serde_json::to_vec_pretty(document).map_err(invalid)?;
-    if bytes.len() > MAX_SNAPSHOT_BYTES {
-        return Err(invalid("gameplay snapshot exceeds 1 MiB"));
+/// A two-character journal must not become authoritative if a participant
+/// would exceed the per-character limit. Never recover an offline save here.
+pub fn check_pair_member(path: &Path, snapshot: &Snapshot) -> io::Result<()> {
+    snapshot.character.validate()?;
+    let mut document = read_document(path)?.0;
+    if document.character.guid != snapshot.character.guid {
+        return Err(invalid("wrong character save"));
     }
+    document.schema_version = Some(GAMEPLAY_SCHEMA_VERSION);
+    document.version = None;
+    document.character = snapshot.character.clone();
+    document.gameplay.clone_from(&snapshot.gameplay);
+    if snapshot.pets.is_some() { document.pets.clone_from(&snapshot.pets); }
+    encode_document(&document).map(|_| ())
+}
+
+fn encode_document(document: &Document) -> io::Result<Vec<u8>> {
+    // A furnished house has deeply nested transforms. Save the same JSON
+    // schema without indentation rather than spend the byte limit on spaces.
+    let furnished = document.gameplay.as_ref().is_some_and(|g| g.housing.is_some());
+    let bytes = if furnished { serde_json::to_vec(document) } else { serde_json::to_vec_pretty(document) }
+        .map_err(invalid)?;
+    if bytes.len() > MAX_SNAPSHOT_BYTES {
+        return Err(io::Error::new(io::ErrorKind::FileTooLarge, "gameplay snapshot exceeds 1 MiB"));
+    }
+    Ok(bytes)
+}
+
+fn write_document(path: &Path, document: &Document) -> io::Result<()> {
+    let bytes = encode_document(document)?;
     // A refused snapshot must not rotate away the previous rollback point.
     match read_document(path) {
         Ok((_, previous)) => replace_bytes(&sibling(path, ".last-good"), &previous)?,

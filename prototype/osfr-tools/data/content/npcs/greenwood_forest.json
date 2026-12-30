@@ -10182,29 +10182,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1585.628109,
-        -45.37643,
-        -541.884997
+        -1662.0,
+        -33.8,
+        -821.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.1082126844707508,
+        -0.466208359,
         0.0,
-        0.9941277658931138
+        0.884674949
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 6,
-          "poi_name": "Greenwood Forest",
-          "match_score": 16
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 6 by longest normalized whole-name score 16; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) On the west side of the boulder facing the approach. Approximate offset from the final minimap and trail, not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -10403,17 +10397,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=6 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=6 NameId=428995 matches native name_string_id."
+            "evidence": "Greenwood Forest terrain object 1254764248 is the blue boulder beside the bend and overhanging trunk. The iron vein is a landmark in the recording, not a second actor to spawn."
+          },
+          {
+            "kind": "video",
+            "evidence": "HTgrcqZB9I8 322–370s: quest range 297 m at the warpstone, 242 m near Chatty, 127 m on the grass trail. At 360–370 the marker and name resolve on the grassy side of the blue rock beside the iron vein."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) On the west side of the boulder facing the approach. Approximate offset from the final minimap and trail, not a captured transform."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) On the west side of the boulder facing the approach. Approximate offset from the final minimap and trail, not a captured transform."
           }
         ],
         "position_w": [
@@ -10424,36 +10422,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=6 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=6 NameId=428995 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) On the west side of the boulder facing the approach. Approximate offset from the final minimap and trail, not a captured transform."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Greenwood Forest terrain object 1254764248 is the blue boulder beside the bend and overhanging trunk. The iron vein is a landmark in the recording, not a second actor to spawn."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Greenwood Forest terrain object 1254764248 is the blue boulder beside the bend and overhanging trunk. The iron vein is a landmark in the recording, not a second actor to spawn."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -10479,11 +10473,18 @@
             "kind": "video",
             "evidence": "HTgrcqZB9I8 6:04–6:08 Cyndreela: More... then silence and Ah, I get it."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On the west side of the boulder facing the approach. Approximate offset from the final minimap and trail, not a captured transform."
+          }
         ]
       },
       "model_id": 456,
       "model_file_name": "fairy_druid_f.adr",
-      "greeting_reason": "The silent lesson belongs to quest 3110004; no independent greeting was observed."
+      "greeting_reason": "The silent lesson belongs to quest 3110004; no independent greeting was observed.",
+      "heading": -0.97
     },
     {
       "npc_id": 9500000305,
@@ -15353,29 +15354,23 @@
       ],
       "services_reason": null,
       "position": [
-        -1576.082725,
-        -45.0833,
-        -548.416039
+        -1590,
+        -29.6,
+        -578
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.1082126844707508,
+        0.037491212,
         0.0,
-        0.9941277658931138
+        0.999296957
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 6,
-          "poi_name": "Greenwood Forest",
-          "match_score": 16
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 6 by longest normalized whole-name score 16; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) Use the nearest western summit facing the landing; retain his Friday the 13th event identity. Estimated feet and facing, not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -15658,17 +15653,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=6 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=6 NameId=428995 matches native name_string_id."
+            "evidence": "FabledRealms terrain object 1272651939 is the Greenwood warpstone dais. The first summit due west is at -29.6 m on zone_0.hgt, above the -45 m clearing."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Jason_Maskface_4000253f.html: Jason appears on top of the hill just west of the Greenwood Forest Warpstone."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Use the nearest western summit facing the landing; retain his Friday the 13th event identity. Estimated feet and facing, not a captured transform."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Use the nearest western summit facing the landing; retain his Friday the 13th event identity. Estimated feet and facing, not a captured transform."
           }
         ],
         "position_w": [
@@ -15679,36 +15678,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=6 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=6 NameId=428995 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Use the nearest western summit facing the landing; retain his Friday the 13th event identity. Estimated feet and facing, not a captured transform."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1272651939 is the Greenwood warpstone dais. The first summit due west is at -29.6 m on zone_0.hgt, above the -45 m clearing."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1272651939 is the Greenwood warpstone dais. The first summit due west is at -29.6 m on zone_0.hgt, above the -45 m clearing."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -15728,10 +15723,17 @@
             "kind": "client",
             "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the nearest western summit facing the landing; retain his Friday the 13th event identity. Estimated feet and facing, not a captured transform."
+          }
         ]
       },
       "model_id": 3927,
-      "model_file_name": "human_m_jason_maskface.agr"
+      "model_file_name": "human_m_jason_maskface.agr",
+      "heading": 0.075
     },
     {
       "npc_id": 9500000312,
@@ -16324,29 +16326,23 @@
       ],
       "services_reason": null,
       "position": [
-        -1582.906579,
-        -45.37643,
-        -550.485412
+        -1951.4,
+        -39.93,
+        -611.4
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.1082126844707508,
+        0.666869635,
         0.0,
-        0.9941277658931138
+        0.745174402
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 6,
-          "poi_name": "Greenwood Forest",
-          "match_score": 0
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 6. This is not a recovered NPC transform.",
+      "position_reason": "(R) On the open side of the southern tent facing the camp, apart from Roberge and the cooking table. vuhd_FeDKEs 158–164s shows this tent row by the fire pits, not a readable merchant label. Estimated feet and facing, not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -16637,17 +16633,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 6 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "FabledRealms terrain object 1254763744 is the south small tent in the row 1254763744–46. Glugmort and the camp fire pits 1254763747–49 are across the clearing."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Jormajorm_bad4e644.html: Jormajorm sells archer gear in the southern section of Archer Camp."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) On the open side of the southern tent facing the camp, apart from Roberge and the cooking table. vuhd_FeDKEs 158–164s shows this tent row by the fire pits, not a readable merchant label. Estimated feet and facing, not a captured transform."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) On the open side of the southern tent facing the camp, apart from Roberge and the cooking table. vuhd_FeDKEs 158–164s shows this tent row by the fire pits, not a readable merchant label. Estimated feet and facing, not a captured transform."
           }
         ],
         "position_w": [
@@ -16658,36 +16658,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 6 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) On the open side of the southern tent facing the camp, apart from Roberge and the cooking table. vuhd_FeDKEs 158–164s shows this tent row by the fire pits, not a readable merchant label. Estimated feet and facing, not a captured transform."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1254763744 is the south small tent in the row 1254763744–46. Glugmort and the camp fire pits 1254763747–49 are across the clearing."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1254763744 is the south small tent in the row 1254763744–46. Glugmort and the camp fire pits 1254763747–49 are across the clearing."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -16698,19 +16694,34 @@
         ],
         "model_id": [
           {
+            "kind": "client",
+            "evidence": "Resources/Models.txt 214: chugawug_m_greenwood_archer_01.adr."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn chugawug male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AJormajorm"
+            "evidence": "(R) Same Greenwood archer already used by this merchant in npc_spawns_extra.json; not the generic regional Chugawug."
           }
         ],
         "model_file_name": [
           {
+            "kind": "client",
+            "evidence": "Resources/Models.txt 214: chugawug_m_greenwood_archer_01.adr."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn chugawug male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AJormajorm"
+            "evidence": "(R) Same Greenwood archer already used by this merchant in npc_spawns_extra.json; not the generic regional Chugawug."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On the open side of the southern tent facing the camp, apart from Roberge and the cooking table. vuhd_FeDKEs 158–164s shows this tent row by the fire pits, not a readable merchant label. Estimated feet and facing, not a captured transform."
           }
         ]
       },
-      "model_id": 221,
-      "model_file_name": "chugawug_m_02.adr"
+      "model_id": 214,
+      "model_file_name": "chugawug_m_greenwood_archer_01.adr",
+      "heading": 1.46
     },
     {
       "npc_id": 9500000313,

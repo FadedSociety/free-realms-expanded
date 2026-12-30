@@ -1964,7 +1964,7 @@
           "kind": "talk_to_npc",
           "id": 1,
           "npc_id": 9000000203,
-          "text_string_id": 77624,
+          "text_string_id": 77688,
           "source": [
             {
               "kind": "client",
@@ -1972,7 +1972,7 @@
             },
             {
               "kind": "client",
-              "evidence": "T403 goal text Global.Text 77624 'Visit Silverray at Quagmire Quarry in Blackspore.': the id this objective's evidence cites as its step text."
+              "evidence": "Global.Text 77688: Talk to Silverray. Global.Text 77624 is the description."
             }
           ]
         }
@@ -2019,7 +2019,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T729: the one talk_to_npc objective at Silverray (T403 goal text 77624) is the whole quest; spec_complete in quest-lines/objective-specs-fixed.json q3100020"
+          "evidence": "(R) T729: the one talk_to_npc objective at Silverray is the whole quest; spec_complete in quest-lines/objective-specs-fixed.json q3100020"
         },
         {
           "kind": "reconstructed",

@@ -299,6 +299,309 @@
       "greeting_reason": "A challenge prop, not a speaker."
     },
     {
+      "npc_id": 9600000540,
+      "challenge_prop": true,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Basket of Ingredients",
+      "name_reason": null,
+      "name_string_id": 116871,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 116871
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Stillwater Crossing",
+      "zone_id": 14,
+      "zone_reason": null,
+      "region_pages": [
+        "Stillwater Crossing"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Harvest Hiccup starter"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "G116948 and G116950 place the Basket of Ingredients next to Gavin Greenpetal."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "The basket starts Harvest Hiccup; Gavin takes the report.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "A challenge prop, not a shop.",
+      "services": [],
+      "services_reason": "No separate service recorded.",
+      "position": [
+        -1458.59,
+        -59.54,
+        797.71
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Spawn 9600000540 supplies the only body at the former quest site 604 beside Gavin.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 116871 Basket of Ingredients, 116948 and 116950 click the basket next to Gavin Greenpetal."
+        },
+        {
+          "kind": "video",
+          "evidence": "SwH-BxzeBWM 0:02: single produce crate at the start."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Minigame:Harvest_Hiccup (df1b34): unlock on accepting Gavin's quest."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Bind game 540 to extra spawn 9600000540 at the former site 604. The course pickups are separate."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Content key for spawn 9600000540, not a captured ID."
+          }
+        ],
+        "challenge_prop": [
+          {
+            "kind": "client",
+            "evidence": "G116948 and G116950 direct the player to click the basket to begin."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local package key."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No captured actor reference."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "G116871 Basket of Ingredients."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "G116871 supplies the name."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "G116871 Basket of Ingredients."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 116871."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 116871."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same region as Gavin Greenpetal, npc_id 9000000096."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Stillwater Crossing, region 14."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Placed beside Gavin."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Same region page as Gavin."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Spawn 9600000540 draws the quest-gated body."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "G116948 and G116950: start Harvest Hiccup."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Non-speaking challenge prop."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Not an enemy."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "client",
+            "evidence": "G116948 and G116950: beside Gavin."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Gavin offers 3050017."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No quest offer at the basket."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No quest offer at the basket."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Return to Gavin, not the basket."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "G116499: Gavin thanks the player for returning the ingredients."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No vendor role."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No vendor role."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Game 540 only."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No separate service."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Spawn 9600000540 at former site 604, 5.1 m from Gavin."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No captured fourth component."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Neutral heading of spawn 9600000540."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Single extra spawn, no independent body."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No captured transform."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Exact start position not recovered."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No alternative captured transforms."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No matching packet capture."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the gated extra's position for the challenge menu."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Challenge prop, no conversation."
+          }
+        ]
+      },
+      "greeting_reason": "A challenge prop, not a speaker."
+    },
+    {
       "npc_id": 9600000587,
       "challenge_prop": true,
       "id_kind": "reconstructed_content_key",
@@ -1071,6 +1374,241 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) Quest contact only, not a giver or service. Glugmort receives the report."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 100000060041,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Sir Horace",
+      "name_string_id": 394257,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 394257
+        }
+      ],
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "roles": [
+        "ambient"
+      ],
+      "location_evidence": [
+        "FR_Quest_Demo_Derby_Pixiewood_Premiere_5e4b9266.html: enter Sanctuary over the bridge and turn left. Walk up to Sir Horace a few metres from Dani, then speak to him and Dani."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "vendor_stock": null,
+      "services": [],
+      "position": [
+        -1279.5,
+        -15.0,
+        264.0
+      ],
+      "heading": -1.61204138,
+      "rotation": [
+        0.0,
+        -0.721537719,
+        0.0,
+        0.692375129
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "position_reason": "(R) Use the formal outfit for the premiere. Stand on level ground facing Dani (9500000467), 4.6 m away. Estimated transform; show during arrival and both local conversations, not on the return to Sydney.",
+      "greeting_reason": "Premiere quest conversation only.",
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 394044, 394114, 394113 and 394257: attend the premiere in Pixiewood and speak to Sir Horace. Resources/Models.txt 1307 fairy_m_sir_horace_formal.agr."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "FR_Quest_Demo_Derby_Pixiewood_Premiere_5e4b9266.html: enter Sanctuary over the bridge and turn left. Walk up to Sir Horace a few metres from Dani, then speak to him and Dani."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local key 100000060041 links the Pixiewood Premiere speaker to quest 3060034. The separate Wildwood contact 9500000944 remains on the film set."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Use the formal outfit for the premiere. Stand on level ground facing Dani (9500000467), 4.6 m away. Estimated transform; show during arrival and both local conversations, not on the return to Sydney."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local key 100000060041 links the Pixiewood Premiere speaker to quest 3060034. The separate Wildwood contact 9500000944 remains on the film set."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local key 100000060041 links the Pixiewood Premiere speaker to quest 3060034. The separate Wildwood contact 9500000944 remains on the film set."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local key 100000060041 links the Pixiewood Premiere speaker to quest 3060034. The separate Wildwood contact 9500000944 remains on the film set."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 394044, 394114, 394113 and 394257: attend the premiere in Pixiewood and speak to Sir Horace. Resources/Models.txt 1307 fairy_m_sir_horace_formal.agr."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 394044, 394114, 394113 and 394257: attend the premiere in Pixiewood and speak to Sir Horace. Resources/Models.txt 1307 fairy_m_sir_horace_formal.agr."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 394044, 394114, 394113 and 394257: attend the premiere in Pixiewood and speak to Sir Horace. Resources/Models.txt 1307 fairy_m_sir_horace_formal.agr."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Sanctuary region 10 like Dani, in the shared open world."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Sanctuary region 10 like Dani, in the shared open world."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Sanctuary region 10 like Dani, in the shared open world."
+          }
+        ],
+        "position": [
+          {
+            "kind": "wiki",
+            "evidence": "FR_Quest_Demo_Derby_Pixiewood_Premiere_5e4b9266.html: enter Sanctuary over the bridge and turn left. Walk up to Sir Horace a few metres from Dani, then speak to him and Dani."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the formal outfit for the premiere. Stand on level ground facing Dani (9500000467), 4.6 m away. Estimated transform; show during arrival and both local conversations, not on the return to Sydney."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the formal outfit for the premiere. Stand on level ground facing Dani (9500000467), 4.6 m away. Estimated transform; show during arrival and both local conversations, not on the return to Sydney."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the formal outfit for the premiere. Stand on level ground facing Dani (9500000467), 4.6 m away. Estimated transform; show during arrival and both local conversations, not on the return to Sydney."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the formal outfit for the premiere. Stand on level ground facing Dani (9500000467), 4.6 m away. Estimated transform; show during arrival and both local conversations, not on the return to Sydney."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the formal outfit for the premiere. Stand on level ground facing Dani (9500000467), 4.6 m away. Estimated transform; show during arrival and both local conversations, not on the return to Sydney."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the formal outfit for the premiere. Stand on level ground facing Dani (9500000467), 4.6 m away. Estimated transform; show during arrival and both local conversations, not on the return to Sydney."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the formal outfit for the premiere. Stand on level ground facing Dani (9500000467), 4.6 m away. Estimated transform; show during arrival and both local conversations, not on the return to Sydney."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the formal outfit for the premiere. Stand on level ground facing Dani (9500000467), 4.6 m away. Estimated transform; show during arrival and both local conversations, not on the return to Sydney."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "wiki",
+            "evidence": "FR_Quest_Demo_Derby_Pixiewood_Premiere_5e4b9266.html: enter Sanctuary over the bridge and turn left. Walk up to Sir Horace a few metres from Dani, then speak to him and Dani."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "wiki",
+            "evidence": "FR_Quest_Demo_Derby_Pixiewood_Premiere_5e4b9266.html: enter Sanctuary over the bridge and turn left. Walk up to Sir Horace a few metres from Dani, then speak to him and Dani."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "wiki",
+            "evidence": "FR_Quest_Demo_Derby_Pixiewood_Premiere_5e4b9266.html: enter Sanctuary over the bridge and turn left. Walk up to Sir Horace a few metres from Dani, then speak to him and Dani."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Premiere conversation only; Sydney remains the quest giver."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Premiere conversation only; Sydney remains the quest giver."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Premiere conversation only; Sydney remains the quest giver."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Premiere conversation only; Sydney remains the quest giver."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Premiere conversation only; Sydney remains the quest giver."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Premiere conversation only; Sydney remains the quest giver."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Premiere conversation only; Sydney remains the quest giver."
           }
         ]
       }
@@ -3932,11 +4470,11 @@
         }
       ],
       "name_string_id_reason": null,
-      "zone": "Sanctuary",
-      "zone_id": 10,
+      "zone": "Wilds",
+      "zone_id": 16,
       "zone_reason": null,
       "region_pages": [
-        "Sanctuary"
+        "Wilds"
       ],
       "presence": "listed",
       "title_or_role": [
@@ -3948,7 +4486,8 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+        "Fanbyte fr_mob:Bryan and fr_mob:Cecelia both identify the same Wilds Central picnic west-northwest of Sanctuary.",
+        "Forgotten Food 37071, 37076-77 and 103105: return to Bryan at his picnic with Cecelia, west of Sanctuary. Spawn 100000004266 is beside Cecelia 100000004267; 100000002404 is the Sanctuary namesake. FabledRealmsAreas.xml: TheWild_Bed_3 and Sanctuary_WaterFall_2."
       ],
       "quests_given": [
         {
@@ -3969,244 +4508,280 @@
       ],
       "quests_given_text": [],
       "quests_accepted": [],
-      "quests_accepted_reason": "Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record.",
+      "quests_accepted_reason": "Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record.",
       "vendor_stock": null,
       "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -1249.717,
-        -14.2387,
-        154.8315
+        -1133.656,
+        -1.769485,
+        -8.719434
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.320234014405485,
+        -0.06233805460910846,
         0.0,
-        0.9473384696177748
+        0.9980550921404849
       ],
       "placement": "unanchored",
       "placement_source": "reconstructed_unanchored_default",
       "placement_confidence": "low",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record.",
+      "position_reason": "Forgotten Food 37071, 37076-77 and 103105: return to Bryan at his picnic with Cecelia, west of Sanctuary. Spawn 100000004266 is beside Cecelia 100000004267; 100000002404 is the Sanctuary namesake. FabledRealmsAreas.xml: TheWild_Bed_3 and Sanctuary_WaterFall_2.",
       "source": [
         {
           "kind": "legacy-data",
-          "evidence": "Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+          "evidence": "Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+        },
+        {
+          "kind": "client",
+          "evidence": "Forgotten Food 37071, 37076-77 and 103105: return to Bryan at his picnic with Cecelia, west of Sanctuary. Spawn 100000004266 is beside Cecelia 100000004267; 100000002404 is the Sanctuary namesake. FabledRealmsAreas.xml: TheWild_Bed_3 and Sanctuary_WaterFall_2."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_mob:Bryan and fr_mob:Cecelia both identify the same Wilds Central picnic west-northwest of Sanctuary."
         }
       ],
       "field_sources": {
         "npc_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "id_kind": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "reference_ids": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "name": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "name_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "name_string_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "name_string_ids": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "name_string_id_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "zone": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Forgotten Food 37071, 37076-77 and 103105: return to Bryan at his picnic with Cecelia, west of Sanctuary. Spawn 100000004266 is beside Cecelia 100000004267; 100000002404 is the Sanctuary namesake. FabledRealmsAreas.xml: TheWild_Bed_3 and Sanctuary_WaterFall_2."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob:Bryan and fr_mob:Cecelia both identify the same Wilds Central picnic west-northwest of Sanctuary."
           }
         ],
         "zone_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Forgotten Food 37071, 37076-77 and 103105: return to Bryan at his picnic with Cecelia, west of Sanctuary. Spawn 100000004266 is beside Cecelia 100000004267; 100000002404 is the Sanctuary namesake. FabledRealmsAreas.xml: TheWild_Bed_3 and Sanctuary_WaterFall_2."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob:Bryan and fr_mob:Cecelia both identify the same Wilds Central picnic west-northwest of Sanctuary."
           }
         ],
         "zone_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "region_pages": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Forgotten Food 37071, 37076-77 and 103105: return to Bryan at his picnic with Cecelia, west of Sanctuary. Spawn 100000004266 is beside Cecelia 100000004267; 100000002404 is the Sanctuary namesake. FabledRealmsAreas.xml: TheWild_Bed_3 and Sanctuary_WaterFall_2."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob:Bryan and fr_mob:Cecelia both identify the same Wilds Central picnic west-northwest of Sanctuary."
           }
         ],
         "presence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "title_or_role": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "roles": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "enemy_kind": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "location_evidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2932; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4266 (ModelId=184, ModelFileName=human_m_freestyle_01.agr, NameId=37014)."
+          },
+          {
+            "kind": "client",
+            "evidence": "Forgotten Food 37071, 37076-77 and 103105: return to Bryan at his picnic with Cecelia, west of Sanctuary. Spawn 100000004266 is beside Cecelia 100000004267; 100000002404 is the Sanctuary namesake. FabledRealmsAreas.xml: TheWild_Bed_3 and Sanctuary_WaterFall_2."
           }
         ],
         "quests_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "quests_given_text": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "quests_accepted": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "quests_accepted_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "vendor_stock": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "vendor_stock_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "services": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "services_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "position": [
           {
             "kind": "legacy-data",
-            "evidence": "Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2932; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4266 (ModelId=184, ModelFileName=human_m_freestyle_01.agr, NameId=37014)."
+          },
+          {
+            "kind": "client",
+            "evidence": "Forgotten Food 37071, 37076-77 and 103105: return to Bryan at his picnic with Cecelia, west of Sanctuary. Spawn 100000004266 is beside Cecelia 100000004267; 100000002404 is the Sanctuary namesake. FabledRealmsAreas.xml: TheWild_Bed_3 and Sanctuary_WaterFall_2."
           }
         ],
         "position_w": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "rotation": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2932; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4266 (ModelId=184, ModelFileName=human_m_freestyle_01.agr, NameId=37014)."
+          },
+          {
+            "kind": "client",
+            "evidence": "Forgotten Food 37071, 37076-77 and 103105: return to Bryan at his picnic with Cecelia, west of Sanctuary. Spawn 100000004266 is beside Cecelia 100000004267; 100000002404 is the Sanctuary namesake. FabledRealmsAreas.xml: TheWild_Bed_3 and Sanctuary_WaterFall_2."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Spawn 100000004266 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
           }
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000002404 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2932; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4266 (ModelId=184, ModelFileName=human_m_freestyle_01.agr, NameId=37014)."
+          },
+          {
+            "kind": "client",
+            "evidence": "Forgotten Food 37071, 37076-77 and 103105: return to Bryan at his picnic with Cecelia, west of Sanctuary. Spawn 100000004266 is beside Cecelia 100000004267; 100000002404 is the Sanctuary namesake. FabledRealmsAreas.xml: TheWild_Bed_3 and Sanctuary_WaterFall_2."
           }
         ],
         "greeting_reason": [
@@ -32489,6 +33064,588 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) Snowhill Postboxes: bind timed activity 301 to existing spawn 100000033695."
+          }
+        ]
+      },
+      "greeting_reason": "An activity prop, not a speaker."
+    },
+    {
+      "npc_id": 9500005991,
+      "challenge_prop": true,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Barrel",
+      "name_reason": null,
+      "name_string_id": 18919,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 18919
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Briarwood",
+      "zone_id": 2,
+      "zone_reason": null,
+      "region_pages": [
+        "Briarwood"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Timed activity starter"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "The activity prop does not accept journal turn-ins.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "Starts timed activity 126.",
+      "position": [
+        -467.2031,
+        -55.46512,
+        2077.224
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.9998120716663453,
+        0.0,
+        0.019386112303674076
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710.",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1453; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2710 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=18919)."
+        }
+      ],
+      "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 126; the prop has no speaker."
+          }
+        ],
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1453; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2710 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=18919)."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1453; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2710 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=18919)."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1453; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2710 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=18919)."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1453; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2710 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=18919)."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1453; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2710 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=18919)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1453; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2710 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=18919)."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pig Pen Panic: bind timed activity 126 to existing spawn 100000002710."
+          }
+        ]
+      },
+      "greeting_reason": "An activity prop, not a speaker."
+    },
+    {
+      "npc_id": 9500005992,
+      "challenge_prop": true,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "The Great Treeble Race",
+      "name_reason": null,
+      "name_string_id": 429253,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 429253
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Greenwood Forest",
+      "zone_id": 6,
+      "zone_reason": null,
+      "region_pages": [
+        "Greenwood Forest"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Timed activity starter"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "The activity prop does not accept journal turn-ins.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "Starts timed activity 1037.",
+      "position": [
+        -1546.953,
+        -40.64697,
+        -613.9013
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        0.8043400968107407,
+        0.0,
+        0.5941691751197534
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631.",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3265; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4631 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=429253)."
+        }
+      ],
+      "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Object menu for activity 1037; the prop has no speaker."
+          }
+        ],
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3265; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4631 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=429253)."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3265; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4631 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=429253)."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3265; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4631 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=429253)."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3265; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4631 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=429253)."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3265; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4631 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=429253)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3265; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4631 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=429253)."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The Great Treeble Race: bind timed activity 1037 to existing spawn 100000004631."
           }
         ]
       },

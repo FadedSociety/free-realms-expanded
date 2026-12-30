@@ -366,7 +366,52 @@ pub(super) fn live_outfit_packet(packet: &[u8]) -> bool {
     matches!(packet, [35, 0, 6 | 7 | 39 | 40, 0, ..])
 }
 
+impl Session {
+    /// A party restore can arrive during input, before the simulation's first
+    /// tick. Commit the recipient's food expiry and healing together.
+    fn shared_resources(
+        &mut self,
+        now_ms: u64,
+        heal: Option<&osfr_tools::encounter::GroupHeal>,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let mut staged = self.gateway.clone();
+        let expired = staged.gameplay_mut()
+            .and_then(|game| game.expire_combat_food(self.character_guid, now_ms));
+        let healed = heal.map(|effect| staged.receive_group_heal(effect)).transpose()?;
+        if expired.iter().chain(&healed).any(|o| o.changed) {
+            save(&self.state_path, &staged.snapshot())?;
+        }
+        if expired.is_some() || healed.as_ref().is_some_and(|o| o.changed) {
+            self.gateway = staged;
+        }
+        for outcome in expired.into_iter().chain(healed) {
+            for reply in outcome.replies {
+                self.queue_shared_message(&wrap_application(&reply))?;
+            }
+        }
+        Ok(())
+    }
+}
+
 impl Server {
+    /// Shared fields and arenas snapshot participant stats before personal ticks.
+    pub(super) fn expire_shared_food(&mut self, now_ms: u64) {
+        let mut failed = Vec::new();
+        for (key, session) in &mut self.sessions {
+            let food = session.gateway.gameplay().and_then(|g| g.consumable_effects().combat_buff());
+            if food.is_some_and(|(_, _, end)| now_ms >= end)
+                && let Err(error) = contain(|| session.shared_resources(now_ms, None))
+            {
+                failed.push((*key, error));
+            }
+        }
+        for (key, error) in failed {
+            if let Some(session) = self.sessions.remove(&key) {
+                self.end_session(key, session, &error.to_string());
+            }
+        }
+    }
+
     /// (R) A full reliable queue refuses that recipient only: the shared field
     /// and every other viewer keep ticking, and the next tick retries.
     pub(super) fn refuse_field_delivery(session: &Session, error: Box<dyn std::error::Error>) {
@@ -401,6 +446,7 @@ impl SharedWorld {
         caster: u64,
         zone: u32,
         heal: osfr_tools::encounter::GroupHeal,
+        now_ms: u64,
         membership: &mut World,
         sessions: &mut SessionMap,
     ) -> Result<(), Box<dyn std::error::Error>> {
@@ -426,15 +472,7 @@ impl SharedWorld {
             if !same_place || !heal.reaches(session.gateway.state().position) {
                 continue;
             }
-            let mut staged = session.gateway.clone();
-            let healed = staged.receive_group_heal(&heal)?;
-            if healed.changed {
-                save(&session.state_path, &staged.snapshot())?;
-                session.gateway = staged;
-            }
-            for reply in healed.replies {
-                session.queue_shared_message(&wrap_application(&reply))?;
-            }
+            session.shared_resources(now_ms, Some(&heal))?;
         }
         Ok(())
     }

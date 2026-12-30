@@ -15,6 +15,10 @@ use crate::housing_service::{
 const FAMILY: [u8; 2] = [127, 0];
 
 mod farm;
+mod timed;
+mod contact;
+mod fixtures;
+mod reactions;
 
 #[derive(Clone, Debug)]
 pub(super) struct HousingSession {
@@ -31,6 +35,14 @@ pub(super) struct HousingSession {
     /// actually listed, never the lot or its permissions, for the subsequent enter.
     listed_owner: Option<u64>,
     teleporters: Teleporters,
+    contacts: contact::Contacts,
+    reactions: reactions::Reactions,
+    // Some(empty) still synchronizes state, e.g. interrupting a domino wave.
+    switch_changes: Option<Vec<Vec<u8>>>,
+    radio_menu: Option<(u64, u64)>,
+    music: Option<crate::boombox::FixtureMusic>,
+    /// Only selectors sent to this editor; never persisted, broadcast or granted.
+    tray: Arc<[i32]>,
     farm: Option<farm::Visit>,
 }
 
@@ -111,6 +123,12 @@ impl HousingSession {
         };
         Ok(Some(Self {
             teleporters: Teleporters::new(service.config()),
+            contacts: Default::default(),
+            reactions: Default::default(),
+            switch_changes: None,
+            radio_menu: None,
+            music: None,
+            tray: Arc::default(),
             farm: None,
             service: service.with_creative_catalog(creative),
             return_to: None,
@@ -126,7 +144,7 @@ impl HousingSession {
     }
 
     pub(super) fn state(&self) -> Option<HousingServiceState> {
-        Some(self.service.state()).filter(|state| !state.lots.is_empty())
+        Some(self.service.state()).filter(|state| !state.lots.is_empty() || !state.timed.is_empty())
     }
 
     pub(super) fn in_house(&self) -> bool {
@@ -137,8 +155,41 @@ impl HousingSession {
         self.in_house() && self.house.is_some_and(|id| self.service.has_foreign_lot(id))
     }
 
+    pub(super) fn contact_due(&self, now_ms: u64) -> bool {
+        self.in_house() && !self.loading()
+            && (self.reactions.due(now_ms) || (!self.editing() && self.contacts.due(now_ms)))
+    }
+
+    fn close_tray(&mut self, inventory: &Inventory, out: &mut Outcome) {
+        if self.tray.is_empty() { return; }
+        let real: HashSet<_> = inventory.state().items.iter().map(|item| item.id).collect();
+        out.replies.extend(self.tray.iter().filter(|id| !real.contains(*id))
+            .copied().map(crate::inventory::item_remove));
+        self.tray = Arc::default();
+    }
+
+    fn reset_interactions(&mut self) {
+        self.contacts = Default::default();
+        self.reactions = Default::default();
+        self.switch_changes = None;
+        self.music = None;
+        self.radio_menu = None;
+    }
+
     fn loading(&self) -> bool {
         !self.pending.is_empty() || self.farm.as_ref().is_some_and(|v| !v.ready())
+    }
+
+    /// The owner can shop for furniture after the home loads. Farms use their
+    /// own browser, and a visitor's copy never authorizes an owner action.
+    pub(super) fn accepts_furnishing(&self, at: &CharacterState, item: i32) -> bool {
+        self.farm.is_none()
+            && !self.loading()
+            && !self.editing()
+            && self.return_to.as_ref().is_some_and(|back| back.guid == at.guid)
+            && self.scene.as_ref().is_some_and(|scene| u32::try_from(scene.id) == Ok(at.zone_id))
+            && self.house.is_some_and(|id| self.service.has_own_lot(id))
+            && self.service.config().row_for_item_definition(item).is_ok()
     }
 
     /// Decorating a lot (edit mode), where the client allows no ride.
@@ -242,18 +293,16 @@ impl Gameplay {
         {
             return None;
         }
-        session.teleporters.travel(
-            &session.service,
-            house,
-            character.guid,
-            character.position,
-            target,
-        )
+        let to = session.teleporters.travel(
+            &session.service, house, character.guid, character.position, target,
+        )?;
+        session.contacts.teleported(to.position);
+        Some(to)
     }
 
     /// Family 127, plus the 174/16 rating directory probe. Requests are staged on a copy of the
-    /// session and the inventory, so a refusal (one chat line, plus the client's 127/53 for a
-    /// decorate request) changes nothing. What the request did to the backpack reaches the client
+    /// session and inventory, so refusals change nothing. Only a full lot sends 127/53.
+    /// What the request did to the backpack reaches the client
     /// as ordinary inventory updates.
     pub(super) fn handle_housing(
         &mut self,
@@ -307,26 +356,26 @@ impl Gameplay {
                 ..Outcome::default()
             }));
         }
+        let was_editing = session.editing();
         let mut session = session.clone();
         let mut inventory = self.inventory.clone();
         // Entry resets edit mode. Do not reopen it until the client has received
         // the lot snapshot; otherwise an edit can overtake its own scene load.
         let result = if session.loading()
-            && matches!(request, Ok(Request::SetEditMode { .. }))
+            && matches!(request, Ok(Request::SetEditMode { .. } | Request::ToggleLocked | Request::LockHouse { .. }))
         {
             Err(crate::housing_service::ServiceError::NotInHouse {
                 actor_guid: character.guid,
             })
         } else {
-            session.service.handle(character.guid, inner, &mut inventory)
+            session.service.handle_at(character.guid, inner, &mut inventory, self.farm_time())
         };
         let mut outcome = match result {
             Ok(outcome) => outcome,
             Err(error) => {
                 let mut replies = vec![chat::system(&error.denial_message())];
-                // Client reader 00ab3030: one length-prefixed reason string.
-                if request.as_ref().is_ok_and(Request::answers_with_denial) {
-                    replies.push(error.denial_reply().encode_inner()?);
+                if let Some(denial) = error.denial_reply() {
+                    replies.push(denial.encode_inner()?);
                 }
                 // T872: a refused enter (a visit above all) clears the client's enter busy flag.
                 if matches!(request, Ok(Request::Enter { .. })) {
@@ -349,6 +398,9 @@ impl Gameplay {
         let from_farm = session.farm.is_some();
         if outcome.zone_change.is_some() {
             session.end_farm(&mut inventory, &mut out)?;
+            session.close_tray(&inventory, &mut out);
+            out.replies.extend(session.reactions.exit());
+            session.reset_interactions();
         }
         match &outcome.zone_change.take() {
             Some(HousingZoneChange::EnterHouse {
@@ -410,6 +462,30 @@ impl Gameplay {
             None => {
                 out.replies = encode_replies(&outcome)?;
                 out.house_broadcast = house_broadcast(&session, &outcome)?;
+                if matches!(request, Ok(Request::SetEditMode { in_edit_mode: true })) {
+                    session.radio_menu = None;
+                    session.music = None;
+                    session.restore_contact_actors(&mut out)?;
+                } else if matches!(request, Ok(Request::SetEditMode { in_edit_mode: false })) {
+                    session.close_tray(&inventory, &mut out);
+                    session.contacts.layout_changed();
+                }
+                for reply in &outcome.replies {
+                    if let HousingReply::PositionUpdate(update) = reply
+                        && session.reactions.invalidate_wave(update.actor_guid)
+                    {
+                        session.switch_changes.get_or_insert_default();
+                    }
+                }
+                for actor in &outcome.actors {
+                    if let crate::housing_service::FixtureActor::Remove(id) = actor {
+                        let (changed, reset) = session.reactions.forget(*id);
+                        if changed {
+                            session.switch_changes.get_or_insert_default().extend(reset.clone());
+                            out.replies.extend(reset);
+                        }
+                    }
+                }
                 if let Some(visit) = session.farm.as_mut()
                     && matches!(request, Ok(Request::SetEditMode { .. }))
                 {
@@ -419,7 +495,13 @@ impl Gameplay {
         }
         // 38/4 for a placed item, 38/2 for a returned or granted one. `adopt_state` commits the
         // inventory only if it validates, before the session, so a failure here changes nothing.
-        if inventory.state() != self.inventory.state() {
+        let bag_changed = inventory.state() != self.inventory.state();
+        if session.editing() && (!was_editing || bag_changed) && session.farm.is_none()
+            && !session.visiting_foreign_lot() && session.service.creative_catalog_enabled()
+        {
+            inventory.decorate_tray(session.service.tray_offers(&inventory), &mut session.tray, &mut out.replies)?;
+        }
+        if bag_changed {
             out.replies
                 .extend(self.inventory.adopt_state(inventory.state().clone())?);
         }
@@ -477,6 +559,8 @@ impl Gameplay {
         let session = self.housing.as_mut()?;
         session.listed_owner = None;
         session.farm = None;
+        session.tray = Arc::default();
+        session.reset_interactions();
         session.pending.clear();
         session.scene = None;
         session.house = None;
@@ -598,6 +682,7 @@ impl Gameplay {
         if session.service.admit_foreign_lot(broadcast.lot.clone(), visitor).is_err() || loading {
             return Ok(Vec::new());
         }
+        session.contacts.layout_changed();
         if let Some(visit) = &mut session.farm {
             visit.observe(broadcast);
         }

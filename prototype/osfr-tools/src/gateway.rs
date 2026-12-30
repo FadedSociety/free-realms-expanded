@@ -568,6 +568,9 @@ fn application_handler(body: &[u8]) -> &'static str {
         // L962: a movie's 39/14 report (a stage, a score) often needs no reply; without a name the
         // staged gameplay was dropped as unknown, losing the engine's state for that report.
         (Some(39), _) if body.get(2) == Some(&14) => "minigame_movie",
+        // Dungeon results send three -1 words when the wheel stops. The prize was
+        // settled before the animation; this report needs no reply or second grant.
+        (Some(39), _) if body.get(2) == Some(&46) && body[3..] == [0xff; 12] => "loot_wheel",
         // How to Play closing (reader `009bea10`). "Show again?" has nothing to save yet.
         (Some(39), _) if matches!(body.get(2), Some(25 | 26)) => "minigame_tutorial",
         // L963: Pirate's Plunder's family; its report word (sub 3) often needs no reply, so a
@@ -1464,6 +1467,16 @@ impl Gateway {
     pub fn handle_at_with_raven_lift(
         &mut self, message: &[u8], now_ms: u64, raven_lift: Option<[f32; 3]>,
     ) -> io::Result<GatewayOutcome> {
+        self.handle_at_with_housing(message, now_ms, raven_lift, &mut |_, _, _, _| Ok(false))
+    }
+
+    /// The host can answer a directory request (174) instead of the standalone fallback,
+    /// and observe each lot edit (127) after gameplay. Both see this child's staged game
+    /// and reply boundary. All effects must stay staged until the entire message commits.
+    pub fn handle_at_with_housing(
+        &mut self, message: &[u8], now_ms: u64, raven_lift: Option<[f32; 3]>,
+        housing: &mut dyn FnMut(&Gameplay, &[u8], &mut Vec<Vec<u8>>, usize) -> io::Result<bool>,
+    ) -> io::Result<GatewayOutcome> {
         self.refresh_role();
         // Decode every child first. Malformed later children cannot partially
         // update a saved character or release half an initialization stream.
@@ -1774,6 +1787,11 @@ impl Gateway {
                             );
                             continue;
                         }
+                        if loaded && inner.starts_with(&[174, 0])
+                            && housing(game, &inner, &mut outcome.replies, counted_replies)?
+                        {
+                            continue;
+                        }
                         // W174: these requests are accepted and discarded before gameplay.
                         if application_preload::quiet_application(&inner) {
                             outcome.applications.push(inner.clone());
@@ -1896,6 +1914,11 @@ impl Gateway {
                         outcome
                             .replies
                             .extend(result.replies.iter().map(|reply| wrapped(reply)));
+                        if loaded && inner.starts_with(&[127, 0])
+                            && let Some(game) = gameplay.as_deref()
+                        {
+                            housing(game, &inner, &mut outcome.replies, counted_replies)?;
+                        }
                         if let Some(zone) = result.zoning {
                             outcome.began_zoning = true;
                             // An in-world door reloads the same zone. Cross-zone
@@ -2025,6 +2048,17 @@ impl Gateway {
             nearby: result.nearby.clone(),
             ..Default::default()
         };
+        if let Some(to) = result.relocation.filter(|_| gameplay.visiting_house().is_some())
+            && self.staff_motion().is_none()
+        {
+            self.state.position = to.position;
+            self.state.rotation = to.rotation;
+            self.movement_state = MovementState::new(self.state.zone_id, to.position, to.rotation);
+            self.last_movement_ms = Some(now_ms);
+            self.expected_discontinuity = Some(ExpectedDiscontinuity::developer_teleport(self.state.zone_id, to.position));
+            outcome.replies.push(wrapped(&dev_teleport::location_packet(to.position, to.rotation)));
+            outcome.state_changed = true;
+        }
         if let Some(at) = gameplay.snow_landing(self.state.guid) {
             self.state.position = at;
             self.movement_state = MovementState::new(self.state.zone_id, at, self.state.rotation);

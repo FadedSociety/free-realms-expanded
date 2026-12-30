@@ -5,7 +5,7 @@
 //! meaning of the reply's three strings is reconstructed (R); their order is the client's.
 use osfr_tools::housing_rating::{
     Browse, CandidateInfoReply, CandidateInfoRequest, CandidateRatingInfo, DirectoryEntry,
-    DirectoryRequest, HOUSING_SYSTEM, MAX_STRING, Page, encode_page,
+    DirectoryRequest, HOUSING_SYSTEM, MAX_STRING, Page, encode_page, vote_reply,
 };
 
 /// One wire string: u32 byte length then UTF-8 bytes (client `0x00911c30`).
@@ -53,7 +53,7 @@ fn directory_writers_have_distinct_guid_positions_and_exact_boundaries() {
     browse.extend(3i32.to_le_bytes());
     browse.extend(1i32.to_le_bytes());
     browse.extend(17i32.to_le_bytes());
-    browse.extend(string("key"));
+    browse.extend(string("42"));
     for (mut packet, expected) in [
         (publish, DirectoryRequest::Publish {
             house: 42, owner: 77, name: "Tree House", description: "garden", keywords: "trees",
@@ -61,7 +61,7 @@ fn directory_writers_have_distinct_guid_positions_and_exact_boundaries() {
         (remove, DirectoryRequest::Remove { house: 42 }),
         (search, DirectoryRequest::Search { correlation: 99, query: "tree" }),
         (featured, DirectoryRequest::Featured { correlation: 88 }),
-        (browse, DirectoryRequest::Browse(Browse::New)),
+        (browse, DirectoryRequest::Browse { mode: Browse::New, previous: vec![42] }),
         (request("Housing", "42", 77, 9), DirectoryRequest::Info {
             owner: 77, house: Some(42), correlation: 9,
         }),
@@ -72,6 +72,33 @@ fn directory_writers_have_distinct_guid_positions_and_exact_boundaries() {
         }
         packet.push(0);
         assert!(DirectoryRequest::decode(&packet).is_none());
+    }
+}
+
+#[test]
+fn browse_uses_decimal_history_not_its_hash_or_an_incomplete_set() {
+    let mut packet = body(3);
+    packet.extend(2i32.to_le_bytes());
+    packet.extend(2i32.to_le_bytes());
+    packet.extend((-1i32).to_le_bytes());
+    packet.extend(string("42"));
+    packet.extend(42i32.to_le_bytes());
+    let mut complete = packet.clone();
+    complete.extend(string("1080863910568919041"));
+    assert_eq!(DirectoryRequest::decode(&complete), Some(DirectoryRequest::Browse {
+        mode: Browse::Friends, previous: vec![42, 1_080_863_910_568_919_041],
+    }));
+    packet.extend(string("key"));
+    assert_eq!(DirectoryRequest::decode(&packet), Some(DirectoryRequest::Browse {
+        mode: Browse::Friends, previous: Vec::new(),
+    }));
+}
+
+#[test]
+fn vote_response_includes_the_full_guid_and_result_read_by_the_client() {
+    for (accepted, result) in [(true, 1), (false, 0)] {
+        assert_eq!(vote_reply(0x0807_0605_0403_0201, accepted),
+            [174, 0, 18, 1, 2, 3, 4, 5, 6, 7, 8, result]);
     }
 }
 
@@ -104,14 +131,14 @@ fn malformed_votes_and_unknown_modes_never_select_a_house() {
 #[test]
 fn browse_has_keys_and_total_search_has_neither_and_featured_is_one_record() {
     let row = DirectoryEntry {
-        house: 42, owner: 88, owner_name: "Alice", name: "Condo", keywords: "forest",
+        house: 42, property: 25, owner: 88, owner_name: "Alice", name: "Condo", keywords: "forest",
         description: "Peaceful", rating: 3.5, votes: 2,
     };
     let mut expected = string("42");
     expected.extend(string("Alice"));
     expected.extend(string("Condo"));
     expected.extend(88u64.to_le_bytes());
-    for text in ["", "forest", "Peaceful"] {
+    for text in ["condo_lot", "forest", "Peaceful"] {
         expected.extend(string(text));
     }
     expected.extend(3.5f32.to_le_bytes());

@@ -716,6 +716,42 @@ fn pending_claim_survives_a_reconnect_and_pays_exactly_once() {
 }
 
 #[test]
+fn xp_claim_reports_the_same_brawler_rank_as_a_reconnect() {
+    let fixture = Fixture::new();
+    fs::copy(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release/job_xp_curve.json"),
+        fixture.content.join("job_xp_curve.json"),
+    ).unwrap();
+    let mut state = fixture.state();
+    let jobs = state.profiles.as_mut().unwrap();
+    jobs.unlocked.insert(43);
+    jobs.active = 43;
+    jobs.experience.insert(43, 572);
+    let mut gateway = fixture.gateway(Some(state));
+    let before = gateway.gameplay().unwrap().startup_health().unwrap();
+    let mut grant = item_grant();
+    grant.job_xp.insert(43, 1);
+    gateway.issue_claim(CLAIM, grant).unwrap();
+    let request = progression_extras::claim_request(0x8888, &[CLAIM]).unwrap();
+    let paid = inner_packets(&send(&mut gateway, &request));
+    let rank = paid.iter().find(|p| p.starts_with(&[38, 0, 18, 0])).unwrap();
+    let progress = paid.iter().find(|p| p.starts_with(&[38, 0, 14, 0])).unwrap();
+    assert_eq!((read_i32(rank, 4), read_i32(rank, 8)), (43, 5));
+    assert_eq!((read_i32(progress, 8), read_i32(progress, 12)), (5, 0));
+    let health = gateway.gameplay().unwrap().startup_health().unwrap();
+    assert!(health.1 > before.1);
+    let hp = paid.iter().find(|p| p.starts_with(&[38, 0, 1, 0])).unwrap();
+    assert_eq!(&hp[4..8], &health.0.to_le_bytes());
+    assert_eq!(&hp[8..12], &health.1.to_le_bytes());
+    let mut fresh = fixture.gateway(gateway.snapshot().gameplay);
+    assert_eq!(fresh.gameplay().unwrap().startup_health(), Some(health));
+    let replay = inner_packets(&send(&mut fresh, &request));
+    assert!(!replay.iter().any(|p| p.starts_with(&[38, 0, 1, 0])));
+    assert!(!replay.iter().any(|p| p.starts_with(&[38, 0, 14, 0])));
+    assert_eq!(fresh.snapshot().gameplay.unwrap().profiles.unwrap().experience[&43], 573);
+}
+
+#[test]
 fn claim_payout_uses_live_coins_after_queueing() {
     let fixture = Fixture::new();
     let mut gateway = fixture.gateway(None);

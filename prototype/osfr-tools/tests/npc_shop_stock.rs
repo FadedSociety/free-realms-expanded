@@ -295,6 +295,12 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
         let window = open_stock(&mut game, *npc_id, name, &character, shop.id as u32, now);
         let items = stock_ids(&window);
         assert_eq!(items.len(), window.entries.len(), "duplicate stock at {name}");
+        // The Sells lists use “Talen I” and “Wrist Guards”; display the actual client items.
+        match *npc_id {
+            9_500_000_269 => assert!(items.contains(&75_618) && items.contains(&75_628)),
+            9_500_000_691 => assert!(items.contains(&76_258)),
+            _ => {}
+        }
         assert_eq!(items, expected, "NPC {npc_id} ({name}) missing eligible stock");
         for row in &window.entries {
             let id = row.item_id as i32;
@@ -753,6 +759,129 @@ fn quote(packets: &[Vec<u8>], id: i32) -> piece_096::ItemDefinition {
             else { panic!("wrong 35/37 layout") };
         batch.items.into_iter().find(|row| row.id == id)
     }).unwrap()
+}
+
+#[test]
+fn coin_shop_wind_wheels_keep_their_model_art_and_tint() {
+    let release = content_dir().with_file_name("release");
+    let mut game = Gameplay::load(&release, None).unwrap();
+    let mut lists = osfr_tools::startup_snapshot::StartupSnapshot::load(
+        &content_dir().join("startup/snapshot.json"),
+    ).unwrap().catalogues.coin_store;
+    game.adopt_coin_store_lists(&mut lists);
+    let player = reference_character_at([0.; 3]);
+    let before = game.inventory_state().clone();
+    let redraw = game.handle_in_world(&[165, 0, 8, 0], &player, NOW).unwrap();
+    assert!(!redraw.changed);
+    let stock = redraw.replies.iter().find(|p| p.starts_with(&[165, 0, 9, 0])).unwrap();
+    let mut request = vec![165, 0, 2, 0, 3, 0, 0, 0];
+    for id in 18117i32..=18119 {
+        let mut offers = stock[8..].chunks_exact(19).filter(|r| r[..4] == id.to_le_bytes());
+        let offer = offers.next().unwrap();
+        assert_eq!(&offer[16..], &[0, 0, 0], "unavailable Wind Wheel {id}");
+        assert!(offers.next().is_none(), "duplicate Wind Wheel {id}");
+        request.extend(id.to_le_bytes());
+    }
+    let response = game.handle_in_world(&request, &player, NOW + 1).unwrap();
+    assert!(!response.changed);
+    let ack = response.replies.iter().position(|p| p.starts_with(&[165, 0, 3, 0, 1])).unwrap();
+    for (id, icon, model) in [
+        (18117, 6765, "hsg_deco_wheel_01.adr"),
+        (18118, 6766, "hsg_deco_wheel_02.adr"),
+        (18119, 6766, "hsg_deco_wheel_02.adr"),
+    ] {
+        let row = quote(&response.replies[..ack], id);
+        assert_eq!((row.name_id, row.icon_id, row.category_id), (147946, icon, 57));
+        assert_eq!((row.cost, row.member_discount), (750, 10));
+        assert_eq!(row.model_name, model);
+        assert_eq!(row.is_tintable, id == 18119);
+        let texture = if id == 18119 { "fun-windwheeltint-L1" } else { "fun-windwheel-L1" };
+        assert_eq!(row.texture_alias, texture);
+    }
+    assert_eq!(game.inventory_state(), &before);
+
+    // A pack with its own valid image must keep it even on the exact tintable model.
+    let scratch = scratch::Scratch::new("wind-wheel-art");
+    fs::copy(release.join("inventory.json"), scratch.path().join("inventory.json")).unwrap();
+    let mut table = read_json(&release.join("item-table-supplement.json"));
+    table["resell_values"] = serde_json::json!({});
+    table["pc_name_ids"] = serde_json::json!({});
+    table["rows"] = serde_json::json!([[
+        18119, [147946, 1114, 6765, 0, 750, 0, 0, 0, 0, 1, 57, 0, 0, 0, 1, 0, 0, 0, -1, 10, 0, 0, 96],
+        "hsg_deco_wheel_02.adr", "fun-windwheeltint-L1", "dyetint"
+    ]]);
+    fs::write(scratch.path().join("item-table-supplement.json"), serde_json::to_vec(&table).unwrap()).unwrap();
+    let custom = Inventory::load(scratch.path(), None).unwrap();
+    assert_eq!(custom.presentation(18119).unwrap().icon_id, 6765);
+    eprintln!("wind-wheel: 18117/18118/18119 stock, definitions, tint and alternate art verified");
+}
+
+#[test]
+fn wind_wheel_capture_stays_intact_while_editor_repairs_its_copy() {
+    use osfr_tools::housing_native::FixtureItemList;
+    use sha2::{Digest, Sha256};
+
+    let scratch = scratch::Scratch::new("wind-wheel-capture");
+    let release = content_dir().with_file_name("release");
+    let dir = scratch.path();
+    for name in ["profiles.json", "job_xp_curve.json", "item-table.json", "item-table-supplement.json"] {
+        fs::copy(release.join(name), dir.join(name)).unwrap();
+    }
+    for name in ["houses.json", "housing_settings.json", "housing_fixtures.json"] {
+        fs::copy(content_dir().join(name), dir.join(name)).unwrap();
+    }
+    // Simulate an authoritative login row with the error tile, not an alternate catalogue.
+    let inventory = Inventory::load(&release, None).unwrap();
+    let mut record = inventory.definition_record(18119).unwrap().to_vec();
+    record[12..16].copy_from_slice(&189i32.to_le_bytes());
+    let mut manifest = read_json(&release.join("inventory.json"));
+    manifest["definitions"].as_array_mut().unwrap().push(serde_json::json!({
+        "id": 18119, "slot": 0, "class_id": 0, "default_tint": 0, "max_stack": -1,
+        "model": "hsg_deco_wheel_02.adr", "texture": "fun-windwheeltint-L1",
+        "tint_alias": "dyetint", "effect": 0, "wield_type": 0,
+        "serialized_hex": record.iter().map(|byte| format!("{byte:02x}")).collect::<String>(),
+        "sha256": format!("{:x}", Sha256::digest(&record))
+    }));
+    fs::write(dir.join("inventory.json"), serde_json::to_vec(&manifest).unwrap()).unwrap();
+
+    let mut game = Gameplay::load(dir, None).unwrap();
+    let player = reference_character_at([0.; 3]);
+    game.handle_in_world(&[127, 0, 23, 0], &player, NOW).unwrap();
+    let lot = game.own_house_lots().into_iter().find(|lot| lot.name_id == 296).unwrap();
+    let mut enter = vec![127, 0, 19, 0];
+    enter.extend(lot.lot_guid.to_le_bytes());
+    enter.extend([0; 5]);
+    game.handle_in_world(&enter, &player, NOW + 1000).unwrap();
+    let loaded = game.initialize_world(&player, NOW + 2000).unwrap();
+    let packet = loaded.replies.iter().find(|p| p.starts_with(&[127, 0, 43, 0])).unwrap();
+    let list = FixtureItemList::decode(&packet[2..]).unwrap();
+    let wheel = list.items.iter().find(|r| r.item_definition_id == 18119).unwrap();
+    let selector = i32::try_from(wheel.fixture_guid).unwrap();
+    assert_ne!(selector, 18119);
+    let before = game.inventory_state().clone();
+    let edit = game.handle_in_world(&[127, 0, 6, 0, 1], &player, NOW + 3000).unwrap();
+    let tray = quote(&edit.replies, selector);
+    assert_eq!((tray.name_id, tray.icon_id), (147946, 6766));
+    assert!(tray.no_trade && tray.no_sale);
+    assert_eq!(game.inventory_state(), &before);
+    assert_eq!(quote(&[game.definitions_packet().unwrap()], 18119).icon_id, 189);
+    eprintln!("wind-wheel: captured 189 preserved, editor copy 6766 verified");
+}
+
+#[test]
+fn wind_wheel_grant_and_owned_relog_keep_the_shop_image() {
+    let release = content_dir().with_file_name("release");
+    let mut inventory = Inventory::load(&release, None).unwrap();
+    let coins = inventory.state().coins;
+    let grant = inventory.grant(0, 18119, 1).unwrap();
+    let received = quote(&grant.replies, 18119);
+    assert_eq!((received.icon_id, received.cost, received.member_discount), (6766, 750, 10));
+    assert!(received.is_tintable);
+    let restored = Inventory::load(&release, Some(inventory.state().clone())).unwrap();
+    assert_eq!(restored.state().coins, coins);
+    assert_eq!(count_definition(restored.state(), 18119), 1);
+    assert_eq!(quote(&[restored.definitions_packet()], 18119), received);
+    eprintln!("wind-wheel: grant and owned login definition verified");
 }
 
 #[test]

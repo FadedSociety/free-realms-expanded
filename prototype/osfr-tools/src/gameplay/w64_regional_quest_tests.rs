@@ -156,6 +156,37 @@ fn live_quest_offers_require_real_level_and_the_active_job() {
     );
 }
 
+#[test]
+fn call_the_crew_rejected_learn_is_not_a_visit() {
+    use crate::quest_engine::{CALL_THE_CREW, QuestProgress, QuestStatus};
+
+    let (mut game, _) = quest_game();
+    let content = bundled_content();
+    let mut owned = native_test_profiles();
+    owned.unlocked.insert(48);
+    let profiles = Profiles::load(&reference(), Some(owned)).unwrap();
+    let johnny = profiles
+        .load_trainers(&content)
+        .unwrap()
+        .into_iter()
+        .find(|trainer| trainer.npc == 9_500_000_911 && trainer.profile == 48)
+        .unwrap();
+    game.profiles = Some(profiles);
+    let mut save = quest_state(&game);
+    save.quests.insert(
+        CALL_THE_CREW,
+        QuestProgress { status: QuestStatus::Active, counts: vec![1, 0, 0, 0] },
+    );
+    game.npc_quests = None;
+    game.saved_npc_quests = Some(save);
+    game.bind_npc_quest_catalogue(&content, 1).unwrap();
+    let before = quest_state(&game);
+    let refused = game.learn_job(&johnny).unwrap();
+    assert!(!refused.changed);
+    assert!(!refused.replies.iter().any(|p| p.starts_with(&[26, 0, 3, 0])));
+    assert_eq!(quest_state(&game), before);
+}
+
 /// Save serialization and a live rebind must read the same quest-state source:
 /// the bound engine outranks a saved copy that predates it.
 #[test]
@@ -3146,19 +3177,22 @@ fn a_talk_step_without_its_own_line_never_says_another_quests_offer() {
     assert_eq!(progress.counts.first(), Some(&1), "the step is done: {progress:?}");
 }
 
-/// Cobblestone starter chain, as played natively in run 215840: Introduce Yourself
-/// (Samantha -> Ricky), Call the Crew! (Ricky -> Shakey -> Ricky), Back for More
-/// (Ricky -> Samantha). Steps are ordered: Ricky does not count before Shakey.
+/// The Cobblestone route through Wildwood, including the two simultaneous
+/// trainer goals shown in CRhgVPzBnCg after Shakey's dialogue.
 #[test]
 fn cobblestone_starter_chain_runs_in_order() {
     const RICKY: u64 = 9_500_000_254;
     const SHAKEY: u64 = 9_500_000_941;
+    const JOHNNY: u64 = 9_500_000_911;
+    const JACK: u64 = 9_000_000_391;
     const CALL_THE_CREW: u32 = 3_000_059;
     const BACK_FOR_MORE: u32 = 3_000_060;
     let content = bundled_content();
     let reference = reference();
     let mut game = Gameplay::load(&reference, None).unwrap();
-    game.profiles = Some(Profiles::load(&reference, Some(native_test_profiles())).unwrap());
+    let mut profiles = native_test_profiles();
+    profiles.unlocked.extend([48, 49]);
+    game.profiles = Some(Profiles::load(&reference, Some(profiles)).unwrap());
     game.bind_npc_quest_catalogue(&content, 1).unwrap();
 
     let mut positions = std::collections::BTreeMap::new();
@@ -3244,16 +3278,31 @@ fn cobblestone_starter_chain_runs_in_order() {
             .map(|p| p.status.clone())
     };
 
+    let body = |replies: &[Vec<u8>]| {
+        replies.iter().find(|p| p.starts_with(&[26, 0, 3, 0]))
+            .map(|p| npc_interaction::decode_dialogue_26_3(p).unwrap().initial_dwords[0])
+    };
     offer_and_accept(&mut game, SAMANTHA_ID, INTRODUCE_YOURSELF_ID);
+    let (_, reminder) = talk(&mut game, SAMANTHA_ID);
+    let page = reminder.iter().find(|p| p.starts_with(&[26, 0, 3, 0])).unwrap();
+    let page = npc_interaction::decode_dialogue_26_3(page).unwrap();
+    assert_eq!(page.initial_dwords[0], 101_031);
+    assert!(page.choices.iter().any(|row| row[2] == 386_023), "cooking tip retained");
     let (at_ricky, _) = talk(&mut game, RICKY);
     turn_in(&mut game, &at_ricky, INTRODUCE_YOURSELF_ID, 94_388);
 
+    let crew_counts = |game: &Gameplay| -> [u32; 4] {
+        game.npc_quests.as_ref().unwrap().progress(CALL_THE_CREW).unwrap().counts.as_slice().try_into().unwrap()
+    };
+    let activated = |replies: &[Vec<u8>], id: u32| {
+        replies.iter().any(|p| p.starts_with(&[49, 0, 8, 0])
+            && p.get(6..10) == Some(&CALL_THE_CREW.to_le_bytes()[..])
+            && p.get(10..14) == Some(&id.to_le_bytes()[..]))
+    };
     offer_and_accept(&mut game, RICKY, CALL_THE_CREW);
     let (_, early) = talk(&mut game, RICKY);
-    assert!(
-        !has(&early, &[49, 0, 13, 0], CALL_THE_CREW),
-        "Ricky before Shakey must not complete"
-    );
+    assert_eq!(body(&early), Some(101_035));
+    assert_eq!(crew_counts(&game), [0; 4]);
     let (shakey, at_shakey) = talk(&mut game, SHAKEY);
     let shakey_dialogue = at_shakey
         .iter()
@@ -3269,10 +3318,28 @@ fn cobblestone_starter_chain_runs_in_order() {
     let mut exit = vec![26, 0, 6, 0];
     exit.extend(dialogue.choices[0][0].to_le_bytes());
     game.handle_in_world(&exit, &shakey, clock.get() + 2).unwrap();
+    assert!(activated(&at_shakey, 2) && activated(&at_shakey, 3));
+    assert!(!activated(&at_shakey, 4));
+    assert_eq!(crew_counts(&game), [1, 0, 0, 0], "owned jobs do not skip visits");
+    let (_, jack) = talk(&mut game, JACK);
+    assert_eq!(crew_counts(&game), [1, 0, 1, 0]);
+    assert!(!activated(&jack, 4));
+    assert_ne!(body(&jack), Some(20125));
+    let (_, reminder) = talk(&mut game, SHAKEY);
+    assert_eq!(body(&reminder), Some(101_038));
+    let (_, early) = talk(&mut game, RICKY);
+    assert_ne!(body(&early), Some(101_035));
+    assert_eq!(crew_counts(&game), [1, 0, 1, 0]);
+    let (_, johnny) = talk(&mut game, JOHNNY);
+    assert_ne!(body(&johnny), Some(100_870));
+    assert!(activated(&johnny, 4));
+    assert_eq!(crew_counts(&game), [1, 1, 1, 0]);
     let (at_ricky, _) = talk(&mut game, RICKY);
     turn_in(&mut game, &at_ricky, CALL_THE_CREW, 94_257);
 
     offer_and_accept(&mut game, RICKY, BACK_FOR_MORE);
+    let (_, returning) = talk(&mut game, RICKY);
+    assert_eq!(body(&returning), Some(103_188));
     let (at_samantha, _) = talk(&mut game, SAMANTHA_ID);
     turn_in(&mut game, &at_samantha, BACK_FOR_MORE, 94_265);
     for quest in [INTRODUCE_YOURSELF_ID, CALL_THE_CREW, BACK_FOR_MORE] {

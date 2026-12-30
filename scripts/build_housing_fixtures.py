@@ -196,12 +196,21 @@ PC_SOURCE = (
 PC_MODELS = {
     16872: "hsg_pool_basic_01.agr",
     16874: "hsg_bridge_platform_ramp_02.adr",
+    18112: "hsg_construction_barrier_01.adr",
     18136: "hsg_pool_toilet_01.agr",
+}
+# The animal rewards use shorter item names than their PC actors. Prefer
+# the housing variant where the client provides one (R).
+ANIMAL_MODELS = {
+    70428: "penguin_01.adr",
+    70430: "turtle_01.adr",
+    70431: "toad_housing.adr",
 }
 
 
 def fixture_model(item):
-    return PC_MODELS.get(item["Id"]) or (item.get("ModelName") or "").strip().lower()
+    return (PC_MODELS.get(item["Id"]) or ANIMAL_MODELS.get(item["Id"])
+            or (item.get("ModelName") or "").strip().lower())
 
 
 def fixture_rows(items, models, categories, placements):
@@ -223,6 +232,14 @@ def fixture_rows(items, models, categories, placements):
         per_source["item"] += 1
         source = PC_SOURCE if item_id in PC_MODELS else f"{LEGACY_PIN} ClientItemDefinitions.json"
         provenance = f"{source} Id={item_id}; client Models.txt id {model_id}"
+        if item_id in ANIMAL_MODELS:
+            provenance += f"; (R) PC actor {name}"
+        if item_id == 9046:
+            # Ghost ship 2095 is listed in Models.txt but absent from Assets_manifest.
+            # Both ship icons name the same PC hull; keep the item's own id and tint.
+            model_id = models["hsg_pirateship_01.adr"]
+            row = dict(row, TextureAlias="pirate-shiplarge-L1")
+            provenance += f"; (R) PC ship hull {model_id}, Images.txt 30753"
         if item_id == 16874:
             row = dict(row, TextureAlias="hsg-platformramplow-L1")
             provenance += "; (R) PC Images.txt 6618 ramp alias"
@@ -234,6 +251,9 @@ def fixture_rows(items, models, categories, placements):
     # Lxzxrus server and collide with real client items (item 560 is military boots, not the
     # brazier its reference row names). One row per item definition; an item already emitted
     # above keeps its T518 row.
+    # The join decides eligibility, not appearance. The actor that actually plays
+    # the music can differ from the item's Legacy model (Chiller vs Realmshake).
+    boxes = {b["item_id"]: b for b in read_json(DEFAULT_OUTPUT.with_name("boomboxes.json"))["boomboxes"]}
     placement_assets = {}
     for item_id, (placement_type, asset) in placements.items():
         placement_assets.setdefault(asset.lower(), []).append((item_id, placement_type, asset))
@@ -299,19 +319,18 @@ def fixture_rows(items, models, categories, placements):
         cited = ", ".join(str(entry[0]) for entry in fixtures)
         for item_id in added:
             per_source["placement"] += 1
-            rows.append(
-                row_for(
-                    by_item[item_id],
-                    item_id,
-                    model_id,
-                    CAPTURED.get(item_id, item_id),
-                    (
-                        f"{PLACEMENT_PIN} ASSET_NAME={asset_name} (rows {cited}); "
-                        f"{LEGACY_PIN} ClientItemDefinitions.json Id={item_id}; "
-                        f"client Models.txt id {model_id}"
-                    ),
-                )
-            )
+            provenance = (f"{PLACEMENT_PIN} ASSET_NAME={asset_name} (rows {cited}); "
+                          f"{LEGACY_PIN} ClientItemDefinitions.json Id={item_id}; ")
+            row = row_for(by_item[item_id], item_id, model_id, CAPTURED.get(item_id, item_id), provenance)
+            if box := boxes.get(item_id):
+                # Randomizer chooses its colour at play time; don't pin it to the first song.
+                tints = box["tints"]
+                row.update(model_id=box["model_id"], texture_alias=box["texture_alias"],
+                           tint_alias=tints[0]["alias"] if len(tints) == 1 else "",
+                           default_tint_id=box["tint_id"])
+                row["provenance"] += "boomboxes.json actor and aliases, "
+            row["provenance"] += f"client Models.txt id {row['model_id']}"
+            rows.append(row)
     rows.sort(key=lambda row: row["item_definition_id"])
     return rows, dropped, per_source, covered_assets, covered_rows
 
@@ -370,6 +389,13 @@ def main():
     rows, dropped, per_source, covered_assets, covered_rows = fixture_rows(
         items, models, categories, placements
     )
+    # Events, farm and banking add their own fixtures to the shipped table.
+    # Rebuild our two sources without deleting the other contributors' rows.
+    if DEFAULT_OUTPUT.is_file():
+        generated = (LEGACY_PIN, PLACEMENT_PIN, PC_SOURCE)
+        rows.extend(row for row in read_json(DEFAULT_OUTPUT)["rows"]
+                    if not row["provenance"].startswith(generated))
+        rows.sort(key=lambda row: row["item_definition_id"])
     check(rows)
     text = render(rows)
     args.output.parent.mkdir(parents=True, exist_ok=True)

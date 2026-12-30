@@ -156,6 +156,7 @@ const MAP: ZoneQuests = ZoneQuests {
         (9_000_000_181, "stillwater_crossing.json"),
         (9_000_000_140, "snowhill.json"),
         (9_000_000_391, "wilds.json"),
+        (9_500_000_911, "wilds.json"),
         (9_000_000_039, "briarwood.json"),
         (9_000_000_467, "sanctuary.json"),
         (9_000_000_387, "greenwood_forest.json"),
@@ -472,6 +473,154 @@ fn the_trainer_still_teaches_the_job() {
             .contains_key(&mapped.regional),
         "the trainer menu must not start the Become-a quest"
     );
+}
+
+const CREW: u32 = 3_000_059;
+const JOHNNY: u64 = 9_500_000_911;
+const JACK: u64 = 9_000_000_391;
+const CALE: u64 = 9_000_000_039;
+
+#[test]
+fn call_the_crew_bare_talk_credits_both_without_teaching_either_job() {
+    use npc_quest_chain::{objective_activated, objective_complete, seed_quest, talk};
+    use osfr_tools::npc_interaction::decode_dialogue_26_3;
+
+    let fixture = Fixture::minimal(CHARACTER);
+    let mut state = zone_player(&fixture, CHARACTER, ADVENTURER).state();
+    seed_quest(&mut state, CREW, QuestStatus::Active, &[1, 0, 0, 0]);
+    let mut game = fixture.game(Some(state));
+    let owned = game.state().profiles.unwrap().unlocked;
+    assert!(!owned.contains(&48) && !owned.contains(&49));
+
+    for (npc, goal, now) in [(JACK, 3, 2000), (JOHNNY, 2, 3000)] {
+        let visit = talk(&mut game, &MAP.at(CHARACTER, npc), npc, now);
+        assert!(objective_complete(&visit, CREW, goal));
+        assert_eq!(objective_activated(&visit, CREW, 4), npc == JOHNNY);
+        for packet in visit.replies.iter().filter(|p| p.starts_with(&[26, 0, 3, 0])) {
+            let body = decode_dialogue_26_3(packet).unwrap().initial_dwords[0];
+            assert!(!matches!(body, 100870 | 20125), "Talk must not claim a lesson");
+        }
+        assert_eq!(game.state().profiles.unwrap().unlocked, owned);
+    }
+    assert_eq!(counts(&game, CREW), [1, 1, 1, 0]);
+    assert_eq!(pending_turnin(&game), None);
+}
+
+#[test]
+fn call_the_crew_wrong_profile_at_the_named_speaker_does_not_credit_a_lesson() {
+    let fixture = Fixture::minimal(CHARACTER);
+    // In this private catalogue Johnny's objective requires the other job.
+    // His real Kart Driver lesson still works, but it cannot stand in for that job.
+    fixture.patch_quest("adventurer.json", CREW, |record| {
+        record["objectives"][1]["learn_profile"] = Value::from(49);
+    });
+    let mut state = zone_player(&fixture, CHARACTER, ADVENTURER).state();
+    npc_quest_chain::seed_quest(&mut state, CREW, QuestStatus::Active, &[1, 0, 0, 0]);
+    let mut game = fixture.game(Some(state));
+    let here = MAP.at(CHARACTER, JOHNNY);
+    let menu = interact(&mut game, &here, JOHNNY, 2000);
+    let learn = menu_option(&menu, 407752);
+    let learned = send(&mut game, &here, &npc_select(JOHNNY, learn), 2001);
+    assert!(game.state().profiles.unwrap().unlocked.contains(&48));
+    assert_eq!(counts(&game, CREW), [1, 0, 0, 0]);
+    assert!(!learned.replies.iter().any(|p| p.starts_with(&[26, 0, 3, 0])));
+}
+
+#[test]
+fn call_the_crew_invalid_lesson_bindings_are_rejected() {
+    let fixture = Fixture::minimal(CHARACTER);
+    let catalogue = fixture.quest_catalogue();
+    for (field, value) in [
+        ("learn_profile", Value::from(999_999)),
+        ("lines", serde_json::json!([])),
+        ("lines", serde_json::json!([{"text_id": 100870}])),
+        ("complete_after_dialogue", Value::Bool(true)),
+    ] {
+        let original = fixture.patch_quest("adventurer.json", CREW, |record| {
+            record["objectives"][1][field] = value;
+        });
+        let error = QuestEngine::from_split_content(&catalogue, CHARACTER, eligibility(), None)
+            .err().expect("invalid lesson must not bind");
+        assert!(error.to_string().contains("learn_profile"), "{error}");
+        std::fs::write(catalogue.join("quests/adventurer.json"), original).unwrap();
+    }
+}
+
+#[test]
+fn call_the_crew_named_lessons_credit_both_visits_and_open_ricky() {
+    use npc_quest_chain::{dialogue_line, objective_activated, objective_complete, seed_quest};
+
+    let fixture = Fixture::minimal(CHARACTER);
+    let mut state = zone_player(&fixture, CHARACTER, ADVENTURER).state();
+    seed_quest(&mut state, CREW, QuestStatus::Active, &[1, 0]);
+    let mut game = fixture.game(Some(state));
+    for (npc, profile, label, goal, lesson, now) in [
+        (JOHNNY, 48, 407752, 2, 100870, 2000),
+        (JACK, 49, 412342, 3, 20125, 3000),
+    ] {
+        let here = MAP.at(CHARACTER, npc);
+        let menu = interact(&mut game, &here, npc, now);
+        let learn = menu_option(&menu, label);
+        let learned = send(&mut game, &here, &npc_select(npc, learn), now + 1);
+        assert!(game.state().profiles.unwrap().unlocked.contains(&profile));
+        assert!(objective_complete(&learned, CREW, goal));
+        assert_eq!(objective_activated(&learned, CREW, 4), npc == JACK);
+        let (body, replies) = dialogue_line(&learned.replies);
+        assert_eq!(body, lesson);
+        let page = learned.replies.iter().find(|p| p.starts_with(&[26, 0, 3, 0])).unwrap();
+        assert_eq!(&page[12..20], &npc.to_le_bytes(), "the clicked trainer speaks");
+        if npc == JOHNNY {
+            assert_eq!(replies[0][2], 1911);
+            game = fixture.reload_serialized(&game);
+            assert_eq!(counts(&game, CREW), [1, 1, 0, 0]);
+        }
+    }
+    assert_eq!(counts(&game, CREW), [1, 1, 1, 0]);
+    assert_eq!(pending_turnin(&game), None);
+}
+
+#[test]
+fn call_the_crew_and_jobs_referrals_credit_only_their_own_trainers() {
+    use npc_quest_chain::{find_menu_option, finish_quest, objective_complete, seed_quest, talk};
+
+    let fixture = Fixture::minimal(CHARACTER);
+    for (npc, profile, label, expected) in [
+        (JOHNNY, 48, 407752, [1, 1, 0, 0]),
+        (JACK, 49, 412342, [1, 0, 1, 0]),
+        (CALE, 48, 407752, [1, 0, 0, 0]),
+    ] {
+        let referral = MAPPED.iter().find(|row| row.profile == profile).unwrap();
+        let mut state = start(&fixture, referral).state();
+        seed_quest(&mut state, CREW, QuestStatus::Active, &[1, 0, 0, 0]);
+        let mut game = fixture.game(Some(state));
+        let here = MAP.at(CHARACTER, npc);
+        let menu = interact(&mut game, &here, npc, 2000);
+        let learn = menu_option(&menu, label);
+        let learned = send(&mut game, &here, &npc_select(npc, learn), 2001);
+        assert!(game.state().profiles.unwrap().unlocked.contains(&profile));
+        assert!(objective_complete(&learned, referral.regional, 1));
+        assert_eq!(counts(&game, CREW), expected);
+        assert!(!learned.replies.iter().any(|p| p.starts_with(&[26, 0, 3, 0])));
+        let card = learned.replies.iter().find(|p| p.starts_with(&[49, 0, 13, 0])).unwrap();
+        assert_eq!(&card[6..14], &npc.to_le_bytes());
+        assert_eq!(&card[14..18], &referral.regional.to_le_bytes());
+        assert_eq!(pending_turnin(&game), Some(referral.regional));
+        assert_eq!(game.state().npc_quests.unwrap().pending_turnin_actor, Some(npc));
+
+        // Learn sends the Jobs end screen directly, not a second Talk dialogue.
+        let card = quest(referral);
+        finish_quest(&mut game, &here, card.id, ADVENTURER, card.coins, card.profile_xp, 3000);
+        assert_eq!(counts(&game, CREW), expected);
+
+        if npc == CALE {
+            let johnny = MAP.at(CHARACTER, JOHNNY);
+            let menu = interact(&mut game, &johnny, JOHNNY, 3100);
+            assert_eq!(find_menu_option(&menu, label), None);
+            assert_eq!(counts(&game, CREW), [1, 0, 0, 0]);
+            let visit = talk(&mut game, &johnny, JOHNNY, 3110);
+            assert!(objective_complete(&visit, CREW, 2));
+        }
+    }
 }
 
 #[test]

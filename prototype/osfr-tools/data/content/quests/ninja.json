@@ -121,11 +121,42 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) kill id 930096 = Troll Summoner in data/content/field_battles.json battle 96; handed in to the giver Grosh"
+              "evidence": "(R) kill id 930096 = Troll Summoner in data/content/field_battles.json battle 96."
             },
             {
               "kind": "video",
               "evidence": "T403 goal text Global.Text 115023 'Defeat the Troll Summoner': Global.Text 115023, the journal goal the owner's field notes record for this quest (cited here)."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9000000335,
+          "text_string_id": 37674,
+          "dialogue_string_id": 37673,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 37673
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 37674 directs the player to Grosh in the Forest Troll Village; 37673 thanks them for defeating the Summoner."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9000000223,
+          "text_string_id": 90402,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90402: Return to Ty in Lakeshore. In 78927 the trainer warns the trolls weren't acting alone."
             }
           ]
         }
@@ -140,7 +171,7 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) T202: Ninja: Stolen Away is a single kill and had no reward row. Ninja.md gives no per-quest XP; zero coins and 25 Ninja (profile 2) job XP use the T202 (R) kill rung and do not invent a coin payout."
+              "evidence": "(R) T202: Ninja.md gives no per-quest XP; 25 Ninja (profile 2) XP uses the kill rung for defeating the Summoner."
             },
             {
               "kind": "wiki",
@@ -163,12 +194,8 @@
           "evidence": "(R) quest id 3110002 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
+          "kind": "wiki",
+          "evidence": "Defeat the Troll Summoner, talk to Grosh in the Forest Troll Village, then return to Ty in Lakeshore (lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Stolen_Away_d9b9e73b.html)."
         },
         {
           "kind": "reconstructed",
@@ -180,10 +207,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
@@ -192,7 +215,8 @@
         }
       ],
       "description_string_id": 78926,
-      "intro_text_string_id": 78924
+      "intro_text_string_id": 78924,
+      "end_text_string_id": 78927
     },
     {
       "id": 3110003,

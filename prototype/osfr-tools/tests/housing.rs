@@ -573,35 +573,20 @@ fn placement_outside_every_build_area_is_denied() {
 }
 
 #[test]
-fn place_fixture_request_is_rejected_on_a_locked_lot() {
+fn locking_excludes_visitors_and_editors_but_the_owner_can_still_decorate() {
     let mut housing = Housing::new();
     let mut inventory = ledger();
     owned(&mut housing, OWNER, 1, HOUSE);
+    housing.set_permission(OWNER, HOUSE, OTHER, 3).unwrap();
     housing.set_locked(OWNER, HOUSE, true).unwrap();
-
-    assert_eq!(
-        housing.place_fixture(
-            OWNER,
-            HOUSE,
-            CHAIR,
-            1,
-            transform(400.0, 4.0, 410.0),
-            &mut inventory
-        ),
-        Err(HousingError::LotLocked)
-    );
-    // ORIGINAL: `ClientHousingPacketLockHouse` is inner opcode 22; the owner may unlock.
+    assert_eq!(housing.can_visit(OTHER, HOUSE), Err(HousingError::LotLocked));
+    assert_eq!(housing.can_enter(OTHER, HOUSE), Err(HousingError::LotLocked));
+    let placed = housing.place_fixture(
+        OWNER, HOUSE, CHAIR, 1, transform(400.0, 4.0, 410.0), &mut inventory,
+    ).unwrap();
+    housing.pickup_fixture(OWNER, HOUSE, placed.placed.fixture_guid, &mut inventory).unwrap();
     housing.set_locked(OWNER, HOUSE, false).unwrap();
-    housing
-        .place_fixture(
-            OWNER,
-            HOUSE,
-            CHAIR,
-            1,
-            transform(400.0, 4.0, 410.0),
-            &mut inventory,
-        )
-        .expect("unlocking restores placement");
+    housing.can_enter(OTHER, HOUSE).unwrap();
 }
 
 #[test]

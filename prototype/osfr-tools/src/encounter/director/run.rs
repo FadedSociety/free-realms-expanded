@@ -185,6 +185,8 @@ impl PartialEq for Saved {
 pub(in crate::encounter) struct Bind {
     /// The door and the allies clients have been sent.
     pub shown: BTreeSet<u64>,
+    /// Visible protection tags (owner, rendered endpoint, effect), not saved across relogs.
+    pub(in crate::encounter) links: Vec<(u64, u64, i32)>,
     /// One-shot effects for allies woken by this step, never by a save or scene redraw.
     pub(super) ally_wakes: Vec<(usize, i32)>,
     /// The shared door is visible before its minimap indicator arrives.
@@ -222,6 +224,8 @@ pub struct Run {
     /// Party size when the run began; enemy health follows it (`scale::enemy_health`).
     pub group: u8,
     pub(in crate::encounter) started: Option<u64>,
+    /// Fight time earned before this process's monotonic clock took over.
+    elapsed_before_start: u64,
     pub(in crate::encounter) now: u64,
     pub(in crate::encounter) lives: Vec<Life>,
     /// Health of each roster actor, 0..=100, as the engine last reported it.
@@ -323,8 +327,8 @@ impl Run {
     }
 
     /// A run of `fight` picked up from `saved` at `now_ms`; `None` when the save is of another
-    /// fight or another shape (the file changed since). Clocks that were running start again:
-    /// a wave's "or after" and a timed goal count from the return.
+    /// fight or another shape (the file changed since). Fight time resumes; timers relative
+    /// to a previous wave or an active goal count from the return.
     pub fn restore(fight: &Fight, saved: &Saved, now_ms: u64) -> Option<Self> {
         let mut run = Self::new(fight, &Party::default());
         if saved.fight != fight.id
@@ -338,11 +342,11 @@ impl Run {
         for &(_, rule, step) in &saved.pending {
             fight.script.get(rule)?.steps.get(step)?;
         }
-        // On a fresh process the monotonic clock can be younger than the previous run.
-        let offset = saved.elapsed_ms.saturating_sub(now_ms);
-        run.queue.extend(saved.pending.iter().map(|&(due, r, i)| (due.saturating_sub(offset), r, i)));
+        // Pending acts and farewells are already on the fight clock, not the host clock.
+        run.queue.clone_from(&saved.pending);
         run.now = now_ms;
-        run.started = Some(now_ms.saturating_sub(saved.elapsed_ms));
+        run.started = Some(now_ms);
+        run.elapsed_before_start = saved.elapsed_ms;
         for (life, saved) in run.lives.iter_mut().zip(&saved.lives) {
             *life = match saved {
                 0 => Life::Waiting,
@@ -425,6 +429,12 @@ impl Run {
         for (r, rule) in def.script.iter().enumerate() {
             run.rules[r].fired = saved.rules[r];
             run.rules[r].held = run.holds(&rule.when);
+            if let Trigger::Every { ms, first_ms } = rule.when {
+                // The tick at the save boundary has already been processed.
+                if let Some(past) = saved.elapsed_ms.checked_sub(first_ms) {
+                    run.rules[r].next = Some(saved.elapsed_ms.saturating_add(ms - past % ms));
+                }
+            }
         }
         Some(run)
     }
@@ -610,8 +620,13 @@ impl Run {
             .map(|(i, _)| i)
     }
 
+    pub(super) fn elapsed_at(&self, now_ms: u64) -> u64 {
+        self.elapsed_before_start
+            .saturating_add(now_ms.saturating_sub(self.started.unwrap_or(now_ms)))
+    }
+
     fn elapsed(&self) -> u64 {
-        self.now.saturating_sub(self.started.unwrap_or(self.now))
+        self.elapsed_at(self.now)
     }
 
     fn roll(&mut self) -> f32 {
@@ -639,7 +654,7 @@ impl Run {
         };
         ScoreCard {
             enemies: self.kills,
-            seconds: (end.saturating_sub(self.started.unwrap_or(end)) / 1000) as u32,
+            seconds: u32::try_from(self.elapsed_at(end) / 1000).unwrap_or(u32::MAX),
             knockouts_left: self.knockouts_left(),
             knockouts_allowed: self.def.knockouts(),
             goals: count(false),
@@ -960,19 +975,17 @@ impl Run {
                 edge = since.is_some_and(|at| self.now >= at.saturating_add(gap));
             }
             // "Or after": counted from the wave it waits on, else from the start.
-            let armed = match &wave.when {
+            let late = wave.or_after_ms.is_some_and(|ms| match &wave.when {
                 Trigger::WaveLeft { wave: on, .. } => def
                     .waves
                     .iter()
                     .position(|other| other.id == *on)
-                    .filter(|&o| self.waves[o].fired > 0)
-                    .map(|o| self.waves[o].last),
-                _ => self.started,
-            };
-            let late = wave
-                .or_after_ms
-                .zip(armed)
-                .is_some_and(|(ms, since)| self.now >= since.saturating_add(ms));
+                    .is_some_and(|o| {
+                        self.waves[o].fired > 0
+                            && self.now.saturating_sub(self.waves[o].last) >= ms
+                    }),
+                _ => self.elapsed() >= ms,
+            });
             if edge || late {
                 self.fire_wave(w, out);
             }
@@ -984,11 +997,11 @@ impl Run {
         for (r, rule) in def.script.iter().enumerate() {
             let fired = match &rule.when {
                 Trigger::Every { ms, first_ms } => {
-                    let start = self.started.unwrap_or(self.now);
-                    let due = *self.rules[r].next.get_or_insert(start + first_ms);
-                    let hit = self.now >= due;
+                    let elapsed = self.elapsed();
+                    let due = *self.rules[r].next.get_or_insert(*first_ms);
+                    let hit = elapsed >= due;
                     if hit {
-                        self.rules[r].next = Some(due.max(self.now.saturating_sub(*ms)) + ms);
+                        self.rules[r].next = Some(due.saturating_add(*ms).max(elapsed));
                     }
                     hit
                 }
@@ -1035,7 +1048,7 @@ impl Run {
             self.rules[r].ready_at = self.now + rule.cooldown_ms;
             let mut due = self.elapsed();
             for (i, step) in rule.steps.iter().enumerate() {
-                due += step.wait_ms;
+                due = due.saturating_add(step.wait_ms);
                 self.queue.push((due, r, i));
             }
         }

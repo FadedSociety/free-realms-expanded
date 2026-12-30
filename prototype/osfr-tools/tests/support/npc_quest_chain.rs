@@ -96,8 +96,9 @@ fn reward_item_table() -> &'static str {
                 }
             }
         }
-        // Sacred Keys can complete when Smitty hands over the Key to the City.
-        wanted.insert(27_925);
+        // Sacred Keys, Exotic Flowers, Magnificent Butterflies and Snowhill Protector
+        // can complete on a quest claim. Include the album prize alongside the quest item.
+        wanted.extend([27_925, 55_421, 55_822, 68_849]);
         // Fenwink issues one of five tradable flavors on acceptance, before the reward.
         wanted.extend(77_324..=77_328);
         // Quest-only purchases: diploma, crystals, bow string, handle and orb.
@@ -638,6 +639,21 @@ pub fn fill_bag(state: &mut GameplayState) {
         });
     }
     state.inventory.next_instance_id = Some(i64::from(base) + BAG_SLOTS as i64);
+}
+
+/// Follow the shipped marker for both the physical gate and its quest pins.
+pub fn ring_gate_position() -> [f32; 3] {
+    static POSITION: std::sync::LazyLock<[f32; 3]> = std::sync::LazyLock::new(|| {
+        let file = read_json(&content_dir().join("field_battles.json"));
+        let ring = file["battles"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["id"] == 12_400)
+            .expect("King of the Ring!");
+        serde_json::from_value(ring["spawner"]["position"].clone()).unwrap()
+    });
+    *POSITION
 }
 
 /// `npc_id`'s row position in the shipped `npcs/<file>` record. The zone files are up to 3 MB and

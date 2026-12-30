@@ -2131,6 +2131,112 @@ fn curtains_accept_the_authored_leaf_and_refuse_every_escape() {
     }
 }
 
+#[test]
+fn wildwood_low_frame_crossing_needs_the_owned_matching_gate_claim() {
+    let entry: serde_json::Value =
+        serde_json::from_slice(include_bytes!("../data/content/kart_entry.json")).unwrap();
+    let content: KartServiceContent = serde_json::from_value(entry["race"].clone()).unwrap();
+    let (mut service, context) = racing(content);
+    // Physical row 634: actual first three gate positions. The third is 18.9 m past
+    // the face. The preceding intermediate position and pose headings are reconstructed.
+    for (time, position) in [
+        (28_000, [794.75, 84.32, 506.52]),
+        (36_728, [719.3978, 72.46514, 549.36804]),
+    ] {
+        assert!(matches!(
+            claim(&mut service, &context, position, at(time)),
+            ServiceOutcome::Handled { .. }
+        ));
+    }
+    let end = [660.46, 72.79, 514.89];
+    for (time, position) in [(37_720, [688.6, 72.6, 531.4]), (38_625, end)] {
+        // The approach has negative X and Z travel, not the helper's +Z heading.
+        let mut frame = weapon_pose_frame(position);
+        for offset in [4, 36] {
+            frame[offset..offset + 4].copy_from_slice(&(-1.0f32).to_le_bytes());
+        }
+        let pose = service.handle_inner(&frame, at(time)).unwrap();
+        assert!(matches!(pose, ServiceOutcome::Handled { .. }));
+    }
+    assert_eq!(service.session().unwrap().next_checkpoint(), Some(3));
+    let foreign = RaceContext { player_guid: context.player_guid + 1, ..context };
+    assert!(matches!(
+        claim(&mut service, &foreign, end, at(38_626)),
+        ServiceOutcome::Refused(_)
+    ));
+    assert!(matches!(
+        claim(&mut service, &context, end, at(38_626)),
+        ServiceOutcome::Handled { reward_ready: false, .. }
+    ));
+    assert_eq!(service.session().unwrap().next_checkpoint(), Some(4));
+    assert!(matches!(
+        claim(&mut service, &context, end, at(38_626)),
+        ServiceOutcome::Refused(_)
+    ));
+    assert_eq!(service.session().unwrap().next_checkpoint(), Some(4));
+}
+
+#[test]
+fn a_swept_gate_requires_one_fresh_forward_step_through_the_face() {
+    let mut content = with_curtains();
+    content.weapon_effects = true;
+    // Align the straight course with the test pose's +Z heading.
+    for gate in &mut content.gates {
+        gate.position.swap(0, 2);
+    }
+    for leaf in content.gate_curtains.iter_mut().flatten() {
+        for vertex in &mut leaf.vertices {
+            vertex.swap(0, 2);
+        }
+    }
+    let start = [0., 4., 5.];
+    let end = [0., 4., 15.];
+    let (mut live, owner) = racing(content.clone());
+    for (time, position) in [(16_000, start), (17_500, end)] {
+        live.handle_inner(&weapon_pose_frame(position), at(time)).unwrap();
+    }
+    let mut restored = KartService::restore(content.clone(), live.snapshot().unwrap()).unwrap();
+    restored.set_gate(EntryGate::Enabled);
+    assert_eq!(
+        refusal(&claim(&mut restored, &owner, end, at(17_550))),
+        &ServiceRefusal::OutsideGates
+    );
+    assert!(matches!(
+        claim(&mut live, &owner, end, at(17_550)),
+        ServiceOutcome::Handled { reward_ready: false, .. }
+    ));
+    assert_eq!(live.session().unwrap().next_checkpoint(), Some(2));
+
+    for (from, to, reported, step_ms, lag_ms, why) in [
+        (start, end, end, 500, 51, "stale"),
+        (start, end, end, 1_501, 0, "quiet gap"),
+        (start, end, [0., 4., 15.1], 500, 0, "different claim"),
+        (end, start, start, 500, 0, "reverse"),
+        ([21., 4., 5.], [21., 4., 15.], [21., 4., 15.], 500, 0, "outside edge"),
+        ([0., 10., 5.], [0., 10., 15.], [0., 10., 15.], 500, 0, "above"),
+        (start, [0., 4., 25.], [0., 4., 25.], 500, 0, "two leaves"),
+        (start, [0., 4., 20.], [0., 4., 20.], 500, 0, "skipped endpoint"),
+        (end, [0., 4., 25.], [0., 4., 25.], 500, 0, "wrong leaf"),
+        ([0., 4., 9.], [0., 4., 13.1], [0., 4., 13.1], 40, 0, "burst"),
+    ] {
+        let (mut service, context) = racing(content.clone());
+        for (time, position) in [(16_000, from), (16_000 + step_ms, to)] {
+            let mut frame = weapon_pose_frame(position);
+            if from[2] > to[2] {
+                // Travelling nose-first, but against the course.
+                for offset in [4, 36] {
+                    frame[offset..offset + 4].copy_from_slice(&(-1.0f32).to_le_bytes());
+                }
+            }
+            let pose = service.handle_inner(&frame, at(time)).unwrap();
+            assert!(matches!(pose, ServiceOutcome::Handled { .. }), "{why}");
+        }
+        let result = claim(&mut service, &context, reported, at(16_000 + step_ms + lag_ms));
+        assert!(matches!(result, ServiceOutcome::Refused(_)), "{why}");
+        assert_eq!(service.session().unwrap().next_checkpoint(), Some(1), "{why}");
+    }
+}
+
 /// One gate may carry two leaves (the recovered aliases); either leaf is that gate.
 #[test]
 fn curtains_accept_either_leaf_of_one_gate() {

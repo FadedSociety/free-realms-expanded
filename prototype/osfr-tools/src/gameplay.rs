@@ -351,6 +351,9 @@ pub struct Gameplay {
     fishing: crate::fishing_service::FishingService,
     /// W171/T524 (R): this player's ore, mushroom, quest and collection nodes; never saved.
     gathering_nodes: Option<crate::harvest_nodes::GatheringNodes>,
+    // Visual slot 7 only: (shown profile, tool), with tool zero for empty hands.
+    farm_hand: Option<(i32, u32)>,
+    plant_pick_until: Option<u64>,
     harley: Option<Box<harley::Escort>>,
     mitch: Option<Box<mitch::Disguise>>,
     quest_escort: Option<Box<quest_pickups::QuestEscort>>,
@@ -384,7 +387,7 @@ pub struct Gameplay {
     last_npc_dialogue: Option<(u32, u64, u64, Vec<u8>)>,
     /// Quest offered as a dialog choice: (runtime guid, content key, quest id).
     pending_quest_choice: Option<(u64, u64, u32)>,
-    job_center_panel: Option<southern_wilds::Panel>,
+    opening_panel: Option<southern_wilds::Panel>,
     direct_quests: bool,
     /// T543: this session's open quest conversation, if a Talk started one. Never saved:
     /// a reconnect restarts the step's conversation at its first line.
@@ -1031,9 +1034,26 @@ impl Gameplay {
         if let Some(view) = &mut npc_visibility {
             view.exclude_actor_guids([harley::HARLEY]);
             snowhill_playground::install(view);
+            if let Some(engine) = &opening {
+                view.sync_sheila(engine);
+            }
         }
         let opening_twins = (opening.as_mut().zip(npc_visibility.as_ref()))
             .map_or_else(BTreeSet::new, |(o, v)| crate::opening_world::share_world_npcs(o, v));
+        // Only the campaign with both real, shared wild plants has the direct
+        // picking lesson. Older standalone cooking packages keep their route.
+        if cooking.is_some() && let Some(engine) = &mut opening
+            && let Some(table) = npc_visibility.as_ref()
+            && [(1001, 2884), (1002, 2875)].iter().all(|&(resource, item)| {
+                engine.actors().iter().any(|a| {
+                    matches!(a.action, Some(OpeningTrigger::Gather { resource_id }) if resource_id == resource)
+                        && opening_twins.contains(&a.guid)
+                        && table.dressing(a.guid).is_some_and(|(plant, ..)| plant.item_id == Some(item))
+                })
+            })
+        {
+            engine.bind_mae_handoff()?;
+        }
         // Only the local copper prop is tutorial scenery (-zp-94_-ImE 02:24,
         // A_LhgXB7bS4 13:12). The Chef plants are wild even in a campaign
         // package that does not include the regional spawn tables.
@@ -1369,7 +1389,7 @@ impl Gameplay {
             npc_interaction,
             last_npc_dialogue: None,
             pending_quest_choice: None,
-            job_center_panel: None,
+            opening_panel: None,
             direct_quests: false,
             quest_conversation: None,
             pending_choice_packets: Vec::new(),
@@ -1479,6 +1499,8 @@ impl Gameplay {
             fishing_spots,
             fishing: Default::default(),
             gathering_nodes,
+            farm_hand: None,
+            plant_pick_until: None,
             harley: None,
             mitch: None,
             quest_escort: None,
@@ -1778,7 +1800,7 @@ impl Gameplay {
 
     pub fn reset_session(&mut self) {
         self.roast_notice_shown = false;
-        self.job_center_panel = None;
+        self.opening_panel = None;
         self.opening_focus = None;
         self.tracked_pin = crate::quest_journal::Tracker::default();
         self.pending_arena_hud = false;
@@ -1881,7 +1903,9 @@ impl Gameplay {
     }
 
     pub(crate) fn needs_personal_tick(&self, now_ms: u64) -> bool {
-        self.farm_due(now_ms) || self.fishing_hole.is_some() || self.mitch.is_some() || self.harley.is_some()
+        self.plant_pick_until.is_some_and(|end| now_ms >= end)
+            || self.housing.as_ref().is_some_and(|h| h.contact_due(now_ms))
+            || self.farm_due(now_ms) || self.fishing_hole.is_some() || self.mitch.is_some() || self.harley.is_some()
             || self.npc_quests.as_ref().is_some_and(|quests| {
                 quests.stale_party().is_some() || [3_958_628, 3_958_631].into_iter().any(|id| quests.progress(id)
                     .is_some_and(|p| p.status == crate::quest_engine::QuestStatus::Active))
@@ -2152,6 +2176,9 @@ impl Gameplay {
         if matches!(character.zone_id, 33 | 34) {
             self.collect_farm_drop(character, now_ms, None, &mut out)?;
         }
+        if self.visiting_house().is_some() {
+            out.absorb(self.house_contact(character, now_ms)?);
+        }
         if self.blocks(|gates| gates.location) {
             return Ok(out);
         }
@@ -2213,7 +2240,9 @@ impl Gameplay {
         self.note_achievement_region(character);
         let fishing = self.supervise_fishing(character, now_ms)?;
         let fishing = self.supervise_pirates(fishing, character, now_ms)?;
-        let mut out = self.tick_world(character, now_ms)?;
+        let mut out = self.with_current_food(character.guid, now_ms, |game| {
+            game.tick_world(character, now_ms)
+        })?;
         // A cooldown expiring on the same tick as an event ends must not resurrect a pickup.
         if self.tick_live_events(now_ms, Some((character.zone_id, &mut out)))
             && let Some(view) = self.npc_visibility.as_mut()
@@ -2226,6 +2255,10 @@ impl Gameplay {
         self.tick_nekark_shore(character, now_ms, &mut out);
         self.tick_gathering_nodes(now_ms, &mut out)?;
         self.tick_farm(character, now_ms, &mut out)?;
+        if self.housing.as_ref().is_some_and(|h| h.contact_due(now_ms)) {
+            out.absorb(self.house_contact_tick(character, now_ms)?);
+            self.tick_reactions(now_ms, &mut out);
+        }
         if character.zone_id == 33 {
             self.tick_shamblers(character, now_ms, &mut out)?;
         }
@@ -2240,7 +2273,7 @@ impl Gameplay {
         out.scene_zoning = fishing.scene_zoning.or(out.scene_zoning.take());
         out.changed |= fishing.changed; // a match's pay on the clock must save now
         self.settle_achievement_counters(&counters_before, &mut out)?;
-        self.sync_farm_fuel(&mut out);
+        self.sync_farm_visuals(character.guid, now_ms, &mut out)?;
         Ok(out)
     }
 
@@ -2266,12 +2299,8 @@ impl Gameplay {
                 if let Some(rewards) = settled.reward_state {
                     staged.adopt_reward_state(rewards, &mut out)?;
                 }
-                // T259: the settled server result credits FinishMinigame once per match.
-                // L932: unless the row's win condition (`max_conceded`) failed.
-                if settled.credit {
-                    staged.npc_minigame_win(&settled.replies, &mut out)?;
-                }
                 if settled.finished {
+                    staged.credit_soccer_result(&settled.replies, settled.credit, &mut out)?;
                     // T229: one completed match pays once; `settle` accepts once per match.
                     staged.pay_earned_station_cash(EarnSource::SoccerMatch, &mut out)?;
                 }
@@ -2287,13 +2316,17 @@ impl Gameplay {
             let kart = staged.kart_entry.as_mut().ok_or_else(|| unloaded("kart"))?;
             let before = kart.state().clone();
             let mut replies = kart.tick(now_ms)?;
-            if kart
+            if let Some(race) = kart
                 .state()
                 .race
                 .as_ref()
-                .is_some_and(|race| race.phase == crate::kart_service::RacePhase::Aborted)
+                .filter(|race| race.phase == crate::kart_service::RacePhase::Aborted)
             {
-                // Reuse ordinary race return so a timed-out kart cannot strand the player.
+                // Timeout has no client 41/109. End the native hub before zoning, as on manual quit.
+                replies.push(crate::encounter::wire::terminate(
+                    race.context.encounter_id,
+                    race.context.instance_id.cast_signed(),
+                ));
                 let mut returned =
                     staged.handle_kart_entry(&[], Some("realm exit"), character, now_ms)?;
                 replies.append(&mut returned.replies);
@@ -2367,7 +2400,9 @@ impl Gameplay {
         if matches!(inner, [26, 0, 6 | 8 | 10, 0, ..] | [49, 0, 2 | 14, 0, ..] | [47, 0, 12, ..]) {
             self.sample_fishing_walk(character, now_ms);
         }
-        let mut out = self.handle_in_world_inner(inner, character, now_ms)?;
+        let mut out = self.with_current_food(character.guid, now_ms, |game| {
+            game.handle_in_world_inner(inner, character, now_ms)
+        })?;
         self.expire_parties(&mut out)?;
         self.interrupt_fireworks_on_change(character, now_ms, &mut out);
         if out.zoning.is_some() || out.scene_zoning.is_some() || out.relocation.is_some() {
@@ -2385,7 +2420,7 @@ impl Gameplay {
         self.sync_client_objectives(&mut out);
         self.append_quest_markers(&mut out.replies);
         self.settle_achievement_counters(&counters_before, &mut out)?;
-        self.sync_farm_fuel(&mut out);
+        self.sync_farm_visuals(character.guid, now_ms, &mut out)?;
         Ok(out)
     }
 
@@ -2419,6 +2454,9 @@ impl Gameplay {
             Some((id, crate::world::OPEN_WORLD_ZONE, self.npc_interaction.as_ref()?.location(id)?.1))
         };
         let npc = |id: u64| {
+            if id == npc::WILLIES_CRATE {
+                return Some((id, crate::world::OPEN_WORLD_ZONE, self.npc_visibility.as_ref()?.actor_position(id)?));
+            }
             self.npc_interaction.as_ref().and_then(|npcs| {
                 let zone = npcs.fishing_zone(id).unwrap_or(crate::world::OPEN_WORLD_ZONE);
                 if zone != crate::world::OPEN_WORLD_ZONE && character.zone_id == crate::world::OPEN_WORLD_ZONE {
@@ -2488,11 +2526,12 @@ impl Gameplay {
         if let (Some(quest_id), Some(goal)) = (selected, open.first())
             && let crate::quest_engine::ObjectiveKind::CollectNode { node_type } = &goal.kind
             && (quest_pickups::tracked_site(node_type)
-                || matches!(node_type.as_str(), "quest-surfboard" | "quest-lotion" | "quest-ball"))
+                || matches!(node_type.as_str(), "quest-surfboard" | "quest-lotion" | "quest-ball" | "quest-flower-2" | "quest-golden-bear"))
             && let Some(site) = self.gathering_nodes.as_ref().and_then(|nodes| nodes.shown_pickup(node_type, character.zone_id))
         {
             wanted = Some(crate::quest_journal::Pin {
-                quest_id, objective_id: goal.id, guid: site.guid, zone_id: site.zone_id, position: site.position,
+                quest_id, objective_id: goal.id, guid: site.guid, zone_id: site.zone_id,
+                position: site.position_in(self.npc_visibility.as_ref()),
             });
         }
         if wanted.is_none() && let Some(id) = selected {
@@ -2560,6 +2599,11 @@ impl Gameplay {
             });
         }
         if let Some(out) = self.handle_farm(inner, character, now_ms)? {
+            return Ok(out);
+        }
+        if self.visiting_house().is_some()
+            && let Some(out) = self.fixture_interaction(inner, character, now_ms)?
+        {
             return Ok(out);
         }
         if let Some(out) = self.handle_housing(inner, character)? {
@@ -2651,7 +2695,7 @@ impl Gameplay {
         if let Some(outcome) = self.handle_collection_coin(inner, character)? {
             return Ok(outcome);
         }
-        if let Some(out) = self.job_center_reply(inner, character)? {
+        if let Some(out) = self.opening_panel_reply(inner, character)? {
             return Ok(out);
         }
         if let Some(outcome) = self.handle_npc_packet(inner, character, now_ms)? {
@@ -2698,14 +2742,62 @@ impl Gameplay {
         }
         if staged.cooking.is_some() {
             for id in [910004, 910013] {
-                if !accepted_before.contains(&id) && accepted(&staged, id) {
-                    // Explicit local bounded supplies for each untouched Chef
-                    // step. Harvested leaf/fruit are earned through counted goals.
+                if !accepted_before.contains(&id) && accepted(&staged, id)
+                    && (id != 910004 || staged.opening()?.mae_progress().is_none())
+                {
+                    // Second Helping and the original six-goal cooking route.
                     staged.grant_reward(0, &[(2862, 4), (2900, 4)], &mut out)?;
                     out.replies.push(chat::system(
                         "Mae supplies Bat Meat and Spice for this recipe.",
                     ));
                 }
+            }
+        }
+        if let Some(previous) = self.opening()?.mae_progress()
+            && let Some(current) = staged.opening()?.mae_progress()
+            && current.counts[3..6] != previous.counts[3..6]
+        {
+            // Both the pickup and the handoff run inside this packet's staged
+            // gameplay. A refusal must also discard journal and regrowth changes.
+            let mut stock = previous.mae_stock.unwrap_or_default();
+            let bundles = [2884, 2875];
+            if current.counts[5] == 0 {
+                for (i, definition) in bundles.into_iter().enumerate() {
+                    if previous.counts[3 + i] == 0 && current.counts[3 + i] == 1 {
+                        stock[i] = self.mae_bundle_count(definition);
+                    }
+                }
+                staged.opening_mut()?.set_mae_stock(Some(stock));
+            } else {
+                // Retail shows four of each on return. (R) Exchange one of each
+                // picked bundle, never the player's earlier or banked stock.
+                for (definition, (owned, usable)) in bundles.into_iter().zip(stock) {
+                    let (total, available) = staged.mae_bundle_count(definition);
+                    if total <= owned || available <= usable {
+                        return Ok(Outcome {
+                            replies: vec![chat::system("Bring Mae a newly gathered Rainleaf and Gummyfruit bundle.")],
+                            ..Outcome::default()
+                        });
+                    }
+                    let id = staged.inventory.state().items.iter().find(|i| {
+                        i.definition_id == definition && i.tint == 0 && crate::farming::available(i) > 0
+                    }).unwrap().id;
+                    out.replies.extend(staged.inventory.consume(id, 1)?.replies);
+                }
+                let start = out.granted_items.len();
+                staged.grant_reward(0, &[(2862, 4), (2875, 4), (2884, 4), (2900, 4)], &mut out)?;
+                let mae = staged.opening()?.active_stage().unwrap().giver_guid;
+                crate::farming::item_notices(&staged.inventory, &out.granted_items[start..start + 4],
+                    mae, character.guid, 0, &mut out.replies)?;
+                staged.opening_mut()?.set_mae_stock(None);
+            }
+            if staged.inventory.state().bag_stacks()
+                > self.inventory.state().bag_stacks().max(crate::inventory::BAG_STACKS)
+            {
+                return Ok(Outcome {
+                    replies: vec![chat::system("Your bag is full. Make room for the ingredients.")],
+                    ..Outcome::default()
+                });
             }
         }
         staged.refresh_opening_pickups(self, character.zone_id, &mut out)?;
@@ -2720,9 +2812,7 @@ impl Gameplay {
         if !inner.starts_with(&[108, 0]) && !inner.starts_with(&[152, 0]) {
             return Ok(None);
         }
-        let capacity = self.reward_bag_capacity();
-        let rewards = RewardState::new(self.inventory.clone(), self.reward_profiles(), capacity)
-            .with_boost(self.consumable_effects.boost());
+        let rewards = self.reward_snapshot();
         let mut staged = self.progression_extras.clone();
         let change = staged.handle(inner, &rewards, &self.achievement_bindings)?;
         if !change.handled {
@@ -2755,7 +2845,7 @@ impl Gameplay {
             self.progression_extras = staged;
             self.inventory = next.inventory;
             if let Some(profiles) = next_profiles {
-                self.profiles = Some(profiles);
+                self.adopt_reward_profiles(profiles, &mut out)?;
                 self.npc_quest_profiles_changed(&mut out)?;
             }
             self.npc_inventory_events(&before, &mut out)?;
@@ -2934,6 +3024,9 @@ impl Gameplay {
             // adopt it, then let the inventory diff raise the collect event.
             if let Some(next) = self.fishing.reward_state(character.guid).cloned() {
                 self.adopt_reward_state(next, &mut out)?;
+                if let Some(fish) = change.caught_fish {
+                    self.record_fishing_catch(character, fish, &mut out)?;
+                }
                 // A level-up unlocks fish and refreshes the client's Fish Finder.
                 let level = self.job_level(crate::fishing_service::FISHERMAN_PROFILE);
                 if let Ok(update) = self.fishing.update_fisherman_level(character.guid, level) {
@@ -4196,8 +4289,7 @@ impl Gameplay {
                         out.replies.push(OpeningWorld::menu(&actor));
                         return Ok(out);
                     }
-                    if let Some(dialogue) = self.opening()?.job_center_dialogue(guid) {
-                        self.show_job_center(guid, dialogue, &mut out)?;
+                    if self.show_story_panel(guid, &mut out)? {
                         return Ok(out);
                     }
                     // Old checkpoints returned to the cave's original world
@@ -4231,11 +4323,7 @@ impl Gameplay {
                     };
                     let result = self.opening_mut()?.on_interaction(guid)?;
                     let accepted = result.accepted;
-                    let completed = !result.completed_title_ids.is_empty();
                     self.apply_opening(result, &mut out)?;
-                    if completed && let Some(crate::opening::JobCenterDialogue::Offer) = self.opening()?.job_center_dialogue(guid) {
-                        self.show_job_center(guid, crate::opening::JobCenterDialogue::Offer, &mut out)?;
-                    }
                     if accepted
                         && matches!(
                             &actor.action,
@@ -4261,7 +4349,17 @@ impl Gameplay {
                             )?;
                         }
                         if let Some(items) = self.local_gather_drop(resource_id, before) {
-                            self.grant_reward(0, items, &mut out)?;
+                            if matches!(resource_id, 1001 | 1002) && self.opening()?.mae_progress().is_some() {
+                                let (sample, count) = crate::farming::mixing::wild_sample(items[0].0, guid)
+                                    .ok_or_else(|| invalid("missing Cooking 101 sample"))?;
+                                let start = out.granted_items.len();
+                                self.grant_reward(0, &[items[0], (sample, count)], &mut out)?;
+                                crate::farming::item_notices(&self.inventory, &out.granted_items[start..start + 2],
+                                    guid, character.guid, 0, &mut out.replies)?;
+                                self.farm_event("sample", sample, count, &mut out)?;
+                            } else {
+                                self.grant_reward(0, items, &mut out)?;
+                            }
                             if self.opening_twins.contains(&guid)
                                 && let Some((plant, ..)) = self.npc_table().and_then(|v| v.dressing(guid))
                             {
@@ -4428,6 +4526,16 @@ impl Gameplay {
         Ok(out)
     }
 
+    // Withdrawing old stock isn't a pick, and banking the new unit cannot
+    // authorize spending an older unit. Preserve both floors across relog.
+    fn mae_bundle_count(&self, definition: i32) -> (u64, u64) {
+        self.inventory.state().items.iter()
+            .filter(|i| i.definition_id == definition && i.tint == 0 && i.rental.is_none())
+            .fold((0, 0), |(total, usable), i| {
+                (total + u64::from(i.count), usable + u64::from(crate::farming::available(i)))
+            })
+    }
+
     /// The two local opening gather drops: only on a raised count with the
     /// matching service and active job. Not an original loot table.
     fn local_gather_drop(&self, resource: u32, before: u32) -> Option<&'static [(i32, u32)]> {
@@ -4504,6 +4612,9 @@ impl Gameplay {
             out.changed |= profiles.add_experience(25)?;
             out.replies.extend(profiles.experience_packets(previous_xp));
             self.npc_quest_profiles_changed(out)?;
+        }
+        if result.changed && let (Some(view), Some(opening)) = (&mut self.npc_visibility, &self.opening) {
+            view.sync_sheila(opening);
         }
         out.changed |= self.settle_opening_twins(result.completed_title_ids);
         Ok(())
@@ -4719,8 +4830,7 @@ impl Gameplay {
         Some(encounter_id)
     }
 
-    /// Job level on the local rank curve (R): one base rank, one per 100 XP,
-    /// capped at 20 (as `character_eligibility` uses).
+    /// Use the same job curve as profile progress and quest eligibility.
     fn job_level(&self, profile: i32) -> u32 {
         self.profiles
             .as_ref()
@@ -4742,7 +4852,26 @@ impl Gameplay {
             .unwrap_or(0);
         out.changed |= profiles.add_experience(amount)?;
         out.replies.extend(profiles.experience_packets(previous_xp));
+        if self.refresh_job_level(profile, before, out)? {
+            self.sync_job_level_objectives(out)?;
+        }
+        Ok(())
+    }
+
+    // A reward can pay an inactive job. Only the worn job drives the live bar and stats.
+    fn adopt_reward_profiles(&mut self, profiles: Profiles, out: &mut Outcome) -> io::Result<()> {
+        let profile = profiles.active();
+        let before = self.job_level(profile);
+        self.profiles = Some(profiles);
+        self.refresh_job_level(profile, before, out)?;
+        Ok(())
+    }
+
+    fn refresh_job_level(&mut self, profile: i32, before: u32, out: &mut Outcome) -> io::Result<bool> {
         let after = self.job_level(profile);
+        if after == before {
+            return Ok(false);
+        }
         if self
             .abilities
             .as_ref()
@@ -4750,12 +4879,8 @@ impl Gameplay {
         {
             out.replies.extend(self.ability_activation_for(profile)?);
         }
-        if after != before {
-            self.sync_player_level(out);
-            // T361: only a rank change can satisfy an open job-level goal.
-            self.sync_job_level_objectives(out)?;
-        }
-        Ok(())
+        self.sync_player_level(out);
+        Ok(true)
     }
 
     fn grant_reward(

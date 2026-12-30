@@ -575,9 +575,9 @@ pub(super) struct KitRun {
 }
 
 impl KitRun {
-    /// A new job or a new run: session state goes, content and the weapon stay.
-    pub(super) fn reset(&mut self) {
-        self.book.clear();
+    /// Reset the caster, keeping the equipped weapon and the arena's clocks.
+    pub(super) fn reset_player(&mut self) {
+        self.book.clear_player();
         self.focus = None;
         self.crit_against = 0;
         self.helpers = None;

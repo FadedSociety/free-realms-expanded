@@ -1,4 +1,4 @@
-"""Build private MinigameStartScreen.gfx or LootWheelOfAwesomeness.gfx.
+"""Build a private MinigameStartScreen.gfx, LootWheelOfAwesomeness.gfx or ToolTipSystem.gfx.
 
     python -I minigame_start_movie.py <original.gfx> <client>/custom/<same-name.gfx>
 """
@@ -15,6 +15,8 @@ START_SCREEN = "c9a55a24d21f39871327342fd87d38c54da8363274a2d8dce9b7751fc615f684
 MOVIES = {
     START_SCREEN: (10530, 56),
     "f30fd882087a1350d540cd1f03974cc110cf6b1f5d738e54838b78357ff8dd80": (8837, 59),
+    # ToolTipSystem (Assets_007, entry 5438) loads its own mask on prize hover.
+    "224cea8e012e427fe00e6555c568860161bbf6de38642aa64812be4f82313983": (14761, 56),
 }
 
 
@@ -69,22 +71,38 @@ def position_start_window(body: bytearray) -> None:
     body[end:end] = resize
 
 
-def build(source: Path, output: Path) -> None:
-    movie = source.read_bytes()
+def bind_start_icon(body: bytearray) -> None:
+    """Let MinigameWindowFlyout.setIcon replace sprite 184's three-shield placeholder."""
+    # Only change the placement at depth 19. Scale the 128px holder by
+    # 1.25 x 1.125 at (111,76), above Switch Jobs. The name shrinks by four bytes.
+    body[9121:9140] = bytes.fromhex("c9400048000d45617c00") + b"icon\0"
+    struct.pack_into("<I", body, 9112, 20)  # PlaceObject2
+    struct.pack_into("<I", body, 8962, 174)  # DefineSprite
+
+
+def prepare_movie(movie: bytes, *, start_only: bool = False) -> bytes:
     digest = hashlib.sha256(movie).hexdigest()
+    if start_only and digest != START_SCREEN:
+        raise ValueError("MinigameStartScreen.gfx does not match its pin")
     layout = MOVIES.get(digest)
     if layout is None:
-        raise ValueError("Expected an original Windows minigame start or loot wheel movie")
+        raise ValueError("Expected an original Windows minigame start, loot wheel or tooltip movie")
     # The packed movies have extra bytes beyond their declared end tags.
     length = struct.unpack_from("<I", movie, 4)[0]
     body = bytearray(zlib.decompress(movie[8:])[:length - 8])
+    # Edit from the highest stock offset down. Each change resizes its tag.
     if digest == START_SCREEN:
         position_start_window(body)
     guard_tint(body, *layout)
+    if digest == START_SCREEN:
+        bind_start_icon(body)
+    return movie[:4] + struct.pack("<I", len(body) + 8) + zlib.compress(body, 9)
+
+
+def build(source: Path, output: Path) -> None:
+    prepared = prepare_movie(source.read_bytes())
     with output.open("xb") as dest:
-        dest.write(movie[:4])
-        dest.write(struct.pack("<I", len(body) + 8))
-        dest.write(zlib.compress(body, 9))
+        dest.write(prepared)
 
 
 if __name__ == "__main__":

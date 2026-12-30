@@ -1789,9 +1789,9 @@ impl SoccerService {
                     .player(player)
                     .is_some_and(|bot| bot.slot == crate::soccer_bots::KEEPER_SLOT);
                 if !keeper {
-                    // A field player is still following through after a block. Without this
-                    // two nearby bots can intercept and re-kick on every simulation tick.
-                    self.bot_memory.entry(player).or_default().down_until =
+                    // A blocked kick can rebound via another player. Prevent an immediate
+                    // re-kick without freezing the kicker's movement like a knockdown.
+                    self.bot_memory.entry(player).or_default().follow_through_until =
                         self.authority.server_time() + KICK_HOLD;
                     if kind == KickKind::Shot {
                         self.count(player, &[SHOTS], &[]);
@@ -1866,7 +1866,7 @@ impl SoccerService {
         let memory = &self.bot_memory;
         self.authority.advance_with(dt, |id, slot| {
             slot == crate::soccer_bots::KEEPER_SLOT
-                || memory.get(&id).is_none_or(|mind| time >= mind.down_until)
+                || memory.get(&id).is_none_or(|mind| mind.can_challenge(time))
         })?;
 
         if self.authority.score() != before_score {
@@ -1892,8 +1892,7 @@ impl SoccerService {
         }
         events.extend(counted);
         if self.authority.score() != before_score {
-            let after = self.authority.score();
-            let scored = u32::from(after[1] != before_score[1]);
+            let scored = u32::from(self.authority.score()[1] != before_score[1]);
             self.tally.last_goal_team = Some(scored);
             // Retail frame 9507: the ball crosses +x at 253.81, goal end 1.
             events.push(ServiceEvent::Goal {

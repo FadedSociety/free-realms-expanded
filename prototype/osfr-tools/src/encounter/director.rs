@@ -204,6 +204,13 @@ pub(super) struct Briefing {
     close_echo: bool,
 }
 
+/// Go runs on the personal engine, after the shared field has taken its actors back.
+#[derive(Clone, Copy, Debug)]
+pub(super) enum CardOrigin {
+    SharedMarker([f32; 3]),
+    LinkedClick([f32; 3]),
+}
+
 /// The engine field `fight_state`: the loaded fights and what this player alone holds of a
 /// run (it outlives `reset_session`, and a shared arena never carries it).
 #[derive(Clone, Debug, Default)]
@@ -229,9 +236,7 @@ pub struct FightState {
     /// Reconfigure Atlas after a refused Go's 39/7 confirms hub removal.
     pub(super) dismissed_battle: Option<u32>,
     pub(super) briefing: Option<Briefing>,
-    /// Where the player stood when a linked enemy's click opened the waiting card: Go is
-    /// measured from here, since the enemy wanders while the card is read.
-    pub(super) card_from: Option<[f32; 3]>,
+    pub(super) card_from: Option<CardOrigin>,
     /// The run as last written to the save.
     pub(super) saved: Option<run::Saved>,
     /// The overworld instance fights' pacing (`instance_pacing.json`, `pacing.rs`).

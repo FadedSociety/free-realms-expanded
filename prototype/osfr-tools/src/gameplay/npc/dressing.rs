@@ -177,8 +177,10 @@ impl Gameplay {
         regrow_seconds: Option<u32>,
         out: &mut Outcome,
     ) -> io::Result<()> {
-        // Resources/AnimationTypes.xml: farm_pick, a one-shot, not a base pose.
-        let motion = crate::encounter::animation(player, 3_900_011, false);
+        // All four player ADRs bind farm_pick to mining. Use the empty-handed kneel.
+        // The outdoor pick has no Work timer. Use the farm kneel's two-second window.
+        self.plant_pick_until = Some(now_ms.saturating_add(2_000));
+        let motion = crate::encounter::animation(player, 3_900_000, false);
         out.nearby.push(motion.clone());
         out.replies.push(motion);
         if let (Some(seconds), Some(view)) = (regrow_seconds, self.npc_visibility.as_mut()) {

@@ -1184,6 +1184,71 @@ fn a_call_for_the_ball_guides_an_ai_pass_and_preserves_the_passer_until_receipt(
 }
 
 #[test]
+fn ai_call_expires_if_caller_disconnects_before_tick() {
+    let mut called = lobby_with_ai_carrier();
+    let mut silent = called.clone();
+    let call = client_controls(TEAMMATE, [0.0; 2], 2);
+    assert!(called.handle_client(TEAMMATE, 0.1, &call, 1, None).unwrap().is_empty());
+
+    // The very same request must be effective if the caller stays human.
+    let mut stayed = called.clone();
+    stayed.tick(0.05).unwrap();
+    assert_eq!(stayed.authority().live_pass(), Some(TEAMMATE));
+
+    // Takeover leaves the actor on the pitch. It remains an ordinary AI option,
+    // but it cannot keep the departed human's priority over other options.
+    for game in [&mut silent, &mut called] {
+        assert!(game.disconnect(TEAMMATE).unwrap().is_empty());
+        assert!(game.player(TEAMMATE).is_some());
+        assert_eq!(game.possession(), Some(KICKER));
+    }
+    let normal = silent.tick(0.05).unwrap();
+    let actual = called.tick(0.05).unwrap();
+    assert_ne!(silent.authority().live_pass(), Some(TEAMMATE), "control must distinguish a call");
+    assert_eq!(called.authority().live_pass(), silent.authority().live_pass());
+    assert_eq!(called.possession(), silent.possession());
+    assert_eq!(called.ball_velocity(), silent.ball_velocity());
+    let ball = |event: &&ServiceEvent| matches!(event,
+        ServiceEvent::FreeBall { .. } | ServiceEvent::Ball { .. } | ServiceEvent::Possession { .. }
+    );
+    assert!(actual.iter().filter(ball).eq(normal.iter().filter(ball)),
+        "a stale call changed the ball stream after takeover");
+}
+
+#[test]
+fn called_ai_pass_intercept_preserves_passer_once() {
+    let mut game = lobby_with_ai_carrier();
+    let call = client_controls(TEAMMATE, [0.0; 2], 2);
+    assert!(game.handle_client(TEAMMATE, 0.1, &call, 1, None).unwrap().is_empty());
+    let mut events = game.tick(0.15).unwrap();
+    assert_eq!(game.authority().live_pass(), Some(TEAMMATE));
+    assert_eq!(game.possession(), None);
+
+    // Move into the lane only after the pass leaves the bot. This is 30% of the
+    // way from (1, 0) to (10.5, -8.9), reachable from (-3.9, 2.7) in 0.25 s.
+    let cut = client_position(OPPONENT, [3.85, 0.0, -2.67]);
+    events.extend(game.handle_client(OPPONENT, 0.25, &cut, 1, None).unwrap());
+    events.extend(game.tick(0.1).unwrap());
+    assert_eq!(game.possession(), Some(OPPONENT));
+    assert_eq!(game.authority().live_pass(), None);
+    assert_eq!(game.ball_velocity(), [0.0; 3]);
+    events.extend(game.tick(0.05).unwrap());
+    assert_eq!(game.possession(), Some(OPPONENT));
+
+    let mut flight = events.iter().filter(|e| matches!(e,
+        ServiceEvent::FreeBall { .. } | ServiceEvent::Ball { .. } | ServiceEvent::Possession { .. }
+    ));
+    assert!(matches!(flight.next().unwrap().packet(),
+        SoccerPacket::FreeBall { previous: KICKER, .. }));
+    let (_, velocity, tail) = ball_of(flight.next().unwrap()).expect("moving ball after release");
+    assert!(velocity[0] > 0.0 && velocity[2] < 0.0);
+    assert_eq!(tail[4..6], [0xFF, 0xC3]);
+    assert!(matches!(flight.next().unwrap().packet(),
+        SoccerPacket::AcquireBall { holder: OPPONENT, previous: KICKER, .. }));
+    assert!(flight.next().is_none(), "no second acquisition or phantom receiver");
+}
+
+#[test]
 fn a_dodged_bot_slide_leaves_the_carrier_dribbling_and_credits_only_the_dodge() {
     let mut game = lobby_with_ai_carrier();
     // No passing outlet. The opponent is close enough to slide on the next step.
@@ -2172,23 +2237,40 @@ fn keepers_save_and_a_goal_disappoints_the_side_that_let_it_in() {
     service.fill_bots_for_solo(KICKER).expect("bots");
     offer_and_start(&mut service, KICKER);
     let (mut saved, mut disappointed) = (false, false);
-    for _ in 0..8_000 {
+    let mut last_kick = BTreeMap::new();
+    let mut kicks = 0;
+    for tick in 0..8_000 {
         let events = match service.phase() {
-            MatchPhase::Restart => service.start().expect("restart"),
-            MatchPhase::HalfTime => service.second_half().expect("second half"),
+            MatchPhase::Restart => {
+                last_kick.clear();
+                service.start().expect("restart")
+            }
+            MatchPhase::HalfTime => {
+                last_kick.clear();
+                service.second_half().expect("second half")
+            }
             MatchPhase::Running => service.tick(0.05).expect("tick"),
             _ => break,
         };
         for event in &events {
-            if let ServiceEvent::BotState { state, .. } = event {
+            if let ServiceEvent::BotState { player, state, .. } = event {
                 saved |= (51..=62).contains(state);
                 disappointed |= (48..=50).contains(state);
+                if matches!(*state, 17 | 22) {
+                    last_kick.insert(*player, tick);
+                    kicks += 1;
+                }
             }
         }
-        if saved && disappointed {
+        // Eight 50 ms steps of follow-through, even if someone else touched it first.
+        if let Some(holder) = service.possession() && let Some(&kick) = last_kick.get(&holder) {
+            assert!(tick - kick >= 8, "{holder} recaptured on step {}", tick - kick);
+        }
+        if saved && disappointed && kicks >= 10 {
             break;
         }
     }
+    assert!(kicks >= 10, "not enough field kicks to exercise rebounds");
     assert!(saved, "a keeper saves");
     assert!(disappointed, "a goal disappoints the other side");
 }

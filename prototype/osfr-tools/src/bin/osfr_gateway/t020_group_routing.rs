@@ -274,17 +274,18 @@ pub(super) fn response(from: usize, to: usize, invite_id: u32, accepted: bool) -
     out
 }
 
-fn leave(index: usize) -> Vec<u8> {
+fn leave() -> Vec<u8> {
     let mut out = group_header(3);
-    out.extend_from_slice(&GUIDS[index].to_le_bytes());
-    put_name(&mut out, index);
+    out.extend([0; 28]);
     out
 }
 
-fn kick(index: usize) -> Vec<u8> {
+fn kick(index: usize, group_id: u32) -> Vec<u8> {
     let mut out = group_header(6);
-    out.extend_from_slice(&GUIDS[index].to_le_bytes());
+    out.extend([0; 28 + 8]); // empty sender, empty target GUID
     put_name(&mut out, index);
+    out.extend(group_id.to_le_bytes());
+    out.push(0);
     out
 }
 
@@ -443,14 +444,26 @@ fn two_sessions_form_chat_and_leave_a_party_and_refusals_change_nothing() {
         Some([GUIDS[a], GUIDS[b], GUIDS[c]].as_slice())
     );
 
-    let refused_kick = send(&mut rig, b, &kick(a));
+    let refused_kick = send(&mut rig, b, &kick(a, group_id));
     assert_eq!(result_for(&refused_kick, b, 7), Some(2));
     assert_eq!(
         rig.world.social.group_members(group_id),
         Some([GUIDS[a], GUIDS[b], GUIDS[c]].as_slice())
     );
 
-    let kicked = send(&mut rig, a, &kick(c));
+    let request = kick(c, group_id);
+    assert!(send(&mut rig, a, &request[..request.len() - 1]).is_empty());
+    assert_eq!(rig.world.social.group_of(GUIDS[c]), Some(group_id));
+    let kicked = send(&mut rig, a, &request);
+    let notice = inner(kicked.iter().find(|d| family_sub(d) == (40, 6)).unwrap());
+    let mut expected = group_header(6);
+    for index in [a, c] {
+        expected.extend(GUIDS[index].to_le_bytes());
+        put_name(&mut expected, index);
+    }
+    expected.extend(group_id.to_le_bytes());
+    expected.push(0);
+    assert_eq!(notice, expected);
     assert!(has(&kicked, a, 40, 6));
     assert!(has(&kicked, b, 40, 6));
     assert!(has(&kicked, c, 40, 6));
@@ -465,7 +478,11 @@ fn two_sessions_form_chat_and_leave_a_party_and_refusals_change_nothing() {
     assert!(send(&mut rig, c, &chat(ChatChannel::Group)).is_empty());
 
     // 40/3 leaves; with one member left the volatile party dissolves for both players.
-    let left = send(&mut rig, b, &leave(b));
+    let mut malformed = leave();
+    malformed.push(0);
+    assert!(send(&mut rig, b, &malformed).is_empty());
+    assert_eq!(rig.world.social.group_of(GUIDS[b]), Some(group_id));
+    let left = send(&mut rig, b, &leave());
     assert!(has(&left, a, 40, 3));
     assert!(has(&left, b, 40, 3));
     assert_eq!(rig.world.social.group_of(GUIDS[a]), None);
@@ -520,7 +537,7 @@ fn interleaved_invites_cannot_overlap_membership_or_group_chat() {
     assert_eq!(recipients(&a_chat), vec![rig.sessions[a].id.0]);
 
     // C leaving dissolves B's two-member party, not A's unrelated party.
-    send(&mut rig, c, &leave(c));
+    send(&mut rig, c, &leave());
     assert_eq!(rig.world.social.group_of(GUIDS[a]), Some(a_group));
     assert_eq!(rig.world.social.group_of(GUIDS[b]), None);
     assert_eq!(rig.world.social.group_of(GUIDS[c]), None);
@@ -1050,6 +1067,41 @@ fn forged_body_identities_do_not_select_another_character_or_invite() {
     );
 }
 
+#[test]
+fn shared_food_expires_before_damage_and_before_a_party_heal_at_the_deadline() {
+    if !super::tests::test_support::bin_test_target("t020") {
+        return;
+    }
+    let (mut server, keys, scratch) = server_rig("food-deadline");
+    let invited = route_server(&mut server, keys[0], &invite(0, 1, 0));
+    route_server(&mut server, keys[1], &response(0, 1, invited_id(&invited, 1), true));
+    enter_member(&mut server.membership, GUIDS[0], None);
+    enter_member(&mut server.membership, GUIDS[1], None);
+    let mut member = damaged_gateway(&server, keys[1], 100);
+    let state = member.state().clone();
+    let game = member.gameplay_mut().unwrap();
+    game.initialize_world(&state, 0).unwrap();
+    let (current, base) = game.startup_health().unwrap();
+    let food = osfr_tools::consumable_effects::Spec {
+        kind: osfr_tools::consumable_effects::Kind::Stat { stat_id: 1, value: 712 },
+        duration_ms: 1_000, icon_id: 4065, name_id: 1,
+    };
+    game.apply_consumable_effect(state.guid, state.position, food, 0).unwrap();
+    assert_eq!(game.startup_health(), Some((current, base + 712)));
+    hurt_member(&mut server, keys[1], &member);
+    server.expire_shared_food(999);
+    group_heal(&mut server, keys[0], (7, 9));
+    assert_eq!(member_health(&server, keys[1]), (current + base / 2).min(base));
+    hurt_member(&mut server, keys[1], &member);
+    server.expire_shared_food(1_000);
+    let gateway = &mut server.sessions.get_mut(&keys[1]).unwrap().gateway;
+    assert_eq!(gateway.gameplay().unwrap().startup_health(), Some((current, base)));
+    gateway.receive_field_damage(40, 1_000, true).unwrap();
+    assert_eq!(member_health(&server, keys[1]), current - 40);
+    drop(server);
+    fs::remove_dir_all(scratch).unwrap();
+}
+
 /// F182: the big-heart claim is keyed by the picker's committed instance, so
 /// the same authored kill id in another instance is a new kill, and a picker
 /// with no committed place claims nothing. Drives the real `SharedWorld::heal_group`.
@@ -1228,6 +1280,7 @@ fn group_heal(server: &mut Server, picker: SessionKey, kill: (u64, u64)) {
             session.character_guid,
             session.gateway.state().zone_id,
             osfr_tools::encounter::GroupHeal::percent(50, kill),
+            1_000,
             &mut server.membership,
             &mut server.sessions,
         )
@@ -1280,7 +1333,7 @@ fn a_lobby_game_seats_two_and_frees_a_seat_when_a_player_leaves() {
     assert!(room_routing::application(guest, &leave, world, 1_000).unwrap().is_empty());
     assert_eq!(world.rooms.room_of(GUIDS[1]).unwrap().id, id);
 
-    world.leave_rooms(GUIDS[1]);
+    world.leave_rooms(GUIDS[1], 1_001);
     assert!(world.rooms.room_of(GUIDS[1]).is_none());
     assert_eq!(world.rooms.watching(GUIDS[1]), None);
 

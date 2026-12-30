@@ -3509,12 +3509,11 @@ fn showdown_moves_a_saved_opening_stage_behind_the_blackspore_gate() {
     assert_eq!(won_flag(&replies), None);
     assert_eq!(progress(&g).counts, [1]);
     assert!(!progress(&g).rewarded, "return to Bartle, not an automatic quest payout");
-    // A door must see a tick with the player clear of it before contact can finish the run.
-    now += 100;
-    assert_eq!(won_flag(&g.tick_at(now).unwrap().replies), None);
-    let exit = walk_to(&mut g, fight.exit_spot(), &mut now);
-    assert_eq!(won_flag(&exit), Some(1));
+    assert_eq!(won_flag(&walk_to(&mut g, fight.exit_spot(), &mut now)), None);
+    let exit = send(&mut g, &interact(fight.guid(None)), now + 500);
+    assert_eq!(won_flag(&exit.replies), Some(1));
     assert_eq!(progress(&g).counts, [1]);
+    assert!(!progress(&g).rewarded, "the exit is not Bartle");
 }
 
 /// rc-0137 recheck (trace 20261112T020333Z): the owner's Frostfang Snarlers loaded the grass

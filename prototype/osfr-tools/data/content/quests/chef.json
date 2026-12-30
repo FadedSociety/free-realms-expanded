@@ -1020,12 +1020,8 @@
               "evidence": "Click on the Crate of Fireworks (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chef_fireworks_frenzy_2146d1)."
             },
             {
-              "kind": "wiki",
-              "evidence": "client: world spawn(s) in data/content/npc_spawns_extra.json: 'Crate of Fireworks' spawn_guid 100000002941 model 847 sg_fireworks_01.adr, 2 m from the quest's giver; ../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1684; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.jso"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "seen: wooden crate full of fireworks rockets (sheets/a_world_click1.png r3c1, tile of sg_fireworks_01.adr)"
+              "kind": "reconstructed",
+              "evidence": "(R) Crate of Fireworks: spawn 100000002941 in npc_spawns_extra.json, next to Ranger Ricardo. The wooden frame, crest and striped bundles at reG3scjbZuY 0:02 match model 946 sg_firecracker_box_01.adr."
             },
             {
               "kind": "wiki",
@@ -1693,7 +1689,9 @@
       "job": 45,
       "title_string_id": 116493,
       "giver_npc_id": 9000000103,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3050015
+      ],
       "objectives": [
         {
           "kind": "talk_to_npc",
@@ -1773,7 +1771,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T670: no prerequisite: the line's first quest 3050015 (Stillwater Inn) stays disabled (it needs a recovered cooking-table click), so this record opens the series like Chef: Ranger Requisition 3050011 does for series 2; the job 45 gate keeps it Chef-only."
+          "evidence": "(R) notes/Build Guides/Content/Jobs/Chef.md, Stillwater Crossing S2: After S1. Finish Helena's Stillwater Inn order (3050015) before looking for Gavin."
         }
       ],
       "description_string_id": 116494,
@@ -1790,29 +1788,20 @@
       ],
       "objectives": [
         {
-          "kind": "collect_node",
+          "kind": "interact_actor",
           "id": 1,
           "text_string_id": 116947,
           "source": [
             {
               "kind": "wiki",
-              "evidence": "Click on the Basket of Ingredients (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chef_harvest_hiccup_56014a)."
+              "evidence": "Click on the Basket of Ingredients (fr_quest_chef_harvest_hiccup_56014a)."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) seen: wicker basket full of colourful food (sheets/e_items.png r3c1, tile of sg_eggbasket_01.adr)"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "wiki: step text in quests.merged.json (wiki:fr_quest_chef_harvest_hiccup_56014a)."
-            },
-            {
-              "kind": "wiki",
-              "evidence": "wicker basket of food, stand-in"
+              "kind": "client",
+              "evidence": "Global.Text 116948 and 116950: the basket next to Gavin starts the minigame."
             }
           ],
-          "node_type": "quest-ingredient",
-          "quantity": 1
+          "actor_guid": 9600000540
         },
         {
           "kind": "finish_minigame",
@@ -1830,19 +1819,15 @@
         {
           "kind": "talk_to_npc",
           "id": 3,
-          "text_string_id": 139403,
+          "text_string_id": 139402,
           "source": [
             {
               "kind": "wiki",
-              "evidence": "Return to Gavin Greenpetal (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chef_harvest_hiccup_56014a)."
+              "evidence": "Return to Gavin Greenpetal (fr_quest_chef_harvest_hiccup_56014a)."
             },
             {
-              "kind": "wiki",
-              "evidence": "wiki target and quest giver is Gavin Greenpetal"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) no 'return to' line exists for him; 139403 (take the ingredients back to Gavin) is the nearest client line and reads slightly differently"
+              "kind": "video",
+              "evidence": "SwH-BxzeBWM 0:48: New Goal: Return to Gavin (Global.Text 139402)."
             }
           ],
           "npc_id": 9000000096

@@ -17,7 +17,8 @@ impl Gameplay {
         let level = self.job_level(profile);
         if let Some(encounter) = self.encounter.as_mut() {
             let worn = self.inventory.equipped_passives(profile, level);
-            let tool = encounter.set_worn_job(profile, level, combat, worn, &mut out.replies);
+            let food = self.consumable_effects.combat_buff();
+            let tool = encounter.set_worn_job(profile, level, combat, worn, food, &mut out.replies);
             self.consumable_effects.sync_tool(encounter.stat_owner(), tool, &mut out.replies);
             self.health_synced = true;
         }

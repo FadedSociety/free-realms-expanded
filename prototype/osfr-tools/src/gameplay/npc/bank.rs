@@ -64,6 +64,15 @@ impl Gameplay {
         }
     }
 
+    /// Publish the same merged list on first paint as on a 165/8 refresh.
+    pub(super) fn open_coin_stock(&mut self, stock: Vec<i32>) -> Option<Vec<u8>> {
+        self.npc_coin_shop.as_mut()?.open_merchant(stock);
+        Some(match self.bank_rules() {
+            Some(bank) => self.coin_store_list(&bank),
+            None => self.npc_coin_shop.as_ref()?.dynamic_list_update(&[]),
+        })
+    }
+
     fn bank_rules(&self) -> Option<Bank> {
         Bank::load(&self.content_dir).unwrap_or_else(|error| {
             npc_event(

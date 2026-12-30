@@ -23,7 +23,8 @@ mod npc_greetings;
 
 use npc_greetings::{
     GREETING_HEADER, MENU_HEADER, character_at, content_dir, gameplay_dir, gameplay_talk_body,
-    interact, locale_path, npc_position, npc_record, read_json, select, service, service_talk_body,
+    gameplay_talk_packet, interact, locale_path, npc_position, npc_record, npc_records, read_json,
+    select, service, service_talk_body,
 };
 use osfr_tools::{
     gameplay::Gameplay,
@@ -257,6 +258,15 @@ const EXISTING_GREETINGS: [(&str, u64, u32); 25] = [
     ("merry_vale.json", 9500000430, 41268),
 ];
 
+const LITTLE_J: u64 = 9_500_000_699;
+const CALVIN: u64 = 9_500_000_732;
+const SNOWHILL_SPEAKERS: [(u64, &str, u32); 4] = [
+    (100_000_033_605, "Nikki", 432459),
+    (CALVIN, "Calvin Coldcastle", 420408),
+    (9_500_000_768, "Silversnow", 6511),
+    (LITTLE_J, "Little J", 6304),
+];
+
 /// A legacy-data Snowhill NPC with no recovered greeting.
 const BLANK_SNOWHILL: u64 = 9500000730;
 /// A legacy-data Greenwood Forest NPC with no recovered greeting.
@@ -332,6 +342,14 @@ fn snowhill_and_greenwood_rows_send_their_greeting_in_26_3() {
             target.name
         );
     }
+    // The default service has no open Snowball Fighting queue. Calvin's invitation
+    // belongs to a live match; Little J's bait-shop directions are ordinary Talk.
+    assert_eq!(service_talk_body(&mut service, CALVIN), None);
+    assert_eq!(service_talk_body(&mut service, LITTLE_J), Some(6304));
+    let page = gameplay_talk_packet(&mut game, "snowhill.json", LITTLE_J);
+    let [body, _, lo, hi] = page.initial_dwords;
+    assert_eq!(body, 6304);
+    assert_eq!(u64::from(lo) | (u64::from(hi) << 32), LITTLE_J);
 }
 
 #[test]
@@ -436,7 +454,9 @@ fn the_target_rows_are_spawned_and_non_target_rows_are_unchanged() {
     let visibility =
         NpcVisibility::load(&content_dir()).expect("the production visibility loader accepts it");
     let locale = locale_rows();
-    let existing: BTreeSet<u32> = EXISTING_GREETINGS.iter().map(|(_, _, id)| *id).collect();
+    let existing: BTreeSet<u32> = EXISTING_GREETINGS.iter().map(|(_, _, id)| *id)
+        .chain(SNOWHILL_SPEAKERS.iter().map(|(_, _, id)| *id))
+        .collect();
     for target in &TARGETS {
         let record = npc_record(target.file, target.npc_id);
         assert_eq!(
@@ -541,12 +561,19 @@ fn the_target_rows_are_spawned_and_non_target_rows_are_unchanged() {
             let expected = EXISTING_GREETINGS
                 .iter()
                 .find(|(known_file, known_id, _)| *known_file == file && *known_id == npc_id)
-                .map(|(_, _, greeting)| u64::from(*greeting));
+                .map(|(_, _, greeting)| u64::from(*greeting))
+                .or_else(|| SNOWHILL_SPEAKERS.iter()
+                    .find(|(id, _, _)| file == "snowhill.json" && *id == npc_id)
+                    .map(|(_, _, greeting)| u64::from(*greeting)));
             assert_eq!(
                 record["greeting_string_id"].as_u64(),
                 expected,
                 "{file} NPC {npc_id}: a non-target greeting changed"
             );
+            if expected.is_none() {
+                assert!(record["field_sources"].get("greeting_string_id").is_none(),
+                    "{file} NPC {npc_id}: unexpected greeting sources");
+            }
         }
     }
 }
@@ -559,6 +586,20 @@ fn the_existing_greetings_and_other_regions_are_unchanged() {
             Some(u64::from(greeting)),
             "existing binding {npc_id} in {file} changed"
         );
+    }
+    let rows = npc_records("snowhill.json");
+    for (id, name, greeting) in SNOWHILL_SPEAKERS {
+        let row = rows.iter().find(|row| row["npc_id"] == id).expect(name);
+        assert_eq!(row["name"], name);
+        assert_eq!(row["greeting_string_id"], greeting, "{name}");
+        assert_ne!(row["name_string_id"], greeting, "{name}");
+        assert_eq!(rows.iter().filter(|r| r["greeting_string_id"] == greeting).count(), 1, "{name}");
+        let evidence = row["field_sources"]["greeting_string_id"].as_array().expect(name);
+        let body = greeting.to_string();
+        assert!(evidence.iter().any(|tag| tag["kind"] == "client"
+            && tag["evidence"].as_str().is_some_and(|s| s.contains(&body))), "{name}");
+        assert!(!evidence.iter().any(|tag| tag["evidence"].as_str()
+            .is_some_and(|s| s.contains("T299"))), "{name}: not a T299 binding");
     }
     // The T201/T257 extra spawns for the Snowhill teachers
     // keep the same runtime GUID -> content key binding.

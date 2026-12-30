@@ -43,6 +43,7 @@ pub(super) struct Visit {
     power_day: Option<u64>,
     welcome_at: Option<u64>,
     work: Option<Work>,
+    shovel_drawn: bool,
     pests: Vec<pests::Pest>,
     loot: loot::Effects,
     shamblers: shamblers::Scene,
@@ -171,11 +172,12 @@ impl Visit {
         self.focus = None;
     }
     fn cancel_work(&mut self, out: &mut Outcome) {
-        if self.work.take().is_some() {
+        if self.work.is_some() {
             let mut stop = vec![36, 0, 18, 0];
             stop.extend(self.actor.to_le_bytes());
             stop.extend(0_u32.to_le_bytes());
             out.replies.push(stop);
+            self.work = None;
         }
     }
 
@@ -357,6 +359,7 @@ impl HousingSession {
             focus: None,
             duster_order: None,
             work: None,
+            shovel_drawn: false,
             pests: Vec::new(),
             loot: loot::Effects::default(),
             shamblers: Default::default(),
@@ -371,10 +374,12 @@ impl HousingSession {
 }
 
 impl Gameplay {
-    /// Public overhead art only. The selected stack and quantity stay with the owner.
-    pub fn farm_tool_icon(&self, at: &CharacterState) -> Option<crate::npc_notifications::Notification> {
-        let (visit, _) = self.current_farm(at)?;
-        visit.tool_icon
+    /// The selected stack and quantity stay private. Wild picks have no farm visit.
+    pub fn farm_visuals(&self, at: &CharacterState) -> farming::FarmVisuals {
+        farming::FarmVisuals {
+            icon: self.current_farm(at).and_then(|(visit, _)| visit.tool_icon),
+            hand: self.farm_hand.map(|(_, tool)| tool),
+        }
     }
 
     pub(crate) fn dancing_plants(&self, center: [f32; 3], radius: f32) -> Vec<u64> {

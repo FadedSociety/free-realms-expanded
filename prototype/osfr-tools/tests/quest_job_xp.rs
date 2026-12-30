@@ -73,6 +73,7 @@ const ROYAL_COURIER: u64 = 9_000_000_444;
 const INTRODUCE_YOURSELF: u32 = 3_000_020;
 const BURDEN_OF_FAME: u32 = 3_080_001;
 const RANGER_REQUISITION: u32 = 3_050_011;
+const RANGER_SHARD: u32 = 75_665;
 const NINJA_PATH: u32 = 3_110_001;
 /// T542's Jobs-window record: Ty is its giver, its one talk target and the turn-in.
 const BECOME_A_NINJA: u32 = 3_110_026;
@@ -107,9 +108,18 @@ fn character_at_for(guid: u64, npc_id: u64) -> CharacterState {
     character_in_zone(guid, zone_id, position)
 }
 
-/// 26/6 releases the 49/13 the final Talk held. These rows carry no display rows, so the
-/// client-reader bundle (`008e7930`) is exactly 99 bytes and the stars dword at `31..35`
-/// must be the quest's configured job XP; the shared helper checks the actor and end text.
+fn ranger_shards(game: &Gameplay) -> u32 {
+    game.inventory_state()
+        .items
+        .iter()
+        .filter(|item| item.definition_id == RANGER_SHARD as i32)
+        .map(|item| item.count)
+        .sum()
+}
+
+/// 26/6 releases the 49/13 the final Talk held. With an inventory viewer Ranger Requisition
+/// previews the guaranteed shard; the other routes here have no item rows. The shared helper
+/// checks the actor and end text.
 fn release_end_screen(
     game: &mut Gameplay,
     character: &CharacterState,
@@ -127,11 +137,21 @@ fn release_end_screen(
         expected_end_text,
         now,
     );
-    assert_eq!(
-        end.len(),
-        99,
-        "quest {quest_id}: the populated reward bundle keeps the client-reader length"
-    );
+    // The counted rows start after the bundle's name id. A visible type-1 item is 42 bytes.
+    let word = |offset: usize| u32::from_le_bytes(end[offset..offset + 4].try_into().unwrap());
+    if quest_id == RANGER_REQUISITION {
+        assert_eq!(end.len(), 141);
+        assert_eq!(npc_quest_chain::end_screen_reward(&end), (0, 100));
+        assert_eq!(word(87), 1, "one guaranteed item");
+        assert_eq!(word(91), 1, "item entry");
+        assert_eq!(end[95], 0, "visible preview");
+        assert_eq!(word(108), 1, "one shard");
+        assert_eq!(word(112), RANGER_SHARD);
+        assert_eq!(word(129), 0, "preview has no owned instance");
+    } else {
+        assert_eq!(end.len(), 99, "quest {quest_id}: no item preview");
+        assert_eq!(word(87), 0, "quest {quest_id}: no display rows");
+    }
     assert_eq!(
         i32::from_le_bytes(end[31..35].try_into().unwrap()),
         i32::try_from(expected_xp).unwrap(),
@@ -227,6 +247,7 @@ fn burden_of_fame(game: &mut Gameplay, now: &mut u64) {
 fn ranger_requisition(game: &mut Gameplay, now: &mut u64) {
     let merigold = character_at(MERIGOLD);
     let ricardo = character_at(RICARDO);
+    let shards = ranger_shards(game);
     *now += 10;
     offer(game, &merigold, MERIGOLD, RANGER_REQUISITION, *now);
     *now += 10;
@@ -245,8 +266,10 @@ fn ranger_requisition(game: &mut Gameplay, now: &mut u64) {
         100, // L926: wiki stars
         *now,
     );
+    assert_eq!(ranger_shards(game), shards, "previewing a shard grants nothing");
     *now += 10;
     finish_quest(game, &ricardo, RANGER_REQUISITION, CHEF, 0, 100, *now); // L926: wiki stars
+    assert_eq!(ranger_shards(game), shards + 1);
 }
 
 fn ninja_path(game: &mut Gameplay, now: &mut u64) {
@@ -448,6 +471,74 @@ fn brazenfist_referral_pays_brawler_after_relogging_as_an_adventurer() {
     finish_quest(&mut game, &carlos, REFERRAL, BRAWLER, 6, 25, 1_040);
     assert_eq!(active_job(&game), ADVENTURER);
     assert_eq!(profile_xp(&game, ADVENTURER), before);
+}
+
+#[test]
+fn brawler_turnin_matches_the_level_goal_and_the_next_dungeon_activation() {
+    const CONTRACT: u32 = 3_030_022;
+    const MILESTONE: u32 = 3_030_021;
+    const FERNANDO: u64 = 9_500_000_785;
+    let fixture = Fixture::for_character(CHARACTER);
+    fs::copy(
+        content_dir().with_file_name("release").join("job_xp_curve.json"),
+        fixture.path().join("job_xp_curve.json"),
+    ).unwrap();
+    let profiles: Value = serde_json::from_slice(&fs::read(fixture.path().join("profiles.json")).unwrap()).unwrap();
+    let brawler = profiles["profiles"].as_array().unwrap().iter()
+        .find(|row| row["id"] == BRAWLER).unwrap();
+    let offset = 8 + brawler["rank_offset"].as_u64().unwrap() as usize;
+    let fernando = character_at(FERNANDO);
+    let mut state = seeded(&fixture, BRAWLER, &[ADVENTURER]).state();
+    seed_quest(&mut state, MILESTONE, QuestStatus::Active, &[0, 1, 0]);
+    seed_quest(&mut state, CONTRACT, QuestStatus::Active, &[20, 10, 4, 1]);
+    let quests = state.npc_quests.as_mut().unwrap();
+    quests.pending_turnin = Some(CONTRACT);
+    quests.pending_turnin_actor = Some(FERNANDO);
+
+    // Fernando's 466 → 529 is still rank four. Flat XP would show six.
+    for (paid, rank) in [(400, 4u32), (529, 4), (573, 5), (592, 5)] {
+        state.profiles.as_mut().unwrap().experience.insert(BRAWLER, paid - 63);
+        let mut game = fixture.game(Some(state.clone()));
+        game.initialize_world(&fernando, 900).unwrap();
+        let before = game.startup_health().unwrap();
+        let out = finish_quest(&mut game, &fernando, CONTRACT, BRAWLER, 261, 63, 1_000);
+        let health = game.startup_health().unwrap();
+        let hp = out.replies.iter().find(|p| p.starts_with(&[38, 0, 1, 0]));
+        if rank == 5 {
+            assert!(health.1 > before.1, "max HP must rise before zoning at {paid} XP");
+            assert_eq!(health.0, health.1);
+            let hp = hp.expect("the hand-in must refresh the live HP bar");
+            assert_eq!(&hp[4..8], &health.0.to_le_bytes());
+            assert_eq!(&hp[8..12], &health.1.to_le_bytes());
+        } else {
+            assert_eq!(health, before);
+            assert!(hp.is_none());
+        }
+        let update = out.replies.iter().find(|p| p.starts_with(&[38, 0, 14, 0])).unwrap();
+        assert_eq!(&update[4..8], &BRAWLER.to_le_bytes());
+        assert_eq!(&update[8..12], &rank.to_le_bytes());
+        assert_eq!(&update[12..16], &game.job_curve(BRAWLER).percent(paid).to_le_bytes());
+        assert_eq!(out.replies.iter().any(|p| p.starts_with(&[38, 0, 18, 0])), rank == 5);
+        assert_eq!(npc_quest_chain::objective_complete(&out, MILESTONE, 1), rank == 5);
+        assert_eq!(counts(&game, MILESTONE), [u32::from(rank == 5), 1, 0]);
+
+        game.set_dev_tools(true);
+        game.set_role(osfr_tools::account_store::AccountRole::Admin);
+        let enter = send(&mut game, &fernando, &osfr_tools::chat::local_request("realm battle 411"), 1_100);
+        let cave = enter.zoning.expect("enter the opening dungeon");
+        let inside = CharacterState {
+            zone_id: cave.zone_id,
+            position: cave.position,
+            rotation: cave.rotation,
+            ..fernando.clone()
+        };
+        let loaded = game.initialize_world(&inside, 1_200).unwrap();
+        assert_eq!(game.startup_health(), Some(health));
+        let active = loaded.replies.iter().find(|p| p.starts_with(&[38, 0, 21, 0])).unwrap();
+        assert_eq!(&active[offset..offset + 8], &update[8..16]);
+        assert_eq!(profile_xp(&game, BRAWLER), paid);
+        assert_eq!(profile_xp(&fixture.reload_serialized(&game), BRAWLER), paid);
+    }
 }
 
 #[test]
@@ -666,6 +757,7 @@ fn locked_profile_turnin_refuses_without_profile_content() {
 fn refused_turn_in_changes_nothing() {
     let fixture = Fixture::for_character(CHARACTER);
     let mut game = seeded(&fixture, CHEF, &[1, CHEF]);
+    let shards = ranger_shards(&game);
     let mut now = 9_000;
     let merigold = character_at(MERIGOLD);
     let ricardo = character_at(RICARDO);
@@ -753,7 +845,9 @@ fn refused_turn_in_changes_nothing() {
     assert_eq!(saved(&game), held);
 
     now += 10;
+    assert_eq!(ranger_shards(&game), shards, "no shard before settlement");
     finish_quest(&mut game, &ricardo, RANGER_REQUISITION, CHEF, 0, 100, now); // L926: wiki stars
+    assert_eq!(ranger_shards(&game), shards + 1);
     let finished = saved(&game);
     let finished_coins = coins(&game);
     let finished_xp = profile_xp(&game, CHEF);
@@ -776,6 +870,7 @@ fn refused_turn_in_changes_nothing() {
     assert_eq!(saved(&game), finished);
     assert_eq!(coins(&game), finished_coins);
     assert_eq!(profile_xp(&game, CHEF), finished_xp);
+    assert_eq!(ranger_shards(&game), shards + 1, "replays grant no second shard");
 }
 
 #[test]
@@ -884,12 +979,14 @@ fn reward_bundle_displays_each_configured_job_xp_total() {
     let engine =
         QuestEngine::from_split_content(&content, 1, CharacterEligibility::default(), None)
             .expect("split quest content loads");
-    let listed: [(&str, u32); 12] = [
+    let listed: [(&str, u32); 14] = [
         ("adventurer.json", 3_000_020),
         ("adventurer.json", 3_000_021),
         ("adventurer.json", 3_000_022),
         ("adventurer.json", 3_000_059),
         ("adventurer.json", 3_000_060),
+        ("adventurer.json", 3_000_099),
+        ("adventurer.json", 3_000_100),
         ("chef.json", 3_050_004),
         ("chef.json", 3_050_011),
         ("kart_driver.json", 3_080_001),
@@ -1116,6 +1213,28 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             25,
         ),
         (
+            "adventurer.json",
+            3_000_099,
+            9_000_000_177,
+            &[3_080_001],
+            2,
+            &[],
+            None,
+            ADVENTURER,
+            25,
+        ),
+        (
+            "adventurer.json",
+            3_000_100,
+            9_500_000_786,
+            &[3_950_324],
+            2,
+            &[],
+            None,
+            ADVENTURER,
+            25,
+        ),
+        (
             "chef.json",
             3_050_004,
             AUGUSTE,
@@ -1132,7 +1251,7 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             MERIGOLD,
             &[],
             0,
-            &[75_665],
+            &[RANGER_SHARD],
             Some(CHEF),
             CHEF,
             100, // L926: wiki stars
@@ -1565,6 +1684,9 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             granted, wiki_items,
             "{file}: quest {quest_id} grants exactly the wiki's items"
         );
+        if quest_id == RANGER_REQUISITION {
+            assert_eq!(reward["items"][0]["count"], 1, "one Chef's Power Shard of Timing I");
+        }
         assert_eq!(
             reward["job_xp"],
             json!({ profile.to_string(): xp }),
@@ -1610,7 +1732,15 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
     ] {
         let document: Value =
             serde_json::from_slice(&fs::read(content.join("quests").join(file)).unwrap()).unwrap();
-        for record in document["records"].as_array().unwrap() {
+        let records = document["records"].as_array().unwrap();
+        if file == "kart_driver.json" {
+            assert_eq!(
+                records.iter().filter(|row| row["id"] == 3_080_013).count(),
+                1,
+                "Guest of Honor must ship exactly once"
+            );
+        }
+        for record in records {
             let id = record["id"].as_u64().unwrap() as u32;
             if listed.contains(&(file, id)) {
                 continue;
@@ -1719,15 +1849,32 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
                     "{file}: quest {id} gained unexpected job XP"
                 );
             }
+            // Guest of Honor uses the wiki star source checked above, not a T202 decision.
+            if (file, id) == ("kart_driver.json", 3_080_013) {
+                assert_eq!(record["enabled"], true);
+                assert_eq!(record["title_string_id"], 394_603);
+                assert_eq!(record["giver_npc_id"], 9_500_000_872_u64);
+                assert_eq!(record["prerequisite_quest_ids"], json!([3_080_012]));
+                assert_eq!(record["job"], KART_DRIVER);
+                let rewards = record["rewards"].as_array().unwrap();
+                assert_eq!(rewards.len(), 1);
+                assert_eq!(rewards[0]["job_xp"], json!({"48": 338}));
+                assert_eq!(rewards[0]["coins"], 0);
+                let items = rewards[0]["items"].as_array().unwrap();
+                assert_eq!(items.len(), 1);
+                assert_eq!(items[0]["definition_id"], 59_634, "Extra Grip Tires");
+                assert_eq!(items[0]["count"], 1);
+                continue;
+            }
+            if file == "chef.json" && matches!(id, 3_050_021 | 3_050_022) {
+                assert_eq!(record["job"], 45, "Chef handoff {id}");
+                continue;
+            }
             // A job line switched on by quest_wire carries its job and says so in its sources;
             // enabled_quest_reachability covers those.
             let wired = record["source"].as_array().into_iter().flatten().any(|tag| {
                 tag["evidence"].as_str().is_some_and(|text| text.contains("bulk-wired by"))
             });
-            if file == "chef.json" && matches!(id, 3_050_021 | 3_050_022) {
-                assert_eq!(record["job"], 45, "Chef handoff {id}");
-                continue;
-            }
             assert!(
                 wired || record.get("job").is_none(),
                 "{file}: quest {id} gained an unexpected job gate"

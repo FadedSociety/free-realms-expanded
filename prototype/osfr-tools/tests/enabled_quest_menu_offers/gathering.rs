@@ -367,6 +367,44 @@ fn score_rows(replies: &[Vec<u8>]) -> BTreeMap<&str, [i32; 5]> {
 }
 
 #[test]
+fn queensfields_wildtiles_follow_surviving_tiles_after_refills() {
+    // Two chains, two dynamites and consecutive Wildtile clicks on the PC.
+    // Only the first blast's tiles have landed at the first Wildtile press.
+    let instance = harvesting::FIRST_INSTANCE_ID + 6;
+    let state = mining::Type8State { next_instance_id: instance, ..Default::default() };
+    let mut game = Type8Engine::load(
+        &content_dir(), harvesting::CONTENT_FILE, 111, harvesting::FIRST_INSTANCE_ID, Some(state),
+    ).unwrap();
+    game.begin_game(Some(109), harvesting::CHEF_PROFILE_ID).unwrap();
+    game.handle(&type8_frame(5, instance)).unwrap();
+    let movie = |msg: &str| type8_payload(instance, msg);
+    for msg in ["OnConnectMsg", "OnStartGameMsg", "OnStartLevelMsg"] {
+        game.handle(&movie(msg)).unwrap();
+    }
+    let settle = |game: &mut Type8Engine| {
+        let idle = BOARDS[&109].idle(game.state().active.as_ref().unwrap()).unwrap();
+        game.handle(&movie(&idle)).unwrap();
+    };
+    for chain in ["8,8,9,8,9,9,9,10,", "3,2,4,2,4,3,"] {
+        game.handle(&movie(&format!("OnChainMsg\t{chain}"))).unwrap();
+        settle(&mut game);
+    }
+    game.handle(&movie("OnActionMsg\t950\t2,4,2,3,2,5,3,4,1,4,1,5,")).unwrap();
+    let landed = BOARDS[&109].idle(game.state().active.as_ref().unwrap()).unwrap();
+    game.handle(&movie("OnActionMsg\t950\t7,4,6,4,7,3,7,5,5,4,6,3,")).unwrap();
+    game.handle(&movie(&landed)).unwrap();
+    let wrong = movie("OnActionMsg\t951\t2,9,5,9,9,3,11,6,");
+    assert!(game.handle(&wrong).is_err(), "row order would desync the movie");
+    game.handle(&movie("OnActionMsg\t951\t2,9,6,10,4,4,7,7,")).unwrap();
+    settle(&mut game);
+    game.handle(&movie("OnActionMsg\t951\t12,2,4,2,1,7,3,4,")).unwrap();
+    let run = game.state().active.as_ref().unwrap();
+    for (x, y) in [(6, 10), (4, 4), (7, 7), (4, 2), (1, 7), (3, 4)] {
+        assert_eq!(run.board[y * BOARDS[&109].spec.width + x], mining::TILE_WILDCARD);
+    }
+}
+
+#[test]
 fn harvest_stats_count_only_accepted_presses_and_reset_on_a_new_board() {
     let mut game = Type8Engine::load(
         &content_dir(), harvesting::CONTENT_FILE, 111, harvesting::FIRST_INSTANCE_ID, None,
@@ -462,6 +500,12 @@ fn an_empty_timed_harvest_loses_without_granting_a_win_or_items() {
         Type8Phase::Lost
     );
     assert!(stop.transaction.is_none());
+    // Pausing the movie here prevents its failure animation from ever
+    // sending FRServer_GameOver. A stray next-level request must not pay.
+    for p in &stop.replies {
+        let pause = b"OnActiveMsg\tfalse";
+        assert!(!p.windows(pause.len()).any(|v| v == pause));
+    }
     let next = game.handle(&movie("OnNextLevelMsg")).unwrap();
     assert!(next.transaction.is_none() && !next.completed);
     let out = game.handle(&movie("FRServer_GameOver")).unwrap();
@@ -479,8 +523,9 @@ fn an_empty_timed_harvest_loses_without_granting_a_win_or_items() {
     assert_eq!(game.state().completed, 0);
 }
 
-enum Play {
+pub(super) enum Play {
     Normal,
+    Plot(u64),
     QuitAtRecord,
     ShortChains,
 }
@@ -505,9 +550,37 @@ impl Client {
         self.play_round(id, score, target, Play::Normal)
     }
 
+    pub(super) fn play_plot(&mut self, id: i32) {
+        let nodes = npc_quest_chain::shipped_nodes();
+        let plot = nodes.actors()
+            .filter(|n| n.model_id == 274 && nodes.game_id(n.guid) == Some(id))
+            .min_by_key(|n| n.guid).unwrap();
+        self.at = character_at_for(CHARACTER, plot.zone_id, plot.position);
+        self.now += 100;
+        self.game.tick(&self.at, self.now).unwrap();
+        assert_eq!(self.game.npc_model(plot.guid), Some(plot.model_id));
+        self.play_round(id, 0, None, Play::Plot(plot.guid));
+
+        // The paid plot is spent even in the gap between closing results and the idle tick.
+        let again = self.send(npc_interact(plot.guid)).unwrap();
+        assert!(!again.changed);
+        assert!(self.game.state().harvesting.unwrap().active.is_none());
+        self.now += 100;
+        self.game.tick(&self.at, self.now).unwrap();
+        assert_eq!(self.game.npc_model(plot.guid), None);
+        self.now += 59_999;
+        self.game.tick(&self.at, self.now).unwrap();
+        assert_eq!(self.game.npc_model(plot.guid), None);
+        self.now += 1;
+        self.game.tick(&self.at, self.now).unwrap();
+        assert_eq!(self.game.npc_model(plot.guid), Some(plot.model_id));
+    }
+
     fn play_round(&mut self, id: i32, score: u32, target: Option<i32>, play: Play) -> u32 {
         let b = &BOARDS[&id];
-        let packet = if let Some(row) = b.row {
+        let packet = if let Play::Plot(guid) = play {
+            npc_interact(guid)
+        } else if let Some(row) = b.row {
             [&[167, 0, 1, 2][..], &row.to_le_bytes(), &[0; 4]].concat()
         } else {
             // Node-only boards start in-world. A paid vein disappears on
@@ -522,6 +595,12 @@ impl Client {
         };
         let opened = self.send(packet).unwrap();
         assert!(opened.changed, "game {id} refused: {:?}", opened.replies);
+        self.finish_open_board(id, score, target, play)
+    }
+
+    // A physical mailbox opens the same board as the Games window.
+    pub(super) fn finish_open_board(&mut self, id: i32, score: u32, target: Option<i32>, play: Play) -> u32 {
+        let b = &BOARDS[&id];
         let instance = self.run(b.job).instance_id;
         self.send(type8_frame(5, instance)).unwrap();
         let movie = |text: &str| type8_payload(instance, text);
@@ -608,6 +687,8 @@ impl Client {
                     assert_eq!(near_end.remaining_ms, 250);
                     self.now += 250;
                     let stop = self.game.tick(&self.at, self.now).unwrap();
+                    let pause = b"OnActiveMsg\tfalse";
+                    assert!(!stop.replies.iter().any(|p| p.windows(pause.len()).any(|v| v == pause)));
                     let won = b"OnStopLevel\t1\ttrue";
                     assert!(
                         stop.replies
@@ -881,7 +962,9 @@ impl Client {
                 assert!(self.play_round(id, minimum, None, Play::QuitAtRecord) >= minimum);
                 assert_eq!(get(self), 0, "a record without a win must not count");
                 assert_eq!(self.game.state().harvesting.unwrap().completed, wins);
-                self.play_round(id, 0, None, Play::ShortChains)
+                let low = self.play_round(id, 0, None, Play::ShortChains);
+                assert_eq!(self.game.state().harvesting.unwrap().completed, wins + 1);
+                low
             } else {
                 self.play_board(id, 0, None)
             };

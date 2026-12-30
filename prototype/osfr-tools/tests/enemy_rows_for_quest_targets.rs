@@ -248,8 +248,7 @@ fn every_new_field_spawn_is_present_only_with_its_quest_and_live_in_the_field() 
             row["name"].as_str().map(str::to_owned).as_ref(),
             "{guid} name must be the locale text of its name id"
         );
-        // A quest target is not a faucet: no drop table on the row, and the
-        // payout table pays it nothing (checked end to end in the defeat test).
+        // These quest targets award stars but have no drop table.
         assert!(
             row.get("power_up_table").is_none(),
             "{guid} drops a power-up"
@@ -297,7 +296,7 @@ fn every_new_field_spawn_is_present_only_with_its_quest_and_live_in_the_field() 
 }
 
 #[test]
-fn a_defeat_of_a_new_spawn_reports_its_actor_kind_and_pays_nothing() {
+fn a_quest_spawn_reports_its_actor_kind_and_pays_only_its_level_stars() {
     // The shipped field payout table and drop tables, so a reward or a
     // power-up would show; the quest event itself is wired by step 5.
     let mut engine = Fixture::shipped().load_paying();
@@ -306,7 +305,7 @@ fn a_defeat_of_a_new_spawn_reports_its_actor_kind_and_pays_nothing() {
     engine.set_active_quests(&quest_ids());
     // One monotonic clock: `strike` refuses a second swing within 600 ms.
     let mut now = 10_000_u64;
-    for &(guid, definition_id, _, _) in SPAWNS {
+    for &(guid, definition_id, level, _) in SPAWNS {
         let at = engine
             .field_teleport_targets()
             .into_iter()
@@ -331,7 +330,9 @@ fn a_defeat_of_a_new_spawn_reports_its_actor_kind_and_pays_nothing() {
             vec![i32::try_from(definition_id).unwrap()],
             "{guid} defeat must carry the row's definition id, the quest event's actor_kind_id"
         );
-        assert!(kill.rewards.is_empty(), "{guid} paid {:?}", kill.rewards);
+        let [paid] = kill.rewards.as_slice() else { panic!("{guid} expected one payout") };
+        assert_eq!((paid.coins, paid.job_xp), (0, if level < 9 { 15 } else { 25 }));
+        assert!(paid.items.is_empty() && paid.bonus_items.is_empty());
         assert_eq!(engine.pickup_count(), 0, "{guid} dropped a power-up");
     }
 }

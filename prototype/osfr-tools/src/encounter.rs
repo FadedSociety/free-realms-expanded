@@ -480,6 +480,9 @@ struct FieldBattle {
     difficulty: i32,
     #[serde(default)]
     required_combat_level: u32,
+    /// Direct field marker's walking radius in metres. Zero anchors a prop;
+    /// absent keeps the usual walk. Entrance actors have their own policy.
+    roam: Option<f32>,
     spawner: Actor,
     /// T879: this battle's marker; absent follows the file's shared row.
     #[serde(default)]
@@ -552,9 +555,14 @@ pub struct EncounterReward {
     pub bonus_items: Vec<(i32, u32)>,
     /// Experience for the active (combat) job: battles level combat jobs.
     pub job_xp: u32,
-    /// L927: the part of `job_xp` that is one field kill's row XP (0 for a row that pays none). The
-    /// active job's per-kill `activity_xp` takes its place when the payout is applied.
+    /// The defeat portion of `job_xp`, separate from drops and completion rewards.
     pub kill_xp: u32,
+}
+
+impl EncounterReward {
+    pub(crate) fn kill(xp: u32) -> Self {
+        Self { job_xp: xp, kill_xp: xp, ..Default::default() }
+    }
 }
 #[derive(Debug, Default)]
 pub struct EncounterOutcome {
@@ -895,6 +903,7 @@ impl EncounterEngine {
             if self.state.player_health == 0 {
                 // (R) Hold the knockout; 41/122 chooses the way back up.
                 self.skills.kit.survival_heal = None;
+                self.heal_over_time = None;
                 out.replies.extend(self.respawn_window());
             }
         }
@@ -987,7 +996,7 @@ impl EncounterEngine {
     /// player at full health stays full; health never exceeds the new max.
     pub fn set_player_job(&mut self, profile: i32, level: u32) -> Vec<Vec<u8>> {
         let mut replies = Vec::new();
-        self.set_worn_job(profile, level, true, std::iter::empty(), &mut replies);
+        self.set_worn_job(profile, level, true, std::iter::empty(), None, &mut replies);
         replies
     }
 
@@ -1102,8 +1111,11 @@ impl EncounterEngine {
             let out = self.strike(guid, position, f32::MAX, u32::MAX / 4, now_ms)?;
             skills::merge_skill_outcome(&mut total, out);
         }
-        // T658 review: `realm win` is a debug shortcut, not a loot route, so it
-        // pays no chance drop (`realm give` grants one for inspection).
+        // Debug victory grants completion only, not per-enemy stars or random drops.
+        total.rewards.retain(|r| r.kill_xp == 0);
+        for kill in &total.kills {
+            self.arena.kill_xp.remove(&kill.guid);
+        }
         for reward in &mut total.rewards {
             reward.bonus_items.clear();
         }
@@ -1742,6 +1754,9 @@ impl EncounterEngine {
             false
         });
         self.run_tick(position, now_ms, &mut energy);
+        if self.arena.acting.is_none() && self.down_in_fight() {
+            self.expire_statuses(now_ms, &mut energy);
+        }
         if self
             .state
             .active

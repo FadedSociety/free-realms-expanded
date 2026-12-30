@@ -1,6 +1,8 @@
 //! 506rO_mhaSs: two, three, three royal servants, then the Prince himself.
 #[path = "support/fight_kit.rs"]
 mod fight_kit;
+#[path = "support/scratch.rs"]
+mod scratch;
 
 use fight_kit::{BRAWLER, content, home};
 use osfr_tools::{
@@ -10,6 +12,35 @@ use osfr_tools::{
 use std::collections::BTreeSet;
 
 const PRINCE: u32 = 14086;
+const SURFACE: f32 = -2.116;
+
+// Zone 1248: approximate the two banks from the 2 m height samples. A submerged
+// destination is not necessarily reachable: the water plane blocks the body.
+fn banks() -> osfr_tools::terrain::Terrain {
+    use osfr_tools::{obstacles::ZoneObstacles, terrain::{HeightGrid, Terrain}};
+    let mut grid = HeightGrid::new([132., 172.], [168., 206.], 2.).unwrap();
+    let node = |x: f32, z: f32| {
+        let west = -2.7 + 0.5 * (x - 140.);
+        let north = if z < 180. { -2.4 + 0.2 * (z - 180.) } else { -2.4 + 0.725 * (z - 180.) };
+        [x, west.min(north).min(-0.2), z]
+    };
+    for x in (132..168).step_by(2) {
+        for z in (172..206).step_by(2) {
+            let (x, z) = (x as f32, z as f32);
+            let a = node(x, z);
+            let c = node(x + 2., z + 2.);
+            grid.add_triangle([a, node(x + 2., z), c]);
+            grid.add_triangle([a, c, node(x, z + 2.)]);
+        }
+    }
+    let water = ZoneObstacles::from_world_triangles(
+        vec![[[100., SURFACE, 140.], [260., SURFACE, 140.], [100., SURFACE, 300.]]], 8.,
+    ).unwrap();
+    let dir = scratch::Scratch::new("prince-banks");
+    std::fs::write(dir.path().join("zone_1248.hgt"), grid.to_bytes()).unwrap();
+    std::fs::write(dir.path().join("zone_1248.obs"), water.to_bytes()).unwrap();
+    Terrain::load(dir.path()).unwrap()
+}
 
 fn advance(engine: &mut EncounterEngine, shared: bool, at: [f32; 3], now: u64) -> Vec<Vec<u8>> {
     if shared {
@@ -34,8 +65,8 @@ fn calls(packets: &[Vec<u8>], boss: u64) -> impl Iterator<Item = i32> + '_ {
 
 fn check_tide(engine: &mut EncounterEngine, shared: bool, boss: u64, now: &mut u64, first: bool) {
     let points = &engine.fight_run().unwrap().definition().points;
-    let shore = points["castle"][0];
-    let pool = points["tide_pools"][0];
+    let shore = if shared { [148., -0.2, 193.7] } else { points["castle"][0] };
+    let pool = points["tide_pools"][usize::from(shared)];
     let hp = |engine: &EncounterEngine| engine.state().active.as_ref().unwrap().enemies.iter()
         .find(|e| e.guid == boss).unwrap().health;
     let before = hp(engine);
@@ -43,6 +74,8 @@ fn check_tide(engine: &mut EncounterEngine, shared: bool, boss: u64, now: &mut u
     let mut anchor = None;
     let mut ended = false;
     let mut pulses = 0;
+    let mut retreat = false;
+    let mut facing_shore = false;
     let mut speech = Vec::new();
     for tick in 1..=84 {
         *now += 250;
@@ -72,6 +105,17 @@ fn check_tide(engine: &mut EncounterEngine, shared: bool, boss: u64, now: &mut u
         }
         speech.extend(calls(&packets, boss));
         for p in &packets {
+            if p.starts_with(&[125, 0]) && p[2..10] == boss.to_le_bytes() && anchor.is_none() {
+                let x = f32::from_le_bytes(p[10..14].try_into().unwrap());
+                let z = f32::from_le_bytes(p[18..22].try_into().unwrap());
+                let dx = f32::from_le_bytes(p[22..26].try_into().unwrap());
+                let dz = f32::from_le_bytes(p[30..34].try_into().unwrap());
+                if (x - pool[0]).hypot(z - pool[2]) < 0.11 {
+                    facing_shore = dx * (shore[0] - x) + dz * (shore[2] - z) > 0.;
+                } else if dx * (pool[0] - x) + dz * (pool[2] - z) > 0. {
+                    retreat = true;
+                }
+            }
             if p.starts_with(&[103, 0]) && p[2..6] == 117009_i32.to_le_bytes() {
                 assert_eq!(p[10..14], (if first { 3_i32 } else { 1 }).to_le_bytes());
                 assert!(warning.replace(*now).is_none());
@@ -80,9 +124,11 @@ fn check_tide(engine: &mut EncounterEngine, shared: bool, boss: u64, now: &mut u
                 let id = u64::from_le_bytes(p[4..12].try_into().unwrap());
                 assert_ne!(id, boss);
                 assert!(anchor.replace((id, *now)).is_none());
+                assert!(retreat && facing_shore, "boss must move, then face shore before casting");
                 assert!(*now >= warning.expect("warning before surf") + 2000);
                 let pos = engine.standing_enemies()[0].1;
-                assert!((pos[0] - pool[0]).hypot(pos[2] - pool[2]) < 0.3, "dry cast at {pos:?}");
+                assert!((pos[0] - pool[0]).hypot(pos[2] - pool[2]) < 0.11, "wrong bank at {pos:?}");
+                assert!(pos[1] < SURFACE && pos[1] + 0.5 > SURFACE, "not wading at {pos:?}");
             }
             if let Some((id, start)) = anchor
                 && p.starts_with(&[35, 0, 42, 0]) && p[4..12] == id.to_le_bytes()
@@ -212,6 +258,17 @@ fn royal_servants_release_the_same_prince_once_in_solo_and_party() {
                 assert_eq!(speech, [order]);
             }
             speech.clear();
+            if final_phase {
+                engine.set_terrain(Some(std::sync::Arc::new(banks())));
+                if shared {
+                    for _ in 0..12 {
+                        now += 250;
+                        let players = [1, 2].map(|id| engine.arena_participant(id, [148., -0.2, 193.7]).unwrap());
+                        engine.tick_shared_run(&players, now);
+                        engine.tick_arena_enemies(&players, now, 250);
+                    }
+                }
+            }
             while !pack.is_empty() {
                 assert!(engine.open_exit().is_none());
                 let (target, at, _) = engine.standing_enemies().into_iter().find(|e| !e.2).unwrap();

@@ -494,7 +494,6 @@ fn defeat_in_a_fight_counts_kills_inside_that_fight_only() {
 /// King of the Ring's gate at Cobblestone, its battle and arena (`field_battles.json` 12400).
 const RING: u32 = 12_400;
 const GATE: u64 = 100_000_124_000;
-const GATE_POSITION: [f32; 3] = [-1908.92576, -39.4, 410.69792];
 const ARENA_ZONE: u32 = 9_600;
 const ARENA_ARRIVAL: [f32; 3] = [136.0, -0.5, 155.0];
 
@@ -507,7 +506,7 @@ fn entering_a_fight_completes_the_enter_step_and_the_win_the_next() {
         ],
         &[],
     );
-    let mut at = character_at_for(A, OPEN_WORLD, GATE_POSITION);
+    let mut at = character_at_for(A, OPEN_WORLD, npc_quest_chain::ring_gate_position());
     let mut game = fixture.game_as(A, Some(state(&fixture, A, BRAWLER)));
     game.initialize_world(&at, 0).unwrap();
     game.set_dev_tools(true);
@@ -685,15 +684,14 @@ fn remain_vigilant_shows_one_tracker_but_needs_two_different_bosses() {
         assert!(matches!(out.outbound.as_slice(), [Quest(ObjectiveUpdate { objective_id: 1, current: 1, .. })]));
         let saved = serde_json::from_slice(&serde_json::to_vec(engine.state()).unwrap()).unwrap();
         let mut engine = QuestEngine::from_split_content(&content_dir(), A, eligibility(), Some(saved)).unwrap();
-        let packets = engine.active_login_packets(&BTreeSet::new()).unwrap();
-        let read = |p: &[u8], offset: usize| u32::from_le_bytes(p[offset..offset + 4].try_into().unwrap());
-        let fields: Vec<_> = packets.iter().filter(|p| read(p, 6) == ID).collect();
-        // QuestAdd: two rows (20472 and report), followed by one 49/8 and one 49/9.
-        assert_eq!(fields.iter().map(|p| p[2]).collect::<Vec<_>>(), [3, 8, 9]);
-        let add = fields[0];
-        assert_eq!([109, 121, 203, 207].map(|offset| read(add, offset)), [2, 20472, 1, 2]);
-        assert_eq!([read(fields[1], 10), read(fields[1], 14)], [1, 2]);
-        assert_eq!([read(fields[2], 10), read(fields[2], 14)], [1, 1]);
+        let mut journal = osfr_tools::startup_selfdata::QuestRecords::default();
+        engine.restore_journal(&mut journal, &BTreeSet::new()).unwrap();
+        let row = journal.first.iter().find(|r| r.quest_id() == ID).unwrap();
+        assert_eq!(row.objectives.len(), 2, "one paired counter and the report");
+        let goal = &row.objectives[0];
+        assert_eq!(&goal.prefix[4..8], &20472u32.to_le_bytes());
+        assert_eq!((goal.key, goal.tail[0], goal.tail[4], goal.tail[8]), (1, 1, 1, 2));
+        assert_eq!(row.objectives[1].tail[0], 0, "report remains locked");
         assert!(!engine.on_event(hunt_kill(first, 14012, 35)).unwrap().changed);
         assert!(!engine.on_event(QuestEvent::TalkToNpc { npc_id: 9_000_000_163 }).unwrap().changed);
         let out = engine.on_event(hunt_kill(second, 14012, 35)).unwrap();
@@ -744,6 +742,23 @@ fn engine_required(engine: &QuestEngine, quest: u32) -> Vec<u32> {
             .collect();
     }
     panic!("quest {quest} is not in data/content/quests");
+}
+
+#[test]
+fn archer_departure_tracks_only_farm_vicki_not_the_zoo_or_bristlewood_contacts() {
+    const ID: u32 = 3_010_012;
+    let mut engine = shipped_engine_at(ID, 0);
+    let mut journal = osfr_tools::startup_selfdata::QuestRecords::default();
+    engine.restore_journal(&mut journal, &BTreeSet::new()).unwrap();
+    let row = journal.first.iter().find(|row| row.quest_id() == ID).unwrap();
+    assert_eq!(row.objectives.len(), 1);
+    assert_eq!(&row.objectives[0].prefix[4..8], &77638u32.to_le_bytes());
+    for npc_id in [9_500_002_005, 9_500_000_229] {
+        assert!(!engine.on_event(QuestEvent::TalkToNpc { npc_id }).unwrap().changed);
+    }
+    assert_eq!(engine.state().pending_turnin, None);
+    engine.on_event(QuestEvent::TalkToNpc { npc_id: 9_000_000_230 }).unwrap();
+    assert_eq!(engine.state().pending_turnin, Some(ID));
 }
 
 #[test]

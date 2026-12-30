@@ -211,6 +211,7 @@ impl World {
     fn run(
         &mut self,
         gateway: &mut Gateway,
+        now: u64,
         act: impl FnOnce(&mut Gateway) -> GatewayOutcome,
     ) -> Vec<Vec<u8>> {
         match (gateway.hosted_table(), &self.table) {
@@ -222,7 +223,7 @@ impl World {
         if let Some((mut table, mut relay)) = gateway.reclaim_table() {
             let guid = gateway.state().guid;
             if gateway.hosted_table().is_none() {
-                let owed = table.forfeit(guid).unwrap();
+                let owed = table.forfeit(guid, now).unwrap();
                 relay.extend(owed.into_iter().filter(|message| message.player_id != guid));
                 table.release(guid);
             }
@@ -235,11 +236,11 @@ impl World {
     }
 
     fn send(&mut self, gateway: &mut Gateway, inner: &[u8], now: u64) -> Vec<Vec<u8>> {
-        self.run(gateway, |gateway| gateway.handle_at(&wrap(inner), now).unwrap())
+        self.run(gateway, now, |gateway| gateway.handle_at(&wrap(inner), now).unwrap())
     }
 
     fn tick(&mut self, gateway: &mut Gateway, now: u64) -> Vec<Vec<u8>> {
-        self.run(gateway, |gateway| gateway.tick_at(now).unwrap())
+        self.run(gateway, now, |gateway| gateway.tick_at(now).unwrap())
     }
 
     /// The room's own tick (`room_routing::tick`).
@@ -833,18 +834,18 @@ fn a_driver_who_drops_gives_their_car_up_and_the_last_ends_the_match() {
     let (mut a, mut b) = (driver(&content, 7_001), driver(&content, 7_002));
     let (ka, kb) = (key(&a), key(&b));
     let (mut world, mut rooms, id) = open_room(&mut [&mut a, &mut b], &OPTIONS);
-    race(&mut world, &mut a, &mut b, false);
+    let now = race(&mut world, &mut a, &mut b, false);
     assert_eq!(rooms.room(id).unwrap().phase, Phase::Running);
 
     let table = world.table.as_mut().unwrap();
-    let owed = table.forfeit(kb.raw()).unwrap();
+    let owed = table.forfeit(kb.raw(), now + 1).unwrap();
     table.release(kb.raw());
     assert!(owed.iter().any(|message| message.player_id == ka.raw() && message.packet.starts_with(&[34, 0, 8])));
     assert!(!table.seated(kb.raw()) && table.seated(ka.raw()));
     assert!(!table.all_settled());
     rooms.leave(kb.raw()).unwrap();
 
-    table.forfeit(ka.raw()).unwrap();
+    table.forfeit(ka.raw(), now + 2).unwrap();
     table.release(ka.raw());
     assert!(table.all_settled());
     rooms.leave(ka.raw()).unwrap();

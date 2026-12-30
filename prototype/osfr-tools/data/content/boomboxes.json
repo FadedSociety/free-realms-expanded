@@ -683,7 +683,7 @@
     },
     {
       "item_id": 69825,
-      "model_id": 4428,
+      "model_id": 1062,
       "kind": "synchronized",
       "dance_sequence": [3511, 3512, 3513, 3514],
       "clip_ms": {
@@ -694,7 +694,7 @@
       },
       "blend_ms": 600,
       "tints": [
-          {"alias": "notint", "song_effect_id": 0}
+          {"alias": "bw-boombox-electricslide-M", "song_effect_id": 0}
       ],
       "standing_animation_id": 0,
       "priority": 0,
@@ -704,7 +704,7 @@
       "range_m": 15,
       "spawn_offset_m": 2,
       "recast_ms": 180000,
-      "texture_alias": "boombox-realmshake-M",
+      "texture_alias": "bw-boombox-electricslide-M",
       "tint_id": 0,
       "source": [
         {
@@ -717,11 +717,11 @@
         },
         {
           "kind": "client",
-          "evidence": "Models.txt:3410 4428^mkt_boombox_realmshake_01.adr"
+          "evidence": "Models.txt:1063 1062^bw_boombox_01.adr"
         },
         {
           "kind": "client",
-          "evidence": "mkt_boombox_realmshake_01.adr: the extracted actor definition's texture and tint aliases (texture boombox-realmshake-M; tints notint), the three appearance fields AddNpc carries (reader 0x00921a10: texture +0x24, tint +0x34, tint id +0x44; alias tables 0x007e2500/0x007e2940)"
+          "evidence": "bw_boombox_01.adr: actor texture bw-boombox-electricslide-M, tint bw-boombox-electricslide-M; ghost effects on loops 01-04 and a quiet stand on loop 05."
         },
         {
           "kind": "reconstructed",
@@ -729,7 +729,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) model conflict until the lead checks it natively: the client item's model mkt_boombox_realmshake_01.adr is 4428 (used); Sanctuary uses 1062 bw_boombox_01.adr"
+          "evidence": "(R) Legacy names the wrong actor. PC image set 4742 names bw_boombox_01, matching Sanctuary ModelId 1062."
         }
       ]
     },
@@ -815,7 +815,7 @@
     },
     {
       "item_id": 76927,
-      "model_id": 1062,
+      "model_id": 4076,
       "kind": "synchronized",
       "dance_sequence": [3568010, 3569010, 3570010, 3571010],
       "clip_ms": {
@@ -826,7 +826,7 @@
       },
       "blend_ms": 600,
       "tints": [
-          {"alias": "bw-boombox-electricslide-M", "song_effect_id": 0}
+          {"alias": "", "song_effect_id": 0}
       ],
       "standing_animation_id": 0,
       "priority": 0,
@@ -836,7 +836,7 @@
       "range_m": 15,
       "spawn_offset_m": 2,
       "recast_ms": 180000,
-      "texture_alias": "bw-boombox-electricslide-M",
+      "texture_alias": "boombox-kpop-P",
       "tint_id": 0,
       "source": [
         {
@@ -849,11 +849,11 @@
         },
         {
           "kind": "client",
-          "evidence": "Models.txt:1063 1062^bw_boombox_01.adr"
+          "evidence": "Models.txt:3258 4076^mkt_boombox_kpop_01.adr"
         },
         {
           "kind": "client",
-          "evidence": "bw_boombox_01.adr: the extracted actor definition's texture and tint aliases (texture bw-boombox-electricslide-M; tints bw-boombox-electricslide-M), the three appearance fields AddNpc carries (reader 0x00921a10: texture +0x24, tint +0x34, tint id +0x44; alias tables 0x007e2500/0x007e2940)"
+          "evidence": "mkt_boombox_kpop_01.adr: actor texture boombox-kpop-P, tint none; Pop-Dance on loop 01, no tint aliases."
         },
         {
           "kind": "reconstructed",
@@ -861,7 +861,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) model conflict until the lead checks it natively: the client item's model bw_boombox_01.adr is 1062 (used); Sanctuary uses 4076 mkt_boombox_kpop_01.adr ('K-Pop Boombox' in Models.txt)"
+          "evidence": "(R) Legacy names the wrong actor. PC image set 8033 names mkt_boombox_kpop_01, matching Sanctuary ModelId 4076."
         }
       ]
     },

@@ -31,6 +31,7 @@
       "path": "../lab/video-archive/review/haiku/B*.jsonl",
       "note": "NPC-to-ticket association remains an inference; store frame does not name seller or zone"
     },
+    "named_stock_reconciliation": "(R) After W118, resolve only the documented seller-specific names in vendors.json: Roosey’s Bell Brawler set, Estus’s two Talen I items and Hidden Dragon’s Wrist Guards. Preserve each original spelling in source_stock_name.",
     "w118": {
       "catalogue": {
         "path": "../lab/reports/item-catalogue-20261015/catalogue.json",
@@ -57,13 +58,13 @@
     "named_video_stock_claims_without_item_id": 1,
     "named_content_stock_claims": 5,
     "item_names_considered": 1139,
-    "items_resolved": 1040,
+    "items_resolved": 1049,
     "items_ambiguous": 20,
-    "items_unmatched": 79,
+    "items_unmatched": 70,
     "unique_name_id_matches_missing_from_startup": 0,
-    "no_exact_name_id_match": 78,
+    "no_exact_name_id_match": 69,
     "member_only_flags_recovered": 0,
-    "items_with_stores_price": 1038,
+    "items_with_stores_price": 1047,
     "mapped_items_without_stores_price": 2,
     "vendors_with_runtime_item_ids": 94
   },
@@ -2479,7 +2480,13 @@
         75260,
         75278,
         75294,
-        75297
+        75297,
+        75853,
+        75854,
+        75855,
+        75856,
+        75857,
+        75858
       ],
       "wiki_stock_page": {
         "title": "Roosey",
@@ -2488,122 +2495,7 @@
         "has_item_list": true,
         "license": "CC BY-SA"
       },
-      "unresolved_items": [
-        {
-          "item_name": "Bell Brawler Shoulderpads",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Roosey",
-            "url": "https://freerealms.fandom.com/wiki/Roosey",
-            "revision_timestamp": "2022-03-22T20:36:30Z",
-            "section": "Sells",
-            "listed_as": "Bell Brawler Shoulderpads",
-            "license": "CC BY-SA"
-          }
-        },
-        {
-          "item_name": "Bell Brawler Pants",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Roosey",
-            "url": "https://freerealms.fandom.com/wiki/Roosey",
-            "revision_timestamp": "2022-03-22T20:36:30Z",
-            "section": "Sells",
-            "listed_as": "Bell Brawler Pants",
-            "license": "CC BY-SA"
-          }
-        },
-        {
-          "item_name": "Bell Brawler Bandana",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Roosey",
-            "url": "https://freerealms.fandom.com/wiki/Roosey",
-            "revision_timestamp": "2022-03-22T20:36:30Z",
-            "section": "Sells",
-            "listed_as": "Bell Brawler Bandana",
-            "license": "CC BY-SA"
-          }
-        },
-        {
-          "item_name": "Bell Brawler Gloves",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Roosey",
-            "url": "https://freerealms.fandom.com/wiki/Roosey",
-            "revision_timestamp": "2022-03-22T20:36:30Z",
-            "section": "Sells",
-            "listed_as": "Bell Brawler Gloves",
-            "license": "CC BY-SA"
-          }
-        },
-        {
-          "item_name": "Bell Brawler Boots",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Roosey",
-            "url": "https://freerealms.fandom.com/wiki/Roosey",
-            "revision_timestamp": "2022-03-22T20:36:30Z",
-            "section": "Sells",
-            "listed_as": "Bell Brawler Boots",
-            "license": "CC BY-SA"
-          }
-        },
-        {
-          "item_name": "Bell Brawler Shirt",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Roosey",
-            "url": "https://freerealms.fandom.com/wiki/Roosey",
-            "revision_timestamp": "2022-03-22T20:36:30Z",
-            "section": "Sells",
-            "listed_as": "Bell Brawler Shirt",
-            "license": "CC BY-SA"
-          }
-        }
-      ],
+      "unresolved_items": [],
       "vendor_stock_evidence": [
         {
           "kind": "client",
@@ -2614,7 +2506,7 @@
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part D. Merchants and pet vendors, row 70; source cell: [client name] [wiki Roosey, Merchants]"
         }
       ],
-      "reason": "Partial evidence stock recovered against W84; remaining names or price gaps are explicit. No captured native merchant list.",
+      "reason": "All named evidence items mapped; no captured native merchant list.",
       "w118_research": {
         "npc_name": "Roosey",
         "wiki_exact_page": "Roosey",
@@ -2633,7 +2525,9 @@
       "resolved_item_ids": [
         2508,
         75570,
+        75618,
         75619,
+        75628,
         75639,
         75640
       ],
@@ -2644,46 +2538,7 @@
         "has_item_list": true,
         "license": "CC BY-SA"
       },
-      "unresolved_items": [
-        {
-          "item_name": "Blacksmith's Power Shard of Talen I",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Estus",
-            "url": "https://freerealms.fandom.com/wiki/Estus",
-            "revision_timestamp": "2025-08-04T19:05:28Z",
-            "section": "Sells",
-            "listed_as": "Blacksmith's Power Shard of Talen I",
-            "license": "CC BY-SA"
-          }
-        },
-        {
-          "item_name": "Blacksmith's Ring of Talen I",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Estus",
-            "url": "https://freerealms.fandom.com/wiki/Estus",
-            "revision_timestamp": "2025-08-04T19:05:28Z",
-            "section": "Sells",
-            "listed_as": "Blacksmith's Ring of Talen I",
-            "license": "CC BY-SA"
-          }
-        }
-      ],
+      "unresolved_items": [],
       "vendor_stock_evidence": [
         {
           "kind": "client",
@@ -2694,7 +2549,7 @@
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part E. Merchants, row 77; source cell: [client name] [wiki Estus, Merchants]"
         }
       ],
-      "reason": "Partial evidence stock recovered against W84; remaining names or price gaps are explicit. No captured native merchant list.",
+      "reason": "All named evidence items mapped; no captured native merchant list.",
       "w118_research": {
         "npc_name": "Estus",
         "wiki_exact_page": "Estus",
@@ -5086,8 +4941,8 @@
       }
     },
     {
-      "npc_id": 9500000455,
-      "source": "sanctuary.json",
+      "npc_id": 9500000729,
+      "source": "snowhill.json",
       "vendor_stock": "Merchant (stock not listed in the source)",
       "resolved_item_ids": [],
       "wiki_stock_page": {
@@ -7475,6 +7330,7 @@
         75438,
         76256,
         76257,
+        76258,
         76259,
         76260,
         76261
@@ -7486,27 +7342,7 @@
         "has_item_list": true,
         "license": "CC BY-SA"
       },
-      "unresolved_items": [
-        {
-          "item_name": "Soke Ninja Wrist Guards",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Hidden Dragon",
-            "url": "https://freerealms.fandom.com/wiki/Hidden_Dragon",
-            "revision_timestamp": "2013-10-02T11:48:09Z",
-            "section": "Sells",
-            "listed_as": "Soke Ninja Wrist Guards",
-            "license": "CC BY-SA"
-          }
-        }
-      ],
+      "unresolved_items": [],
       "vendor_stock_evidence": [
         {
           "kind": "client",
@@ -7517,7 +7353,7 @@
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part E. Gear merchants, row 110; source cell: [client name] [wiki Hidden Dragon, Merchants]"
         }
       ],
-      "reason": "Partial evidence stock recovered against W84; remaining names or price gaps are explicit. No captured native merchant list.",
+      "reason": "All named evidence items mapped; no captured native merchant list.",
       "w118_research": {
         "npc_name": "Hidden Dragon",
         "wiki_exact_page": "Hidden Dragon",

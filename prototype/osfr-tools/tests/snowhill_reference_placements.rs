@@ -101,6 +101,52 @@ fn every_row_this_brief_placed_is_drawn_at_its_spawn_position() {
     }
 }
 
+#[test]
+fn cronyn_stands_in_the_conveyor_room_on_the_walk_from_trixi() {
+    use osfr_tools::terrain::Terrain;
+    use std::sync::Arc;
+
+    const CRONYN: u64 = 9_500_000_740;
+    let snowhill = rows(&content_dir().join("npcs/snowhill.json"));
+    let row = snowhill.iter().find(|r| r["npc_id"] == CRONYN).unwrap();
+    let source = placement::cited_spawn(row["position_reason"].as_str().unwrap());
+    assert_eq!(source.ref_id, 3679, "not the offshore model 37 namesake");
+    let original = placement::reference_npcs_row(&source.source, source.ref_id);
+    let terrain = Arc::new(Terrain::load(&placement::project_parent().join("lab/terrain")).unwrap());
+    assert!(terrain.obstacles().has(0));
+    let mut world = NpcVisibility::load(&content_dir()).unwrap();
+    world.set_floor(Some(terrain.clone()));
+    let mut bodies = world.drawn_spawns().filter(|(zone, actor)| {
+        *zone == 0 && actor.name_string_id == original["NameId"].as_i64().unwrap() as i32
+    });
+    let (_, miner) = bodies.next().expect("Cronyn in FabledRealms");
+    assert!(bodies.next().is_none(), "duplicate Cronyn");
+    assert_eq!(miner.actor_id, CRONYN);
+    assert_eq!(miner.model_id, original["ModelId"].as_i64().unwrap() as i32);
+    let target = source.position.map(|n| n as f32);
+    assert_eq!(miner.position[..3], target);
+    let yaw = source.heading as f32;
+    assert!((miner.rotation[0] - yaw.sin()).abs() < 0.001);
+    assert!((miner.rotation[2] - yaw.cos()).abs() < 0.001);
+
+    let trixi = position(snowhill.iter().find(|r| r["npc_id"] == 9_000_000_220u64).unwrap());
+    let approach = [470.0, trixi[1], 227.4];
+    assert!(distance(approach, target) < 2.0);
+    assert!(!terrain.obstacles().segment_blocked(0, trixi, approach, 0.2, 1.85));
+    for i in 0..=130 {
+        let point = [0, 1, 2].map(|axis| trixi[axis] + (approach[axis] - trixi[axis]) * (i as f32 / 130.0));
+        let floor = terrain.floor_at(0, point).expect("mine floor from Trixi");
+        assert!((point[1] - floor).abs() < 0.1, "lost mine floor at {point:?}");
+    }
+    assert!((terrain.floor_at(0, target).unwrap() - target[1]).abs() < 0.1);
+    let seen = seen_from(&world, approach);
+    assert_eq!(seen.iter().filter(|actor| actor.actor_id == CRONYN).count(), 1);
+    for other in seen.iter().filter(|actor| actor.actor_id != CRONYN) {
+        let [x, y, z, _] = other.position;
+        assert!(distance([x, y, z], target) > 1.0, "occupied by {}", other.actor_id);
+    }
+}
+
 /// Every content-keyed NPC the loader draws (`legacy_data` regional rows and extras bodies
 /// bound to a regional row) is a distinct actor and stands more than a metre from every
 /// other. The set is the loader's own (`drawn_npcs`); unnamed scene props carry no key and

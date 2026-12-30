@@ -1570,9 +1570,9 @@
         273.6612
       ],
       "spawn": [
-        489.98856,
-        47.29089,
-        273.6612
+        484.441,
+        47.785,
+        273.821
       ],
       "heading": -1.40635,
       "icon_id": 11970,
@@ -1582,7 +1582,8 @@
       "breadcrumb_quest_id": 0,
       "teleport_location_id": 210075,
       "atlas": "sacredgrove",
-      "unknown_15": 0
+      "unknown_15": 0,
+      "spawn_source": "(R) Zone 0 height and placed-object mesh: 5.5 m along the cave approach and 0.75 m left of centre on the mine floor, below the hillside."
     },
     {
       "id": 62,
@@ -2119,9 +2120,9 @@
         -469.97418
       ],
       "spawn": [
-        145.90443,
-        37.941364,
-        -469.97418
+        147.249,
+        38.4,
+        -475.302
       ],
       "heading": 2.8937,
       "icon_id": 11970,
@@ -2131,7 +2132,8 @@
       "breadcrumb_quest_id": 0,
       "teleport_location_id": 210096,
       "atlas": "sacredgrove",
-      "unknown_15": 0
+      "unknown_15": 0,
+      "spawn_source": "(R) Zone 0 height and placed-object mesh: 5.5 m out from the corral gate, clear of the fence."
     },
     {
       "id": 83,
@@ -2928,9 +2930,9 @@
         1236.6423
       ],
       "spawn": [
-        -2386.5818,
-        -23.78794,
-        1236.6423
+        -2387.449,
+        -22.449,
+        1242.071
       ],
       "heading": -0.15856,
       "icon_id": 11970,
@@ -2940,7 +2942,8 @@
       "breadcrumb_quest_id": 0,
       "teleport_location_id": 210953,
       "atlas": "sacredgrove",
-      "unknown_15": 0
+      "unknown_15": 0,
+      "spawn_source": "(R) Zone 0 height and placed-object mesh: 5.5 m in front of the cemetery entrance, clear of the gate."
     },
     {
       "id": 120,
@@ -3301,14 +3304,14 @@
         -1329.7334
       ],
       "spawn": [
-        -477.36664,
+        -475.8,
         -44.96954,
-        -1326.6348
+        -1328.05
       ],
       "facing": [
-        0.3173894,
+        -0.2788715,
         0.0,
-        -0.9482953
+        -0.9603284
       ],
       "heading": -0.27094,
       "icon_id": 30449,
@@ -3319,7 +3322,7 @@
       "teleport_location_id": 22,
       "atlas": "sacredgrove",
       "unknown_15": 0,
-      "spawn_source": "(R) Keep the dock landing; face the registration book beside Jolly Roger."
+      "spawn_source": "(R) Face the registration book from its side of the dock so X selects it before Jolly Roger."
     },
     {
       "id": 133,

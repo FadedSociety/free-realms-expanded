@@ -444,8 +444,24 @@ fn the_full_route_pays_sixty_coins_and_one_prize() {
 
     // A wheel acknowledgement (39/46), a repeated hit and the old Go are inert.
     let won = gateway.snapshot();
-    let wheel = send(&mut gateway, &[39, 0, 46, 0], now + 700);
-    assert!(!wheel.state_changed && wheel.replies.is_empty());
+    let mut stop = [0xff; 15];
+    stop[..3].copy_from_slice(&[39, 0, 46]);
+    for trace in [false, true] {
+        gateway.set_trace_enabled(trace);
+        let wheel = send(&mut gateway, &stop, now + 700);
+        assert_eq!(wheel.applications, [stop]);
+        assert!(!wheel.state_changed && wheel.replies.is_empty());
+        if trace {
+            assert_eq!(wheel.trace[0].outcome, "handled");
+        }
+    }
+    let mut wrong = stop;
+    wrong[7] = 0;
+    for bad in [&[39, 0, 46, 0][..], &stop[..14], &wrong] {
+        let refused = send(&mut gateway, bad, now + 750);
+        assert!(refused.applications.is_empty() && refused.replies.is_empty());
+        assert_eq!(refused.trace[0].outcome, "rejected");
+    }
     let repeated = send(&mut gateway, &melee(enemy_guids[0]), now + 800);
     assert!(!repeated.state_changed, "a won fight cannot pay twice");
     let replay_go = send(&mut gateway, &go(&screen), now + 900);

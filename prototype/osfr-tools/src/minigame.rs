@@ -502,6 +502,7 @@ impl Goal {
 pub const fn offer_job_type(job: i32) -> i32 {
     match job {
         2 | 11 | 12 | 32 | 35 | 43 => 2,
+        120 => 4,
         48 => 5,
         49 => 7,
         52 => 8,
@@ -1580,7 +1581,7 @@ pub(crate) fn game_over_packet(
 
 /// Ordered terminal sequence: 39/18 (`009ad480`), 39/47 (`009bb030` /
 /// row reader `009b2b30`), then 39/19 (`009bf190`).
-fn result_packets(
+pub(crate) fn result_packets(
     instance_id: i32,
     game_id: i32,
     won: bool,

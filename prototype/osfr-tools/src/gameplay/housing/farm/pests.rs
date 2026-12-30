@@ -33,7 +33,7 @@ impl Visit {
         } else if pest.bugs && held(bag, 15963) == 0 {
             out.replies.push(browser::add_failure(434897));
         } else {
-            let end = cast(at, pest.guid, if pest.bugs { 16 } else { 8 }, 0, ms, out);
+            let end = cast(at, pest.guid, if pest.bugs { 7 } else { 8 }, 0, 2, ms, out);
             self.work = Some(Work::Pest { guid: pest.guid, end });
         }
     }

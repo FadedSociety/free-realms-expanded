@@ -7,7 +7,7 @@
 //!
 //! Every packet goes through the production router (`Gameplay::handle_in_world`) via the shared
 //! walkers in `tests/support/npc_quest_chain.rs`: 26/8 -> 26/10 -> 26/6 offer (49/1, decoded with
-//! the production reader), 49/2 accept, `Gameplay::on_location` for the visit goal, the Talk
+//! the production reader), 49/2 accept, the Talk
 //! steps, the developer `realm level` command (the server's own rank change) and the
 //! 26/6 -> 49/13 -> 49/14 turn-in. Compare the shipped rewards with the actual payouts;
 //! Hilforn's rank-five hand-in is tested without the filmed Power Hour multiplier.
@@ -23,9 +23,9 @@ mod quest_records;
 
 use npc_quest_chain::{
     ADVENTURER, CHARACTER, Fixture, ZoneQuest, ZoneQuests, assert_no_offer,
-    assert_packet_changes_nothing, character_at_for, coins, counts, objective_complete,
+    assert_packet_changes_nothing, coins, counts, objective_complete,
     pending_turnin, profile_xp, quest_end_reply, quest_reply, quest_status, realm_level,
-    seed_quest, talk, zone_player_with_quests,
+    seed_quest, zone_player_with_quests,
 };
 use osfr_tools::{gameplay::Gameplay, quest_engine::QuestStatus};
 use quest_records::shipped_quest;
@@ -163,13 +163,15 @@ fn mili_blacksmith_level_fifteen_gate_runs_and_pays_once() {
 }
 
 #[test]
-fn archer_departure_visits_the_farm_then_finds_vicki_and_survives_a_reconnect() {
+fn archer_departure_finds_farm_vicki_directly_and_survives_a_reconnect() {
     let record = shipped_quest(DEPARTURE);
     assert!(record.enabled);
     assert_eq!(record.job, Some(ARCHER));
     let departure = quest(DEPARTURE, HILFORN, VICKI, ARCHER);
-    assert!(departure.coins > 0 && departure.profile_xp > 0);
-    let farm: [f32; 3] = serde_json::from_value(record.objectives[0]["position"].clone()).unwrap();
+    assert_eq!(departure.card[2], 115413);
+    assert_eq!(record.objectives[0]["text_string_id"], 77638);
+    assert_eq!(departure.end_text, 77620);
+    assert_eq!((departure.coins, departure.profile_xp), (7, 88));
 
     let fixture = Fixture::new();
     let mut game = player(
@@ -187,25 +189,9 @@ fn archer_departure_visits_the_farm_then_finds_vicki_and_survives_a_reconnect() 
     let (hilforn, vicki) = (MAP.at(CHARACTER, HILFORN), MAP.at(CHARACTER, VICKI));
     let mut now = 1_000;
     MAP.accept(&mut game, CHARACTER, &departure, &mut now);
-    assert_eq!(counts(&game, DEPARTURE), [0, 0]);
-
-    // Ordered: Vicki's Talk before the visit counts nothing, and neither does standing at Hilforn.
-    let before = talk(&mut game, &vicki, VICKI, now);
-    assert!(!before.changed, "Vicki has nothing before the visit");
-    assert!(!game.on_location(&hilforn, now + 5).unwrap().changed);
-    assert_eq!(counts(&game, DEPARTURE), [0, 0]);
-
-    let visited = game
-        .on_location(&character_at_for(CHARACTER, 0, farm), now + 10)
-        .unwrap();
-    assert!(visited.changed, "the farm completes the visit");
-    assert_eq!(counts(&game, DEPARTURE), [1, 0]);
-    assert_eq!(pending_turnin(&game), None);
-
-    // Reconnect mid-quest, then find Vicki: she holds the end screen and pays the record's reward.
+    assert_eq!(counts(&game, DEPARTURE), [0]);
+    // No location event: the first contact with the farm recruit holds the reward.
     let mut game = fixture.reload_serialized(&game);
-    assert_eq!(counts(&game, DEPARTURE), [1, 0]);
-    now += 100;
     let (coins_before, xp_before) = (coins(&game), profile_xp(&game, ARCHER));
     MAP.turn_in(&mut game, CHARACTER, &departure, ARCHER, &mut now);
     assert_eq!(quest_status(&game, DEPARTURE), QuestStatus::Completed);
@@ -219,6 +205,46 @@ fn archer_departure_visits_the_farm_then_finds_vicki_and_survives_a_reconnect() 
         "a duplicate 49/14",
     );
     assert_no_offer(&mut game, &hilforn, HILFORN, &mut now, "Hilforn after");
+}
+
+#[test]
+fn archer_departure_legacy_farm_visit_is_not_a_vicki_talk_or_a_second_payout() {
+    let fixture = Fixture::new();
+    let mut legacy = player(&fixture, ARCHER, &[ADVENTURER, ARCHER], &[(PONDBLASTER, &[5, 1])]).state();
+    seed_quest(&mut legacy, DEPARTURE, QuestStatus::Active, &[1, 0]);
+    let mut game = fixture.game_as(CHARACTER, Some(legacy));
+    assert_eq!(counts(&game, DEPARTURE), [0]);
+    assert_eq!(pending_turnin(&game), None);
+    let vicki = MAP.at(CHARACTER, VICKI);
+    assert_packet_changes_nothing(
+        &mut game, &vicki, &quest_end_reply(DEPARTURE), 1000, "only the former POI visited",
+    );
+    let found = MAP.talk(&mut game, CHARACTER, VICKI, 1100);
+    assert!(objective_complete(&found, DEPARTURE, 1));
+    assert_eq!(pending_turnin(&game), Some(DEPARTURE));
+
+    // Recreate two-slot saves on both sides of 49/14, retaining the original actor and grant.
+    let reload_old = |game: &Gameplay| {
+        let mut state = game.state();
+        let quests = state.npc_quests.as_mut().unwrap();
+        quests.quests.get_mut(&DEPARTURE).unwrap().counts = vec![1, 1];
+        fixture.game_as(CHARACTER, Some(state))
+    };
+    let mut game = reload_old(&game);
+    assert_eq!(counts(&game, DEPARTURE), [1]);
+    assert_eq!(pending_turnin(&game), Some(DEPARTURE));
+    assert_eq!(game.state().npc_quests.unwrap().pending_turnin_actor, Some(VICKI));
+    let departure = quest(DEPARTURE, HILFORN, VICKI, ARCHER);
+    let mut now = 1200;
+    // The card persists, but a new session must reopen its dialogue choice at Vicki.
+    MAP.talk(&mut game, CHARACTER, VICKI, now);
+    MAP.pay_held_turnin(&mut game, CHARACTER, &departure, ARCHER, &mut now);
+    let mut paid = reload_old(&game);
+    assert_eq!(quest_status(&paid, DEPARTURE), QuestStatus::Completed);
+    assert_eq!(counts(&paid, DEPARTURE), [1]);
+    assert_packet_changes_nothing(
+        &mut paid, &vicki, &quest_end_reply(DEPARTURE), now, "old paid 49/14",
+    );
 }
 
 #[test]

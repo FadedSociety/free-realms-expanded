@@ -462,14 +462,16 @@ fn the_catalogue_is_exactly_the_client_boombox_items_with_their_model_and_item_p
         }
         let legacy_id = if id == JINGLE_ALT { JINGLE } else { id };
         let item = items.iter().find(|i| i.id == legacy_id).unwrap();
-        // Client evidence wins: the model is the client item's own model file, where it has one.
-        if !item.model.is_empty() {
+        // Legacy points Chiller at Realmshake and Pop-Dance at Chiller. The
+        // PC image sets and the measured animation rows identify their actors.
+        let file = match id {
+            69_825 => "bw_boombox_01.adr",
+            76_927 => "mkt_boombox_kpop_01.adr",
+            _ => item.model.as_str(),
+        };
+        if !file.is_empty() {
             let shown = &models[&row["model_id"].as_i64().unwrap()];
-            assert!(
-                shown.contains(&item.model.to_ascii_lowercase()),
-                "{}",
-                item.id
-            );
+            assert!(shown.contains(&file.to_ascii_lowercase()), "{}", item.id);
         }
         // The item's own aliases are provenance only: an actor's alias must name an alias the
         // model `.adr` defines (the look test below), so the item row stays in `source` instead.
@@ -982,13 +984,28 @@ fn a_granted_boombox_binds_and_presses_through_t461() {
         let item = int(&row["item_id"]);
         let row = game.boombox_row(item).expect("the pressed row");
         let (texture, tint_id, tints) = (row.texture_alias.clone(), row.tint_id, row.tints.clone());
-        let sends = Boomboxes::default().spawn(row, 600, zone, at, 0.0, 0, &players);
+        let mut live = Boomboxes::default();
+        let duration = u64::from(row.duration_ms);
+        let sends = live.spawn(row, 600, zone, at, 0.0, 0, &players);
         let packets: Vec<_> = sends
             .iter()
             .filter(|(who, _)| *who == SessionId(1))
             .map(|(_, packet)| packet)
             .collect();
         let npc = startup_world::parse_add_npc(packets[0]).unwrap();
+        if let Some(model) = match item {
+            69_825 => Some(1062),
+            76_927 => Some(4076),
+            76_935 => Some(4428),
+            _ => None,
+        } {
+            assert_eq!((npc.model_id, npc.animation_id), (model, 2100));
+            assert!(!packets.iter().any(|p| p.starts_with(&[35, 0, 41, 0])));
+            let ended = live.tick(duration, &mut players);
+            let remove = osfr_tools::encounter::SharedFieldState::removal(npc.actor_id);
+            assert!(ended.contains(&(SessionId(1), remove)));
+            assert!(live.tick(duration + 1, &mut players).is_empty());
+        }
         assert_eq!(
             (npc.texture_alias.as_str(), npc.tint_id),
             (texture.as_str(), tint_id),

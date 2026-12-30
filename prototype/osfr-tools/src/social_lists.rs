@@ -940,8 +940,9 @@ impl SocialService {
         let mut out = Vec::new();
         for recipient in members {
             out.push(message(recipient, accept_packet.clone()));
-            out.push(message(recipient, member_packet.clone()));
+            // A 40/9 updates an existing member; it cannot create the joiner's row.
             out.push(message(recipient, update_packet.clone()));
+            out.push(message(recipient, member_packet.clone()));
         }
         Ok(out)
     }
@@ -1254,7 +1255,11 @@ impl SocialService {
                 && invite.group_id != group_id
         });
         let event_packet = if kicked {
-            encode_group_kick(member_guid, &self.profiles[&member_guid].name)?
+            encode_group_kick(
+                &self.profiles[&group.leader_guid],
+                &self.profiles[&member_guid],
+                group_id,
+            )?
         } else {
             encode_group_leave(member_guid, &self.profiles[&member_guid].name)?
         };
@@ -1389,13 +1394,8 @@ fn encode_friend_row(guid: u64, name: &SocialName, online: bool) -> Result<Vec<u
     } else {
         out.push(1); // (R) Interpret FriendData's first status byte as online.
         out.push(0); // (R) Assume not in an encounter.
-        // (R) Unmapped status, position, popularity, local, and static-zone fields use neutral defaults.
-        out.extend_from_slice(
-            &[0u32; 7]
-                .into_iter()
-                .flat_map(u32::to_le_bytes)
-                .collect::<Vec<_>>(),
-        );
+        // 00c7f460 reads eight dwords through profile rank before the two coordinates.
+        out.extend_from_slice(&[0; 32]);
         out.extend_from_slice(&0f32.to_le_bytes());
         out.extend_from_slice(&0f32.to_le_bytes());
         out.extend_from_slice(&0u32.to_le_bytes());
@@ -1655,11 +1655,10 @@ impl GroupMemberRecord {
     }
 }
 
-/// 40/8 reader `0093daf0` case 8 -> `0092aed0` / `009140f0`: two i16 fields, count, member rows.
+/// 40/8: `008d8e70` consumes the family and subtype; `009140f0` then reads the count.
+/// An extra word here installs an empty roster, breaking the job browser's row-zero lookup.
 pub fn encode_group_update(members: &[GroupMemberRecord]) -> Result<Vec<u8>, SocialError> {
     let mut out = group_header(8);
-    out.extend_from_slice(&0i16.to_le_bytes()); // (R) group control field not semantically named
-    out.extend_from_slice(&0i16.to_le_bytes()); // (R) group control field not semantically named
     out.extend_from_slice(&(members.len() as i32).to_le_bytes());
     for member in members {
         out.extend_from_slice(&member.encode()?);
@@ -1667,11 +1666,9 @@ pub fn encode_group_update(members: &[GroupMemberRecord]) -> Result<Vec<u8>, Soc
     Ok(out)
 }
 
-/// 40/9 reader `0093daf0` case 9 -> `00921680` reads two i16, a member row, then one byte.
+/// 40/9 reader `00921680` reads the header, one member row, then one byte.
 pub fn encode_group_member_update(member: &GroupMemberRecord) -> Result<Vec<u8>, SocialError> {
     let mut out = group_header(9);
-    out.extend_from_slice(&0i16.to_le_bytes()); // (R) group control fields are not recovered
-    out.extend_from_slice(&0i16.to_le_bytes());
     out.extend_from_slice(&member.encode()?);
     out.push(0); // (R) `00921680` reads this final byte; its meaning is unresolved.
     Ok(out)
@@ -1738,11 +1735,19 @@ fn encode_group_leave(guid: u64, name: &SocialName) -> Result<Vec<u8>, SocialErr
     Ok(out)
 }
 
-/// 40/6 reader `0093daf0` case 6: target guid pair and member NameData.
-fn encode_group_kick(guid: u64, name: &SocialName) -> Result<Vec<u8>, SocialError> {
+/// 40/6 reader `008fb4d0`: two identities, group dword, then the optional notice flag.
+fn encode_group_kick(
+    leader: &SocialLists,
+    target: &SocialLists,
+    group_id: u32,
+) -> Result<Vec<u8>, SocialError> {
     let mut out = group_header(6);
-    out.extend_from_slice(&guid.to_le_bytes());
-    write_social_name(&mut out, name)?;
+    for member in [leader, target] {
+        out.extend_from_slice(&member.character_guid.to_le_bytes());
+        write_social_name(&mut out, &member.name)?;
+    }
+    out.extend_from_slice(&group_id.to_le_bytes());
+    out.push(0);
     Ok(out)
 }
 

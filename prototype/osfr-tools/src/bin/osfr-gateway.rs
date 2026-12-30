@@ -73,6 +73,8 @@ mod boombox_routing;
 mod cake_routing;
 #[path = "osfr_gateway/farm_spray.rs"]
 mod farm_spray;
+#[path = "osfr_gateway/house_watering.rs"]
+mod house_watering;
 #[path = "osfr_gateway/card_listener.rs"]
 mod card_listener;
 #[path = "osfr_gateway/portrait_http.rs"]
@@ -454,6 +456,10 @@ struct Session {
     selected_character: bool,
     spam_gate: SpamGate,
     last_housing_search_ms: Option<u64>,
+    pending_housing: housing_directory::Pending,
+    staged_directory: Option<housing_directory::Write>,
+    /// Earliest refresh time and latest refused 108/3 tracker, never the grant.
+    claim_refusal: Option<(u64, u32)>,
     session_start: Instant,
     /// (R) Movement-only changes are saved at most every `POSITION_SAVE_MS`:
     /// time of this session's last save (None: none yet, so the next is written
@@ -1124,6 +1130,9 @@ impl Session {
             selected_character,
             spam_gate: SpamGate::default(),
             last_housing_search_ms: None,
+            pending_housing: Default::default(),
+            staged_directory: None,
+            claim_refusal: None,
             session_start: Instant::now(),
             position_saved_ms: None,
             position_dirty: false,
@@ -1617,11 +1626,16 @@ impl Session {
             return Err(error);
         }
         let children = self.gateway.ordered_messages(message)?;
-        if !budget_checked {
+        let mut watering = None;
+        if !budget_checked || self.gateway.visiting_house().is_some() {
             // Account-wide action budget runs before the gateway clones gameplay
             // or stages a bundle. Every application child is charged once; one
             // refusal drops the whole bundle without mutations or replies (R).
             let budget_requests = self.gateway.application_requests(message)?;
+            if self.gateway.visiting_house().is_some() && let Some(game) = self.gateway.gameplay() {
+                watering = budget_requests.iter().find(|inner| game.jackpot_target(inner, self.character_guid).is_some()).cloned();
+            }
+            if !budget_checked {
             let now = Instant::now();
             let mut security = world.security.lock().unwrap_or_else(|e| e.into_inner());
             let mut refused = false;
@@ -1637,9 +1651,12 @@ impl Session {
                     Some(self.account_guid),
                     Some(self.id.0),
                 );
+                drop(security);
+                self.defer_claim_refusal(&budget_requests, now_ms);
                 return Ok(());
             }
             drop(security);
+            }
         }
         let hours = world.fishing_hours.get(&self.character_guid).cloned();
         self.gateway
@@ -1649,9 +1666,9 @@ impl Session {
                 .is_combat_request(child)
                 .map(|is_combat| seen || is_combat)
         })?;
-        // (R) Shared combat uses ordered World commits (W116). Other bundles
-        // keep Gateway's staged character/inventory transaction intact.
-        if children.len() > 1 && combat {
+        // Cross-player watering, like shared combat, needs the pose after each
+        // earlier child. Keep unrelated bundles in the ordinary atomic path.
+        if children.len() > 1 && (combat || watering.is_some()) {
             for child in children {
                 self.dispatch_message_inner(
                     &child, options, now_ms, world, membership, sessions, transport, true,
@@ -1670,16 +1687,16 @@ impl Session {
                 return Ok(());
             }
         }
+        if let Some(inner) = watering
+            && house_watering::route(self, &inner, options, world, sessions)?
+        {
+            return Ok(());
+        }
         // Combat bundles have been split above, so the current binding and view are authoritative.
         if combat
             && let Some(inner) = children[0].get(7..)
             && (farm_spray::route(self, inner, world, membership, sessions, now_ms)
                 || cake_routing::refuse_unseen_target(self, inner, world, now_ms))
-        {
-            return Ok(());
-        }
-        if let [child] = children.as_slice()
-            && housing_directory::route(self, child, options, world, sessions, now_ms)?
         {
             return Ok(());
         }
@@ -1717,7 +1734,9 @@ impl Session {
                 ));
             }
         }
-        let mut outcome = match staged_gateway.handle_at_with_raven_lift(message, now_ms, raven_lift) {
+        let (mut outcome, pending_housing, directory) = match housing_directory::stage(
+            self, &mut staged_gateway, message, now_ms, raven_lift, options, world, sessions,
+        ) {
             Ok(outcome) => outcome,
             Err(error) => {
                 if let Some(trace) = &self.trace {
@@ -1741,7 +1760,6 @@ impl Session {
         held.leave(&mut staged_gateway, &outcome, combat);
         let chess_table = staged_gateway.reclaim_table();
         house_visits::settle(&mut staged_gateway);
-        housing_directory::project(self, options, world, sessions, &mut outcome.replies)?;
         if let Some(trace) = &self.trace {
             for detail in &outcome.trace {
                 trace_gateway_message(trace, self.id.0, self.peer, transport, detail)?;
@@ -1764,6 +1782,7 @@ impl Session {
         } else { None };
         let lobby = outcome.open_lobby.take();
         let boombox = outcome.boombox.take();
+        let furniture = staged_gateway.gameplay_mut().and_then(Gameplay::take_fixture_music);
         let Ok(cake) = cake_routing::stage(self, &mut staged_gateway, &mut outcome, world, now_ms)
         else { return Ok(()) };
         let house_broadcast = outcome.house_broadcast.take();
@@ -1772,6 +1791,7 @@ impl Session {
         // only after the commit, like the notice above.
         let jump = staged_gateway.take_jump_relay();
         let invites = encounter_invites::Staged::new(&self.gateway, &outcome);
+        self.staged_directory = directory;
         let committed = self.commit_outcome(
             staged_gateway,
             previous,
@@ -1782,6 +1802,7 @@ impl Session {
             now_ms,
         )?;
         if committed {
+            self.pending_housing = pending_housing;
             if let Some(shot) = shot { shot.publish(self, world, sessions); }
             if let (Some(instance), Some(action)) = (raid_instance, raid) {
                 world.world_events.snowfall.publish(instance, self.character_guid, now_ms, action);
@@ -1799,6 +1820,17 @@ impl Session {
                 boombox_routing::place(self, sessions, world, now_ms, definition);
             }
             cake_routing::apply(self, sessions, world, now_ms, cake);
+            if let Some(command) = furniture
+                && let Some(player) = world.players.get(self.id)
+                && world.joined.contains(&self.id)
+            {
+                let sends = world.boomboxes.play_fixture(command, player.zone, now_ms, &world.players);
+                boombox_routing::deliver(sends, Some(self), sessions, world);
+            }
+            if let Some(edit) = &house_broadcast {
+                let sends = world.boomboxes.refresh_fixtures(&edit.lot, &world.players);
+                boombox_routing::deliver(sends, Some(self), sessions, world);
+            }
             house_visits::fan_out(sessions, self.character_guid, house_broadcast, world, options);
             if let Some(request) = admin_move {
                 admin_move::run(self, options, sessions, world, membership, now_ms, request)?;
@@ -1824,6 +1856,7 @@ impl Session {
         sessions: &mut SessionMap,
         now_ms: u64,
     ) -> Result<bool, Box<dyn std::error::Error>> {
+        let directory = self.staged_directory.take();
         let mut staged_field = None;
         let mut field_packets = Vec::new();
         if let Some(action) = outcome.shared_field.take() {
@@ -1956,12 +1989,10 @@ impl Session {
                     .insert(self.character_guid, hours);
             }
             let mut deliveries = staged_world.ride_fanout(self.id, &outcome.nearby);
-            // A tool switch can be purely visual. Update before movement can introduce
-            // this farmer to another viewer, even when no save was necessary.
-            if !outcome.nearby.is_empty() && staged_gateway.visiting_house().is_some()
-                && let Some(game) = staged_gateway.gameplay()
-            {
-                staged_world.players.set_farm_tool(self.id, game.farm_tool_icon(&current));
+            // A tool switch or wild pick can change hands without a save. Publish
+            // before movement can introduce the player to another viewer.
+            if !outcome.nearby.is_empty() && let Some(game) = staged_gateway.gameplay() {
+                staged_world.players.set_farm_visuals(self.id, game.farm_visuals(&current));
             }
             if transfer && staged_world.joined.contains(&self.id) {
                 deliveries.extend(delivery::zone_out(&mut staged_world, self.id));
@@ -2109,7 +2140,7 @@ impl Session {
                     .position_saved_ms
                     .is_some_and(|saved| now_ms < saved.saturating_add(POSITION_SAVE_MS));
             let gift = staged_gateway.gameplay_mut().and_then(|game| game.take_gift_settlement());
-            if outcome.state_changed && !deferred && gift.is_none() {
+            if outcome.state_changed && !deferred && gift.is_none() && directory.is_none() {
                 // S17: the snapshot carries the pet roster, so an adoption's spent item and its
                 // new pet land in this ONE atomic write or not at all.
                 save(&self.state_path, &staged_gateway.snapshot())?;
@@ -2120,18 +2151,37 @@ impl Session {
                 .save_changed(&world.chat_settings)?;
             staged_world.guilds.save_changed()?;
             // No later pre-commit failure may abandon a character whose claim was debited.
-            if let Some(settlement) = gift {
+            if let Some(directory) = directory {
+                let coupled = (outcome.state_changed && !deferred) || gift.is_some();
+                if !directory.commit(current.guid, &self.state_path, coupled, || {
+                    let snapshot = staged_gateway.snapshot();
+                    match gift {
+                        Some(settlement) => settlement.commit(&self.state_path, &snapshot),
+                        None => save(&self.state_path, &snapshot),
+                    }
+                })? {
+                    return Ok(None);
+                }
+            } else if let Some(settlement) = gift {
                 settlement.commit(&self.state_path, &staged_gateway.snapshot())?;
             }
             let deliveries = staged_world.with_rides(deliveries);
             let deliveries = staged_world.with_pets(deliveries);
-            Ok((staged_world, deliveries, change, deferred))
+            Ok(Some((staged_world, deliveries, change, deferred)))
         })();
         let (staged_world, deliveries, change, deferred) = match prepared {
-            Ok(staged) => staged,
+            Ok(Some(staged)) => staged,
+            Ok(None) => return Ok(false),
             // (R) A precommit transfer refusal keeps the live session/location/members.
             // Postcommit queue errors below still disconnect; they cannot roll back saves.
             Err(_) if transfer => return Ok(false),
+            Err(error) if self.gateway.visiting_house().is_some()
+                && error.downcast_ref::<io::Error>().is_some_and(|e| e.kind() == io::ErrorKind::FileTooLarge) => {
+                self.queue_shared_message(&wrap_application(&osfr_tools::chat::system(
+                    "Your character save has no room for this change. Nothing was changed.",
+                )))?;
+                return Ok(false);
+            }
             Err(error) => return Err(error),
         };
         if let Some(change) = change {
@@ -2177,6 +2227,11 @@ impl Session {
                 self.note_packet("out", &reply);
             }
             self.sender.queue_message(&reply)?;
+            // OnClaimItems unlocks the whole window. Never follow a newer
+            // committed result with an older error or stale replacement list.
+            if self.claim_refusal.is_some() && reply.get(7..11) == Some(&[108, 0, 4, 0]) {
+                self.claim_refusal = None;
+            }
         }
         for delivery in deliveries {
             if let Some(trace) = &self.trace {
@@ -2212,6 +2267,65 @@ impl Session {
             }
             event(json!({"event":"gameplay_saved","progress":self.gateway.gameplay_summary()}));
         }
+        if let Some(house) = self.gateway.visiting_house() {
+            if let Some(game) = self.gateway.gameplay_mut() {
+                let start = game.take_race_start();
+                let finish = game.take_race_finish();
+                if (start.is_some() || finish.is_some())
+                    && let Some(group) = world.social.group_of(self.character_guid)
+                    && let Some(profile) = world.social.profile(self.character_guid)
+                {
+                    let name = profile.name.display();
+                    for peer in sessions.values_mut().filter(|s| s.gateway.is_world_loaded()
+                        && s.gateway.visiting_house() == Some(house)
+                        && world.social.group_of(s.character_guid) == Some(group)
+                        && !world.social.ignores_either(self.character_guid, s.character_guid))
+                    {
+                        if let Some(gate) = start {
+                            let at = peer.gateway.state().clone();
+                            if let Some(game) = peer.gateway.gameplay_mut()
+                                && let Ok(packets) = game.join_house_race(&at, gate, now_ms)
+                                && !packets.is_empty()
+                            {
+                                let challenge = osfr_tools::chat::system(&format!("{name} started a group race!"));
+                                for packet in std::iter::once(challenge).chain(packets) {
+                                    if peer.queue_shared_message(&wrap_application(&packet)).is_err() { break; }
+                                }
+                            }
+                        }
+                        if let Some(ms) = finish {
+                            let text = format!("{name} finished the race in {}.{:03} seconds!", ms / 1000, ms % 1000);
+                            let _ = peer.queue_shared_message(&wrap_application(&osfr_tools::chat::system(&text)));
+                        }
+                    }
+                }
+            }
+            if let Some(changes) = self.gateway.gameplay_mut().and_then(Gameplay::take_house_switch_change) {
+                if let Some(source) = self.gateway.gameplay() {
+                    for viewer in sessions.values_mut().filter(|s| s.gateway.is_world_loaded()
+                        && s.gateway.visiting_house() == Some(house))
+                    {
+                        if let Some(game) = viewer.gateway.gameplay_mut() {
+                            game.sync_house_switches(source, false);
+                            for packet in &changes {
+                                if viewer.queue_shared_message(&wrap_application(packet)).is_err() {
+                                    event(json!({"event":"house_visit_send_refused","session":viewer.id.0}));
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            } else if outcome.entered_world
+                && let Some(source) = sessions.values().find(|s| s.gateway.is_world_loaded()
+                    && s.gateway.visiting_house() == Some(house)).and_then(|s| s.gateway.gameplay())
+                && let Some(game) = self.gateway.gameplay_mut()
+            {
+                for packet in game.sync_house_switches(source, true) {
+                    self.queue_shared_message(&wrap_application(&packet))?;
+                }
+            }
+        }
         if outcome.entered_world {
             if let Some(trace) = &self.trace {
                 trace.record(json!({
@@ -2222,7 +2336,7 @@ impl Session {
             event(json!({"event":"world_ready","state":self.gateway.state()}));
         }
         if let Some(heal) = outcome.group_heal {
-            world.heal_group(self.character_guid, self.gateway.state().zone_id, heal, membership, sessions)?;
+            world.heal_group(self.character_guid, self.gateway.state().zone_id, heal, now_ms, membership, sessions)?;
         }
         Ok(true)
     }
@@ -2319,8 +2433,9 @@ impl Session {
             SocialRequest::GroupResponse { token_id, accepted } => world
                 .social
                 .respond_group_invite(self.character_guid, token_id, accepted, now_ms),
-            SocialRequest::GroupKick(guid) => {
-                world.social.kick_from_group(self.character_guid, guid)
+            SocialRequest::GroupKick(name) => {
+                let target = lookup.find_by_name(&name).map_or(0, |row| row.character_guid);
+                world.social.kick_from_group(self.character_guid, target)
             }
         };
         messages
@@ -2413,6 +2528,7 @@ impl Session {
             panic!("isolation probe");
         }
         self.dispatch_held(options, now_ms, world, membership, sessions)?;
+        self.tick_claim_window(options, world, now_ms)?;
         // An arena win is committed per member by group_arena::tick. A still-fighting
         // member must wait for its retry, not settle again through the solo run tick.
         use osfr_tools::encounter::EncounterPhase;
@@ -2801,6 +2917,14 @@ impl<'a> WireReader<'a> {
         }
         String::from_utf8(self.take(size)?.to_vec()).map_err(invalid_io)
     }
+    // Native group requests can leave the sender record blank. The authenticated
+    // session, never this record, determines who is acting.
+    fn skip_group_sender(&mut self) -> io::Result<()> {
+        self.take(8 + 3 * 4)?;
+        self.string(128)?;
+        self.string(128)?;
+        Ok(())
+    }
     fn social_name(&mut self) -> io::Result<SocialName> {
         for _ in 0..3 {
             self.i32()?;
@@ -2828,7 +2952,7 @@ enum SocialRequest {
         token_id: u32,
         accepted: bool,
     },
-    GroupKick(u64),
+    GroupKick(SocialName),
 }
 
 fn parse_social_request(bytes: &[u8]) -> io::Result<Option<SocialRequest>> {
@@ -2843,8 +2967,7 @@ fn parse_social_request(bytes: &[u8]) -> io::Result<Option<SocialRequest>> {
     let request = match (family, sub) {
         // 40/1 client reader `00912090`: the family/sub header, then `008fca60`.
         (40, 1) => {
-            // PB2: the inviter pair is unread; `SendGroupInvite` 00c24d20 leaves it empty.
-            let _inviter = (r.u64()?, r.i32()?, r.i32()?, r.i32()?, r.string(128)?, r.string(128)?);
+            r.skip_group_sender()?;
             r.u64()?;
             let target = r.social_name()?;
             r.u32()?;
@@ -2854,8 +2977,8 @@ fn parse_social_request(bytes: &[u8]) -> io::Result<Option<SocialRequest>> {
             SocialRequest::GroupInvite(target)
         }
         (40, 3) => {
-            r.u64()?;
-            r.social_name()?;
+            // DepartGroup (00a7e110) sends a default-constructed record.
+            r.skip_group_sender()?;
             SocialRequest::GroupLeave
         }
         // 40/4 client reader `009121e0`: the header, then `008fca60`, one byte and five dwords.
@@ -2872,9 +2995,14 @@ fn parse_social_request(bytes: &[u8]) -> io::Result<Option<SocialRequest>> {
             SocialRequest::GroupResponse { token_id, accepted }
         }
         (40, 6) => {
-            let guid = r.u64()?;
-            r.social_name()?;
-            SocialRequest::GroupKick(guid)
+            // 00a7e258 copies only the selected NameData to +0xa8. Both GUIDs
+            // are constructor defaults. 00a7dd50 also writes a dword and flag.
+            r.skip_group_sender()?;
+            r.u64()?;
+            let name = r.social_name()?;
+            r.u32()?;
+            r.u8()?;
+            SocialRequest::GroupKick(name)
         }
         _ => return Ok(None),
     };
@@ -3184,7 +3312,7 @@ impl Server {
         }
         // Relay only after the tick commits, so staged gateways cannot overwrite a heal.
         for (caster, zone, heal) in heals {
-            if let Err(error) = self.world.heal_group(caster, zone, heal, &mut self.membership, &mut self.sessions) {
+            if let Err(error) = self.world.heal_group(caster, zone, heal, now_ms, &mut self.membership, &mut self.sessions) {
                 event(json!({"event":"group_heal_refused","caster":caster,"reason":error.to_string()}));
             }
         }
@@ -3353,6 +3481,7 @@ impl Server {
         }
         let leases =
             save_leases(&options).map_err(|error| format!("gateway save lease: {error}"))?;
+        housing_directory::recover(&options)?;
         if let Some(account_store) = &options.account_store {
             // On first use the login server creates the store by migrating the
             // legacy save; sessions load it after login, so it may not exist yet.
@@ -3625,6 +3754,7 @@ impl Server {
         let tick_started = tick_due.then(Instant::now);
         if tick_due {
             self.next_tick_ms = now_ms.saturating_add(50);
+            self.expire_shared_food(now_ms);
             self.tick_shared_fields(now_ms);
             group_arena::tick(self, now_ms);
             room_routing::tick(self, now_ms);
@@ -4108,6 +4238,15 @@ impl Server {
             ("GET", "/dungeon.js") => (
                 200, "text/javascript; charset=utf-8", include_bytes!("../../studio/dungeon.js").to_vec(),
             ),
+            ("GET", "/preview.js") => (
+                200, "text/javascript; charset=utf-8", include_bytes!("../../studio/preview.js").to_vec(),
+            ),
+            ("GET", "/behavior.js") => (
+                200, "text/javascript; charset=utf-8", include_bytes!("../../studio/behavior.js").to_vec(),
+            ),
+            ("GET", "/areas.js") => (
+                200, "text/javascript; charset=utf-8", include_bytes!("../../studio/areas.js").to_vec(),
+            ),
             ("GET", "/api/state") => {
                 let Some(key) = self.studio_session() else {
                     return json_reply(409, json!({"error": "no character in the world"}));
@@ -4370,7 +4509,8 @@ impl Server {
             self.world.active_sessions.get(&session.character_guid) == Some(&session.id);
         if owns_active {
             // Only the end of the character's own session gives up a lobby seat; zoning does not.
-            deliveries.extend(self.world.leave_rooms(session.character_guid));
+            let now_ms = self.start.elapsed().as_millis() as u64;
+            deliveries.extend(self.world.leave_rooms(session.character_guid, now_ms));
         }
         if owns_active && self.world.social.profile(session.character_guid).is_some() {
             match self.world.social_disconnect(session.character_guid) {

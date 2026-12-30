@@ -293,6 +293,39 @@ fn a_bubble_colour_is_stored_for_the_sender_alone() {
 }
 
 #[test]
+fn standalone_claim_list_arrives_once_and_only_when_pending() {
+    if !super::tests::test_support::bin_test_target("w173") {
+        return;
+    }
+    let mut rig = rig("standalone-claims");
+    for (index, session) in rig.sessions.iter_mut().enumerate() {
+        session.recent_on = true;
+        session.tick_claim_window(&rig.options, &rig.world, 0).unwrap();
+        assert_eq!(out_rows(session), 0);
+        if index == 0 {
+            session.gateway.issue_claim(1101, RewardGrant {
+                coins: 1, items: Vec::new(), job_xp: Default::default(), sc: 0,
+                display: RewardDisplay {
+                    source_guid: 0, player_guid: 1, reward_kind: 0,
+                    icon_id: 0, name_id: 0, rows: Vec::new(),
+                },
+            }).unwrap();
+        }
+        log_in(session, "standalone-claims");
+        let before = session.gateway.snapshot();
+        for now in [50, 100] {
+            session.tick_claim_window(&rig.options, &rig.world, now).unwrap();
+        }
+        assert_eq!(out_rows(session), usize::from(index == 0));
+        if index == 0 {
+            assert_eq!(session.recent[0]["family"], 108);
+            assert_eq!(session.recent[0]["sub"], 2);
+        }
+        assert_eq!(session.gateway.snapshot(), before);
+    }
+}
+
+#[test]
 fn claim_requests_and_bundled_children_are_budgeted_before_staging() {
     if !super::tests::test_support::bin_test_target("w173") {
         return;
@@ -377,6 +410,13 @@ fn claim_requests_and_bundled_children_are_budgeted_before_staging() {
         "a refused bundle produced replies: {:?}",
         session.recent
     );
+    rig.world.security.lock().unwrap().budgets = Default::default();
+    session.tick_claim_window(&rig.options, &rig.world, 2_000).unwrap();
+    assert_eq!(out_rows(session), 2); // standalone list and one deferred refusal
+    let refusal = session.recent.back().unwrap();
+    assert_eq!(refusal["family"], 108);
+    assert_eq!(refusal["sub"], 4);
+    assert_eq!(recover(session), baseline);
 }
 
 #[test]

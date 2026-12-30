@@ -124,11 +124,20 @@ pub struct Change {
     pub changed: bool,
     /// A catch was paid: the caller adopts [`FishingService::reward_state`] (W160).
     pub paid: bool,
+    /// Only a fish paid in an admitted hole can advance a fishing collection.
+    pub caught_fish: Option<CaughtFish>,
     /// Player-readable lines the caller sends as chat (W160).
     pub notices: Vec<&'static str>,
     /// T514: `enter` put this round in its hole's own scene ([`Scene::zoning`]). The caller
     /// zones the player there now and holds `replies` (the start packets) until it has loaded.
     pub scene: Option<ZoneTransition>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CaughtFish {
+    pub collection_id: i32,
+    pub name_id: i32,
+    pub xl_item: Option<i32>,
 }
 
 /// L950: 138/14 result types (Lxzxrus FishingPacketFishingResult): 0 nothing caught, 4 the catch
@@ -454,6 +463,13 @@ impl FishingService {
 
     pub fn instance_id(&self, guid: u64) -> Option<i32> {
         self.sessions.get(&guid).map(|s| s.instance_id)
+    }
+
+    /// Called during the successful reel, before either landing step can be drained.
+    /// Keep the collection updates after the fish grant, including on an early quit.
+    pub(crate) fn queue_catch_updates(&mut self, guid: u64, packets: Vec<Vec<u8>>) {
+        let round = self.sessions.get_mut(&guid).expect("paid fishing round");
+        round.landing[0].rewards.extend(packets);
     }
 
     /// Even after the reel resets to Idle, the catch presentation may still be queued.
@@ -1000,10 +1016,13 @@ impl FishingService {
                 let sequence = angler.map_or(1, |a| a.cast_sequence.wrapping_add(1).max(1));
                 let school = tracked.targeted_school(target);
                 let items = tracked.items.as_deref().unwrap_or(&self.item_definitions);
+                // Vary the draw even on a fresh login without changing the payout sequence.
+                let salt = mix32(guid as u32 ^ (guid >> 32) as u32);
+                let seed = sequence.wrapping_add((now_ms as u32).rotate_left(11)) ^ salt;
                 let selected = select_species(
                     tracked,
                     school.map(|(id, _)| id),
-                    sequence,
+                    seed,
                     items,
                     angler.and_then(|a| a.lure),
                 )?;
@@ -1311,6 +1330,14 @@ fn settle_catch(
     });
     change.changed = true;
     change.paid = true;
+    if tracked.in_scene && !item {
+        change.caught_fish = Some(CaughtFish {
+            collection_id: tracked.area.collection_overrides.get(&fish.key)
+                .copied().unwrap_or(tracked.area.collection_id),
+            name_id: fish.name_id as i32,
+            xl_item: (grade == 4).then_some(definition_id),
+        });
+    }
     tracked.rewards = next_rewards;
     tracked.attempt = None;
     tracked.session.cancel();
@@ -1653,7 +1680,9 @@ fn select_species(
         // Keep hundredths until selection: 10% on weight 12 is 1.2, not 1.
         let bonus = lure.filter(|l| l.fish.contains(key)).map_or(0, |l| l.bonus_percent);
         boosted |= bonus != 0;
-        let weight = u64::from(fish.selection_weight) * (100 + u64::from(bonus));
+        let weight = u64::from(fish.selection_weight)
+            .checked_mul(100 + u64::from(bonus))
+            .ok_or(Error::InvalidValue)?;
         total = total.checked_add(weight).ok_or(Error::InvalidValue)?;
         choices.push((fish, weight));
     }
@@ -2127,6 +2156,9 @@ struct Size {
 struct Area {
     key: String,
     name: String,
+    collection_id: i32,
+    #[serde(default)]
+    collection_overrides: BTreeMap<String, i32>,
     fish: Vec<String>,
     /// What bites here without being on the Fish Finder: non-fish catches (a boot, a rusty can),
     /// and fish a quest's text sends the player here for.

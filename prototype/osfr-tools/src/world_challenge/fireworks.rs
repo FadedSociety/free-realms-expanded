@@ -8,6 +8,10 @@ use std::collections::BTreeSet;
 type Point = [f32; 3];
 type Packets = Vec<Vec<u8>>;
 
+// (R) 6LcwfMc16UY: 1/6 with head stars at 16s, running away at 18s.
+// Keep a short exit on the surveyed lane, not a third active competitor.
+const ESCAPE_MS: u64 = 2_000;
+
 fn distance(a: Point, b: Point) -> f32 {
     (a[0] - b[0]).hypot(a[1] - b[1]).hypot(a[2] - b[2])
 }
@@ -45,15 +49,20 @@ impl Thief {
         fx::spawn(self.id, self.at, self.heading(), packets);
     }
 
+    fn release_rocket(&self, packets: &mut Packets) {
+        packets.push(fx::unmark_rocket(self.id));
+        fx::shine(self.id, false, packets);
+    }
+
     fn remove(&self, packets: &mut Packets) {
-        if self.carrying { fx::shine(self.id, false, packets); }
+        if self.carrying { self.release_rocket(packets); }
         if self.stunned_until.is_some() { fx::stun(self.id, false, packets); }
         packets.push(wire::remove_after(self.id, 0));
     }
 
     /// No distant off-camera theft. Once warned, the runner follows the
     /// surveyed path and patrols its escape leg until the player catches up.
-    fn advance(&mut self, rocket: u64, player: Point, now: u64, packets: &mut Packets) {
+    fn advance(&mut self, rocket: Option<u64>, player: Point, now: u64, packets: &mut Packets) {
         if let Some(hit) = self.hit_at && hit <= now {
             self.hit_at = None;
             self.stunned_until = Some(hit.saturating_add(fx::FISH_MS));
@@ -91,9 +100,11 @@ impl Thief {
             left -= length;
             if self.next == pickup {
                 self.returning = false;
-                if !self.carrying {
+                if let Some(rocket) = rocket && !self.carrying {
                     self.carrying = true;
+                    packets.push(fx::unmark_rocket(rocket));
                     packets.push(wire::remove_after(rocket, 0));
+                    packets.push(fx::mark_rockets([self.id]));
                     fx::shine(self.id, true, packets);
                     packets.push(crate::chat::actor_say(self.id, 399508, Some(2)));
                 }
@@ -109,6 +120,8 @@ impl Thief {
 #[derive(Clone, Debug)]
 pub(super) struct Hunt {
     runners: [Option<Thief>; 2],
+    // Recovered carriers are visual only; targeting and pins see only runners.
+    leaving: Vec<(Thief, u64)>,
     pub(super) stolen: bool,
     ready_at: u64,
 }
@@ -116,7 +129,7 @@ pub(super) struct Hunt {
 impl Hunt {
     pub(super) fn new(instance: i32, now: u64) -> Self {
         Self { runners: [0, ROCKETS.len() - 1].map(|site| Some(Thief::new(instance, site, now))),
-            stolen: false, ready_at: now }
+            leaving: Vec::new(), stolen: false, ready_at: now }
     }
 
     pub(super) fn spawn(&self, packets: &mut Packets) {
@@ -127,17 +140,21 @@ impl Hunt {
         self.runners.iter().flatten().find(|t| t.site == site && t.carrying)
     }
 
-    pub(super) fn nearest(&self, taken: &BTreeSet<usize>, from: Point) -> Option<(u64, Point)> {
-        ROCKETS.iter().enumerate().filter(|(i, _)| !taken.contains(i))
-            .map(|(i, &p)| self.carrier(i).map_or((0, p), |t| (t.id, t.at)))
+    pub(super) fn nearest(
+        &self, things: &[Thing], taken: &BTreeSet<usize>, from: Point,
+    ) -> Option<(u64, Point)> {
+        things.iter().enumerate().filter(|(i, _)| !taken.contains(i))
+            .map(|(i, prop)| self.carrier(i).map_or((prop.guid, prop.position), |t| (t.id, t.at)))
             .min_by(|a, b| distance(a.1, from).total_cmp(&distance(b.1, from)))
     }
 
     pub(super) fn cleanup(&self, things: &[Thing], taken: &BTreeSet<usize>) -> Packets {
         let mut packets = Vec::new();
         for t in self.runners.iter().flatten() { t.remove(&mut packets); }
+        for (t, _) in &self.leaving { t.remove(&mut packets); }
         for (i, thing) in things.iter().enumerate() {
             if !taken.contains(&i) && self.carrier(i).is_none() {
+                packets.push(fx::unmark_rocket(thing.guid));
                 packets.push(wire::remove_after(thing.guid, 0));
             }
         }
@@ -145,10 +162,18 @@ impl Hunt {
     }
 
     fn advance(&mut self, things: &[Thing], player: Point, now: u64, packets: &mut Packets) -> bool {
+        self.leaving.retain_mut(|(t, until)| {
+            if now >= *until {
+                t.remove(packets);
+                return false;
+            }
+            t.advance(None, player, now, packets);
+            true
+        });
         let mut repin = false;
         for t in self.runners.iter_mut().flatten() {
             let carried = t.carrying;
-            t.advance(things[t.site].guid, player, now, packets);
+            t.advance(Some(things[t.site].guid), player, now, packets);
             repin |= !carried && t.carrying;
         }
         self.stolen |= repin;
@@ -159,7 +184,15 @@ impl Hunt {
     /// never hit a different site's guard, even in the same run.
     fn retire(&mut self, site: usize, taken: &BTreeSet<usize>, instance: i32, now: u64, packets: &mut Packets) {
         let Some(slot) = self.runners.iter().position(|r| r.as_ref().is_some_and(|t| t.site == site)) else { return };
-        if let Some(t) = self.runners[slot].take() { t.remove(packets); }
+        let mut t = self.runners[slot].take().unwrap();
+        if t.carrying && let Some(end) = t.stunned_until {
+            t.release_rocket(packets);
+            t.carrying = false;
+            t.hit_at = None;
+            self.leaving.push((t, end.saturating_add(ESCAPE_MS)));
+        } else {
+            t.remove(packets);
+        }
         let next = (0..ROCKETS.len()).filter(|i| !taken.contains(i)
             && !self.runners.iter().flatten().any(|t| t.site == *i))
             .min_by_key(|i| i.abs_diff(site));
@@ -200,11 +233,17 @@ impl Session {
                     || distance(at, t.at) > range { continue; }
             } else {
                 if target.is_some_and(|id| id != thing.guid) || distance(at, thing.position) > range { continue; }
+                step.packets.push(fx::unmark_rocket(thing.guid));
                 step.packets.push(wire::remove_with_sparkle(thing.guid));
             }
             self.taken.insert(i);
             hunt.retire(i, &self.taken, self.instance, now, &mut step.packets);
-            return self.progress(i, at, step);
+            let step = self.progress(i, at, step);
+            if self.stage != 0 {
+                // progress already sent the collection stage's cleanup.
+                self.fireworks.as_mut().unwrap().leaving.clear();
+            }
+            return step;
         }
         if repin { step.packets.extend(self.pin_next(at)); }
         step
@@ -291,12 +330,50 @@ pub(super) mod tests {
         assert!(hit.packets.contains(&crate::chat::actor_say(guard, 399514, Some(1))));
         assert_eq!(game.done(), 0, "must approach to recover");
         let at = game.fireworks.as_ref().unwrap().carrier(0).unwrap().at;
-        game.click(guard, at, 7_400).unwrap();
+        let recovered = game.click(guard, at, 7_400).unwrap();
+        let remove = wire::remove_after(guard, 0);
+        let mut detach = Vec::new();
+        fx::shine(guard, false, &mut detach);
+        fx::stun(guard, false, &mut detach);
+        let [unshine, unstun] = detach.as_slice() else { panic!("two effect removals") };
+        assert!(recovered.packets.contains(unshine));
+        assert!(!recovered.packets.contains(unstun));
+        assert!(!recovered.packets.contains(&remove));
         game.click(guard, at, 7_500).unwrap();
         game.tick(0, ROCKETS[0], 7_600);
         assert_eq!(game.done(), 1, "only one logical rocket");
         assert!(!game.bonus_made(1, 7_600), "recovery does not undo theft");
         assert!(!game.cleanup_packets().contains(&wire::remove_after(rocket, 0)));
+
+        for (zone, now, end) in [(7, 7_800, End::Left), (0, 121_000, End::TimedOut)] {
+            let mut interrupted = game.clone();
+            assert_eq!(interrupted.tick(zone, at, now).end, Some(end));
+            let cleanup = interrupted.ending_packets(None, now);
+            assert!(cleanup.contains(unstun));
+            assert_eq!(cleanup.iter().filter(|p| **p == remove).count(), 1);
+        }
+
+        // Finish the other sites before the stun wears off: no old actor
+        // survives the transition, even if the normal departure never ticks.
+        let mut fast = game.clone();
+        let mut cleanup = Vec::new();
+        for p in &ROCKETS[1..] {
+            cleanup = fast.tick(0, *p, 7_800).packets;
+        }
+        assert!(cleanup.contains(&remove));
+        assert!(!fast.cleanup_packets().contains(&remove));
+
+        // The fish is ready again but a credited actor cannot be hit.
+        let attempt = game.firework_cast(1, 0, guard, at, 9_801);
+        assert!(!attempt.packets.iter().any(|p| p.starts_with(&[36, 0, 4, 0])));
+        let escape = game.tick(0, at, 10_500);
+        assert!(escape.packets.contains(unstun));
+        assert!(escape.packets.contains(&crate::encounter::wire::speed(guard, fx::SPEED)));
+        assert!(!escape.packets.contains(&remove));
+        assert!(game.cleanup_packets().contains(&remove));
+        assert!(game.tick(0, at, 12_500).packets.contains(&remove));
+        assert!(!game.cleanup_packets().contains(&remove));
+        assert_eq!(game.done(), 1);
     }
 
     #[test]
@@ -307,14 +384,18 @@ pub(super) mod tests {
         game.tick(0, at, 5_100);
         game.tick(0, at, 8_100);
         game.firework_cast(1, 0, 0, at, 8_110);
-        game.tick(0, at, 8_600);
-        game.tick(0, at, 12_100);
+        for now in [8_600, 12_100] {
+            let step = game.tick(0, at, now);
+            assert!(!step.packets.iter().any(|p| p.starts_with(&[35, 0, 11, 0])),
+                "stunning a carrier or missing the recovery must leave its dot");
+        }
         let guard = game.fireworks.as_ref().unwrap().carrier(5).unwrap();
         let (target, here) = (guard.id, guard.at);
         game.click(target, here, 12_100).unwrap();
         assert_eq!(game.done(), 0);
         game.firework_cast(1, 0, 1, here, 12_100);
-        game.tick(0, here, 12_150);
+        let recovered = game.tick(0, here, 12_150);
+        assert!(recovered.packets.contains(&fx::unmark_rocket(target)));
         assert_eq!(game.done(), 1);
     }
 

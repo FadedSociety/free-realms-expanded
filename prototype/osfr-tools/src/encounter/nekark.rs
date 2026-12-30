@@ -126,7 +126,15 @@ mod tests {
                 let ko = e.strike(id, at, 8., 1_000_000, now).unwrap();
                 assert_eq!(ko.kills.len(), 1);
                 assert!(ko.replies.contains(&wire::animation(id, 1151, false)));
-                assert!(ko.rewards.is_empty());
+                if n == 0 {
+                    let [paid] = ko.rewards.as_slice() else { panic!("expected one boss payout") };
+                    assert_eq!((paid.coins, paid.job_xp), (0, 105));
+                    assert!(paid.items.is_empty() && paid.bonus_items.is_empty());
+                    let repeat = e.strike(id, at, 8., 1_000_000, now + 1_000).unwrap();
+                    assert!(repeat.kills.is_empty() && repeat.rewards.is_empty());
+                } else {
+                    assert!(ko.rewards.is_empty(), "limb {n} is not another boss");
+                }
                 e.set_active_quests(&active);
                 assert!(!e.field_teleport_targets().iter().any(|t| t.guid == id));
             }

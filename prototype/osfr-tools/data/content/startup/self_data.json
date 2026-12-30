@@ -18250,13 +18250,7 @@
   },
   "quest_bindings": [],
   "post_quest_records": {
-    "keyed_strings": [
-      {
-        "key_fields": "0200000000000000",
-        "value_bytes": "",
-        "tail": "00000000e119f04c0000000000"
-      }
-    ],
+    "keyed_strings": [],
     "recipes": [],
     "variable_records": [],
     "pet_source_marker": -1,

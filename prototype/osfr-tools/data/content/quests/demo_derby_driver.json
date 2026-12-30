@@ -3240,7 +3240,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) anchored on Dani's row 9500000467; Sir Horace's row 9500000944 sits about 340 m away, which contradicts the wiki"
+              "evidence": "(R) Arrival near Dani 9500000467 includes Sir Horace at the premiere, 4.6 m away."
             }
           ],
           "zone_id": 0,
@@ -3259,9 +3259,13 @@
             {
               "kind": "wiki",
               "evidence": "Speak to Sir Horace (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_demo_derby_pixiewood_premiere_f3cbc3)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Local key 100000060041 links the Pixiewood Premiere speaker to quest 3060034. The separate Wildwood contact 9500000944 remains on the film set."
             }
           ],
-          "npc_id": 9500000944
+          "npc_id": 100000060041
         },
         {
           "kind": "talk_to_npc",

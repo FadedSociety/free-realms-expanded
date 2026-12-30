@@ -11,6 +11,8 @@ mod content_copy;
 mod field_battle_fixture;
 #[path = "support/quest_loadout.rs"]
 mod quest_loadout;
+#[path = "common/cooking_movie.rs"]
+mod cooking_movie;
 #[path = "support/json.rs"]
 mod json;
 #[path = "support/pickup_packets.rs"]
@@ -1493,6 +1495,229 @@ fn a_bundle_and_sample_need_room_for_both_or_the_plant_stays() {
     let _ = fs::remove_dir_all(dir);
 }
 
+mod mae {
+    use super::*;
+    use osfr_tools::gameplay::Outcome;
+    use osfr_tools::opening::OpeningEngine;
+
+    const MAE: u64 = 9_000_000_396;
+    const LEAF: u64 = 100_000_002_540;
+    const FRUIT: u64 = 100_000_002_546;
+    const TABLE: u64 = 100_000_002_537;
+    const FIRST: u32 = 910004;
+    const REPEAT: u32 = 910013;
+
+    fn at(game: &Gameplay, target: u64) -> CharacterState {
+        CharacterState {
+            guid: 1, zone_id: 0,
+            position: game.npc_table().unwrap().actor_position(target).unwrap(),
+            rotation: [1., 0., 0.],
+        }
+    }
+
+    fn resume(dir: &Path, state: GameplayState) -> Gameplay {
+        let bytes = serde_json::to_vec(&state).unwrap();
+        let mut game = Gameplay::load(dir, Some(serde_json::from_slice(&bytes).unwrap())).unwrap();
+        let who = at(&game, MAE);
+        game.initialize_world(&who, 1_000).unwrap();
+        game
+    }
+
+    fn chapter(dir: &Path, mut state: GameplayState, id: u32) -> Gameplay {
+        let script = OpeningEngine::load(dir, None).unwrap();
+        let stages = &mut state.opening.as_mut().unwrap().stages;
+        for stage in script.stages().iter().take_while(|s| s.id != id) {
+            let p = stages.get_mut(&stage.id).unwrap();
+            p.accepted = true;
+            p.completed = true;
+            p.rewarded = true;
+            p.counts = stage.objectives.iter().map(|g| g.required).collect();
+        }
+        resume(dir, state)
+    }
+
+    fn choose(target: u64) -> Vec<u8> {
+        let mut packet = vec![26, 0, 10, 0];
+        packet.extend(target.to_le_bytes());
+        packet.extend(1_i32.to_le_bytes());
+        packet
+    }
+
+    fn select(game: &mut Gameplay, target: u64, now: u64) -> Outcome {
+        let who = at(game, target);
+        game.on_location(&who, now).unwrap();
+        let request = NpcInteractRequest { target, trailing_flag: false }.encode();
+        let menu = game.handle_in_world(&request, &who, now).unwrap();
+        assert!(menu.replies.iter().any(|p| p.starts_with(&[26, 0, 9, 0])), "menu {target}");
+        game.handle_in_world(&choose(target), &who, now + 1).unwrap()
+    }
+
+    fn ingredients(game: &Gameplay) -> [u32; 6] {
+        [2884, 2875, 2862, 2900, 38738, 38739].map(|id| {
+            game.inventory_state().items.iter().filter(|i| i.definition_id == id)
+                .map(|i| i.count).sum()
+        })
+    }
+
+    fn start(dir: &Path, state: GameplayState) -> Gameplay {
+        let mut game = chapter(dir, state, FIRST);
+        let old = ingredients(&game);
+        let offer = select(&mut game, MAE, 2_000);
+        let add = offer.replies.iter().find(|p| p.starts_with(&[49, 0, 3, 0, 0, 0])
+            && p[6..10] == FIRST.to_le_bytes()).unwrap();
+        for label in [5101005_u32, 5101007, 5100037, 5100039] {
+            assert!(add.windows(4).any(|w| w == label.to_le_bytes()));
+        }
+        assert_eq!(ingredients(&game), old, "no acceptance materials");
+        let who = at(&game, MAE);
+        game.handle_in_world(&[26, 0, 13, 0, 45, 0, 0, 0], &who, 3_000).unwrap();
+        assert_eq!(game.state().opening.unwrap().stages[&FIRST].counts, [1, 1, 1, 0, 0, 0, 0]);
+        game
+    }
+
+    #[test]
+    fn direct_picks_resume_in_either_order_exchange_once_and_cook_the_earned_recipe() {
+        let (dir, base) = shipped_world();
+        let mut state = base.state();
+        let size = state.inventory.items.len();
+        fill_inventory(&mut state, size + 2);
+        for (row, definition) in state.inventory.items[size..].iter_mut().zip([2884, 2875]) {
+            row.definition_id = definition;
+            row.count = 8;
+            row.stored_count = 2;
+        }
+        let fresh = start(&dir, state);
+        for (first, second) in [(FRUIT, LEAF), (LEAF, FRUIT)] {
+            let mut game = fresh.clone();
+            let first_pose = at(&game, first);
+            // The gateway draws the local scene after login/movement. Only
+            // actors actually sent to this viewer can receive a 35/3 removal.
+            let drawn = game.update_npc_visibility(&first_pose).unwrap();
+            assert!(pickup_packets::added(&drawn, first));
+            assert!(pickup_packets::added(&drawn, second));
+            let pick = select(&mut game, first, 4_000);
+            assert_eq!(pick.granted_items.iter().map(|x| x.1).collect::<Vec<_>>(), [1, 3]);
+            assert!(pickup_packets::removed(&pick.replies, first));
+            let mut game = resume(&dir, game.state());
+            game.on_location(&first_pose, 5_000).unwrap();
+            let rejoined = game.update_npc_visibility(&first_pose).unwrap();
+            assert!(!pickup_packets::added(&rejoined, first));
+            assert!(pickup_packets::added(&rejoined, second));
+            assert!(!game.handle_in_world(&choose(first), &first_pose, 5_001).unwrap().changed);
+            let who = at(&game, MAE);
+            game.on_location(&who, 6_000).unwrap();
+            game.handle_in_world(&choose(MAE), &who, 6_001).unwrap();
+            assert_eq!(ingredients(&game), if first == LEAF { [9,8,0,0,3,0] } else { [8,9,0,0,0,3] });
+            let other = select(&mut game, second, 7_000);
+            assert!(pickup_packets::removed(&other.replies, second));
+            assert_eq!(ingredients(&game), [9,9,0,0,3,3]);
+            // A spent pick must not make the eight preexisting units eligible.
+            let mut spent = game.state();
+            spent.inventory.items.iter_mut().find(|i| i.definition_id == 2875).unwrap().count -= 1;
+            let mut missing = resume(&dir, spent);
+            let denied = select(&mut missing, MAE, 8_000);
+            assert!(pickup_packets::said(&denied.replies, "Bring Mae"));
+            assert_eq!(ingredients(&missing), [9,8,0,0,3,3]);
+            assert_eq!(missing.state().opening, game.state().opening);
+            let mut game = resume(&dir, game.state());
+            let handoff = select(&mut game, MAE, 8_000);
+            assert_eq!(handoff.granted_items.iter().map(|x| x.1).collect::<Vec<_>>(), [4; 4]);
+            assert_eq!(ingredients(&game), [12,12,4,4,3,3]);
+            let mut game = resume(&dir, game.state());
+            let who = at(&game, MAE);
+            game.handle_in_world(&choose(MAE), &who, 9_000).unwrap();
+            assert_eq!(ingredients(&game), [12,12,4,4,3,3]);
+            assert_eq!(game.state().opening.unwrap().stages[&FIRST].counts, [1,1,1,1,1,1,0]);
+
+            let reference = manifest_path("../../../lab/references/rust-gateway-reference", "OSFR_GATEWAY_REFERENCE");
+            let mut gateway = Gateway::load_gameplay(&reference, at(&game, TABLE), &dir, Some(game.state())).unwrap();
+            login(&mut gateway);
+            click(&mut gateway, TABLE, 2_000);
+            send(&mut gateway, &choose(TABLE), 2_001);
+            cooking_movie::play(&mut gateway, 3_000);
+            assert_eq!(ingredients(gateway.gameplay().unwrap()), [8,8,0,0,3,3]);
+            assert_eq!(count(&gateway, 35), 1);
+            let mut game = resume(&dir, gateway.snapshot().gameplay.unwrap());
+            select(&mut game, MAE, 4_000);
+            assert!(game.state().opening.unwrap().stages[&FIRST].rewarded);
+            assert_eq!(ingredients(&game), [8,8,0,0,3,3]);
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn full_bag_or_missing_pick_keeps_both_the_journal_and_inventory_retryable() {
+        let (dir, base) = shipped_world();
+        let mut game = start(&dir, base.state());
+        let fill = |mut saved: GameplayState, room: usize| {
+            let target = saved.inventory.items.len() + osfr_tools::inventory::BAG_STACKS
+                - saved.inventory.bag_stacks() - room;
+            fill_inventory(&mut saved, target);
+            resume(&dir, saved)
+        };
+        let mut tight = fill(game.state(), 1);
+        let refused = select(&mut tight, LEAF, 4_000);
+        assert!(pickup_packets::said(&refused.replies, "Your bag is full"));
+        assert!(refused.granted_items.is_empty() && tight.npc_model(LEAF).is_some());
+        assert_eq!(ingredients(&tight), [0; 6]);
+        assert_eq!(tight.state().opening.unwrap().stages[&FIRST].counts, [1,1,1,0,0,0,0]);
+        select(&mut game, LEAF, 4_000);
+        select(&mut game, FRUIT, 7_000);
+        let mut full = fill(game.state(), 0);
+        let before = full.state();
+        let denied = select(&mut full, MAE, 8_000);
+        assert!(pickup_packets::said(&denied.replies, "Your bag is full"));
+        assert!(denied.granted_items.is_empty());
+        assert_eq!(full.inventory_state(), &before.inventory);
+        assert_eq!(full.state().opening, before.opening);
+        let mut banked = game.state();
+        banked.inventory.items.iter_mut().find(|i| i.definition_id == 2875).unwrap().stored_count = 1;
+        let mut blocked = resume(&dir, banked);
+        let denied = select(&mut blocked, MAE, 9_000);
+        assert!(pickup_packets::said(&denied.replies, "Bring Mae"));
+        assert_eq!(ingredients(&blocked), [1,1,0,0,3,3]);
+        assert_eq!(blocked.state().opening, game.state().opening);
+        let mut freed = full.state();
+        let len = freed.inventory.items.len();
+        freed.inventory.items.truncate(len - 2);
+        let mut retry = resume(&dir, freed);
+        select(&mut retry, MAE, 10_000);
+        assert_eq!(ingredients(&retry), [4,4,4,4,3,3]);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn old_accepted_cooking_and_second_helping_keep_their_supplies_and_four_pick_goals() {
+        let (dir, base) = shipped_world();
+        let chef = start(&dir, base.state());
+        let mut old = chef.state();
+        old.opening.as_mut().unwrap().stages.get_mut(&FIRST).unwrap().counts = vec![1,1,1,2,0,0];
+        let mut legacy = resume(&dir, old);
+        select(&mut legacy, LEAF, 4_000);
+        assert_eq!(ingredients(&legacy), [1,0,0,0,0,0]);
+        assert_eq!(legacy.state().opening.unwrap().stages[&FIRST].counts, [1,1,1,3,0,0]);
+        let repeat = chapter(&dir, chef.state(), REPEAT);
+        let mut game = resume(&dir, repeat.state());
+        assert_eq!(ingredients(&game), [0; 6]);
+        select(&mut game, MAE, 2_000);
+        assert_eq!(ingredients(&game), [0,0,4,4,0,0]);
+        let mut game = resume(&dir, game.state());
+        let who = at(&game, MAE);
+        game.handle_in_world(&choose(MAE), &who, 3_000).unwrap();
+        assert_eq!(ingredients(&game), [0,0,4,4,0,0]);
+        for n in 0..4 {
+            select(&mut game, LEAF, 4_000 + n * 3_000);
+        }
+        let mut game = resume(&dir, game.state());
+        for n in 0..4 {
+            select(&mut game, FRUIT, 4_000 + n * 3_000);
+        }
+        assert_eq!(ingredients(&game), [4,4,4,4,0,0]);
+        assert_eq!(game.state().opening.unwrap().stages[&REPEAT].counts, [1,4,4,0]);
+        fs::remove_dir_all(dir).unwrap();
+    }
+}
+
 #[test]
 fn tutorial_copper_belongs_only_to_the_current_gather_step() {
     use osfr_tools::opening::{OpeningEngine, OpeningTrigger};
@@ -1649,7 +1874,7 @@ fn a_gummyfruit_pick_retires_one_plant_and_its_tutorial_twin_for_one_viewer() {
     assert!(game.npc_model(plant).is_none());
     assert!(game.npc_model(plant + 1).is_some(), "neighbor stays");
     assert!(other.npc_model(plant).is_some());
-    let motion = osfr_tools::encounter::animation(who.guid, 3_900_011, false);
+    let motion = osfr_tools::encounter::animation(who.guid, 3_900_000, false);
     assert!(picked.replies.contains(&motion) && picked.nearby.contains(&motion));
     let again = game.handle_in_world(&request, &who, 2_001).unwrap();
     assert!(pickup_packets::said(&again.replies, "grow back soon"));
@@ -3317,6 +3542,49 @@ fn closing_a_pirates_offer_zones_back() {
     assert!(tick(&mut gateway, 5_500).began_zoning, "the zone back");
 }
 
+/// A quit on the last playable millisecond is a loss. At the deadline the result wins
+/// the race against quit or broadside, even if no clock tick arrived first.
+#[test]
+fn pirates_whistle_precedes_the_next_input() {
+    let content = osfr_tools::ship_combat::Content::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content"))
+        .unwrap().unwrap();
+    for (offset, fire_first) in [(-1_i64, false), (0, false), (1, true)] {
+        let fixture = Fixture::new(PLOT);
+        let mut gateway = fixture.gateway_at(fixture.state(false, true), &fixture.node, 60.0);
+        tick(&mut gateway, 1_500);
+        play(&mut gateway, 1059, 2_000);
+        let loaded = [13_u16, 10].map(|op| send(&mut gateway, &op.to_le_bytes(), 2_100));
+        let offer = loaded.iter().flat_map(inners).find(|p| p.starts_with(&[39, 0, 16])).unwrap();
+        let mut quit = vec![39, 0, 6];
+        quit.extend(&offer[3..7]);
+        quit.extend([255; 8]);
+        press_go(&mut gateway, &loaded, 2_150);
+        send(&mut gateway, &[94, 0, 3, 0, 0x1a, 0, 0, 0], 2_200);
+        let start = 2_200 + u64::from(content.countdown_seconds) * 1000;
+        let started = tick(&mut gateway, start);
+        assert!(inners(&started).contains(&&[94, 0, 2, 0, 10, 0, 0, 0][..]));
+        let due = start + (content.zone_config["PlayTime"] * 1000.0) as u64;
+        let at = due.saturating_add_signed(offset);
+        let before = coins(&gateway);
+        let mut fire = vec![94, 0, 20, 0];
+        fire.extend([0; 16]);
+        fire.extend(5_u32.to_le_bytes());
+        let first = send(&mut gateway, if fire_first { &fire } else { &quit }, at);
+        let packets = inners(&first);
+        assert_eq!(packets.contains(&&[94, 0, 2, 0, 12, 0, 0, 0][..]), offset >= 0);
+        assert!(!packets.iter().any(|p| p.starts_with(&[94, 0, 26, 0])));
+        let after = coins(&gateway);
+        if offset < 0 {
+            assert_eq!(after, before);
+        } else {
+            assert!(after >= before + i64::from(content.win_coins));
+        }
+        send(&mut gateway, &quit, at + 1);
+        tick(&mut gateway, at + 2);
+        assert_eq!(coins(&gateway), after);
+    }
+}
+
 /// The X in play ends the match at once: the run closes as a loss, Exiting goes out and the player
 /// zones back, unpaid.
 #[test]
@@ -3385,8 +3653,12 @@ fn games_window_play_zones_into_a_pirates_arena() {
     let is_ship = |p: &[u8]| p.starts_with(&[94, 0, 9, 0]);
     assert!(!loaded.iter().flat_map(inners).any(is_ship), "no ship before Go");
     let go = press_go(&mut gateway, &loaded, 2_150);
-    assert!(inners(&go).into_iter().any(is_ship), "CreateProxiedShip on Go");
-    assert!(inners(&go).iter().any(|p| *p == [94, 0, 4, 0]), "the standings show at once");
+    let start = inners(&go);
+    let first_ship = start.iter().position(|p| is_ship(p)).expect("CreateProxiedShip on Go");
+    let camera = start.iter().position(|p| p.starts_with(&[94, 0, 13, 0])).expect("CameraConfig");
+    assert!(start[..camera].iter().any(|p| p.starts_with(&[35, 0, 20, 0])), "activate ship combat first");
+    assert!(camera < first_ship, "the first drawable ship needs a configured camera");
+    assert!(start.iter().any(|p| *p == [94, 0, 4, 0]), "the standings show at once");
     let again = play(&mut gateway, 1059, 2_200);
     assert_eq!(
         chat_text(&again).trim_end(),
@@ -3448,13 +3720,20 @@ fn pirates_fixture() -> Fixture {
     fixture
 }
 
-/// The client item table's rows: each item's (GenderUsage, MembersOnly), read from the shipped
-/// `item-table.json` by its own column and flag names (GenderUsage 0 anyone, 1 boys, 2 girls).
-fn item_rows() -> std::collections::HashMap<i32, (i64, bool)> {
+#[derive(Clone, Copy)]
+struct PirateItem {
+    gender: i64,
+    members: bool,
+    icon_tint: i32,
+}
+
+/// Read the shipped client table independently of the gameplay inventory.
+fn item_rows() -> std::collections::HashMap<i32, PirateItem> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release/item-table.json");
     let table: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
     let column = |name: &str| (table["columns"].as_array().unwrap().iter()).position(|c| c == name);
     let (gender, flags) = (column("GenderUsage").unwrap(), column("Flags").unwrap());
+    let tint = column("IconData.TintId").unwrap();
     let members = (table["flags"].as_array().unwrap().iter())
         .position(|f| f == "MembersOnly")
         .unwrap();
@@ -3462,7 +3741,12 @@ fn item_rows() -> std::collections::HashMap<i32, (i64, bool)> {
         .map(|row| {
             let id = i32::try_from(row[0].as_i64().unwrap()).unwrap();
             let flags = row[1][flags].as_i64().unwrap();
-            (id, (row[1][gender].as_i64().unwrap(), flags >> members & 1 == 1))
+            let item = PirateItem {
+                gender: row[1][gender].as_i64().unwrap(),
+                members: flags >> members & 1 == 1,
+                icon_tint: i32::try_from(row[1][tint].as_i64().unwrap()).unwrap(),
+            };
+            (id, item)
         })
         .collect()
 }
@@ -3476,7 +3760,7 @@ fn item_rows() -> std::collections::HashMap<i32, (i64, bool)> {
 /// entries); no entry and coins stops it on the coin slot after them.
 #[derive(Debug, PartialEq)]
 enum WheelStop {
-    Item { icon_id: i32, name_id: i32, item_id: i32, quantity: i32 },
+    Item { icon_id: i32, icon_tint: i32, name_id: i32, item_id: i32, quantity: i32 },
     Coins(i32),
 }
 
@@ -3495,6 +3779,7 @@ fn wheel_stop(packet: &[u8]) -> WheelStop {
             let body = &bundle[69..69 + 34];
             WheelStop::Item {
                 icon_id: word(body, 1),
+                icon_tint: word(body, 5),
                 name_id: word(body, 9),
                 quantity: word(body, 13),
                 item_id: word(body, 17),
@@ -3583,12 +3868,17 @@ impl PiratesFinish {
     /// The map's prizes the offer's preview lists (each found as its Item entry's type word and
     /// first fields, the `0103c460` order), and the preview's coin field: the bundle's head starts
     /// 65 bytes before its first entry (61 head bytes, then the count).
-    fn shown(&self, map: &osfr_tools::ship_combat::Arena) -> (Vec<i32>, i32) {
+    fn shown(
+        &self,
+        map: &osfr_tools::ship_combat::Arena,
+        rows: &std::collections::HashMap<i32, PirateItem>,
+    ) -> (Vec<i32>, i32) {
         let mut found = Vec::new();
         for prize in &map.prizes {
             let mut entry = 1_u32.to_le_bytes().to_vec();
             entry.push(0);
-            for word in [prize.icon_id, 0, prize.name_id, 1, prize.item_id] {
+            let tint = rows[&prize.item_id].icon_tint;
+            for word in [prize.icon_id, tint, prize.name_id, 1, prize.item_id] {
                 entry.extend(word.to_le_bytes());
             }
             if let Some(at) = self.offer.windows(entry.len()).position(|w| w == entry.as_slice()) {
@@ -3629,23 +3919,24 @@ fn a_finished_pirates_match_spins_its_maps_wheel_for_a_boy_and_a_girl() {
     for gender in [1, 2] {
         let mut run = finish_pirates_match(&fixture, fixture.state(false, true), gender);
         let map = &content.arenas[run.arena];
-        let (shown, coins) = run.shown(map);
-        let wears = |id: &i32| row(*id).0 == 0 || row(*id).0 == i64::from(gender);
+        let (shown, coins) = run.shown(map, &rows);
+        let wears = |id: &i32| row(*id).gender == 0 || row(*id).gender == i64::from(gender);
         let fitting: Vec<i32> = map.prizes.iter().map(|p| p.item_id).filter(wears).collect();
         assert_eq!(shown.len(), fitting.len().min(8), "gender {gender}: eight of the rows they wear");
         assert!(shown.iter().all(wears), "gender {gender}: only their own rows: {shown:?}");
         assert_eq!(coins, map.wheel_coins as i32, "gender {gender}: the Coins slot");
         for id in &shown {
-            let (usage, members) = row(*id);
-            assert!(usage == 0 || !members, "gender {gender}: {id} is a wearable a non-member can wear");
+            let item = row(*id);
+            assert!(item.gender == 0 || !item.members, "gender {gender}: {id} is a wearable a non-member can wear");
         }
         let (result, scores, wheel, close) = (run.packet(18), run.packet(47), run.packet(45), run.packet(19));
         assert_eq!(run.end[result.unwrap()][15], 1, "gender {gender}: status 1 at any place");
         assert!(scores < wheel && wheel < close, "39/47, 39/45, 39/19: {scores:?} {wheel:?} {close:?}");
         let paid = coins_paid(&run);
         match wheel_stop(&run.end[wheel.unwrap()]) {
-            WheelStop::Item { icon_id, name_id, item_id, quantity } => {
+            WheelStop::Item { icon_id, icon_tint, name_id, item_id, quantity } => {
                 assert!(shown.contains(&item_id), "gender {gender}: one of the items shown");
+                assert_eq!(icon_tint, row(item_id).icon_tint, "landing uses the same tint as the preview");
                 let prize = map.prizes.iter().find(|p| p.item_id == item_id).unwrap();
                 assert_eq!((icon_id, name_id, quantity), (prize.icon_id, prize.name_id, 1));
                 assert_eq!(run.owned(item_id), 1, "gender {gender}: the prize is in the bag");

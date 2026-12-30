@@ -439,18 +439,53 @@
           "id": 1,
           "npc_id": 9000000208,
           "text_string_id": 22582,
+          "lines": [
+            {
+              "text_id": 41559
+            }
+          ],
+          "complete_after_dialogue": true,
           "source": [
             {
               "kind": "client",
               "evidence": "notes/Build Guides/Content/Jobs/Warrior.md: Quest line > Band 1, row W4; the report step is client 1569616597 ('Find Steele at the Snowhill warrior barracks'), 811662074, 3222909153 and 2641381951 ('Report to Steele'). The target is Steele 9000000208 (Snowhill row 34)."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T257: ContentDb v1 has no free-text objective field, so the guide's report-to-Steele step is the server's single talk_to_npc objective at Steele. No practice-dummy or sword-test minigame state is invented."
+              "kind": "client",
+              "evidence": "Global.Text 41559: Steele sends the player to the practice dummy and asks them to return when finished. Matches fr_quest_warrior_one_with_your_weapon_e49a3e.html:200."
             },
             {
               "kind": "client",
               "evidence": "T403 goal text Global.Text 22582 'Report to Steele': client hash 2641381951 = Global.Text 22582, cited here."
+            }
+          ]
+        },
+        {
+          "kind": "finish_minigame",
+          "id": 2,
+          "text_string_id": 41548,
+          "minigame_id": 79,
+          "count": 1,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_warrior_one_with_your_weapon_e49a3e.html:193,201-202: Practice on a target dummy, Hack 'n' Slash."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 41548 'Practice on a target dummy.' MiniGameData 79 is Hack 'n' Slash; no score threshold is stated."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9000000208,
+          "text_string_id": 91729,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 91729 'Return to Steele' follows his instruction 41559. The wiki walkthrough lines 203-204 place his congratulation 2140 after practice."
             }
           ]
         }
@@ -531,8 +566,8 @@
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T257: the guide's report step is one talk_to_npc objective at Steele; the objective's own source carries the recovered report text."
+          "kind": "wiki",
+          "evidence": "fr_quest_warrior_one_with_your_weapon_e49a3e.html:193,198-204: report to Steele, practice on the dummy, then return to Steele."
         },
         {
           "kind": "reconstructed",

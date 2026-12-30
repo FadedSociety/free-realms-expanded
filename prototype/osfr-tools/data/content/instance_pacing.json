@@ -352,8 +352,9 @@
       "source": "(R) A72 (2026-11-30) pacing for fight 14073: placed by inference, then tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); its 4 own waves cycle to 6, 15 s apart, on the natural enemy curve (the owner, 2026-11-13); every value is local balance"
     },
     "14081": {
-      "attack_ms": 2300,
-      "source": "(R) Single combat (Global.Text 72873, ZfhVffEPF38). Retain the local attack interval; no cycled soldiers, wave pauses or kill-based hearts."
+      "attack_ms": 3000,
+      "local_aggro": true,
+      "source": "(R) ZfhVffEPF38 6–14s: the duelist waits until approached. Archer health after regeneration implies 6, 5 and 6 hits in 20–38s, 38–54s and 62–80s. Model that effective pace, not a known cooldown."
     },
     "14082": {
       "wave_gap_ms": 15000,

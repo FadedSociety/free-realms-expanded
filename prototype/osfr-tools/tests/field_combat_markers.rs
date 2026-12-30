@@ -140,6 +140,9 @@ fn shipped_content_marks_every_always_on_enemy_as_combat() {
     assert!(!always_on.is_empty());
     for row in &always_on {
         let guid = row["guid"].as_u64().unwrap();
+        let npc = parse_add_npc(&packets[spawn_index(&packets, guid).unwrap()]).unwrap();
+        assert!(npc.name_string_id > 0 || !npc.npc_name.is_empty(), "enemy {guid}");
+        assert_eq!((npc.hide_nameplate, npc.unknown_flag_41), (0, 1), "enemy {guid}");
         assert_eq!(
             marker_after_spawn(&packets, guid),
             Some(enemy_marker(shared, guid)),
@@ -179,20 +182,21 @@ fn hostile_field_spawns_carry_numbered_plates_and_localized_titles() {
         parse_add_npc(&packets[spawn_index(&packets, guid).unwrap()]).unwrap()
     };
 
-    for (guid, name, title, profile, image, prominent) in [
-        (131_000_103_001, 440711, 0, 2001, 45719, 0),
-        (131_000_103_010, 440712, 0, 2003, 45718, 0),
-        (100_000_003_525, 440717, 0, 2007, 45722, 0),
-        (100_000_003_524, 440718, 0, 2006, 45721, 0),
-        (100_000_004_128, 440724, 440725, 0, 45720, 1),
-        (9_500_000_321, 440719, 440720, 8, 0, 1),
-        (9_500_000_508, 440729, 440730, 0, 45724, 1),
+    for (guid, name, title, profile, image) in [
+        (131_000_103_001, 440711, 0, 2001, 45719),
+        (131_000_103_010, 440712, 0, 2003, 45718),
+        (100_000_003_525, 440717, 0, 2007, 45722),
+        (100_000_003_524, 440718, 0, 2006, 45721),
+        (100_000_004_128, 440724, 440725, 0, 45720),
+        (9_500_000_321, 440719, 440720, 8, 0),
+        (9_500_000_508, 440729, 440730, 0, 45724),
     ] {
         let npc = spawn(guid);
         assert_eq!((npc.name_string_id, npc.sub_text_name_string_id), (name, title), "{guid}");
         assert_eq!((npc.active_profile, npc.nameplate_image_id), (profile, image), "{guid}");
         assert_eq!((npc.disposition, npc.interact_range, npc.name_color), (0, 100, -65536));
-        assert_eq!((npc.hide_nameplate, npc.unknown_flag_41, npc.name_scale), (0, prominent, 0.0));
+        assert_eq!((npc.hide_nameplate, npc.unknown_flag_41), (0, 1));
+        assert_eq!(npc.name_scale, engine.wire_data().enemy_name_scale, "{guid}");
         assert!(npc.unknown_float_51 > 0.0 && npc.unknown_float_51 < 0.1,
             "zero would restore the session’s seven-metre X prompt");
         assert_eq!((npc.image_set_id, npc.notification_image_set_id), (0, 0));

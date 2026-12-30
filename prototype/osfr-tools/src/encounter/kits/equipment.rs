@@ -54,16 +54,18 @@ impl EncounterEngine {
         level: u32,
         combat: bool,
         worn: impl Iterator<Item = (i32, i32)>,
+        food: Option<(i32, i32, u64)>,
         replies: &mut Vec<Vec<u8>>,
     ) -> Option<(i32, i32)> {
         let old_energy = self.energy_max();
-        let same_job = profile == self.player_profile && self.job_level == level;
+        let effective_level = if combat { level.clamp(1, 20) } else { 1 };
+        let same_job = profile == self.player_profile && self.job_level == effective_level;
         if profile != self.player_profile {
             self.release_player_statuses(replies);
             self.skills.clear();
         }
         self.player_profile = profile;
-        self.job_level = if combat { level.clamp(1, 20) } else { 1 };
+        self.job_level = effective_level;
         self.refresh_passives();
         let (health, crit) = self.rules.job_identity(profile);
         self.crit_percent = crit;
@@ -117,6 +119,14 @@ impl EncounterEngine {
                 passive.taken *= self.scale.armor_factor(pieces, tier);
             }
         }
+        // One combat food at a time. Rebuild its flat bonus with the outfit, not
+        // on top of the previous maximum. The same injured/full rules apply.
+        let bonus = |stat| food.filter(|&(id, _, _)| id == stat).map_or(0, |(_, n, _)| n);
+        if let Some((1, health, _)) = food {
+            max = max.saturating_add(health as u32).min(PLAYER_HEALTH_CAP);
+        }
+        gear.energy += bonus(5);
+        self.set_consumable_buff(bonus(14) as u32, bonus(18) as u32, food.map_or(0, |f| f.2));
         self.kit_state.gear = gear;
         if max != self.max_health || self.state.player_health > max {
             let current = self.state.player_health;
@@ -209,19 +219,65 @@ mod tests {
         let step = e.scale.equipment.as_ref().unwrap().vitality[2];
         let outfit = [(8, 4543), (12, 4531)];
         let mut replies = Vec::new();
-        e.set_worn_job(43, 8, true, outfit.into_iter(), &mut replies);
+        e.set_worn_job(43, 8, true, outfit.into_iter(), None, &mut replies);
         let full = base + 2 * step;
         assert_eq!(e.player_health(), (full, full));
         replies.clear();
-        e.set_worn_job(43, 8, true, outfit.into_iter(), &mut replies);
+        e.set_worn_job(43, 8, true, outfit.into_iter(), None, &mut replies);
         assert!(replies.is_empty());
         e.state.player_health -= 1;
         e.set_player_job(43, 8);
-        e.set_worn_job(43, 8, true, outfit.into_iter(), &mut replies);
+        e.set_worn_job(43, 8, true, outfit.into_iter(), None, &mut replies);
         assert!(e.player_health().0 < base);
         e.state.player_health = 0;
         e.set_player_job(43, 8);
         assert_eq!(e.player_health(), (0, base));
+    }
+
+    #[test]
+    fn food_rebuilds_with_the_job_without_refilling_spent_energy_or_injured_health() {
+        let (dir, mut e) = engine();
+        fs::remove_dir_all(dir).unwrap();
+        let mut replies = Vec::new();
+        let mut sync = |e: &mut EncounterEngine, job, food| {
+            replies.clear();
+            e.set_worn_job(job, 8, true, [(8, 4610)].into_iter(), food, &mut replies);
+        };
+        sync(&mut e, 43, None);
+        let (_, hp) = e.player_health();
+        let (_, energy) = e.player_energy();
+        e.state.player_health = hp / 2;
+        e.energy = energy - 10;
+        let milk = Some((1, 712, 60_000));
+        sync(&mut e, 43, milk);
+        sync(&mut e, 43, milk);
+        assert_eq!(e.player_health(), (hp / 2, hp + 712));
+        assert_eq!(e.field_participant(1, [0.; 3], true).max_health, hp + 712);
+        let gumbo = Some((5, 25, 60_000));
+        sync(&mut e, 43, gumbo);
+        assert_eq!(e.player_health(), (hp / 2, hp));
+        assert_eq!(e.player_energy(), (energy - 10, energy + 25));
+        sync(&mut e, 11, gumbo);
+        assert_eq!(e.player_energy(), (energy - 10, energy + 25));
+        e.restore_player_energy_percent(100);
+        assert_eq!(e.player_energy(), (energy + 25, energy + 25));
+        sync(&mut e, 11, None);
+        assert_eq!(e.player_energy(), (energy, energy));
+        sync(&mut e, 11, Some((14, 8, 60_000)));
+        assert_eq!(e.skills.damage(TEST_ENEMY, 100), 108.);
+        sync(&mut e, 43, milk);
+        assert_eq!(e.skills.damage(TEST_ENEMY, 100), 100.);
+        e.state.player_health = 0;
+        sync(&mut e, 11, milk);
+        assert_eq!(e.player_health().0, 0);
+
+        e.heal_full();
+        e.set_worn_job(1, 15, false, std::iter::empty(), milk, &mut replies);
+        e.state.player_health -= 1;
+        e.set_worn_job(1, 15, false, std::iter::empty(), None, &mut replies);
+        let injured = e.player_health().0;
+        e.set_worn_job(1, 15, false, std::iter::empty(), milk, &mut replies);
+        assert_eq!(e.player_health().0, injured, "reapplying food cannot refill a noncombat job");
     }
 
     #[test]
@@ -231,13 +287,13 @@ mod tests {
         let mut replies = Vec::new();
         e.set_player_job(43, 12);
         let before = e.field_participant(41, [0.; 3], false);
-        e.set_worn_job(43, 12, true, [(6, 312), (8, 4540)].into_iter(), &mut replies);
+        e.set_worn_job(43, 12, true, [(6, 312), (8, 4540)].into_iter(), None, &mut replies);
         let after = e.field_participant(42, [0.; 3], false);
         let t = e.scale.equipment.as_ref().unwrap();
         assert!(after.mitigation < before.mitigation);
         assert_eq!(after.absorb, t.absorb[3]);
         let timing = t.tool[3] as i32;
-        let tool = e.set_worn_job(14, 12, false, [(7, 357)].into_iter(), &mut replies);
+        let tool = e.set_worn_job(14, 12, false, [(7, 357)].into_iter(), None, &mut replies);
         assert_eq!(tool, Some((27, timing)));
         assert_eq!(e.field_participant(42, [0.; 3], false).absorb, 0);
     }
@@ -267,7 +323,7 @@ mod tests {
         fs::remove_dir_all(dir).unwrap();
         let mut replies = Vec::new();
         let mut out = EncounterOutcome::default();
-        e.set_worn_job(43, 1, true, [(12, 4518), (7, 4075)].into_iter(), &mut replies);
+        e.set_worn_job(43, 1, true, [(12, 4518), (7, 4075)].into_iter(), None, &mut replies);
         e.state.player_health = e.max_health / 2;
         let old = e.state.player_health;
         e.react_to_hit(TEST_ENEMY, 0, [0.; 3], 100, &mut out).unwrap();
@@ -281,7 +337,7 @@ mod tests {
         let spider_hp = e.enemy(spider).unwrap().1.health;
         e.item_hit(spider, 350, &mut out).unwrap();
         assert!(e.enemy(spider).unwrap().1.health < spider_hp);
-        e.set_worn_job(43, 1, true, [(12, 4516)].into_iter(), &mut replies);
+        e.set_worn_job(43, 1, true, [(12, 4516)].into_iter(), None, &mut replies);
         e.item_hit(TEST_ENEMY, 400, &mut out).unwrap();
         assert!(e.enemy(TEST_ENEMY).unwrap().1.health < hp);
     }

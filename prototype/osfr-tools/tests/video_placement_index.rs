@@ -192,7 +192,7 @@ fn dungeon_entrances_carry_the_index_position() {
 /// the regional `npc_id` (which is also the extras `spawn_guid` of the two drawn NPCs). The
 /// index error plus 2 m is the brief's tolerance.
 const MOVED_NPCS: [(&str, u64, f32, f32, f32, u32, u32, bool); 3] = [
-    ("Felipe", 9_000_000_086, -1270.1, 286.1, 2.5, 15, 6, true),
+    ("Felipe", 9_000_000_086, -1277.2, 305.0, 2.3, 18, 9, true),
     ("Murphy", 9_000_000_158, 259.7, 260.0, 4.0, 7, 3, true),
     (
         "Lucky Chance McXander",

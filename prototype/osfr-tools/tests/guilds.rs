@@ -343,7 +343,11 @@ fn all_supported_client_guild_request_bodies_decode() {
     push_string(&mut invite, "");
     assert!(matches!(
         decode_request(&invite),
-        Ok(guilds::GuildRequest::Invite { .. })
+        Ok(guilds::GuildRequest::Invite {
+            player_guid: 1,
+            guild_guid: 2,
+            ..
+        })
     ));
 
     for sub in [4, 5, 6] {

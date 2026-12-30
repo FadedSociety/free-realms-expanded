@@ -841,6 +841,104 @@ fn guest_coin_shop_charges_only_the_visitors_bag_and_never_places_their_purchase
 }
 
 #[test]
+fn a_condo_furnishing_pack_keeps_its_quantity_and_replay_protection_across_reentry() {
+    use osfr_tools::station_cash::{ORDER_FAILURE, ORDER_SUCCESS, Wallet};
+    let dir = content();
+    let (owner, _) = Player::enter(dir.path(), None, START);
+    let mut save = owner.game.state();
+    save.sc_wallet = Some(Wallet { balance: 100, welcomed: true, ..Wallet::default() });
+    let buy = gateway_packets::marketplace_order(7, 10_358, 1, "0");
+    let initial = owner.held(10_358);
+    for first in [true, false] {
+        let (mut p, _) = Player::enter(dir.path(), Some(save), START);
+        let condo = p.game.own_house_lots().into_iter().find(|l| l.property_id == 25).unwrap();
+        let scene = p.send(&enter_house(condo.lot_guid)).scene_zoning.unwrap();
+        p.at.zone_id = scene.id as u32;
+        p.at.position = scene.position[..3].try_into().unwrap();
+        let loaded = p.game.initialize_world(&p.at, p.ms).unwrap();
+        if !first {
+            assert!(slot_for(&loaded, 10_358) > 0);
+        }
+        let out = p.send(&buy);
+        assert_eq!(gateway_packets::order_result(&out.replies),
+            if first { ORDER_SUCCESS } else { ORDER_FAILURE });
+        save = p.game.state();
+        let wallet = save.sc_wallet.as_ref().unwrap();
+        assert_eq!((wallet.balance, wallet.orders.len(), p.held(10_358)), (55, 1, initial + 2));
+    }
+}
+
+#[test]
+fn only_an_idle_home_owner_can_order_the_stereo_from_inside_a_lot() {
+    use osfr_tools::station_cash::{ORDER_FAILURE, ORDER_SUCCESS, Wallet};
+    let dir = content();
+    let (owner, _) = Player::enter(dir.path(), None, START);
+    let condo = owner.game.own_house_lots().into_iter().find(|lot| lot.property_id == 25).unwrap();
+    let mut save = owner.game.state();
+    let wallet = Wallet { balance: 50, welcomed: true, ..Wallet::default() };
+    save.sc_wallet = Some(wallet.clone());
+    let buy = gateway_packets::marketplace_order(1, 77_423, 1, "0");
+    let refused = |player: &mut Player, request: &[u8]| {
+        let before = player.game.state();
+        let out = player.send(request);
+        assert_eq!(gateway_packets::order_result(&out.replies), ORDER_FAILURE);
+        assert_eq!(player.game.state(), before);
+    };
+    let (mut player, _) = Player::enter(dir.path(), Some(save), START);
+    refused(&mut player, &buy); // The farm browser is not the Housing shelf.
+    let scene = player.send(&enter_house(condo.lot_guid)).scene_zoning.unwrap();
+    player.at.zone_id = scene.id as u32;
+    player.at.position = scene.position[..3].try_into().unwrap();
+    refused(&mut player, &buy); // Still loading.
+    player.game.initialize_world(&player.at, player.ms).unwrap();
+    player.send(&[127, 0, 6, 0, 1]);
+    refused(&mut player, &buy);
+    player.send(&[127, 0, 6, 0, 0]);
+    for id in [41, 910_248, 11_524] {
+        refused(&mut player, &gateway_packets::marketplace_order(2, id, 1, "0"));
+    }
+    let before = player.held(77_423);
+    let paid = player.send(&buy);
+    assert_eq!(gateway_packets::order_result(&paid.replies), ORDER_SUCCESS);
+    assert_eq!(gateway_packets::wallet_balance(&paid.replies), 0);
+    assert_eq!(player.held(77_423), before + 1);
+    let saved = player.game.state();
+    assert_eq!(saved.sc_wallet.as_ref().unwrap().orders[0].total, 50);
+    refused(&mut player, &buy);
+    // A condo sends 127/43 on entry, not on switching to edit mode.
+    // Use the new backpack instance in the current visit, without reloading.
+    packet(&paid, 38, 2);
+    let stereo = saved.inventory.items.iter().find(|i| i.definition_id == 77_423).unwrap();
+    let slot = u32::try_from(stereo.id).unwrap();
+    player.send(&[127, 0, 6, 0, 1]);
+    let mut preview = vec![127, 0, 1, 0];
+    preview.extend(slot.to_le_bytes());
+    preview.extend([0xff; 8]);
+    preview.push(0);
+    let out = player.send(&preview);
+    let asset = FixtureAsset::decode(&packet(&out, 127, 42)[2..]).unwrap();
+    assert_eq!((asset.selection_id, asset.model_id), (slot, 1885));
+    assert_eq!(asset.texture_alias, "human-stereo-L1");
+    let placed = player.send(&place(slot, [100.0, 0.0, -30.0, 1.0]));
+    assert_eq!(actor(&placed, 1885).actor_id,
+        FixtureUpdate::decode(&packet(&placed, 127, 40)[2..]).unwrap().instance.npc_guid);
+    assert_eq!(player.held(77_423), before);
+
+    let mut at = owner.game.house_return().unwrap();
+    at.guid += 1;
+    let mut guest = Gameplay::load(dir.path(), None).unwrap().state();
+    guest.sc_wallet = Some(wallet);
+    let mut game = Gameplay::load(dir.path(), Some(guest)).unwrap();
+    game.initialize_world(&at, 0).unwrap();
+    let house = condo.lot_guid;
+    assert!(game.admit_foreign_lot(condo, at.guid));
+    let entry = game.handle_in_world(&enter_house(house), &at, 1000).unwrap();
+    at.zone_id = entry.scene_zoning.unwrap().id as u32;
+    game.initialize_world(&at, 2000).unwrap();
+    refused(&mut Player { game, at, house, ms: 2000 }, &buy);
+}
+
+#[test]
 fn vaultberry_packs_from_the_farm_browser_buy_once_and_plant_after_reconnect() {
     use osfr_tools::station_cash::{ORDER_FAILURE, ORDER_SUCCESS, Wallet, wallet_packet};
     let dir = content();
@@ -1312,8 +1410,10 @@ fn bumbleberry_spends_on_completion_and_pays_once_across_a_relog() {
     assert_eq!((player.held(PRODUCE), player.xp()), (0, before));
     let ripe_at = watered_at + 300_000;
     player.game.set_event_clock(Some(ripe_at));
-    let ripe = actor(&player.finish(), 3445);
+    let mature = player.finish();
+    let ripe = actor(&mature, 3445);
     assert_eq!(ripe.actor_id, crop.actor_id);
+    assert_eq!(&packet(&mature, 188, 16)[32..40], &soil.actor_id.to_le_bytes());
     player.click(&ripe);
     player.click(&ripe); // duplicate input while harvesting
     assert_eq!((player.held(PRODUCE), player.xp()), (0, before));
@@ -1341,6 +1441,9 @@ fn bumbleberry_spends_on_completion_and_pays_once_across_a_relog() {
     let spent = actor(&restored, 3453);
     assert_eq!(spent.actor_id, fallow.actor_id);
     again.click(&spent);
+    let digging = again.finish();
+    assert_eq!(&packet(&digging, 36, 3)[24..28], &3_900_003u32.to_le_bytes());
+    assert_eq!(again.held(SOIL), 0);
     let cleared = again.finish();
     let removed = FixtureRemove::decode(&packet(&cleared, 127, 41)[2..]).unwrap();
     assert_eq!(&removed.fixture_guid.to_le_bytes(), foundation);

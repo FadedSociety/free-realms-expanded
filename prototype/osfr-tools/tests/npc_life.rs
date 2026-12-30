@@ -262,7 +262,15 @@ fn the_npcs_beside_the_warpstones_come_down_to_the_ground() {
     let distance = (quills[0] - pux[0]).hypot(quills[2] - pux[2]);
     assert!((1.0..=10.0).contains(&distance) && (quills[1] - pux[1]).abs() < 2.0);
     assert!((terrain.floor_at(0, pux).unwrap() - pux[1]).abs() < TOLERANCE_M);
-    let guids = [9_500_000_574];
+    // The Seaside guide references the hospital doctor; it must not spawn a second one.
+    assert!(!game.npc_table().unwrap().drawn_spawns().any(|(_, spawn)| {
+        spawn.actor_id == 9_500_000_574
+    }));
+    let doctor = authored(&game, 9_000_000_073);
+    let nurse = authored(&game, 9_000_000_161);
+    assert!((doctor[0] - nurse[0]).hypot(doctor[2] - nurse[2]) < 15.0);
+    // Captain Sunspark belongs beside the Shrouded Glade warpstone.
+    let guids = [9_500_000_657];
     // Trina stands at the Gifting Tree fence, not on the Snowhill warpstone.
     let trina = authored(&game, 9_000_000_492);
     assert!((trina[0] - 230.8).hypot(trina[2] - 412.1) < 1.0);

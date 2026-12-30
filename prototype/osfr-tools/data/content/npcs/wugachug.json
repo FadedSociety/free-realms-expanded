@@ -480,7 +480,7 @@
         3000400
       ],
       "quests_given_text": [
-        "Welcome to Wugachug! (client title 1820519853, by wording): \"The greeter at the entrance to Wugachug, Boranug, sends you to introduce yourself to the Brewmaster.\" (1426312283); \"Welcome, welcome! If you are here to join in the revelry, you should introduce yourself to Sasparilla Brewmaster Wugawump!\" (2770441806). Rival score in Kart Driver: Endorsement Deal (401856720). Talk-to targets \"Talk to Boranug\" (1770500935, 2285048403)."
+        "Join the Party (3000400, Global.Text 385979): \"The greeter at the entrance to Wugachug, Boranug, sends you to introduce yourself to the Brewmaster.\" (1426312283); \"Welcome, welcome! If you are here to join in the revelry, you should introduce yourself to Sasparilla Brewmaster Wugawump!\" (2770441806). Rival score in Kart Driver: Endorsement Deal (401856720). Talk-to targets \"Talk to Boranug\" (1770500935, 2285048403)."
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -1338,29 +1338,23 @@
       ],
       "services_reason": null,
       "position": [
-        -68.0,
-        38.05,
-        -447.0
+        99.5,
+        33.9,
+        -374.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.3159900593219822,
+        -0.881674599,
         0.0,
-        0.9487625005288153
+        0.471857926
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 12,
-          "poi_name": "Wugachug",
-          "match_score": 8
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 12 by longest normalized whole-name score 8; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row stood 0.84 m above bare terrain. Moved onto open terrain; moved 0.5 m south from [-67.477612, 38.789, -447.03607] to [-68.0, 38.05, -447.0], world editor /api/probe: stand.y 38.05 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Put Bud on the open approach southwest of the card table, facing down the aisle. The tracker range and bearing locate the area only; the exact spot and facing are estimates.",
       "source": [
         {
           "kind": "client",
@@ -1643,17 +1637,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=12 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=12 NameId=3505 matches native name_string_id."
+            "evidence": "FabledRealms terrain object 1254787646 sh_table_battlepets_01.adr at [101.14,33.84,-369.76] between the Wugachug card opponents Grollgroll and Shifty. Quest 3040056 sends the player to Bud in Wugachug."
+          },
+          {
+            "kind": "video",
+            "evidence": "5CrGZCfhAXE 0–132s: Active Quest Bud Grimyfoot, 946 m at 104–106s from the Cave of Secrets near XZ [-781,-701]. Green radar pointer about 21 degrees east of north; consistent with the card tables, not the warpstone. D3UFi9bGsI4 188–222s shows the neighboring duelists, not a readable Bud plate."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Put Bud on the open approach southwest of the card table, facing down the aisle. The tracker range and bearing locate the area only; the exact spot and facing are estimates."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Put Bud on the open approach southwest of the card table, facing down the aisle. The tracker range and bearing locate the area only; the exact spot and facing are estimates."
           }
         ],
         "position_w": [
@@ -1664,36 +1662,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=12 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=12 NameId=3505 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Put Bud on the open approach southwest of the card table, facing down the aisle. The tracker range and bearing locate the area only; the exact spot and facing are estimates."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1254787646 sh_table_battlepets_01.adr at [101.14,33.84,-369.76] between the Wugachug card opponents Grollgroll and Shifty. Quest 3040056 sends the player to Bud in Wugachug."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1254787646 sh_table_battlepets_01.adr at [101.14,33.84,-369.76] between the Wugachug card opponents Grollgroll and Shifty. Quest 3040056 sends the player to Bud in Wugachug."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -1719,11 +1713,18 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Put Bud on the open approach southwest of the card table, facing down the aisle. The tracker range and bearing locate the area only; the exact spot and facing are estimates."
+          }
         ]
       },
       "model_id": 4039,
       "model_file_name": "chugawug_m_grimyfoot.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -2.158798930342464
     },
     {
       "npc_id": 9500000970,
@@ -9008,9 +9009,9 @@
         }
       ],
       "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "zone": "Wugachug",
+      "zone_id": 17,
+      "zone_reason": null,
       "region_pages": [
         "Wugachug"
       ],
@@ -9023,7 +9024,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Not stated."
+        "Near the entrance to Wugachug, next to Glugalot and Lumlot."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -9131,12 +9132,8 @@
         ],
         "zone": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 46; source cell: [client]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob_loopug_0f0938.html places Loopug in Wugachug."
           }
         ],
         "zone_id": [
@@ -9147,12 +9144,8 @@
         ],
         "zone_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 46; source cell: [client]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob_loopug_0f0938.html identifies the zone."
           }
         ],
         "region_pages": [
@@ -9199,8 +9192,8 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 46; source cell: [client]"
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob_loopug_0f0938.html: near the entrance beside Glugalot and Lumlot."
           }
         ],
         "quests_given": [
@@ -10160,29 +10153,23 @@
       ],
       "services_reason": null,
       "position": [
-        -61.14,
-        36.825,
-        -442.89
+        -185.4,
+        22.6195,
+        -404.3
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.3159900593219822,
+        -0.488177247,
         0.0,
-        0.9487625005288153
+        0.872744508
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 12,
-          "poi_name": "Wugachug",
-          "match_score": 8
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 12 by longest normalized whole-name score 8; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 3.8 m north-east from [-64.638513, 37.0796, -444.387244] to [-61.14, 36.825, -442.89], world editor /api/probe: stand.y 36.825 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) One existing archer on the cliff side facing the approach; the recording shows multiple enemies, not a recovered patrol.",
       "source": [
         {
           "kind": "client",
@@ -10465,17 +10452,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=12 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=12 NameId=3505 matches native name_string_id."
+            "evidence": "Wugachug trail terrain objects 1254787127 (tree) and 1254787128 (flower patch) at the cliff bend."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong C6Zj04drY_4 74–80s: green archer on the cliff side opposite the flowers. Minimap at 76–78s puts the player near (-187,-400)."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) One existing archer on the cliff side facing the approach; the recording shows multiple enemies, not a recovered patrol."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) One existing archer on the cliff side facing the approach; the recording shows multiple enemies, not a recovered patrol."
           }
         ],
         "position_w": [
@@ -10486,36 +10477,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=12 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=12 NameId=3505 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) One existing archer on the cliff side facing the approach; the recording shows multiple enemies, not a recovered patrol."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Wugachug trail terrain objects 1254787127 (tree) and 1254787128 (flower patch) at the cliff bend."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Wugachug trail terrain objects 1254787127 (tree) and 1254787128 (flower patch) at the cliff bend."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -10535,10 +10522,17 @@
             "kind": "legacy-data",
             "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3320 (same name)"
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) One existing archer on the cliff side facing the approach; the recording shows multiple enemies, not a recovered patrol."
+          }
         ]
       },
       "model_id": 4464,
-      "model_file_name": "chugawug_m_ninja_archer_01.adr"
+      "model_file_name": "chugawug_m_ninja_archer_01.adr",
+      "heading": -1.02
     },
     {
       "npc_id": 9500000990,
@@ -10605,29 +10599,23 @@
       ],
       "services_reason": null,
       "position": [
-        -75.3,
-        38.223,
-        -442.27
+        -161.0,
+        41.775,
+        -271.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.3159900593219822,
+        0.998152472,
         0.0,
-        0.9487625005288153
+        0.060758881
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 12,
-          "poi_name": "Wugachug",
-          "match_score": 8
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 12 by longest normalized whole-name score 8; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 0.5 m west from [-75.29524, 38.789, -441.772239] to [-75.3, 38.223, -442.27], world editor /api/probe: stand.y 38.223 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Facing down the pass beyond the log. Use the authored 0.7 m hover in npc_poses.json, not a grounded rider.",
       "source": [
         {
           "kind": "client",
@@ -10910,17 +10898,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=12 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=12 NameId=3505 matches native name_string_id."
+            "evidence": "Wugachug uphill trail terrain objects 1254787148 (fallen tree) and 1254787152 (vegetation at the next rise)."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong C6Zj04drY_4 96–100s: mounted rider in the grassy cut. Player minimap positions (-160,-278) at 98s and (-160,-260) at 100s."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Facing down the pass beyond the log. Use the authored 0.7 m hover in npc_poses.json, not a grounded rider."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Facing down the pass beyond the log. Use the authored 0.7 m hover in npc_poses.json, not a grounded rider."
           }
         ],
         "position_w": [
@@ -10931,36 +10923,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=12 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=12 NameId=3505 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Facing down the pass beyond the log. Use the authored 0.7 m hover in npc_poses.json, not a grounded rider."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Wugachug uphill trail terrain objects 1254787148 (fallen tree) and 1254787152 (vegetation at the next rise)."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Wugachug uphill trail terrain objects 1254787148 (fallen tree) and 1254787152 (vegetation at the next rise)."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -10980,10 +10968,17 @@
             "kind": "legacy-data",
             "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3325 (same name)"
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Facing down the pass beyond the log. Use the authored 0.7 m hover in npc_poses.json, not a grounded rider."
+          }
         ]
       },
       "model_id": 4467,
-      "model_file_name": "chugawug_m_ninjawug_bixie_rider_01.adr"
+      "model_file_name": "chugawug_m_ninjawug_bixie_rider_01.adr",
+      "heading": 3.02
     },
     {
       "npc_id": 9500000991,
@@ -11025,29 +11020,23 @@
       ],
       "services_reason": null,
       "position": [
-        -63.09,
-        38.987,
-        -455.56
+        -156.5,
+        29.375,
+        -337.5
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.3159900593219822,
+        -0.9687151,
         0.0,
-        0.9487625005288153
+        0.248175452
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 12,
-          "poi_name": "Wugachug",
-          "match_score": 8
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 12 by longest normalized whole-name score 8; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 7.5 m north-west from [-69.092053, 39.2969, -451.063414] to [-63.09, 38.987, -455.56], world editor /api/probe: stand.y 38.987 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Stand past the log facing the crossing. This is a trail station, not a claim about the full combat group.",
       "source": [
         {
           "kind": "client",
@@ -11330,17 +11319,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=12 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=12 NameId=3505 matches native name_string_id."
+            "evidence": "Wugachug trail terrain object 1254787148, the fallen tree across the cut between 1254787146 and 1254787147."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong C6Zj04drY_4 88–92s: purple Blademaster beyond the log, between minimap positions (-158,-352) and (-156,-334)."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Stand past the log facing the crossing. This is a trail station, not a claim about the full combat group."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Stand past the log facing the crossing. This is a trail station, not a claim about the full combat group."
           }
         ],
         "position_w": [
@@ -11351,36 +11344,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=12 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=12 NameId=3505 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Stand past the log facing the crossing. This is a trail station, not a claim about the full combat group."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Wugachug trail terrain object 1254787148, the fallen tree across the cut between 1254787146 and 1254787147."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Wugachug trail terrain object 1254787148, the fallen tree across the cut between 1254787146 and 1254787147."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -11400,10 +11389,17 @@
             "kind": "legacy-data",
             "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3318 (same name)"
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Stand past the log facing the crossing. This is a trail station, not a claim about the full combat group."
+          }
         ]
       },
       "model_id": 4465,
-      "model_file_name": "chugawug_m_ninja_blademaster_01.adr"
+      "model_file_name": "chugawug_m_ninja_blademaster_01.adr",
+      "heading": -2.64
     },
     {
       "npc_id": 9500000992,

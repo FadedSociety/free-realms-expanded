@@ -343,6 +343,7 @@ impl EncounterEngine {
             if !ids.insert(b.id)
                 || self.content.dungeons.iter().any(|d| d.id == b.id)
                 || !(1..=5).contains(&b.difficulty)
+                || b.roam.is_some_and(|radius| !(0.0..=50.0).contains(&radius))
                 || b.enemies.is_empty()
                 || b.enemies.len() > 16
             {

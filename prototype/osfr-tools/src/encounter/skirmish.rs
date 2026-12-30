@@ -87,6 +87,12 @@ impl Rules {
             let mut spawner = actor.clone();
             spawner.guid = 0x534B_0000_0000_0000 | (u64::from(id) << 8);
             spawner.stages.clear();
+            // The clearing has no field threat table to turn a hit into a chase.
+            if let Some(serde_json::Value::String(role)) = &mut spawner.behaviour
+                && role == "field_roamer"
+            {
+                "skirmish_roamer".clone_into(role);
+            }
             let count = pack.map_or(self.count, |p| p.count);
             let enemies = self.positions[..count].iter().enumerate().map(|(i, &position)| {
                 let mut enemy = spawner.clone();
@@ -99,6 +105,7 @@ impl Rules {
                 field_only: true, id, title_id: pack.map_or(actor.name_id, |p| p.title_id),
                 description_id: objective_id, objective_id, difficulty: 1, required_combat_level: 0,
                 completion_only: false,
+                roam: None,
                 spawner, enemies, zone: self.zone.clone(), marker: None, combat_marker: Default::default(),
                 icon_id: self.panel_by_definition.get(&actor.definition_id).copied().unwrap_or_else(no_icon),
                 nameplate_image_id: default_battle_icon(), prizes: Vec::new(),

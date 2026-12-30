@@ -203,7 +203,8 @@ fn sarkins_defense_requires_real_defeats_and_stops_when_the_quest_ends() {
         }
         let kill = kill.expect("a live ambusher must be defeatable");
         assert_eq!(kill.defeated, [AMBUSHER as i32]);
-        assert!(kill.rewards.is_empty());
+        let [paid] = kill.rewards.as_slice() else { panic!("expected one ambusher payout") };
+        assert_eq!((paid.coins, paid.job_xp), (0, 15));
         now += 30_000;
         let returned = engine.tick([0.0; 3], WIZARD, now).unwrap();
         assert!(returned.defeated.is_empty(), "a timer cannot grant credit");

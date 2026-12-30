@@ -1744,9 +1744,24 @@ fn a_timed_out_race_still_reports_the_abort_for_saving() {
     let prior_job = game.state().profiles.unwrap().active;
     assert_ne!(prior_job, KART_JOB);
     enter_to_green(&mut game, &character);
-    let snapshot = game.state().kart_entry.unwrap().race.unwrap();
-    let timeout = snapshot.race_started_ms + snapshot.bounds.max_race_ms + 1;
-    let out = game.tick(&character, timeout).unwrap();
+    let racing = game.state();
+    let entry = racing.kart_entry.unwrap();
+    let context = entry.active.unwrap().context;
+    let snapshot = entry.race.unwrap();
+    let limit = snapshot.race_started_ms + snapshot.bounds.max_race_ms;
+    let at_limit = game.tick(&character, limit).unwrap();
+    assert!(at_limit.scene_zoning.is_none());
+    assert!(!at_limit.replies.iter().any(|p| p.starts_with(&[41, 0, 121, 0])));
+
+    let out = game.tick(&character, limit + 1).unwrap();
+    let mut terminate = vec![41, 0, 121, 0];
+    terminate.extend(context.encounter_id.to_le_bytes());
+    terminate.extend(context.instance_id.to_le_bytes());
+    terminate.push(0);
+    assert_eq!(out.replies.first(), Some(&terminate));
+    assert_eq!(out.replies.iter().filter(|p| p.starts_with(&[41, 0, 121, 0])).count(), 1);
+    assert_eq!(game.state().inventory, racing.inventory);
+    assert_eq!(game.state().profiles, racing.profiles);
     assert!(out.changed, "an aborted race must request a save");
     assert!(
         out.scene_zoning.is_some(),

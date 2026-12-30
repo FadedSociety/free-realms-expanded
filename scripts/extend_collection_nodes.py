@@ -109,7 +109,9 @@ for c in cat:
         pool = pools["%s-%s%s" % (area, KIND[spawn], "-rare" if rare else "")]
         for e in c["entries"]:
             item = e["item_definition_id"]
-            item = item if item in defined and link[item] == 1 else 0
+            # Variant links identify receipts, not evidence that a junkpile drops a bag item.
+            if item not in defined or link[item] != 1 or e["item_link"] not in ("sanctuary", "legacy-unique-name"):
+                item = 0
             pool["drop_table"].append({
                 "item_definition_id": item, "collection_entry_id": e["id"], "weight": 100,
                 "source_tags": {"set": "%s: %s, '%s'%s" % (WIKI, name, w["spawn"],

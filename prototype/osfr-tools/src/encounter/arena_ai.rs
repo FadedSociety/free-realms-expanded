@@ -5,10 +5,8 @@
 //! Every 250 ms decision goes through `brain::step`. The tick moves and swings by the stance
 //! the brain holds; everything else the brain decides is applied by `acts.rs`.
 use super::brain::{Act, Attack, AttackKind, Memory, Move, Rider, TargetRule, View};
+use super::wire::WINDUP_TAG;
 use super::*;
-
-// A cast can end while the actor still owns a protection link (tag 6).
-const WINDUP_TAG: i32 = 7;
 
 /// (R) The one arena-simulation value. The engine owns exactly one `ArenaSim`;
 /// a group's shared run (`SharedArena`) copies its own into the acting member's
@@ -23,6 +21,8 @@ const WINDUP_TAG: i32 = 7;
 /// actor GUID that another set already uses (`arena_and_field_guids_are_disjoint`).
 #[derive(Clone, Default)]
 pub(super) struct ArenaSim {
+    /// Actual defeats only: enemy GUID to (death time, stars) for party credit.
+    pub(super) kill_xp: BTreeMap<u64, (u64, u32)>,
     /// Most recently revealed retained boss, shared with late arrivals.
     pub(super) lead_boss: Option<u64>,
     /// Time of the last enemy decision, shared by all members even between driver ticks.
@@ -1005,7 +1005,7 @@ impl ArenaSim {
                         .and_then(|points| points.iter().min_by(|a, b|
                             horizontal_distance(from, **a).total_cmp(&horizontal_distance(from, **b))))
                     else { continue };
-                    if horizontal_distance(from, goal) > 0.25 {
+                    if horizontal_distance(from, goal) > 0.1 {
                         if !rooted {
                             self.walk_to(guid, &mut states[i], goal, pace, t, out);
                         }
@@ -1013,6 +1013,9 @@ impl ArenaSim {
                             memory.ordered = Some(id);
                         }
                         continue;
+                    }
+                    if self.moving.contains(&guid) && let Some(memory) = self.brains.get_mut(&guid) {
+                        face_target(memory, guid, from, position, out);
                     }
                     self.stop(guid, out);
                 }

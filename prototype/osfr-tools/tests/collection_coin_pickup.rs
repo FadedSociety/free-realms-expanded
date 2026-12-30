@@ -246,6 +246,59 @@ fn completing_a_set_records_completion_once() {
 }
 
 #[test]
+fn sunstone_explorer_pays_once_when_the_last_visit_follows_both_coin_sets() {
+    let fixture = Fixture::new("sunstone-explorer");
+    let mut game = fixture.load(None);
+    for (set, token) in [(311, 2205), (312, 2206)] {
+        for (guid, position) in coins_of(set) {
+            let who = at(position);
+            game.update_npc_visibility(&who).unwrap();
+            assert!(click(&mut game, guid, &who).changed);
+            assert!(!click(&mut game, guid, &who).changed);
+        }
+        assert!(ledger_holds(&game, token));
+    }
+    // Approach road, start gate, and the five existing sites. These are world positions,
+    // not positions looked up from the discovery table under test.
+    for (index, (entry, position)) in [
+        (2181, [291.7, 58.8, 1563.6]),
+        (2180, [351.0, 71.575, 1737.0]),
+        (2182, [428.5, 71.5, 1840.5]),
+        (2183, [419.9, 8.1, 2223.0]),
+        (2184, [579.0, 88.9, 1974.8]),
+        (2185, [631.6, 81.4, 1760.9]),
+        (2186, [892.4, -1.3, 1944.0]),
+    ].into_iter().enumerate() {
+        game.on_location(&at(position), 2_000 + index as u64 * 1_000).unwrap();
+        assert!(ledger_holds(&game, entry));
+    }
+    game = fixture.load(Some(game.state()));
+    // Beneath the dam is not the crossing, even at identical X/Z.
+    game.on_location(&at([959.3, -136.7, 2401.4]), 9_000).unwrap();
+    assert!(!ledger_holds(&game, 2187));
+    assert!(!ledger_holds(&game, 2204));
+    let rides = |game: &Gameplay| -> u32 {
+        game.inventory_state().items.iter()
+            .filter(|item| item.definition_id == 79446)
+            .map(|item| item.count - item.consumed_count)
+            .sum()
+    };
+    let before = (game.inventory_state().coins, rides(&game));
+    let deck = at([959.3, 34.5, 2401.4]);
+    let out = game.on_location(&deck, 10_000).unwrap();
+    assert!(out.changed && ledger_holds(&game, 2187) && ledger_holds(&game, 2204));
+    let ledger = game.state().progression_extras.unwrap().collections;
+    assert!((310..=313).all(|set| ledger.is_completed(set)));
+    assert_eq!(game.inventory_state().coins, before.0 + 32);
+    assert_eq!(rides(&game), before.1 + 1);
+    let mut reloaded = fixture.load(Some(game.state()));
+    let again = reloaded.on_location(&deck, 11_000).unwrap();
+    assert!(!again.replies.iter().any(|p| p.starts_with(&[38, 0, 10, 0])));
+    assert_eq!(reloaded.inventory_state().coins, before.0 + 32);
+    assert_eq!(rides(&reloaded), before.1 + 1);
+}
+
+#[test]
 fn snowhill_pickups_credit_the_filmed_locations_and_complete_both_sets() {
     let fixture = Fixture::new("snowhill-coins");
     let mut game = fixture.load(None);

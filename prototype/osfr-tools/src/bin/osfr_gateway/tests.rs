@@ -650,13 +650,16 @@ fn live_outfit_fanout_respects_directed_visibility_cap() {
         assert_eq!(recipients, [SessionId(2)]);
     }
     // Same terrain and coordinates, different lot: no carried-over overhead marker.
-    world.players.set_farm_tool(SessionId(1), Some(icon));
+    world.players.set_farm_visuals(SessionId(1), osfr_tools::farming::FarmVisuals {
+        icon: Some(icon), hand: Some(1),
+    });
     let other = ZoneInstance { instance_id: 2, ..zone };
     world.players.update_pose(SessionId(2), other, [0.; 3], 0.).unwrap();
     let introduced = world.players.update_pose(SessionId(1), other, [0.; 3], 0.).unwrap();
     assert!(introduced.iter().any(|m| m.recipient == SessionId(2)
         && m.kind == osfr_tools::players::MessageKind::Spawn));
     assert!(!introduced.iter().any(|m| m.bytes.ends_with(&tool)));
+    assert!(!introduced.iter().any(|m| m.bytes[7..].starts_with(&[35, 0, 6, 0])));
     let recipients: Vec<_> = deliveries.iter()
         .filter(|delivery| delivery.bytes.ends_with(&title))
         .map(|delivery| delivery.recipient)

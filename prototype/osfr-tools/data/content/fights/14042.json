@@ -261,7 +261,7 @@
     "viper_6_2": {"definition": "maze_viper", "at": [677, -30.0, 300], "dormant": true, "tags": ["brood", "brood_6"]},
     "viper_6_3": {"definition": "maze_viper", "at": [677, -30.0, 300], "dormant": true, "tags": ["brood", "brood_6"]},
     "viper_6_4": {"definition": "maze_viper", "at": [677, -30.0, 300], "dormant": true, "tags": ["brood", "brood_6"]},
-    "boss": {"definition": "nogg_the_cruel", "at": [661, -25.35, 175], "boss": true, "dormant": true}
+    "boss": {"definition": "nogg_the_cruel", "at": [661, -25.35, 175], "boss": true, "dormant": true, "staged": true}
   },
   "points": {"clearing": [[661, -25.35, 175]]},
   "objectives": [
@@ -326,6 +326,10 @@
     {
       "kind": "video",
       "evidence": "8COnkBTNgfw: 0:00–0:08 entrance; 0:08–0:38 two heads, yellow snakes and bears; 1:06–1:54 two more heads, guardian, 18 coins, guardian. Bridge to side island 2:24–3:10. Guardians around 3:24 and 3:54. Nine bears at 4:24.44, two statue collapses 4:34 and 4:42. No boss bar on approach. Red Nogg line at 334.75 s, bar on hit at 335 s and visible empty through 352 s; goal completes at 5:44 with Knights 0/3. xQoj_iOmvLY 1:06–1:20 confirms the pink spiked head, teal and dark costume and rear exit."
+    },
+    {
+      "kind": "video",
+      "evidence": "8COnkBTNgfw 320–330s: Nogg stands by the rear door in view through the last hedge opening before he approaches. xQoj_iOmvLY 38–44s: visible from the flank before the Archer engages. (R) Show the waiting body separately from the 29 m wake; neither recording establishes an exact aggro range."
     },
     {
       "kind": "video",

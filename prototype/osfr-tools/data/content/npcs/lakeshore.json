@@ -7281,29 +7281,23 @@
       ],
       "services_reason": null,
       "position": [
-        -738.030694,
-        8.9426,
-        943.609314
+        -760.6,
+        0.0745,
+        836.3
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9726779459158872,
+        0.218229623,
         0.0,
-        0.2321585956385215
+        0.975897449
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 9,
-          "poi_name": "Lakeshore",
-          "match_score": 0
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 9. This is not a recovered NPC transform.",
+      "position_reason": "(R) Earlier Brawler merchant on the lake side of the cart, facing the path. Separate from the later Kristane; simultaneous retail presence is not established.",
       "source": [
         {
           "kind": "client",
@@ -7598,17 +7592,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 9 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Lakeshore terrain object 1254791477 (handcart) with buckets 1254791478–1254791479 beside Checkers & Chess."
+          },
+          {
+            "kind": "video",
+            "evidence": "Z5WhI1a0Y8Q 0s: Lacy and Checkers & Chess markers from the launch pad. hc_oiTCAeyc 0–10s: Lacy at 51 then 90 m. Three retail ranges and minimap dot resolve near the handcart."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Earlier Brawler merchant on the lake side of the cart, facing the path. Separate from the later Kristane; simultaneous retail presence is not established."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Earlier Brawler merchant on the lake side of the cart, facing the path. Separate from the later Kristane; simultaneous retail presence is not established."
           }
         ],
         "position_w": [
@@ -7619,36 +7617,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 9 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Earlier Brawler merchant on the lake side of the cart, facing the path. Separate from the later Kristane; simultaneous retail presence is not established."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Lakeshore terrain object 1254791477 (handcart) with buckets 1254791478–1254791479 beside Checkers & Chess."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Lakeshore terrain object 1254791477 (handcart) with buckets 1254791478–1254791479 beside Checkers & Chess."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -7668,10 +7662,17 @@
             "kind": "reconstructed",
             "evidence": "(R) stand-in body: the most common model of drawn pixie female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3ALacy_Trembletoes"
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Earlier Brawler merchant on the lake side of the cart, facing the path. Separate from the later Kristane; simultaneous retail presence is not established."
+          }
         ]
       },
       "model_id": 456,
-      "model_file_name": "fairy_druid_f.adr"
+      "model_file_name": "fairy_druid_f.adr",
+      "heading": 0.44
     },
     {
       "npc_id": 9500000351,
@@ -12504,29 +12505,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -738.82824,
-        9.9863,
-        949.365761
+        -603,
+        -0.15,
+        963
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9726779459158872,
+        -0.289784147,
         0.0,
-        0.2321585956385215
+        0.957092027
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 9,
-          "poi_name": "Lakeshore",
-          "match_score": 9
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 9 by longest normalized whole-name score 9; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) Stand on the grass between Len Tyril and Big Mike, facing the road on the Lakeshore side of the bridge. The exact spot and facing are reconstructed, not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -12729,17 +12724,25 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=9 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=9 NameId=18899 matches native name_string_id."
+            "evidence": "Global.Text 103813, 103816: Bry sends the player to the bridges northeast of Lakeshore; 103789: Nick Nick is on the outskirts. FabledRealms terrain object 1254791779 sh_bridge_04.adr at [-581.77, -1.39, 983.40] leads to the Forest Troll Village."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Len_Tyril_13d5292b.html and fr_mob_Big_Mike_56564c35.html put both preceding invitees by the bridge to the Forest Troll Village."
+          },
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019 FabledRealms.lua:3690-3691, actors 33468 and 33469 anchor the other two invitees on the same river bank."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Stand on the grass between Len Tyril and Big Mike, facing the road on the Lakeshore side of the bridge. The exact spot and facing are reconstructed, not a captured transform."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Stand on the grass between Len Tyril and Big Mike, facing the road on the Lakeshore side of the bridge. The exact spot and facing are reconstructed, not a captured transform."
           }
         ],
         "position_w": [
@@ -12750,36 +12753,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=9 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=9 NameId=18899 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Stand on the grass between Len Tyril and Big Mike, facing the road on the Lakeshore side of the bridge. The exact spot and facing are reconstructed, not a captured transform."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Global.Text 103813, 103816: Bry sends the player to the bridges northeast of Lakeshore; 103789: Nick Nick is on the outskirts. FabledRealms terrain object 1254791779 sh_bridge_04.adr at [-581.77, -1.39, 983.40] leads to the Forest Troll Village."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Global.Text 103813, 103816: Bry sends the player to the bridges northeast of Lakeshore; 103789: Nick Nick is on the outskirts. FabledRealms terrain object 1254791779 sh_bridge_04.adr at [-581.77, -1.39, 983.40] leads to the Forest Troll Village."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Use the bridge approach instead of the Lakeshore POI offset."
           }
         ],
         "capture_match": [
@@ -12805,11 +12804,18 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Stand on the grass between Len Tyril and Big Mike, facing the road on the Lakeshore side of the bridge. The exact spot and facing are reconstructed, not a captured transform."
+          }
         ]
       },
       "model_id": 312,
       "model_file_name": "human_m_freestyle_03.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -0.5880026
     },
     {
       "npc_id": 9500000362,
@@ -16133,6 +16139,15 @@
       ],
       "quests_accepted": [
         {
+          "quest_id": 3110002,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Return to Ty in Lakeshore after reporting the Summoner's defeat to Grosh (lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Stolen_Away_d9b9e73b.html)."
+            }
+          ]
+        },
+        {
           "quest_id": 3110012,
           "source": [
             {
@@ -16142,7 +16157,7 @@
           ]
         }
       ],
-      "quests_accepted_reason": "Return to the Mentor ends with Ty after the Bat Cave rescue.",
+      "quests_accepted_reason": "Ty receives Stolen Away after Grosh's thanks and Return to the Mentor after the Bat Cave rescue.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [

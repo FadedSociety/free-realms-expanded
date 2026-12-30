@@ -29,6 +29,8 @@
 
 #[path = "support/npc_quest_chain.rs"]
 mod npc_quest_chain;
+#[path = "support/mining_quest_chain.rs"]
+mod mining_quest_chain;
 
 use npc_quest_chain::*;
 use osfr_tools::{
@@ -558,9 +560,44 @@ fn dewey_requires_membership_and_warrior_for_warm_up_and_rites() {
     }
 }
 
+fn sword_practice(game: &mut Gameplay, now: &mut u64, win: bool) {
+    use mining_quest_chain::{type8_frame, type8_payload};
+    const DUMMY: u64 = 100_000_033_779;
+    let at = character_at_for(CHARACTER, OPEN_WORLD, [323.25073, 25.92845, 433.7942]);
+    let menu = interact(game, &at, DUMMY, *now);
+    let choice = menu_option(&menu, 35_612);
+    let offered = send(game, &at, &npc_select(DUMMY, choice), *now + 1);
+    let card = offered.replies.iter().find(|p| p.starts_with(&[39, 0, 16])).unwrap();
+    assert_eq!(card[11..15], 79_i32.to_le_bytes());
+    let instance = i32::from_le_bytes(card[3..7].try_into().unwrap());
+    send(game, &at, &type8_frame(5, instance), *now + 2);
+    let mut movie = |text: &str| {
+        *now += 5_000;
+        send(game, &at, &type8_payload(instance, text), *now)
+    };
+    movie("OnConnectMsg");
+    movie("FRServer_ReadyForGameData");
+    let result = if win {
+        // A legal six-round win below the bonus and Hammer Quality thresholds.
+        for round in 1..=6 {
+            movie(&format!("FRServer_ScoreSet\t{}", round * 500));
+            movie("FRServer_CompleteLevel");
+        }
+        movie("FRServer_StopLevel\t6\t1");
+        movie("FRServer_GameWon\t3000\t0")
+    } else {
+        movie("FRServer_GameLost\tundefined")
+    };
+    assert!(result.replies.iter().any(|p| p.starts_with(&[39, 0, 18]) && p[15] == u8::from(win)));
+    movie("FRServer_GameOver");
+    *now += 10;
+    send(game, &at, &[26, 0, 42, 0], *now);
+}
+
 #[test]
-fn morninglory_offers_w4_after_w1_and_steele_completes_it() {
+fn morninglory_offers_w4_and_steele_requires_practice_then_a_return() {
     let fixture = Fixture::new();
+    fixture.copy_content(osfr_tools::sword_game::CONTENT_FILE);
     let dewey = avatar_at(DEWEY);
     let morninglory = avatar_at(MORNINGLORY);
     let steele = avatar_at(STEELE);
@@ -609,7 +646,7 @@ fn morninglory_offers_w4_after_w1_and_steele_completes_it() {
     assert_eq!(pending_offer(&game), Some(W4));
     now += 10;
     accept(&mut game, &morninglory, W4, now);
-    assert_eq!(counts(&game, W4), vec![0]);
+    assert_eq!(counts(&game, W4), [0; 3]);
 
     // The objective targets Steele, not Morninglory: a Talk at the giver does not
     // advance it.
@@ -619,13 +656,47 @@ fn morninglory_offers_w4_after_w1_and_steele_completes_it() {
         !wrong.changed,
         "the giver must not complete the report step"
     );
-    assert_eq!(counts(&game, W4), vec![0]);
+    assert_eq!(counts(&game, W4), [0; 3]);
 
-    // Steele (the new drawable spawn) completes the report.
+    now += 10;
+    let briefing = talk(&mut game, &steele, STEELE, now);
+    assert_eq!(dialogue_line(&briefing.replies).0, 41_559);
+    assert_eq!(counts(&game, W4), [0; 3]);
+    assert_eq!(pending_turnin(&game), None);
+    send(&mut game, &steele, &dialogue_choice(1), now + 2);
+    assert_eq!(pending_turnin(&game), None);
+    game = fixture.game(Some(game.state()));
+    assert_eq!(counts(&game, W4), [1, 0, 0]);
+    now += 10;
+    talk(&mut game, &steele, STEELE, now);
+    assert_packet_changes_nothing(&mut game, &steele, &quest_end_reply(W4), now + 2, "early report");
+    now += 10;
+    sword_practice(&mut game, &mut now, false);
+    assert_eq!(counts(&game, W4), [1, 0, 0]);
+    assert_eq!(pending_turnin(&game), None);
+    assert_eq!(coins(&game), coins_before + REWARD_COINS);
+    now += 10;
+    sword_practice(&mut game, &mut now, true);
+    game = fixture.game(Some(game.state()));
+    assert_eq!(counts(&game, W4), [1, 1, 0]);
+    assert_eq!(pending_turnin(&game), None);
+    let balances = |game: &Gameplay| {
+        let gear = [46_168, 10_835, 47_012].map(|id| {
+            game.inventory_state().items.iter()
+                .filter(|item| item.definition_id == id)
+                .map(|item| item.count)
+                .sum::<u32>()
+        });
+        (coins(game), profile_xp(game, WARRIOR), gear)
+    };
+    let after_practice = balances(&game);
+    assert!(after_practice.0 > coins_before + REWARD_COINS, "separate game payment");
+    now += 10;
+    assert_packet_changes_nothing(&mut game, &steele, &quest_end_reply(W4), now, "missing final report");
     now += 10;
     let reported = talk(&mut game, &steele, STEELE, now);
-    assert!(reported.changed, "the Steele report must complete W4");
-    assert_eq!(counts(&game, W4), vec![1]);
+    assert!(reported.changed, "the final Steele report must complete W4");
+    assert_eq!(counts(&game, W4), [1; 3]);
     assert_eq!(pending_turnin(&game), Some(W4));
     assert!(
         !reported
@@ -634,15 +705,41 @@ fn morninglory_offers_w4_after_w1_and_steele_completes_it() {
             .any(|packet| packet.starts_with(&[49, 0, 13, 0])),
         "the end screen is held for the 26/6 dialogue choice"
     );
-    assert_eq!(
-        coins(&game),
-        coins_before + REWARD_COINS,
-        "no reward before the W4 turn-in"
-    );
+    assert_eq!(balances(&game), after_practice, "no reward on the final report");
 
     now += 10;
     let end = release_end_screen(&mut game, &steele, W4, STEELE, W4_END_TEXT, now);
     assert_reward_bundle(&end, W4, steele.guid);
+    assert_eq!(balances(&game), after_practice, "displaying 49/13 pays nothing");
+
+    let path = fixture.path().join("warrior-w4.json");
+    let reboot = |game: Gameplay| {
+        let snapshot = game_store::Snapshot {
+            character: steele.clone(),
+            gameplay: Some(game.state()),
+            pets: None,
+        };
+        game_store::save(&path, &snapshot).unwrap();
+        let loaded = game_store::load_or_create(&path, steele.clone()).unwrap();
+        assert_eq!(loaded.gameplay, snapshot.gameplay, "W4 disk round trip");
+        fixture.game(loaded.gameplay)
+    };
+    game = reboot(game);
+    assert_eq!(quest_status(&game, W4), QuestStatus::Active);
+    assert_eq!(counts(&game, W4), [1, 1, 1]);
+    assert_eq!(pending_turnin(&game), Some(W4));
+    assert_eq!(game.state().npc_quests.unwrap().pending_turnin_actor, Some(STEELE));
+
+    // The card names Steele as speaker but Morninglory as the reward source.
+    let packets = game.update_npc_visibility(&steele).unwrap();
+    let mut cards = packets.iter().enumerate().filter(|(_, p)| has_family(p, 49, 13, Some(W4)));
+    let (index, resumed) = cards.next().expect("missing W4 reward on reconnect");
+    assert!(cards.next().is_none(), "duplicate W4 end screen");
+    assert!(packets[..index].iter().any(|p| {
+        parse_add_npc(p).is_ok_and(|npc| npc.actor_id == STEELE)
+    }), "Steele must be drawn before the resumed 49/13");
+    assert_eq!(resumed, &end, "reconnect must restore the same speaker, text and reward");
+    assert_eq!(balances(&game), after_practice, "replaying 49/13 pays nothing");
     now += 10;
     finish_quest(
         &mut game,
@@ -653,11 +750,22 @@ fn morninglory_offers_w4_after_w1_and_steele_completes_it() {
         chapter_xp(W4), // L926: wiki stars (W4 pays 47)
         now,
     );
-    assert_eq!(
-        coins(&game),
-        coins_before + 2 * REWARD_COINS,
-        "the W1 and W4 turn-ins"
+    let paid = (
+        after_practice.0 + REWARD_COINS,
+        after_practice.1 + W4_XP,
+        after_practice.2.map(|n| n + 1),
     );
+    assert_eq!(balances(&game), paid);
+    now += 10;
+    assert_packet_changes_nothing(&mut game, &steele, &quest_end_reply(W4), now, "duplicate W4");
+    game = reboot(game);
+    assert_eq!(pending_turnin(&game), None);
+    assert_eq!(game.state().npc_quests.unwrap().pending_turnin_actor, None);
+    assert!(!game.update_npc_visibility(&steele).unwrap().iter()
+        .any(|p| has_family(p, 49, 13, Some(W4))), "paid W4 reopened on login");
+    now += 10;
+    assert_packet_changes_nothing(&mut game, &steele, &quest_end_reply(W4), now, "paid W4 replay");
+    assert_eq!(balances(&game), paid);
     assert_eq!(profile_xp(&game, WARRIOR), xp_before + REWARD_XP + chapter_xp(W4)); // L926: wiki stars
     assert_eq!(quest_status(&game, W1), QuestStatus::Completed);
     assert_eq!(quest_status(&game, W4), QuestStatus::Completed);
@@ -670,6 +778,85 @@ fn morninglory_offers_w4_after_w1_and_steele_completes_it() {
         &mut now,
         "W4 replay after completion",
     );
+    now += 10;
+    offer(&mut game, &steele, STEELE, W5, now);
+    assert_eq!(pending_offer(&game), Some(W5));
+    println!("W4_DISK_OK game=79 speaker={STEELE} text={W4_END_TEXT} coins=+5 xp=+47 gear=46168,10835,47012 paid_relog=closed W5=offered");
+}
+
+#[test]
+fn w4_legacy_report_preserves_only_paid_or_earned_pending_rewards() {
+    let fixture = Fixture::new();
+    let base = warrior_game(&fixture).state();
+    let steele = avatar_at(STEELE);
+    for actor in [None, Some(STEELE)] {
+        let mut state = base.clone();
+        seed_quest(&mut state, W4, QuestStatus::Active, &[1]);
+        let quests = state.npc_quests.as_mut().unwrap();
+        quests.pending_turnin = Some(W4);
+        quests.pending_turnin_actor = actor;
+        let mut game = fixture.game(Some(state));
+        assert_eq!(counts(&game, W4), [1, 1, 1]);
+        assert_eq!(game.state().npc_quests.unwrap().pending_turnin_actor, Some(STEELE));
+        finish_quest(&mut game, &steele, W4, WARRIOR, REWARD_COINS, W4_XP, 2_000);
+        // A paid save from the old one-step chapter must not reopen on login.
+        let mut paid = game.state();
+        seed_quest(&mut paid, W4, QuestStatus::Completed, &[1]);
+        let mut loaded = fixture.game(Some(paid));
+        assert_eq!(quest_status(&loaded, W4), QuestStatus::Completed);
+        assert_eq!(counts(&loaded, W4), [1, 1, 1]);
+        assert_eq!(pending_turnin(&loaded), None);
+        assert_eq!(coins(&loaded), coins(&game));
+        assert_eq!(profile_xp(&loaded, WARRIOR), profile_xp(&game, WARRIOR));
+        assert_packet_changes_nothing(&mut loaded, &steele, &quest_end_reply(W4), 3_000, "paid W4");
+    }
+    for (count, pending, actor) in [
+        (0, Some(W4), Some(STEELE)),
+        (1, Some(W4), Some(MORNINGLORY)),
+        (1, None, None),
+        (1, Some(W1), Some(DEWEY)),
+    ] {
+        let mut state = base.clone();
+        seed_quest(&mut state, W4, QuestStatus::Active, &[count]);
+        if pending == Some(W1) {
+            seed_quest(&mut state, W1, QuestStatus::Active, &[1]);
+        }
+        let quests = state.npc_quests.as_mut().unwrap();
+        quests.pending_turnin = pending;
+        quests.pending_turnin_actor = actor;
+        let mut game = fixture.game(Some(state));
+        assert_eq!(counts(&game, W4), [0, 0, 0]);
+        assert_eq!(pending_turnin(&game), pending.filter(|id| *id != W4));
+        assert_packet_changes_nothing(&mut game, &steele, &quest_end_reply(W4), 2_000, "stale W4");
+    }
+}
+
+#[test]
+fn w4_legacy_report_is_not_a_win_but_issued_cards_and_paid_history_survive() {
+    let fixture = Fixture::new();
+    let game = warrior_game(&fixture);
+    let steele = avatar_at(STEELE);
+    for (status, count, pending, expected) in [
+        (QuestStatus::Active, 0, false, [0; 3]),
+        (QuestStatus::Active, 1, false, [0; 3]),
+        (QuestStatus::Active, 1, true, [1; 3]),
+        (QuestStatus::Completed, 1, false, [1; 3]),
+    ] {
+        let mut state = game.state();
+        seed_quest(&mut state, W4, status, &[count]);
+        if pending {
+            let quests = state.npc_quests.as_mut().unwrap();
+            quests.pending_turnin = Some(W4);
+            quests.pending_turnin_actor = Some(STEELE);
+        }
+        let mut restored = fixture.game(Some(state));
+        assert_eq!(counts(&restored, W4), expected);
+        assert_eq!(coins(&restored), coins(&game));
+        assert_eq!(pending_turnin(&restored), pending.then_some(W4));
+        assert_eq!(send(&mut restored, &steele, &quest_end_reply(W4), 100).changed, pending);
+        assert!(!send(&mut restored, &steele, &quest_end_reply(W4), 200).changed);
+        assert_eq!(coins(&restored), coins(&game) + if pending { REWARD_COINS } else { 0 });
+    }
 }
 
 #[test]
@@ -925,7 +1112,7 @@ fn the_two_spawns_and_quests_load_with_real_targets() {
     }
     assert_eq!(engine.turnin_npc_id(W1), Some(DEWEY));
     assert_eq!(engine.giver_npc_id(W4), Some(MORNINGLORY));
-    assert_eq!(engine.turnin_npc_id(W4), Some(MORNINGLORY));
+    assert_eq!(engine.turnin_npc_id(W4), Some(STEELE));
     for npc in [DEWEY, MORNINGLORY, STEELE] {
         let mut visibility =
             world::NpcVisibility::load(&content_dir()).expect("NpcVisibility loads");
@@ -970,7 +1157,13 @@ fn the_two_spawns_and_quests_load_with_real_targets() {
                 .is_some_and(|value| !value.is_empty())
         );
         let objectives = record["objectives"].as_array().unwrap();
-        assert_eq!(objectives.len(), 1, "one talk goal for quest {id}");
+        if id == W4 {
+            assert_eq!(objectives.len(), 3);
+            assert_eq!(objectives[1]["minigame_id"], 79);
+            assert_eq!(objectives[2]["npc_id"], STEELE);
+        } else {
+            assert_eq!(objectives.len(), 1);
+        }
         assert_eq!(objectives[0]["kind"], "talk_to_npc");
         assert!(
             objectives[0]["source"]

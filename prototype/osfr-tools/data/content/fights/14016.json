@@ -53,7 +53,7 @@
     "chest": {"definition_id": 1401603, "name": "Treasure Chest", "name_id": 5091, "model_id": 151, "rank": "object", "side": "ally", "interact": {"cursor": 17, "single_use": true, "chest": {"blocked_text_id": 424596, "open_animation": 1111, "opened_pose": 1301, "effect": 5596, "coins": 16}}},
     "ice_scout": {"definition_id": 930061, "name": "Ice Troll", "name_id": 4212, "model_id": 100, "rank": "minion", "nameplate": "hidden"},
     "trained_wolf": {"definition_id": 1401602, "name": "Trained Ice Wolf", "name_id": 14569, "model_id": 176, "rank": "minion", "nameplate": "hidden"},
-    "big_mean_ice_troll": {"definition_id": 930061, "name": "Big Mean Ice Troll", "name_id": 422751, "model_id": 100, "rank": "boss", "scale": 1.25, "behaviour": "howling_ice_troll"},
+    "big_mean_ice_troll": {"definition_id": 930061, "name": "Big Mean Ice Troll", "name_id": 422751, "model_id": 100, "rank": "boss", "scale": 1.25, "behaviour": "howling_ice_troll", "power_up_table": "howling_troll"},
     "ice_wolf_trainer": {
       "definition_id": 950036,
       "name": "Ice Wolf Trainer",
@@ -293,7 +293,7 @@
     }
   ],
   "rewards": {
-    "coins": 25,
+    "coins": 0,
     "bonus_by_job": {
       "2": [76226, 76227, 76228, 76229, 76230, 76231, 76232, 76233, 76234, 76235, 76236, 76237],
       "11": [76096, 76097, 76098, 76099, 76100, 76101, 76102, 76103, 76104, 76105, 76106, 76107],
@@ -396,7 +396,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 45 coins / 180 stars."
+      "evidence": "(R) Knockouts and score are the design's defaults; XP follows the shipped battles. FR_Place_Howling_Hills.html lists 64 regular coins from three Big Mean Ice Trolls and the chest at 16 each, so no additional flat grant. kpRQm2dl3Ac shows 16 at 58s and 144s, then 32 regular and 98 member coins at 174s."
     },
     {
       "kind": "reconstructed",

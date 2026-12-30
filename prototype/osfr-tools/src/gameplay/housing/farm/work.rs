@@ -46,7 +46,9 @@ fn charge(tool: u32) -> Option<(i32, u32)> {
 fn needs(kind: Kind, tool: u32, now: u64) -> Result<i32, u32> {
     match kind {
         Soil if tool == 14 => Ok(13),
-        Well if can(tool).is_some() => Ok(15),
+        // Player ADRs have no farm_waterpour; the well is a standing reach
+        // (yoAEki9JiMM 0:58), not the watering motion used over a bed.
+        Well if can(tool).is_some() => Ok(1),
         Well => Err(434901),
         Rock | LargeRocks | Stump | LargeStump if tool == 4 => Ok(3),
         Rock | LargeRocks | Stump | LargeStump => Err(434902),
@@ -57,24 +59,24 @@ fn needs(kind: Kind, tool: u32, now: u64) -> Result<i32, u32> {
         Tree => Err(434903),
         LargeTree if tool == 10 => Ok(10),
         LargeTree => Err(434907),
-        Boulder if tool == 8 => Ok(9),
+        Boulder if tool == 8 => Ok(11), // farm_pick is the pickaxe swing
         Boulder => Err(434905),
         LargeBoulder if tool == 13 => Ok(3),
         LargeBoulder => Err(434908),
-        Weed if tool == 0 => Ok(11),
+        Weed if tool == 0 => Ok(0), // farm_kneel, hDGrs8WcdBU 9:24
         Fallow if tool == 11 => Ok(2),
         Fallow if tool == 0 => Ok(3),
         Growing(_) if tool == 15 => Ok(14),
         Growing(p) if p.ripe(now) => {
             if tool == 0 {
-                Ok(14)
+                Ok(1) // standing hand harvest, yoAEki9JiMM 4:48
             } else {
                 Err(434900)
             }
         }
         Growing(p) if tool == 3 => {
             if p.withered(now) || p.damage > 0 {
-                Ok(7)
+                Ok(17) // miraclesprayer.adr: farm_spray2
             } else {
                 Err(434911)
             }
@@ -90,8 +92,9 @@ fn needs(kind: Kind, tool: u32, now: u64) -> Result<i32, u32> {
         Growing(p) if can(tool).is_some() && p.watered.is_none() => Ok(4),
         Growing(p) => match (p.trouble.map(Trouble::tool), tool) {
             (Some(0), 0) => Ok(8),
-            (Some(7), 7) => Ok(16),
-            (Some(9), 9) => Ok(17),
+            // Match each prop's emitter track to a bound player slot.
+            (Some(7), 7) => Ok(7),
+            (Some(9), 9) => Ok(4),
             (Some(7), _) => Err(434904),
             (Some(9), _) => Err(434906),
             _ if p.watered.is_none() => Err(434901),
@@ -106,16 +109,14 @@ pub(super) enum Work {
     Pest { guid: u64, end: u64 },
 }
 
+// Noninterruptible farm_dig lasts 5.83–5.93s across the player ADRs.
+// Keep the mound and shovel through the third stroke, including on cold draws.
+const CLEAR_SECONDS: u64 = 6;
+
 pub(super) fn cast(
-    at: &CharacterState, target: u64, anim: i32, ability: i32, ms: u64, out: &mut Outcome,
+    at: &CharacterState, target: u64, anim: i32, ability: i32, seconds: u64, ms: u64, out: &mut Outcome,
 ) -> u64 {
-    // R: durations for farm_pick through farm_saw_long. Tool progress bar
-    // 36/3 (00a2fc70), one-shot animations from AnimationTypes.xml.
-    let seconds = match anim {
-        9 | 10 => 5,
-        3 | 5 => 3,
-        _ => 2,
-    };
+    // Tool progress bar 36/3 (00a2fc70), one-shot animations from AnimationTypes.xml.
     let mut packet = crate::encounter::wire::cast(at.guid, target, ability);
     packet[24..28].copy_from_slice(&(3900000 + anim).to_le_bytes());
     packet[32..36].copy_from_slice(&(seconds as f32).to_le_bytes());
@@ -205,13 +206,25 @@ impl Visit {
         } else {
             0
         };
+        // The original client streams the first shovel for ~3s. Starting the
+        // dig in that same update can let even the unequip race the first draw.
+        // Keep the draw interruptible and reuse the loaded model on later beds.
+        let end = if kind == Fallow && self.tool == 0 && !self.shovel_drawn {
+            ms.saturating_add(3_000)
+        } else {
+            let seconds = match (kind, anim) {
+                (Fallow, 3) => CLEAR_SECONDS,
+                // Starter can emits through 2.5s. All four farm_water clips
+                // recover at 3s; spending the final charge also puts it away.
+                (_, 4) if self.tool == 1 => 3,
+                (_, 10 | 11) => 5,
+                (_, 3 | 5) => 3,
+                _ => 2,
+            };
+            cast(at, target, anim, ability, seconds, ms, out)
+        };
         self.work = Some(Work::Field(Job {
-            id,
-            kind,
-            tool: self.tool,
-            seed: self.seed,
-            action: anim,
-            end: cast(at, target, anim, ability, ms, out),
+            id, kind, tool: self.tool, seed: self.seed, action: anim, end,
         }));
     }
 }
@@ -472,16 +485,84 @@ impl Job {
 }
 
 impl Gameplay {
-    // 009912f0/009921b0 refresh the owner's charge count from the bag.
-    // Reconcile only the public empty/filled image after the final grant
-    // or spend, including the Coin Shop, Marketplace and quest rewards.
-    pub(in crate::gameplay) fn sync_farm_fuel(&mut self, out: &mut Outcome) {
-        if out.changed
-            && let Some(visit) = self.housing.as_mut().and_then(|s| s.farm.as_mut())
-            && visit.owner && visit.ready() && charge(visit.tool).is_some()
+    // Select the prop before the first cast: a cold 35/6 issued alongside 36/3
+    // leaves the old weapon in hand until the mesh loads. Never change the bag.
+    pub(in crate::gameplay) fn sync_farm_visuals(
+        &mut self, actor: u64, ms: u64, out: &mut Outcome,
+    ) -> io::Result<()> {
+        let visit = self.housing.as_mut().and_then(|s| s.farm.as_mut())
+            .filter(|v| v.owner && v.ready());
+        if self.plant_pick_until.is_some_and(|end| ms >= end)
+            || out.zoning.is_some() || out.scene_zoning.is_some() || out.relocation.is_some()
         {
-            visit.update_tool_image(&self.inventory, out);
+            self.plant_pick_until = None;
         }
+        let mut bare = self.plant_pick_until.is_some();
+        let shovel_drawn = visit.as_ref().is_some_and(|v| v.shovel_drawn);
+        let mut tool = None;
+        if let Some(v) = visit {
+            // 009912f0/009921b0 refresh charges from the final inventory, including shop grants.
+            if out.changed && charge(v.tool).is_some() {
+                v.update_tool_image(&self.inventory, out);
+            }
+            // Chug 134969: dig up the spent mound. The player ADR binds farm_dig
+            // to Farming_Shoveling. Borrow the mesh only for this cast; selecting
+            // shovel 4 requires rank 3, whereas the first harvest does not.
+            let prop = match v.work {
+                Some(Work::Field(Job { kind: Fallow, tool: 0, .. })) => 4,
+                _ => v.tool,
+            };
+            // iNTv2Ni8Yuw 132–162: crossed-out starter can (289), bare hands.
+            // Draw at the Well and keep the can through the last pour.
+            tool = if prop == 1 && v.work.is_none() && v.tool_icon.is_some_and(|i| i.kind == 289) {
+                Some(0)
+            } else {
+                farming::tool_art(prop).map(|_| prop)
+            };
+            bare |= v.work.is_some();
+        }
+        if tool.is_none() && !bare && self.farm_hand.is_none() {
+            return Ok(());
+        }
+        let Some(profiles) = &self.profiles else { return Ok(()) };
+        let profile = profiles.shown();
+        if profile != profiles.active() {
+            // A staff outfit replaces the whole attachment group, not the carried inventory.
+            self.farm_hand = None;
+            return Ok(());
+        }
+        let weapon = self.inventory.state().equipped_weapon_item(profile);
+        let hand = tool.or_else(|| (bare && weapon != 0).then_some(0)).map(|id| (profile, id));
+        let outfit_changed = out.nearby.iter().any(|p| {
+            matches!(p.get(..4), Some([35, 0, 6 | 7, 0])) && p.get(4..12) == Some(&actor.to_le_bytes()[..])
+        });
+        if self.farm_hand == hand && (hand.is_none() || !outfit_changed) {
+            return Ok(());
+        }
+        let packet = match hand {
+            // Clearing an empty slot cannot cancel a model still streaming into it.
+            // Replace the pending group with the current outfit, never a saved one.
+            None if !shovel_drawn && matches!(self.farm_hand, Some((_, 4))) => {
+                self.profile_switch_packet(actor, &self.profile_attachments(profile)?)
+            }
+            Some((_, id)) => farming::tool_packet(actor, profile, id).unwrap(),
+            None => {
+                // Use the current weapon, not a stale snapshot from selection time.
+                let item = self.inventory.attachment(weapon, 7);
+                crate::inventory::equip_change_with_wield(
+                    actor, weapon, item.as_ref(), 7, profile, self.inventory.equipped_wield_type(profile),
+                )
+            }
+        };
+        self.farm_hand = hand;
+        if outfit_changed {
+            show_action(out, packet);
+        } else {
+            // Bare hands must precede the local cast and the nearby one-shot.
+            out.nearby.insert(0, packet.clone());
+            out.replies.insert(0, packet);
+        }
+        Ok(())
     }
 
     pub(in crate::gameplay) fn tick_farm(
@@ -551,6 +632,14 @@ impl Gameplay {
             // still match while a bare-handed scare has become a harvest.
             if needs(job.kind, job.tool, now) != Ok(job.action) {
                 self.farm_visit_mut()?.cancel_work(out);
+                return Ok(());
+            }
+            if job.kind == Fallow && job.tool == 0 && !visit.shovel_drawn {
+                let target = crate::housing_service::fixture_actor_guid(job.id);
+                let end = cast(at, target, job.action, 0, CLEAR_SECONDS, ms, out);
+                let visit = self.farm_visit_mut()?;
+                visit.shovel_drawn = true;
+                visit.work = Some(Work::Field(Job { end, ..job }));
                 return Ok(());
             }
             let mut field = field.clone();

@@ -82,8 +82,8 @@ fn create(name: &str) -> Vec<u8> {
 
 fn invite(guild: u64, target: u64, player: &str) -> Vec<u8> {
     let mut bytes = header(3);
-    bytes.extend_from_slice(&guild.to_le_bytes());
     bytes.extend_from_slice(&target.to_le_bytes());
+    bytes.extend_from_slice(&guild.to_le_bytes());
     push_string(&mut bytes, player);
     bytes
 }
@@ -479,7 +479,7 @@ fn guild_rename_refreshes_online_rosters_and_restores_offline_members() {
         service.handle(&a, &resolve, &invite(guild, id, ""), 2);
         service.handle(&caller(id, &name(id)), &resolve, &one_guid(8, guild), 3);
     }
-    service.handle(&a, &resolve, &pair(4, guild, 202), 4);
+    service.handle(&a, &resolve, &pair(4, 202, guild), 4);
     service.handle(&a, &resolve, &motd(guild, "Meet at dusk"), 5);
     service.logout(303);
     service.save(&path).unwrap();
@@ -535,7 +535,7 @@ fn guild_rename_checks_authority_and_name_at_commit() {
     service.handle(&a, &resolve, &invite(guild, 202, ""), 2);
     service.handle(&b, &resolve, &one_guid(8, guild), 3);
     for _ in 0..2 {
-        service.handle(&a, &resolve, &pair(4, guild, 202), 4);
+        service.handle(&a, &resolve, &pair(4, 202, guild), 4);
     }
     assert_eq!(service.store().guild(guild).unwrap().members[&202].rank, GuildRank::Officer);
     service.save(&path).unwrap();
@@ -726,13 +726,20 @@ fn non_members_forged_guids_and_bad_names_change_nothing() {
         refused_invite.messages.is_empty(),
         "non-member invite is silent"
     );
-    let refused_kick = service.handle(&caller_c, &resolve, &pair(6, guild, 101), 2_100);
+    let refused_kick = service.handle(&caller_c, &resolve, &pair(6, 101, guild), 2_100);
     assert!(
         refused_kick.messages.is_empty(),
         "non-member kick is silent"
     );
 
     // Members cannot act on a guild that is not theirs.
+    let forged_invite = service.handle(&caller_a, &resolve, &invite(guild + 1, 303, ""), 2_150);
+    assert!(forged_invite.messages.is_empty());
+    assert!(!service.store().has_pending_invite(303));
+    for sub in [4, 5, 6] {
+        let forged = service.handle(&caller_a, &resolve, &pair(sub, 202, guild + 1), 2_175);
+        assert!(forged.messages.is_empty());
+    }
     let forged_quit = service.handle(&caller_a, &resolve, &one_guid(7, guild + 1), 2_200);
     assert!(forged_quit.messages.is_empty());
     let forged_delete = service.handle(&caller_a, &resolve, &one_guid(2, guild + 1), 2_300);

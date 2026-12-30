@@ -119,7 +119,9 @@ impl<'a> Field<'a> {
             }
             let from = walked.copied().unwrap_or(self.center[1]);
             let height = floor_at(self.ground, self.prop_floor, x, z, from)?;
+            // The exact spot can fall off a ledge even inside a reachable grid cell.
             if (height - self.center[1]).abs() > self.tuning.max_rise
+                || (walked.is_some() && (height - from).abs() > self.tuning.walk_step)
                 || self.inside_a_prop([x, height, z])
             {
                 return None;
@@ -205,12 +207,19 @@ pub(super) fn flat_distance(a: [f32; 3], b: [f32; 3]) -> f32 {
 
 pub(super) fn scatter(field: &Field, radius: f32, count: u32, rng: &mut Rng) -> Vec<[f32; 3]> {
     let mut points = Vec::with_capacity(count as usize);
-    fill(field, radius, count, rng, &mut points);
+    fill(field, radius, count, rng, &mut points, None);
     points
 }
 
 /// Keep clearance from any reserved points while spending a shared search budget.
-fn fill(field: &Field, radius: f32, count: u32, rng: &mut Rng, points: &mut Vec<[f32; 3]>) {
+fn fill(
+    field: &Field,
+    radius: f32,
+    count: u32,
+    rng: &mut Rng,
+    points: &mut Vec<[f32; 3]>,
+    previous: Option<[f32; 3]>,
+) {
     let [x, _, z] = field.center;
     let t = field.tuning;
     let mut candidates = (0..count.saturating_mul(t.attempts_per_point))
@@ -218,7 +227,8 @@ fn fill(field: &Field, radius: f32, count: u32, rng: &mut Rng, points: &mut Vec<
         .filter(|p| flat_distance(*p, field.center) >= t.min_center_distance);
     while points.len() < count as usize {
         let Some(next) = candidates.find(|p| {
-            points.iter().all(|&q| flat_distance(*p, q) >= t.min_spacing)
+            previous.is_none_or(|q| flat_distance(*p, q) >= t.min_spacing)
+                && points.iter().all(|&q| flat_distance(*p, q) >= t.min_spacing)
         }) else {
             break;
         };
@@ -228,7 +238,13 @@ fn fill(field: &Field, radius: f32, count: u32, rng: &mut Rng, points: &mut Vec<
 
 /// (R) Reserve a reachable finish first. Pick the other flags from a single
 /// terrain-aware scatter and sweep around the giver starting at the finish bearing.
-pub(super) fn race_loop(field: &Field, radius: f32, count: u32, rng: &mut Rng) -> Vec<[f32; 3]> {
+pub(super) fn race_loop(
+    field: &Field,
+    radius: f32,
+    count: u32,
+    rng: &mut Rng,
+    previous: Option<[f32; 3]>,
+) -> Vec<[f32; 3]> {
     let [x, _, z] = field.center;
     let t = field.tuning;
     let finish_radius = (t.min_center_distance + t.flag_range).min(radius);
@@ -240,7 +256,7 @@ pub(super) fn race_loop(field: &Field, radius: f32, count: u32, rng: &mut Rng) -
     };
     let mut flags = Vec::with_capacity(count as usize);
     flags.push(finish);
-    fill(field, radius, count, rng, &mut flags);
+    fill(field, radius, count, rng, &mut flags, previous);
     let bearing = |p: [f32; 3]| (p[2] - z).atan2(p[0] - x);
     let start = bearing(finish);
     let angle = |p| (bearing(p) - start).rem_euclid(std::f32::consts::TAU);

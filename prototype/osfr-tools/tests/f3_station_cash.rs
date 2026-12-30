@@ -739,6 +739,190 @@ fn edwins_paintings_use_his_open_window_and_real_grants_not_the_merchant_bundle_
     }
 }
 
+fn furnishing_shop(tag: &str) -> (Scratch, Gameplay) {
+    let scratch = release_scratch(tag);
+    let content = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    for file in ["houses.json", "housing_fixtures.json", "housing_settings.json"] {
+        std::fs::copy(content.join(file), scratch.path().join(file)).unwrap();
+    }
+    let buyer = logged_in(&scratch, Some(Wallet { balance: 500, welcomed: true, ..Default::default() }));
+    (scratch, buyer)
+}
+
+fn units(buyer: &Gameplay, item: i32) -> u32 {
+    buyer.inventory_state().items.iter().filter(|r| r.definition_id == item).map(|r| r.count).sum()
+}
+
+#[test]
+fn small_bridge_offers_charge_their_quotes_and_keep_the_paid_tint_after_reentry() {
+    let (scratch, mut buyer) = furnishing_shop("small-bridge-offers");
+    let at = character([0.; 3]);
+    let opened = buyer.handle_in_world(&[66, 0, 38, 0], &at, 10).unwrap();
+    let flags = opened.replies.iter().find(|p| p.starts_with(&[66, 0, 39, 0])).unwrap();
+    let mut left = 500;
+    // Both offers use PC palette 1. Use the same non-default swatch on each real purchase.
+    let tint = 235;
+    for (tracking, item) in [(1u32, 14302i32), (2, 16897)] {
+        let bundle = item as u32;
+        let flag = flags[8..].chunks_exact(5).find(|r| r[..4] == bundle.to_le_bytes()).unwrap();
+        assert_eq!(flag[4], 1, "bridge {item} is orderable");
+        assert_eq!(units(&buyer, item), 0);
+        let now = u64::from(tracking) * 100;
+        let mut order = gateway_packets::marketplace_order(tracking, bundle, 1, &tint.to_string());
+        order[2] = 1;
+        let preview = buyer.handle_in_world(&order, &at, now).unwrap();
+        let quote = preview.replies.iter().find(|p| p.starts_with(&[66, 0, 2, 0])).unwrap();
+        assert_eq!(&quote[8..12], &1u32.to_le_bytes());
+        let price = u32::from_le_bytes(quote[16..20].try_into().unwrap());
+        assert!(price > 0 && !preview.changed);
+        order[2] = 3;
+        let paid = buyer.handle_in_world(&order, &at, now + 1).unwrap();
+        confirm(&paid.replies, tracking, price);
+        left -= price;
+        assert_eq!(balance(&paid.replies), left);
+        assert!(!buyer.handle_in_world(&order, &at, now + 2).unwrap().changed);
+        let wallet = buyer.state().sc_wallet.unwrap();
+        assert_eq!((wallet.balance, wallet.orders.len()), (left, tracking as usize));
+        let receipt = wallet.orders.last().unwrap();
+        assert_eq!((receipt.bundle_id, receipt.quantity, receipt.tint, receipt.total), (bundle, 1, tint, price));
+        assert_eq!(units(&buyer, item), 1);
+        println!("bridge {item}: tint {tint}, quoted and paid {price} SC, remaining {left} SC");
+    }
+    check_paid_furnishings(&scratch, buyer, &at, 2192, tint, &[
+        (14302, "human-bridgesmall-L1"), (16897, "human-bridgesmall-L1"),
+    ]);
+}
+
+#[test]
+fn frostfang_purchases_keep_their_own_art_after_reentry() {
+    const EDWIN: u64 = 9_500_000_473;
+    const CUB: i32 = 22971;
+    const WOLF: i32 = 22989;
+    let (scratch, mut buyer) = furnishing_shop("frostfang-art");
+    buyer.set_event_clock(Some(10 * 10_800_000)); // Stop 10 reissues Edwin's Cub, not his Wolf.
+    buyer.tick(&character([0.; 3]), 100).unwrap();
+    let stop = character(buyer.npc_table().unwrap().actor_position(STOPS[1]).unwrap());
+    let edwin = character(buyer.npc_table().unwrap().actor_position(EDWIN).unwrap());
+    let timed = visit_shop(&mut buyer, &stop, STOPS[1], 200);
+    let delayed = display_buy(STOPS[1], timed.group.fields[0], 50090, 41);
+    let mut window = timed;
+    for (now, actor, at, bundle, item, name, icon, left) in [
+        (300, STOPS[1], &stop, 50090, CUB, 13910, 7768, 401),
+        (600, EDWIN, &edwin, 5745, CUB, 13910, 7768, 302),
+        (800, EDWIN, &edwin, 5763, WOLF, 13946, 7797, 203),
+    ] {
+        if bundle == 5745 {
+            window = visit_shop(&mut buyer, &edwin, EDWIN, 400);
+            // Fresh tracking and in range: the old merchant window alone is stale.
+            assert!(!buyer.handle_in_world(&delayed, &stop, 450).unwrap().changed);
+        }
+        let card = window.group.entries.iter().find(|r| r.item_id == bundle).unwrap();
+        assert_eq!((card.first_item_id, card.name_id, card.icon_id), (item as u32, name, icon));
+        let stamp = window.group.fields[0];
+        if item == CUB {
+            let other = if actor == EDWIN { 50090 } else { 5745 };
+            let wrong = display_buy(actor, stamp, other, bundle + 1);
+            assert!(!buyer.handle_in_world(&wrong, at, now - 1).unwrap().changed);
+        }
+        let before = units(&buyer, item);
+        let order = display_buy(actor, stamp, bundle, bundle);
+        let paid = buyer.handle_in_world(&order, at, now).unwrap();
+        confirm(&paid.replies, bundle, 99);
+        assert_eq!(balance(&paid.replies), left);
+        assert!(!buyer.handle_in_world(&order, at, now + 1).unwrap().changed);
+        assert_eq!(units(&buyer, item), before + 1);
+    }
+    assert_eq!((units(&buyer, CUB), units(&buyer, WOLF)), (2, 1));
+
+    let wallet = buyer.state().sc_wallet.unwrap();
+    assert_eq!((wallet.balance, wallet.orders.len()), (203, 3));
+    check_paid_furnishings(&scratch, buyer, &edwin, 3916, 0, &[
+        (CUB, "nature-frostfangcub-M"), (WOLF, "nature-frostfangwolf-M"), (CUB, "nature-frostfangcub-M"),
+    ]);
+}
+
+fn check_paid_furnishings(
+    scratch: &Scratch, mut buyer: Gameplay, at: &CharacterState, model: i64, tint: i32, pieces: &[(i32, &str)],
+) {
+    use osfr_tools::{
+        housing_native::{FixtureAsset, FixtureItemList, FixtureUpdate, InstanceList},
+        startup_world::parse_add_npc,
+    };
+    fn reply(packets: &[Vec<u8>], sub: u8) -> &[u8] {
+        &packets.iter().find(|p| p.starts_with(&[127, 0, sub, 0])).unwrap()[2..]
+    }
+    let check_art = |packets: &[Vec<u8>], guid: u64, texture: &str| {
+        let piece = packets.iter().filter(|p| p.starts_with(&[127, 0, 40, 0]))
+            .map(|p| FixtureUpdate::decode(&p[2..]).unwrap())
+            .find(|u| u.instance.guid == guid).unwrap();
+        let actor = packets.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]))
+            .map(|p| parse_add_npc(p).unwrap())
+            .find(|npc| npc.actor_id == piece.instance.npc_guid).unwrap();
+        assert_eq!(i64::from(actor.model_id), model);
+        assert_eq!(actor.texture_alias, texture);
+        assert_eq!(i64::from(actor.tint_id), i64::from(tint));
+    };
+    let paid_wallet = buyer.state().sc_wallet;
+    let granted = buyer.handle_in_world(&[127, 0, 23, 0], at, 1000).unwrap();
+    let lots = InstanceList::decode(reply(&granted.replies, 39)).unwrap();
+    let condo = lots.records.iter().find(|lot| lot.name_id == 296).unwrap();
+    let mut enter = vec![127, 0, 19, 0];
+    enter.extend(condo.instance_guid.to_le_bytes());
+    enter.extend([0; 5]);
+    buyer.handle_in_world(&enter, at, 2000).unwrap();
+    let load = buyer.initialize_world(at, 3000).unwrap();
+    let tray = FixtureItemList::decode(reply(&load.replies, 43)).unwrap();
+    let edit = [127, 0, 6, 0, 1];
+    buyer.handle_in_world(&edit, at, 4000).unwrap();
+    let mut placed = Vec::with_capacity(pieces.len());
+    for &(item, texture) in pieces {
+        let x = 100.0f32 + 3.0 * placed.len() as f32;
+        assert!(tray.items.iter().any(|r| r.item_definition_id == item));
+        // With creative enabled the catalog selector would give a free copy. Spend the real GUID.
+        let row = buyer.inventory_state().items.iter().find(|r| r.definition_id == item).unwrap();
+        assert_eq!(row.tint, tint);
+        let id = row.id.to_le_bytes();
+        let op = if row.count > 1 { 3 } else { 4 };
+        let mut ask = vec![127, 0, 1, 0];
+        ask.extend(id);
+        ask.extend([0xff; 8]);
+        ask.push(0);
+        let now = 5000 + placed.len() as u64 * 1000;
+        let preview = buyer.handle_in_world(&ask, at, now).unwrap();
+        assert_eq!(FixtureAsset::decode(reply(&preview.replies, 42)).unwrap().selection_id, u32::from_le_bytes(id));
+        let mut place = vec![127, 0, 2, 0];
+        place.extend(id);
+        for value in [x, 0., -30., 1., 0., 0., 0., 0., 1.] {
+            place.extend(value.to_le_bytes());
+        }
+        let result = buyer.handle_in_world(&place, at, now + 500).unwrap();
+        assert!(result.replies.iter().any(|p| p.starts_with(&[38, 0, op, 0]) && p[4..8] == id));
+        let guid = FixtureUpdate::decode(reply(&result.replies, 40)).unwrap().instance.guid;
+        check_art(&result.replies, guid, texture);
+        placed.push((guid, texture));
+    }
+    let mut again = game(scratch, Some(buyer.state()));
+    assert_eq!(again.state().sc_wallet, paid_wallet);
+    assert_eq!(again.inventory_state().coins, 100);
+    again.handle_in_world(&enter, at, 8000).unwrap();
+    let redraw = again.initialize_world(at, 9000).unwrap();
+    for (&(guid, texture), &(item, _)) in placed.iter().zip(pieces) {
+        assert_eq!(units(&again, item), 0);
+        check_art(&redraw.replies, guid, texture);
+    }
+    again.handle_in_world(&edit, at, 10000).unwrap();
+    for (index, (guid, _)) in placed.into_iter().enumerate() {
+        let mut pickup = vec![127, 0, 3, 0];
+        pickup.extend(guid.to_le_bytes());
+        let returned = again.handle_in_world(&pickup, at, 11000 + index as u64 * 1000).unwrap();
+        assert!(returned.changed);
+        for &(item, _) in pieces {
+            let expected = pieces[..=index].iter().filter(|p| p.0 == item).count() as u32;
+            assert_eq!(units(&again, item), expected);
+        }
+    }
+}
+
 #[test]
 fn every_cragara_swatch_reaches_the_bag_and_paid_receipt() {
     use osfr_tools::game_rules::{GameRuleSet, MembershipState, RulePolicy};

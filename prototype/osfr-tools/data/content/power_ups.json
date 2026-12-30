@@ -82,6 +82,11 @@
       "animation_id": 1111, "loop_effect_id": 15049,
       "source": "Combat Power-ups 1.1–1.2, locale 388130 and 103695, Models.txt 738, Images.txt 17353 speedburst. Quest only. (R) 8 s at Super Shield speed without protection; com_cast_01 and the speed-run foot trail."
     },
+    "howling_troll_coins": {
+      "model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500,
+      "coins_by_tier": [16, 16, 16, 16, 16],
+      "source": "Howling Hills kpRQm2dl3Ac 142–144s: 16 coins at the hut guard. FR_Place_Howling_Hills.html: each of three Big Mean Ice Trolls gives 16. (R) Same pile at every tier."
+    },
     "alpha_female_coins": {
       "model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500,
       "coins_by_tier": [14, 14, 14, 14, 14],
@@ -213,6 +218,10 @@
     "nettleseed_nibbler": {
       "coin_roll": { "chance": 0.35, "pool": { "briarwood_three": 100 } },
       "source": "(R) KLx739bZjNs 0:44, 0:56 and 1:12 show small piles. Keep the standard chance; the recording establishes the amount, not the odds."
+    },
+    "howling_troll": {
+      "guaranteed": ["howling_troll_coins"],
+      "source": "(R) Howling Hills: replace the default boss heart with the guard's coin pile."
     },
     "alpha_female": {
       "guaranteed": ["alpha_female_coins"],

@@ -106,6 +106,29 @@
     #d-palette { grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); }
   }
   @media (max-width: 760px) { .battle-layout, #d-tools { display: flex; flex-direction: column; } }
+  #authoring { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 30%); gap: 14px; align-items: start; }
+  #authoring :is(div, aside, article, section) { min-width: 0; }
+  #authoring :is(input, select, button) { max-width: 100%; font-size: 13px; }
+  #authoring button:disabled { opacity: .5; cursor: default; }
+  #authoring section { padding: 12px; margin-bottom: 10px; }
+  .author-grid { display: grid; grid-template-columns: minmax(224px,26%) minmax(0,1fr); gap: 12px; }
+  .author-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .author-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .author-fields label { color: var(--muted); font-size: 12px; min-width: 0; }
+  .author-fields :is(input:not([type=checkbox]),select) { display: block; width: 100%; }
+  #preview { grid-column: 2; grid-row: 1; position: sticky; top: 100px; max-height: calc(100dvh - 110px); overflow: auto; }
+  #preview canvas { display: block; width: 100%; background: #101b2c; border-radius: 5px; }
+  #preview-map { aspect-ratio: 5 / 3; touch-action: none; }
+  #preview output { display: block; font-size: 13px; overflow-wrap: anywhere; margin-top: 6px; }
+  #preview-ego { aspect-ratio: 4 / 3; }
+  #preview h2 { margin: 0; }
+  #preview .row { justify-content: space-between; }
+  #authoring :is(.mono, .muted, .bad) { overflow-wrap: anywhere; }
+  @media(max-width: 1030px) { .author-grid { grid-template-columns: minmax(0,1fr); } }
+  @media(max-width: 740px) {
+    #authoring { grid-template-columns: minmax(0,1fr); }
+    #preview { grid-column: 1; grid-row: auto; position: static; max-height: none; }
+  }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -121,6 +144,8 @@
     <button data-tab="packets">Packets</button>
     <button data-tab="fight">Fight</button>
     <button data-tab="dungeon">Dungeon</button>
+    <button data-tab="behavior">Behavior Editor</button>
+    <button data-tab="area">Client Area Editor</button>
     <button data-tab="replay">Replay</button>
     <button data-tab="saves">Saves</button>
     <button data-tab="report">Report</button>
@@ -129,6 +154,26 @@
   <span id="status">connecting…</span>
 </header>
 <main>
+
+<div id="authoring" hidden>
+  <aside id="preview">
+    <section id="ego-panel" hidden>
+      <div class="row"><h2>Ego · Game window</h2><span id="ego-session" class="pill"></span></div>
+      <canvas id="preview-ego" width="1536" height="1152" aria-label="Live isolated game window"></canvas>
+      <output id="ego-health" role="status">Waiting for the isolated client</output>
+    </section>
+    <section>
+      <div class="row"><h2>Draft preview</h2><span id="preview-badge" class="pill"></span></div>
+      <canvas id="preview-map" aria-label="Draft plan in metres, positive Z up"></canvas>
+      <output id="preview-name"></output>
+      <output id="preview-params" class="mono"></output>
+      <output id="preview-live" class="muted"></output>
+      <output id="preview-hint" class="muted"></output>
+    </section>
+  </aside>
+  <div data-pane="behavior" id="behavior-editor" hidden></div>
+  <div data-pane="area" id="area-editor" hidden></div>
+</div>
 
 <!-- LIVE -->
 <div data-pane="live" class="grid">
@@ -522,8 +567,12 @@ function log(text, cls) {
   if (cls) line.className = cls;
   $('log').prepend(line);
 }
+const egoMode = document.querySelector('meta[name="studio-ego"]') !== null;
+function studioFetch(path, options) {
+  return egoMode ? studioPreview.request(path, options) : fetch(path, options);
+}
 async function api(path, options) {
-  const response = await fetch(path, options);
+  const response = await studioFetch(path, options);
   let body = {};
   try { body = await response.json(); } catch (e) {}
   return { ok: response.ok, body };
@@ -541,6 +590,9 @@ function showTab(name) {
   try { localStorage.setItem('studio-tab', name); } catch (e) {}
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
   document.querySelectorAll('[data-pane]').forEach((p) => (p.hidden = p.dataset.pane !== name));
+  studioPreview.show(name);
+  if (name === 'behavior') behaviorEditor.show();
+  if (name === 'area') areaEditor.show();
   if (name === 'content') loadFiles();
   if (name === 'saves') loadSaves();
   if (name === 'report') loadReport();
@@ -1219,12 +1271,20 @@ window.addEventListener('resize', drawMap);
 </script>
 <script src="templates.js"></script>
 <script src="dungeon.js"></script>
+<script src="preview.js"></script>
+<script src="behavior.js"></script>
+<script src="areas.js"></script>
 <script>
-
-showTab(tab);
-refreshLive();
+if (egoMode) {
+  for (const b of document.querySelectorAll('#tabs button')) b.hidden = !['behavior','area'].includes(b.dataset.tab);
+  $('status').textContent = 'Waiting for Ego';
+} else {
+  showTab(tab);
+  if (!['behavior','area'].includes(tab)) refreshLive();
+}
 setInterval(() => {
-  if (tab === 'live') refreshLive();
+  if (tab === 'live' && !egoMode) refreshLive();
+  if (tab === 'behavior' || tab === 'area') studioPreview.sync();
   if (tab === 'packets' && $('packet-live').checked) loadPackets();
   if (tab === 'fight') loadFight();
   if (tab === 'map') refreshMap();

@@ -53,6 +53,7 @@ fn the_loader_refuses_bad_rows() {
     };
     assert!(parse(&|_| {}).is_ok());
     assert!(parse(&|c| c["statuses"]["bone_root"]["native_player"]["effect_ms"] = 300.into()).is_err());
+    assert!(parse(&|c| c["statuses"]["chugawug_shield"]["effect_id"] = 0.into()).is_err());
     assert!(parse(&|c| c["statuses"]["stun"]["bit"] = 32.into()).is_err());
     assert!(parse(&|c| c["statuses"]["stun"]["blocks"] = json!(["think"])).is_err());
     assert!(parse(&|c| c["statuses"]["stun"]["default_ms"] = 0.into()).is_err());
@@ -88,6 +89,25 @@ fn a_stun_is_one_code_path_for_enemy_and_player() {
     assert_eq!(has(&end, 35, 42), 2);
     assert!(!e.has_status(100, "stun", 3000) && !e.has_status(PLAYER, "stun", 3000));
     assert!(!dealt(&e.attack(100, ORIGIN, 43, 0, 3100).unwrap()).is_empty());
+}
+
+#[test]
+fn duel_loops_belong_to_the_enemy_and_refresh_without_stacking() {
+    let f = Fixture::new(100_000, 0, false);
+    let mut e = f.load(43, 1);
+    let mut start = EncounterOutcome::default();
+    assert!(e.apply_status(100, "chugawug_shield", 2000, 1000, &mut start));
+    assert!(e.apply_status(PLAYER, "chugawug_shield", 2000, 1000, &mut start));
+    assert!(e.apply_status(100, "chugawug_shield", 2000, 1500, &mut start));
+    assert_eq!(has(&start, 35, 41), 1);
+    let ring = start.replies.iter().find(|p| p.starts_with(&[35, 0, 41, 0])).unwrap();
+    assert_eq!(ring[4..12], 100_u64.to_le_bytes());
+    assert_eq!(ring[16..20], 16384_i32.to_le_bytes());
+    assert_eq!(has(&e.tick(ORIGIN, 43, 3000).unwrap(), 35, 42), 0);
+    let end = e.tick(ORIGIN, 43, 3500).unwrap();
+    assert_eq!(has(&end, 35, 42), 1);
+    assert!(end.replies.iter().any(|p| p.starts_with(&[35, 0, 42, 0]) && p[4..16] == ring[4..16]));
+    assert_eq!(has(&e.tick(ORIGIN, 43, 3600).unwrap(), 35, 42), 0);
 }
 
 #[test]

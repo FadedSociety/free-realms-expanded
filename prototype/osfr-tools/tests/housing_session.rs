@@ -3,13 +3,17 @@
 //! reconnects keep the world pose, 127/10 returns to it, and refusals change nothing. The starter
 //! is the Wilds Condo (property 25), and a character who already holds the old starter (property 1)
 //! gains it once. Slice 2 decorates it: edit mode, 127/1 -> 127/42, place, pick up, pick up all,
-//! a relog, and every refusal answered by 127/53. A new Condo comes with its starter kit (L040):
+//! a relog, and accurate refusal reasons. A new Condo comes with its starter kit (L040):
 //! a Chicken in the bag and Basic Square Blocks already standing. Raw inner packets as the client
 //! sends them; no player data.
 #[path = "support/housing_move.rs"]
 mod housing_move;
 #[path = "support/housing_teleport.rs"]
 mod teleporter;
+#[path = "support/housing_music.rs"]
+mod music;
+#[path = "support/housing_timed.rs"]
+mod timed;
 #[path = "common/item_catalogue.rs"]
 mod item_catalogue;
 
@@ -22,7 +26,7 @@ use osfr_tools::{
         FixtureAsset, FixtureItemList, FixtureRemove, FixtureUpdate, HouseInfo, InstanceData,
         InstanceList, PlacementDenied, PlayerHousingInstanceInfo, PositionUpdate, ZoneData,
     },
-    housing_service::{HousingContent, SERVICE_SCHEMA_VERSION, fixture_actor_guid},
+    housing_service::{HousingContent, UNTIMED_SCHEMA_VERSION, fixture_actor_guid},
     inventory::{InventoryItem, MAX_ITEMS},
     startup_world::{self, NpcSpawn},
     zone_transition,
@@ -372,7 +376,7 @@ fn an_old_schema_save_migrates_placed_by_and_keeps_it_across_relogs() {
     let lot = granted(&mut game);
     let mut save = serde_json::to_value(game.state()).unwrap();
     let housing = &mut save["housing"];
-    assert_eq!(housing["schema_version"], SERVICE_SCHEMA_VERSION);
+    assert_eq!(housing["schema_version"], UNTIMED_SCHEMA_VERSION);
     housing["schema_version"] = serde_json::json!(1);
     let old_fixture = serde_json::json!({
         "fixture_guid": 0x0f00_0000_0000_0042_u64,
@@ -394,7 +398,7 @@ fn an_old_schema_save_migrates_placed_by_and_keeps_it_across_relogs() {
     let migrated = Gameplay::load(&content.0, Some(old)).unwrap().state();
     let housing = migrated.housing.clone().expect("the lot survives");
     // The next save is the current schema, and the old fixture belongs to the owner.
-    assert_eq!(housing.schema_version, SERVICE_SCHEMA_VERSION);
+    assert_eq!(housing.schema_version, UNTIMED_SCHEMA_VERSION);
     assert_eq!(housing.lots[0].fixtures[0].placed_by, OWNER);
 
     // placed_by survives a relog.
@@ -687,18 +691,17 @@ fn place_item(game: &mut Gameplay, item: u32) -> u64 {
         .guid
 }
 
-/// A decorate refusal: a chat line plus the client's 127/53 (its reason is returned), and nothing
-/// changes.
-fn refused(game: &mut Gameplay, what: &str, inner: &[u8]) -> String {
+/// A non-capacity refusal reports its reason without the native "house full" warning.
+fn refused(game: &mut Gameplay, what: &str, inner: &[u8]) -> Vec<u8> {
     let before = serde_json::to_vec(&game.state()).unwrap();
     let out = game.handle_in_world(inner, &character(), 9_000).unwrap();
     assert!(!out.changed, "{what}");
-    assert_eq!(housing(&out.replies), [53], "{what}");
-    let denied = PlacementDenied::decode(reply(&out.replies, 53)).unwrap();
-    assert!(!denied.message.is_empty(), "{what}");
+    assert_eq!(out.replies.len(), 1, "{what}");
+    let reason = out.replies.into_iter().next().unwrap();
+    assert!(reason.starts_with(&[15, 0, 3, 0]) && reason.len() > 9, "{what}");
     let after = serde_json::to_vec(&game.state()).unwrap();
     assert_eq!(after, before, "{what}: state and inventory stay byte-equal");
-    denied.message
+    reason
 }
 
 #[test]
@@ -1041,6 +1044,160 @@ fn wall_and_floor_reach_visitors_persist_and_clear_independently() {
     assert_eq!(remaining.fixtures, furniture);
     assert_eq!(serde_json::to_vec(&owner.state().inventory).unwrap(), bag);
     assert!(guest.state().housing.is_none());
+}
+
+#[test]
+fn earned_shark_trophy_survives_placement_pickup_and_collection_replay() {
+    use osfr_tools::{
+        collection_catalogue::CollectionCatalogueContent,
+        gameplay::GameplayState,
+        housing_service::{FurnitureStock, creative},
+        inventory::Inventory,
+        progression_extras::{CollectionEvent, ProgressionExtras},
+        rewards::RewardState,
+    };
+
+    const TROPHY: i32 = 2734;
+    const TEXTURE: &str = "fishing-purplenosedshark-L1";
+    let content = release_catalog();
+    let catalogue = CollectionCatalogueContent::load(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content"),
+    ).unwrap().unwrap();
+    let mut game = content.game();
+    let house = granted(&mut game).instance_guid;
+    assert!(owned(&game, TROPHY).is_empty());
+    let mut save = game.state();
+    let coins = save.inventory.coins;
+    let xp = save.profiles.as_ref().unwrap().experience.clone();
+    let rewards = |state: &GameplayState| {
+        let bag = Inventory::load(&content.0, Some(state.inventory.clone())).unwrap();
+        let capacity = bag.state().bag_capacity();
+        RewardState::new(bag, state.profiles.clone().unwrap(), capacity).with_gender(1)
+    };
+    let reload = |state: &GameplayState| {
+        assert_eq!(state.inventory.coins, coins);
+        assert_eq!(state.profiles.as_ref().unwrap().experience, xp);
+        let bytes = serde_json::to_vec(state).unwrap();
+        Gameplay::load(&content.0, Some(serde_json::from_slice(&bytes).unwrap())).unwrap()
+    };
+
+    // Extra Large and in Charge: start at the collection event, not a direct bag grant.
+    let mut progress = ProgressionExtras::load(save.progression_extras.take()).unwrap();
+    let mut paid = rewards(&save);
+    let grant = catalogue.completion_grant(308, OWNER, 1, &paid.profiles.unlocked, |id| {
+        paid.inventory.has_definition(id)
+    });
+    let event = |entry_id| CollectionEvent { entry_id, wire_update: None };
+    for id in 2164..2169 {
+        let step = progress.collect(catalogue.catalogue(), event(id), &grant, &paid).unwrap();
+        assert!(step.outcome.newly_collected && step.outcome.completion.is_none());
+        assert!(step.reward_packets.is_empty());
+        assert_eq!(step.reward_state.inventory.state(), &save.inventory);
+        assert_eq!(step.reward_state.profiles.experience, xp);
+        paid = step.reward_state;
+    }
+    let done = progress.collect(catalogue.catalogue(), event(2169), &grant, &paid).unwrap();
+    assert_eq!(done.outcome.completion.unwrap().collection_id, 308);
+    let [earned] = backpack(&done.reward_packets, 2)[..] else { panic!("one trophy award") };
+    let item = u32::try_from(earned).unwrap();
+    let ledger = progress.collections().clone();
+    save.progression_extras = Some(progress.state());
+    save.inventory = done.reward_state.inventory.state().clone();
+    save.profiles = Some(done.reward_state.profiles);
+
+    // Load the same paid save twice. With creative off, 127/43 lists stock. With it
+    // on, 127/43 supplies catalog metadata; PopulateItems still uses the bag GUID.
+    let synthetic = creative::selector(TROPHY).unwrap();
+    assert_ne!(item, synthetic);
+    let enter_catalog = |enabled: bool, expected: u32| {
+        fs::write(
+            content.0.join("housing_settings.json"),
+            format!(r#"{{"schema_version":1,"creative_catalog":{enabled}}}"#),
+        ).unwrap();
+        let mut game = reload(&save);
+        assert_eq!(owned(&game, TROPHY), [(earned, 1)]);
+        game.handle_in_world(&enter(house), &character(), 2_000).unwrap();
+        let load = game.initialize_world(&character(), 3_000).unwrap();
+        let list = FixtureItemList::decode(reply(&load.replies, 43)).unwrap();
+        let ids = list.items.iter().filter(|row| row.item_definition_id == TROPHY)
+            .map(|row| row.fixture_guid);
+        assert!(ids.eq([u64::from(expected)]), "wrong or duplicate trophy, catalog={enabled}");
+        let definitions = list.definitions.iter().filter(|d| d.item_definition_id == TROPHY)
+            .map(|d| (d.id, d.model_id));
+        assert!(definitions.eq([(TROPHY, 1947)]));
+        game
+    };
+    let mut stock_only = enter_catalog(false, item);
+    let off = stock_only.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    assert!(backpack(&off.replies, 2).is_empty());
+    drop(stock_only);
+    let mut game = enter_catalog(true, synthetic);
+
+    // Check the real login definition, not the synthetic editor display copy.
+    let bag = Inventory::load(&content.0, Some(game.state().inventory)).unwrap();
+    let stock = bag.instances();
+    let eligible = stock.iter().filter(|unit| unit.definition_id == TROPHY)
+        .map(|unit| (unit.instance_id, unit.count));
+    assert!(eligible.eq([(item, 1)]));
+    let record = bag.definition_record(TROPHY).unwrap();
+    let word = |at: usize| i32::from_le_bytes(record[at..at + 4].try_into().unwrap());
+    assert_eq!((word(0), word(4), word(12)), (TROPHY, 6548, 5604));
+    let login = bag.definitions_packet();
+    assert_eq!(&login[..4], &[35, 0, 37, 0]);
+    assert_eq!(login[12..].windows(record.len()).filter(|row| *row == record).count(), 1);
+    let on = game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    let adds = backpack(&on.replies, 2);
+    assert!(!adds.contains(&(synthetic as i32)) && !adds.contains(&earned));
+    assert!(!backpack(&on.replies, 4).contains(&earned));
+    assert_eq!(owned(&game, TROPHY), [(earned, 1)]);
+    let asked = game.handle_in_world(&ask(item), &character(), 5_000).unwrap();
+    let preview = FixtureAsset::decode(reply(&asked.replies, 42)).unwrap();
+    assert_eq!((preview.selection_id, preview.definition.item_definition_id), (item, TROPHY));
+    assert_eq!((preview.model_id, preview.texture_alias.as_str(), preview.tint_id), (1947, TEXTURE, 234));
+
+    let placed = game.handle_in_world(&place(item), &character(), 6_000).unwrap();
+    assert_eq!(housing(&placed.replies), [40, 44]);
+    assert_eq!(backpack(&placed.replies, 4), [earned]);
+    assert_eq!(backpack(&placed.replies, 2), [synthetic as i32]);
+    assert!(owned(&game, TROPHY).is_empty());
+    let fixture = FixtureUpdate::decode(reply(&placed.replies, 40)).unwrap().instance.guid;
+    let mut game = reload(&game.state());
+    let lot = standing(&game);
+    let trophy = lot.iter().find(|row| row.fixture_guid == fixture).unwrap();
+    assert_eq!((trophy.fixture_definition_id, trophy.item_instance_id), (TROPHY, item));
+    assert!(owned(&game, TROPHY).is_empty());
+    game.handle_in_world(&enter(house), &character(), 7_000).unwrap();
+    let load = game.initialize_world(&character(), 8_000).unwrap();
+    let update = updates(&load.replies).into_iter().find(|u| u.instance.guid == fixture).unwrap();
+    let actor = fixture_actor_guid(fixture);
+    assert_eq!((update.definition.item_definition_id, update.instance.npc_guid), (TROPHY, actor));
+    let npc = actors(&load.replies).into_iter().find(|npc| npc.actor_id == actor).unwrap();
+    assert_eq!((npc.model_id, npc.texture_alias.as_str(), npc.tint_id), (1947, TEXTURE, 234));
+    let reopen = game.handle_in_world(&edit(true), &character(), 9_000).unwrap();
+    assert!(backpack(&reopen.replies, 2).contains(&(synthetic as i32)));
+    let picked = game.handle_in_world(&pickup(fixture), &character(), 10_000).unwrap();
+    assert_eq!(backpack(&picked.replies, 4), [synthetic as i32]);
+    assert_eq!(FixtureRemove::decode(reply(&picked.replies, 41)).unwrap().fixture_guid, fixture);
+    assert!(picked.replies.contains(&removal(actor)));
+    let [back] = backpack(&picked.replies, 2)[..] else { panic!("one trophy returned") };
+    assert_ne!(back, synthetic as i32);
+    assert_ne!(back, earned);
+    let game = reload(&game.state());
+    assert_eq!(owned(&game, TROPHY), [(back, 1)]);
+    assert!(!standing(&game).iter().any(|row| row.fixture_definition_id == TROPHY));
+
+    // Fresh reward state: only the saved collection ledger can suppress a second payout.
+    let mut restored = game.state();
+    let mut progress = ProgressionExtras::load(restored.progression_extras.take()).unwrap();
+    assert_eq!(progress.collections(), &ledger);
+    let again = progress.collect(catalogue.catalogue(), event(2169), &grant, &rewards(&restored)).unwrap();
+    assert!(!again.outcome.newly_collected && again.outcome.completion.is_none());
+    assert!(again.collection_packets.is_empty() && again.reward_packets.is_empty());
+    assert_eq!(progress.collections(), &ledger);
+    assert_eq!(again.reward_state.inventory.state(), &restored.inventory);
+    assert_eq!(again.reward_state.inventory.state().coins, coins);
+    assert_eq!(again.reward_state.profiles.experience, xp);
+    println!("308/2169: earned {earned} -> fixture {fixture} -> actor {actor} -> returned {back}; replay unpaid, coins and XP unchanged; catalog off {item}, on {synthetic}");
 }
 
 #[test]
@@ -1442,7 +1599,7 @@ fn a_new_127_1_retires_the_previous_selection() {
     place_item(&mut game, back);
     // Only the latest 127/1 stays bound, so a place/pickup loop cannot grow the bindings.
     let reason = refused(&mut game, "127/2 with the retired id", &place(first));
-    assert_eq!(reason, "That fixture selection is no longer available.");
+    assert_eq!(reason, osfr_tools::chat::system("That fixture selection is no longer available."));
 }
 
 #[test]
@@ -1501,11 +1658,13 @@ fn a_placed_chicken_and_the_kit_survive_save_reload_and_reentry() {
         list.items.is_empty(),
         "the placed Chicken is not offered again"
     );
+    let ids: Vec<_> = list.definitions.iter().map(|row| row.id).collect();
+    assert_eq!(ids, [KIT_BLOCK, CHICKEN], "standing types remain selectable for editing");
     assert!(owned(&relogged, CHICKEN).is_empty());
 }
 
 #[test]
-fn decorate_refusals_answer_127_53_and_change_nothing() {
+fn non_capacity_refusals_explain_the_error_without_claiming_the_house_is_full() {
     let content = Content::with_houses();
     let mut game = content.game();
     let lot = granted(&mut game);
@@ -2183,7 +2342,7 @@ fn a_listing_keeps_no_copy_and_a_visit_keeps_only_its_own() {
 /// visit is saved, and the owner's lot is untouched by it.
 #[test]
 fn a_friend_visits_sees_the_owners_edit_and_leaves_without_a_trace() {
-    let content = Content::with_houses();
+    let content = Content::with_catalog(true);
     let mut owner = content.game();
     let lot = granted(&mut owner).instance_guid;
     owner
@@ -2212,8 +2371,8 @@ fn a_friend_visits_sees_the_owners_edit_and_leaves_without_a_trace() {
         .handle_in_world(&edit(true), &visitor(), 7_000)
         .unwrap();
     assert_eq!(
-        housing(&decorate.replies),
-        [53],
+        decorate.replies,
+        [osfr_tools::chat::system("Only the lot owner can edit this lot.")],
         "a visitor cannot decorate"
     );
 
@@ -2276,7 +2435,7 @@ fn a_copy_of_a_lot_is_read_only_even_for_an_editor() {
     let decorate = guest
         .handle_in_world(&edit(true), &visitor(), 3_000)
         .unwrap();
-    assert_eq!(housing(&decorate.replies), [53]);
+    assert_eq!(decorate.replies, [osfr_tools::chat::system("Only the lot owner can edit this lot.")]);
 }
 
 // T870: the creative decorate catalog through the real session. `housing_settings.json` is the
@@ -2314,6 +2473,166 @@ fn decorating_with_list(game: &mut Gameplay) -> (u64, FixtureItemList) {
     (lot.instance_guid, list)
 }
 
+fn release_catalog() -> Content {
+    let content = Content::with_catalog(true);
+    let release = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    fs::remove_file(content.0.join("item-catalogue.json")).unwrap();
+    for file in ["inventory.json", "item-table.json", "item-table-supplement.json"] {
+        fs::copy(release.join(file), content.0.join(file)).unwrap();
+    }
+    content
+}
+
+#[test]
+fn the_native_editor_gets_every_shipped_selector_and_only_until_exit() {
+    let content = release_catalog();
+    let mut game = content.game();
+    let lot = granted(&mut game).instance_guid;
+    game.handle_in_world(&enter(lot), &character(), 2_000).unwrap();
+    let load = game.initialize_world(&character(), 3_000).unwrap();
+    let list = FixtureItemList::decode(reply(&load.replies, 43)).unwrap();
+    let bag = game.state().inventory;
+    let expected: BTreeSet<_> = list.items.iter()
+        .filter(|row| !bag.items.iter().any(|item| item.definition_id == row.item_definition_id))
+        .map(|row| row.fixture_guid as i32).collect();
+    let on = game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    let rows = backpack(&on.replies, 2);
+    assert_eq!(rows.len(), expected.len());
+    assert_eq!(rows.iter().copied().collect::<BTreeSet<_>>(), expected);
+    assert_eq!(game.state().inventory, bag);
+    assert!(on.house_broadcast.is_none());
+    let word = |row: &[u8], at: usize| i32::from_le_bytes(row[at..at + 4].try_into().unwrap());
+    let batch = on.replies.iter().position(|r| r.starts_with(&[35, 0, 37, 0])).unwrap();
+    assert_eq!(word(&on.replies[batch], 8) as usize, rows.len());
+    let ship = selector_of(&list, 9046);
+    for (i, packet) in on.replies.iter().enumerate().filter(|(_, r)| r.starts_with(&[38, 0, 2, 0])) {
+        assert!(i > batch);
+        let id = word(packet, 16);
+        let record = &packet[38..];
+        assert_eq!((word(packet, 8), word(record, 0)), (id, id));
+        assert_eq!(&record[44..46], &[1, 1], "neither tradable nor sellable");
+        let (name, icon) = (word(record, 4), word(record, 12));
+        assert!(name > 0 && !matches!(name, 1114 | 21674 | 147749 | 147994 | 147996),
+            "selector {id} has no usable PC label: {name}");
+        assert!(icon > 0 && !matches!(icon, 189 | 6351), "selector {id} has no PC image: {icon}");
+        if id == ship as i32 {
+            assert_eq!((name, icon), (9188, 6346));
+        }
+        let mut at = 46;
+        for _ in 0..2 { at += 4 + word(record, at) as usize; }
+        assert!(matches!(word(record, at + 8), 4 | 52 | 53 | 54 | 56 | 57 | 147),
+            "selector {id} cannot appear in the native housing category");
+    }
+    let repeated = game.handle_in_world(&edit(true), &character(), 4_100).unwrap();
+    assert!(backpack(&repeated.replies, 2).is_empty());
+    let preview = game.handle_in_world(&ask(ship), &character(), 4_150).unwrap();
+    let asset = FixtureAsset::decode(reply(&preview.replies, 42)).unwrap();
+    assert_eq!((asset.model_id, asset.texture_alias.as_str()), (2094, "pirate-shiplarge-L1"));
+    for id in [878, 35759, 16911, 15972] {
+        let selector = selector_of(&list, id);
+        assert_eq!(housing(&game.handle_in_world(&ask(selector), &character(), 4_200).unwrap().replies), [42]);
+    }
+    let off = game.handle_in_world(&edit(false), &character(), 5_000).unwrap();
+    assert_eq!(backpack(&off.replies, 4), rows);
+    let repeat = game.handle_in_world(&edit(false), &character(), 5_100).unwrap();
+    assert!(backpack(&repeat.replies, 4).is_empty());
+    game.handle_in_world(&edit(true), &character(), 6_000).unwrap();
+    let left = game.handle_in_world(&LEAVE, &character(), 7_000).unwrap();
+    assert_eq!(backpack(&left.replies, 4), rows);
+    assert_eq!(game.state().inventory, bag);
+}
+
+#[test]
+fn creative_tray_never_masks_a_paid_plant_or_leaks_during_transfer() {
+    let content = release_catalog();
+    let mut game = owning(&content, &[4977, 16911, 878]);
+    let lot = granted(&mut game).instance_guid;
+    game.handle_in_world(&enter(lot), &character(), 2_000).unwrap();
+    game.initialize_world(&character(), 3_000).unwrap();
+    let bag = game.state().inventory;
+    let rows = backpack(&game.handle_in_world(&edit(true), &character(), 4_000).unwrap().replies, 2);
+    let selector = |id| osfr_tools::housing_service::creative::selector(id).unwrap() as i32;
+    assert!(rows.contains(&selector(878)), "the real instance is in Consumables");
+    assert!(!rows.contains(&selector(16911)));
+    assert!(!rows.contains(&selector(4977)));
+    let stereo = bag.items.iter().find(|i| i.definition_id == 16911).unwrap().id;
+    game.handle_in_world(&ask(stereo as u32), &character(), 4_100).unwrap();
+    let placed = game.handle_in_world(&place(stereo as u32), &character(), 4_200).unwrap();
+    assert_eq!(backpack(&placed.replies, 4), [stereo]);
+    assert_eq!(backpack(&placed.replies, 2), [selector(16911)]);
+    let piece = updates(&placed.replies)[0].instance.guid;
+    let returned = game.handle_in_world(&pickup(piece), &character(), 4_300).unwrap();
+    assert_eq!(backpack(&returned.replies, 4), [selector(16911)]);
+    let new_stock = owned(&game, 16911);
+    assert_eq!(new_stock.len(), 1);
+    assert_eq!(new_stock[0].1, 1);
+    assert_eq!(backpack(&returned.replies, 2), [new_stock[0].0]);
+    let bag = game.state().inventory;
+    let transfer = game.handle_in_world(&enter(lot), &character(), 5_000).unwrap();
+    assert_eq!(backpack(&transfer.replies, 4), rows);
+    assert!(game.initialize_world(&character(), 6_000).unwrap().replies.iter().all(|r| !r.starts_with(&[38, 0, 2, 0])));
+    assert_eq!(game.state().inventory, bag);
+}
+
+#[test]
+fn only_a_full_lot_warns_and_freeing_a_slot_accepts_a_cached_stereo() {
+    let content = Content::with_catalog(true);
+    let mut houses = HousingContent::bundled().unwrap();
+    let starter = houses.starter_property_id;
+    houses.lots.iter_mut().find(|lot| lot.property_id == starter).unwrap().max_fixtures = KIT_BLOCKS as u32;
+    fs::write(content.0.join("houses.json"), serde_json::to_vec(&houses).unwrap()).unwrap();
+    let mut game = content.game();
+    let (_, list) = decorating_with_list(&mut game);
+    let stereo = selector_of(&list, 16_911);
+    let asked = game.handle_in_world(&ask(stereo), &character(), 5_000).unwrap();
+    assert_eq!(housing(&asked.replies), [42]);
+    let before = game.state();
+    let denied = game.handle_in_world(&place(stereo), &character(), 6_000).unwrap();
+    assert_eq!(housing(&denied.replies), [53]);
+    assert_eq!(PlacementDenied::decode(reply(&denied.replies, 53)).unwrap().message, "Fixture limit reached.");
+    assert_eq!(game.state().housing, before.housing);
+    let block = standing(&game)[0].fixture_guid;
+    game.handle_in_world(&pickup(block), &character(), 7_000).unwrap();
+    game.handle_in_world(&ask(selector_of(&list, KIT_BLOCK)), &character(), 8_000).unwrap();
+    let placed = game.handle_in_world(&place(stereo), &character(), 9_000).unwrap();
+    assert_eq!(housing(&placed.replies), [40, 44]);
+    assert_eq!(updates(&placed.replies)[0].info.item_definition_id, 16_911);
+    assert_eq!(standing(&game).len(), KIT_BLOCKS);
+}
+#[test]
+fn a_large_decorated_save_reopens_and_a_refused_write_keeps_the_previous_character() {
+    use osfr_tools::game_store::{self, Snapshot, MAX_SNAPSHOT_BYTES};
+    let content = Content::with_catalog(true);
+    let mut game = content.game();
+    let (house, _) = decorating_with_list(&mut game);
+    let mut data = game.state();
+    let lot = data.housing.as_mut().unwrap().lots.iter_mut().find(|lot| lot.lot_guid == house).unwrap();
+    let mut piece = lot.fixtures[0].clone();
+    // Enough nested transforms to exceed 1 MiB when indented; still the
+    // same JSON schema and the same enforced limit on the actual save.
+    for n in 0..2_000u32 {
+        piece.fixture_guid = 0x7f00_0000_0000_0000 + u64::from(n);
+        piece.item_instance_id = 0x4010_0000 + n;
+        lot.fixtures.push(piece.clone());
+        lot.count += 1;
+    }
+    let path = content.0.join("character.json");
+    let mut save = Snapshot { character: character(), gameplay: Some(data), pets: None };
+    assert!(serde_json::to_vec_pretty(&save).unwrap().len() > MAX_SNAPSHOT_BYTES);
+    game_store::save(&path, &save).unwrap();
+    let kept = fs::read(&path).unwrap();
+    let cold = game_store::read_snapshot(&path).unwrap();
+    let mut restored = Gameplay::load(&content.0, cold.gameplay).unwrap();
+    restored.handle_in_world(&enter(house), &character(), 10_000).unwrap();
+    let loaded = restored.initialize_world(&character(), 11_000).unwrap();
+    let data = InstanceData::decode(reply(&loaded.replies, 28)).unwrap();
+    assert_eq!(data.fixtures.len(), KIT_BLOCKS + 2_000);
+    assert_eq!(data.max_fixtures as usize, osfr_tools::housing_service::MAX_STATE_FIXTURES);
+    assert_eq!(actors(&loaded.replies).len(), KIT_BLOCKS + 2_000);
+    save.pets = Some(serde_json::Value::String("x".repeat(MAX_SNAPSHOT_BYTES)));
+    assert_eq!(game_store::save(&path, &save).unwrap_err().kind(), std::io::ErrorKind::FileTooLarge);
+    assert_eq!(fs::read(&path).unwrap(), kept);
+}
 #[test]
 fn a_creative_catalog_places_free_saves_and_picks_up_nothing() {
     let content = Content::with_catalog(true);

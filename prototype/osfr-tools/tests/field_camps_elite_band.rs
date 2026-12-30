@@ -325,8 +325,7 @@ fn level_twenty_actor() -> Value {
     })
 }
 
-/// A level-20 actor on definition 3156, whose shipped override pays 2/5 at
-/// every level. The elite camps must not use this definition.
+/// A level-20 actor with the low-level wolf's coin override.
 fn level_twenty_wolf() -> Value {
     json!({
         "guid": LEVEL_TWENTY_WOLF,
@@ -705,10 +704,11 @@ fn a_level_fifteen_kill_pays_the_same_band_and_a_level_fourteen_control_still_pa
     );
     assert_eq!(
         packet(&ten_out.replies, 38, 14),
-        carrier(38, 14, &[43, 1, 25, 0, 0, 0]).as_slice()
+        carrier(38, 14, &[43, 1, 13, 0, 0, 0]).as_slice(),
+        "a Bixie Soldier is a minion: half the 25-star band rounded up"
     );
     assert_eq!(c.state().inventory.coins, 12);
-    assert_eq!(c.state().profiles.unwrap().experience.get(&43), Some(&25));
+    assert_eq!(c.state().profiles.unwrap().experience.get(&43), Some(&13));
 }
 
 #[test]
@@ -993,10 +993,17 @@ fn the_existing_camps_and_wolf_quest_are_unchanged() {
             && row.get("power_up_table").is_none()
     }) {
         let id = &row["definition_id"];
-        assert!(
-            overrides.iter().any(|r| &r["definition_id"] == id && r["coins"] == 0 && r["job_xp"] == 0),
-            "quest-only target {id} must not pay on respawn"
-        );
+        let reward = overrides.iter().find(|r| &r["definition_id"] == id).unwrap();
+        let level = row["level"].as_u64().unwrap() as u32;
+        let band = values.iter().find(|&&(min, max, _, _)| (min..=max).contains(&level)).unwrap();
+        assert_eq!(reward["job_xp"], band.3, "quest target {id} earns its level's stars");
+        if id.as_u64() == Some(930014) {
+            assert_eq!(reward["coins"], 7);
+            assert_eq!(reward["loot"]["table"], "necronomicus-field");
+        } else {
+            assert_eq!(reward["coins"], 0, "quest-only target {id} must not add coins");
+            assert!(reward.get("loot").is_none());
+        }
     }
 }
 
@@ -1037,7 +1044,7 @@ fn the_uncovered_reward_level_or_definition_override_does_not_pay() {
     assert_eq!(coins, 0);
     assert_eq!(xp.get(&43), None, "an uncovered level pays no job XP");
 
-    // The shipped definition override still pays 2/5 at level 20.
+    // The wolf keeps its own coins, but its stars follow the level-20 band.
     fixture.write_rewards(&shipped_rewards());
     let mut game = player(&fixture, 101, 43, at, 0, None);
     let mut field = game.take_shared_fields().unwrap();
@@ -1049,9 +1056,9 @@ fn the_uncovered_reward_level_or_definition_override_does_not_pay() {
     );
     assert_eq!(
         packet(&lethal.replies, 38, 14),
-        carrier(38, 14, &[43, 1, 5, 0, 0, 0]).as_slice()
+        carrier(38, 14, &[43, 1, 35, 0, 0, 0]).as_slice()
     );
     let (coins, xp) = bank(&game);
     assert_eq!(coins, 2);
-    assert_eq!(xp.get(&43), Some(&5));
+    assert_eq!(xp.get(&43), Some(&35));
 }

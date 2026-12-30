@@ -172,6 +172,34 @@ fn the_captured_rows_alone_resolve_exactly_the_ids_before_the_table() {
 }
 
 #[test]
+fn the_pet_counter_distinguishes_conditioner_from_the_matching_shampoo() {
+    let scratch = scratch_with("pet-conditioner-labels", true);
+    fs::copy(
+        data("release/item-table-supplement.json"),
+        scratch.path().join("item-table-supplement.json"),
+    ).unwrap();
+    let inventory = Inventory::load(scratch.path(), None).unwrap();
+    for (shampoo, conditioner, original, corrected) in [
+        (1505, 37_033, 116_296, 139_793),
+        (1506, 37_035, 116_298, 140_032),
+        (1507, 37_038, 116_301, 140_038),
+        (1508, 37_040, 116_303, 140_042),
+        (62_536, 62_530, 407_465, 6_100_201),
+        (62_536, 68_931, 407_465, 6_100_201),
+    ] {
+        let wash = inventory.presentation(shampoo).unwrap();
+        let rinse = inventory.presentation(conditioner).unwrap();
+        assert_eq!((wash.name_id, rinse.name_id), (original, corrected));
+        if shampoo == 62_536 {
+            assert_eq!((wash.description_id, rinse.description_id), (407_473, 407_473));
+        } else {
+            assert_eq!((wash.description_id, rinse.description_id), (20_265, 6_100_202));
+        }
+    }
+    assert_eq!(inventory.presentation(10_521).unwrap().description_id, 35_844);
+}
+
+#[test]
 fn every_table_row_encodes_to_the_generators_bytes() {
     let table = read(&data("release/item-table.json"));
     let inventory = Inventory::load(scratch_with("t877-wire", true).path(), None).unwrap();

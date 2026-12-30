@@ -20015,6 +20015,38 @@
     },
     {
       "npc_id": 9500000838,
+      "quest_replies": [
+        {
+          "quest_id": 3958660,
+          "objective_ids": [1],
+          "text_id": 440089,
+          "response_text_id": 4826
+        },
+        {
+          "quest_id": 3958661,
+          "objective_ids": [1, 2],
+          "text_id": 440091,
+          "response_text_id": 4826
+        },
+        {
+          "quest_id": 3958662,
+          "objective_ids": [1, 2],
+          "text_id": 440093,
+          "response_text_id": 4826
+        },
+        {
+          "quest_id": 3958663,
+          "objective_ids": [1],
+          "text_id": 440096,
+          "response_text_id": 4826
+        },
+        {
+          "quest_id": 3958664,
+          "objective_ids": [1],
+          "text_id": 440098,
+          "response_text_id": 4826
+        }
+      ],
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
       "name": "Noggle Cogloose",
@@ -20222,6 +20254,12 @@
         }
       ],
       "field_sources": {
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 440089, 440091, 440093, 440096 and 440098 are Noggle's reminders for quests 3958660–3958664. The jump pad reminders cover both sites; none replaces a return."
+          }
+        ],
         "npc_id": [
           {
             "kind": "client",
@@ -26047,6 +26085,14 @@
     },
     {
       "npc_id": 9500000848,
+      "quest_replies": [
+        {
+          "quest_id": 3958659,
+          "objective_ids": [1],
+          "text_id": 440087,
+          "response_text_id": 4826
+        }
+      ],
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
       "name": "Rizzle",
@@ -26240,6 +26286,12 @@
         }
       ],
       "field_sources": {
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 440087: Rizzle's reminder on the way to Noggle (439870), not Noggle's reply 29648."
+          }
+        ],
         "npc_id": [
           {
             "kind": "client",
@@ -32453,29 +32505,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        909.01,
-        1.642,
-        2241.91
+        470.0,
+        65.1,
+        1740.5
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9839107013146425,
         0.0,
-        0.17866094099866447
+        0.0,
+        1.0
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 152,
-          "poi_name": "Sunstone Valley",
-          "match_score": 0
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Gateway Freewheeler by Global.Text 406774. The existing Sunstone Valley POI 152 offset is unanchored: the ground height fits zone_0, but no source places Tom at the Rocklar fork or identifies his dummy there.",
+      "position_reason": "(R) Place Tom on the road side of the brazier in the Gateway settlement, facing the approach near legacy bikers 3833–3838. Estimated transform, not a captured location for Tom or the combat dummy.",
       "source": [
         {
           "kind": "client",
@@ -32674,17 +32720,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 406762, 406772 and 406774 place Tom with the Sunstone Gateway Freewheelers. FabledRealms terrain object 1345844395 is the brazier between Gateway biker houses 1345844393 and 1345844430."
+          },
+          {
+            "kind": "video",
+            "evidence": "W07xMj0is8I 62–90s and 1qRQdflXKQU 362–364s show the Gateway houses and biker groups beside the road. Tom is not individually identified."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) Retained zone-centre estimate adjusted onto zone_0 terrain, not a recovered location."
+            "evidence": "(R) Place Tom on the road side of the brazier in the Gateway settlement, facing the approach near legacy bikers 3833–3838. Estimated transform, not a captured location for Tom or the combat dummy."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) 406774 describes the Gateway group, not an exact site or heading."
+            "evidence": "(R) Place Tom on the road side of the brazier in the Gateway settlement, facing the approach near legacy bikers 3833–3838. Estimated transform, not a captured location for Tom or the combat dummy."
           }
         ],
         "position_w": [
@@ -32695,36 +32745,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Place Tom on the road side of the brazier in the Gateway settlement, facing the approach near legacy bikers 3833–3838. Estimated transform, not a captured location for Tom or the combat dummy."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Global.Text 406762, 406772 and 406774 place Tom with the Sunstone Gateway Freewheelers. FabledRealms terrain object 1345844395 is the brazier between Gateway biker houses 1345844393 and 1345844430."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Global.Text 406762, 406772 and 406774 place Tom with the Sunstone Gateway Freewheelers. FabledRealms terrain object 1345844395 is the brazier between Gateway biker houses 1345844393 and 1345844430."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -32752,10 +32798,17 @@
             "kind": "reconstructed",
             "evidence": "(R) Use the regional male biker body as on Broheim Backfire. No individual model binding is known."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Place Tom on the road side of the brazier in the Gateway settlement, facing the approach near legacy bikers 3833–3838. Estimated transform, not a captured location for Tom or the combat dummy."
+          }
         ]
       },
       "model_id": 1639,
-      "model_file_name": "dwarf_m_biker.adr"
+      "model_file_name": "dwarf_m_biker.adr",
+      "heading": 0.0
     },
     {
       "npc_id": 9500000860,

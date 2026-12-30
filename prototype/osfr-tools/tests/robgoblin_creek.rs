@@ -39,6 +39,7 @@ fn creek_nameplates_match_the_two_warrior_kill_counters() {
                 kind => panic!("unexpected creek kill {kind}"),
             };
             assert_eq!((spawn.npc_name.as_str(), spawn.name_string_id), (name, name_id));
+            assert_eq!((spawn.hide_nameplate, spawn.unknown_flag_41), (0, 1), "{name}");
             assert_eq!((spawn.model_id, spawn.texture_alias.as_str()), (189, skin));
             counts[index] += 1;
         }

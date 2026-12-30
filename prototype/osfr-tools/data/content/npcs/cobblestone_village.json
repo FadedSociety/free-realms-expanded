@@ -756,19 +756,20 @@
         ],
         "model_id": [
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/farnum_farmstead.json npc_id=9500000267 (same name)"
-          }
-        ],
-        "model_file_name": [
+            "kind": "video",
+            "evidence": "L5EN18ragag 112–118s: Aunt Daisy at Farnum Farmstead by the wheel and crates."
+          },
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/farnum_farmstead.json npc_id=9500000267 (same name)"
+            "kind": "client",
+            "evidence": "1094445753, 2676810818, 3130839664 and 3567812532 name Farnum Farmstead. 2345385226 mentions Cobblestone, not a second body."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Catalog mention only. The former model was borrowed from the existing Farnum spawn 9500000267 (name 41222, model 491). Keep that actor and its interactions."
           }
         ]
       },
-      "model_id": 491,
-      "model_file_name": "human_f_aunt_daisy.agr"
+      "model_id": null
     },
     {
       "npc_id": 9000000021,
@@ -1467,29 +1468,23 @@
       ],
       "services_reason": null,
       "position": [
-        -1906.11908,
-        -39.79,
-        414.835853
+        -1892.0,
+        -44.38,
+        471.6
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.29360894391665376,
+        0.894427183,
         0.0,
-        0.9559256184725605
+        0.447213611
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 7,
-          "poi_name": "Cobblestone Village",
-          "match_score": 19
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 7 by longest normalized whole-name score 19; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) On the public approach, facing down the path with the Brawling Ring gate five metres behind him. Reconstructed from the original marker ranges, corral opening and terrain.",
       "source": [
         {
           "kind": "client",
@@ -1840,17 +1835,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=7 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=7 NameId=18142 matches native name_string_id."
+            "evidence": "FabledRealms terrain objects 1254768636 and 1254768640 frame the corral entrance beside wreck 1254768671. Text 1534164790 and 3776526926 place Carlos by the fighting pit."
+          },
+          {
+            "kind": "video",
+            "evidence": "JkZkigR15ZI 0–2s: Carlos and King of the Ring! about 63 m from the warpstone approach. iZruaq2A1kI 356–368s: both markers recede past the kart-side junction."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) On the public approach, facing down the path with the Brawling Ring gate five metres behind him. Reconstructed from the original marker ranges, corral opening and terrain."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) On the public approach, facing down the path with the Brawling Ring gate five metres behind him. Reconstructed from the original marker ranges, corral opening and terrain."
           }
         ],
         "position_w": [
@@ -1861,36 +1860,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=7 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=7 NameId=18142 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) On the public approach, facing down the path with the Brawling Ring gate five metres behind him. Reconstructed from the original marker ranges, corral opening and terrain."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "FabledRealms terrain objects 1254768636 and 1254768640 frame the corral entrance beside wreck 1254768671. Text 1534164790 and 3776526926 place Carlos by the fighting pit."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "FabledRealms terrain objects 1254768636 and 1254768640 frame the corral entrance beside wreck 1254768671. Text 1534164790 and 3776526926 place Carlos by the fighting pit."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -1908,9 +1903,16 @@
             "kind": "reconstructed",
             "evidence": "(R) T378: use this recovered speaker line as the fixed default Talk greeting. The original server greeting/phase binding is not recovered; no text is invented and a later quest phase does not change the body."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On the public approach, facing down the path with the Brawling Ring gate five metres behind him. Reconstructed from the original marker ranges, corral opening and terrain."
+          }
         ]
       },
-      "greeting_string_id": 9800
+      "greeting_string_id": 9800,
+      "heading": 2.2142974
     },
     {
       "npc_id": 9500000245,
@@ -5670,29 +5672,23 @@
       ],
       "services_reason": null,
       "position": [
-        -1907.660319,
-        -39.5026,
-        412.749909
+        -1849.6,
+        -42.232,
+        469.4
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.29360894391665376,
+        -0.893464191,
         0.0,
-        0.9559256184725605
+        0.449134433
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 7,
-          "poi_name": "Cobblestone Village",
-          "match_score": 19
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 7 by longest normalized whole-name score 19; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) Majorie faces arrivals from the junction on the outside of the adoption path, short of Jennifer and Gloria.",
       "source": [
         {
           "kind": "client",
@@ -5987,17 +5983,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=7 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=7 NameId=18142 matches native name_string_id."
+            "evidence": "FabledRealms terrain object 1254768843 is the Pet Adoption Center. Text 2385252622 and 2418930055 place Majorie and Spot in front, across the street."
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 160–168s, 210–222s: path up to the adoption entrance and the vendors. Landmark only, not a sighting of this historical trainer pair."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Majorie faces arrivals from the junction on the outside of the adoption path, short of Jennifer and Gloria."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Majorie faces arrivals from the junction on the outside of the adoption path, short of Jennifer and Gloria."
           }
         ],
         "position_w": [
@@ -6008,36 +6008,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=7 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=7 NameId=18142 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Majorie faces arrivals from the junction on the outside of the adoption path, short of Jennifer and Gloria."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1254768843 is the Pet Adoption Center. Text 2385252622 and 2418930055 place Majorie and Spot in front, across the street."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1254768843 is the Pet Adoption Center. Text 2385252622 and 2418930055 place Majorie and Spot in front, across the street."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -6079,11 +6075,18 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Majorie faces arrivals from the junction on the outside of the adoption path, short of Jennifer and Gloria."
+          }
         ]
       },
       "model_id": 880,
       "model_file_name": "human_f_pet_trainer_01.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -2.21
     },
     {
       "npc_id": 9500000251,
@@ -7269,6 +7272,20 @@
       "name": "Ricky Danger",
       "name_reason": null,
       "name_string_id": 94007,
+      "quest_replies": [
+        {
+          "quest_id": 3000059,
+          "objective_ids": [1],
+          "text_id": 101035,
+          "response_text_id": 8075
+        },
+        {
+          "quest_id": 3000060,
+          "objective_ids": [1],
+          "text_id": 103188,
+          "response_text_id": 8075
+        }
+      ],
       "name_string_ids": [
         {
           "table": "client_locale",
@@ -7328,6 +7345,10 @@
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part A. Greeters and the new-player flow, row 40; source cell: [client] [wiki Quest:Introduce Yourself]"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 101035 asks whether the player has talked to Shakey yet. Global.Text 103188 asks about Samantha on the return trip. 8075 is the standard Goodbye."
         },
         {
           "kind": "wiki",
@@ -8132,6 +8153,14 @@
       "name": "Samantha",
       "name_reason": null,
       "name_string_id": 19685,
+      "quest_replies": [
+        {
+          "quest_id": 3000021,
+          "objective_ids": [1],
+          "text_id": 101031,
+          "response_text_id": 8075
+        }
+      ],
       "name_string_ids": [
         {
           "table": "client_locale",
@@ -8786,6 +8815,12 @@
             "evidence": "guide quote hash 1591220599 'Hello, traveler. Welcome to Cobblestone Village...' = locale id 24940 (lab/reports/locale-id-map.json)"
           }
         ],
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 101031: Samantha asks about Ricky by the wreck beside the ring during Introduce Yourself."
+          }
+        ],
         "explainer_topics": [
           {
             "kind": "client",
@@ -8870,29 +8905,23 @@
       ],
       "services_reason": null,
       "position": [
-        -1904.719083,
-        -40.174,
-        418.918912
+        -1849.0,
+        -41.9375,
+        471.3
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.29360894391665376,
+        -0.841470985,
         0.0,
-        0.9559256184725605
+        0.540302306
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 7,
-          "poi_name": "Cobblestone Village",
-          "match_score": 19
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 7 by longest normalized whole-name score 19; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) Spot stands beside Majorie facing the approach, outside the adoption pen and separate from Dot.",
       "source": [
         {
           "kind": "client",
@@ -9175,17 +9204,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=7 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=7 NameId=18142 matches native name_string_id."
+            "evidence": "FabledRealms terrain object 1254768843 is the Pet Adoption Center. Text 2385252622 and 2418930055 place Majorie and Spot in front, across the street."
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 160–168s, 210–222s: path up to the adoption entrance and the vendors. Landmark only, not a sighting of this historical trainer pair."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Spot stands beside Majorie facing the approach, outside the adoption pen and separate from Dot."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Spot stands beside Majorie facing the approach, outside the adoption pen and separate from Dot."
           }
         ],
         "position_w": [
@@ -9196,36 +9229,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=7 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=7 NameId=18142 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Spot stands beside Majorie facing the approach, outside the adoption pen and separate from Dot."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1254768843 is the Pet Adoption Center. Text 2385252622 and 2418930055 place Majorie and Spot in front, across the street."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1254768843 is the Pet Adoption Center. Text 2385252622 and 2418930055 place Majorie and Spot in front, across the street."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -9245,10 +9274,17 @@
             "kind": "client",
             "evidence": "(R) The client model named after this NPC (dog_large_spot.agr); the row drew dog_large_shortears.adr, a generic or another NPC's model. Checked in lab/tools/model-view and against the NPC's wiki picture."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Spot stands beside Majorie facing the approach, outside the adoption pen and separate from Dot."
+          }
         ]
       },
       "model_id": 1044,
-      "model_file_name": "dog_large_spot.agr"
+      "model_file_name": "dog_large_spot.agr",
+      "heading": -2.0
     },
     {
       "npc_id": 9000002059,

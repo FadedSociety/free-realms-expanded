@@ -4,6 +4,7 @@
 //! (combat design 5.4). Inside them an enemy moves and attacks by its behaviour's stance, and
 //! its rules run through `brain::step` from the moment it has a target until it is home.
 use super::brain::{Act, Memory, Move, View};
+use super::director::CardOrigin;
 use super::*;
 
 // Content loading and staged reloads. `#[path]` keeps the `encounter` hub
@@ -13,9 +14,8 @@ pub(super) mod field_camps;
 #[path = "field_content.rs"]
 pub(super) mod field_content;
 
-/// A battle marker's walk (R): four points WANDER_RADIUS around its home at
-/// walking pace, pausing at each (The owner: the Troll Summoner "just walks
-/// around"). Height stays at home: the server has no terrain heights.
+/// A mobile battle marker visits four ground-snapped points around home,
+/// pausing at each (R).
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Wander {
     pub(super) position: [f32; 3],
@@ -477,10 +477,14 @@ impl EncounterEngine {
     /// caller reports the refusal (A33). `None` covers both cases.
     pub fn take_pending_battle(&mut self, position: [f32; 3]) -> Option<u32> {
         let (id, _, starter) = self.pending_battle.take()?;
-        // Owner 2026-11-13: Go from a hooligan's card "didn't send me into an instance": the
-        // hooligan had wandered off while the card was read. Go counts from the click's spot.
-        let from = self.fight_state.card_from.take();
-        let clicked_near = from.is_some_and(|from| distance(position, from) <= LINKED_CLICK_REACH);
+        let clicked_near = match self.fight_state.card_from.take() {
+            // The personal engine only knows home. Check the body that actually offered Go.
+            Some(CardOrigin::SharedMarker(at)) => {
+                return (distance(position, at) <= BATTLE_SCREEN_RADIUS).then_some(id);
+            }
+            Some(CardOrigin::LinkedClick(from)) => distance(position, from) <= LINKED_CLICK_REACH,
+            None => false,
+        };
         let near = clicked_near
             || self.battles.iter().find(|b| b.spawner.guid == starter && !b.field_only).is_some_and(|b| {
                 let marker = self.marker_position(b);
@@ -566,7 +570,7 @@ impl EncounterEngine {
             } else {
                 self.battle_screen(battle.spawner.guid, self.marker_position(battle), profile)
             };
-            self.fight_state.card_from = Some(position);
+            self.fight_state.card_from = Some(CardOrigin::LinkedClick(position));
             return Some(out);
         }
         // Object links and worlds without the field-instance rules use their authored starter.
@@ -586,7 +590,7 @@ impl EncounterEngine {
             return None;
         }
         let card = self.battle_screen(starter, at, profile);
-        self.fight_state.card_from = Some(position);
+        self.fight_state.card_from = Some(CardOrigin::LinkedClick(position));
         Some(card)
     }
 
@@ -608,6 +612,8 @@ impl EncounterEngine {
         if distance(position, at) > BATTLE_SCREEN_RADIUS {
             return EncounterOutcome::default();
         }
+        self.fight_state.card_from = (self.shared_sender.is_some() && at != b.spawner.position)
+            .then_some(CardOrigin::SharedMarker(at));
         // A closed entrance refuses; the straight launch offers its one-entry menu.
         if let Some(answer) = self.entrance_click(guid) {
             return answer;
@@ -626,8 +632,6 @@ impl EncounterEngine {
             b.difficulty,
             b.goal_total(),
         );
-        // A marker cannot inherit the previous linked actor's click location.
-        self.fight_state.card_from = None;
         self.pending_battle = Some((id, instance, guid));
         EncounterOutcome {
             replies: vec![
@@ -761,7 +765,8 @@ impl EncounterEngine {
         let ground = self.ground();
         for b in self.battles.iter() {
             let doors = &self.fight_state.doors;
-            if doors.fixed(b.spawner.guid) || doors.replaces(b) {
+            let radius = b.roam.unwrap_or(WANDER_RADIUS);
+            if radius == 0.0 || doors.fixed(b.spawner.guid) || doors.replaces(b) {
                 continue;
             }
             let home = b.spawner.position;
@@ -813,9 +818,9 @@ impl EncounterEngine {
                 std::f32::consts::FRAC_PI_4 + w.waypoint as f32 * std::f32::consts::FRAC_PI_2;
             // Waypoints sit on the ground, so the walker can reach them exactly.
             let goal = ground.snapped([
-                home[0] + WANDER_RADIUS * angle.cos(),
+                home[0] + radius * angle.cos(),
                 home[1],
-                home[2] + WANDER_RADIUS * angle.sin(),
+                home[2] + radius * angle.sin(),
             ]);
             let left = distance(w.position, goal);
             let step = WANDER_SPEED * elapsed.min(250) as f32 / 1000.0;
@@ -824,11 +829,11 @@ impl EncounterEngine {
                 w.waypoint = (w.waypoint + 1) % 4;
                 w.pause_until = now_ms.saturating_add(WANDER_PAUSE_MS);
                 // Waypoint exception: the arrival facing divides the goal
-                // offset by WANDER_RADIUS, not by the 3-D distance to it.
+                // offset by the walk radius, not by the 3-D distance to it.
                 let face = [
-                    (goal[0] - home[0]) / WANDER_RADIUS,
+                    (goal[0] - home[0]) / radius,
                     0.0,
-                    (goal[2] - home[2]) / WANDER_RADIUS,
+                    (goal[2] - home[2]) / radius,
                 ];
                 out.replies.push(movement(guid, w.position, face));
                 stand(guid, &mut self.field_sim.moving, out);

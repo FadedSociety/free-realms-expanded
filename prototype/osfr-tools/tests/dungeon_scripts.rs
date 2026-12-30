@@ -1423,6 +1423,10 @@ fn deep_mines_counts_both_leaders_but_not_the_apartments_or_optional_pyromancer(
             assert!((next[0] - here[0]).hypot(next[2] - here[2]) <= 1.4);
             path.push(next);
             here = next;
+            if path.len() == 2 {
+                let scene = engine.clone().on_zone_ready(WARRIOR, now).unwrap();
+                assert_eq!(redrawn_walker(&scene.replies, miner, 3), here);
+            }
         }
         if n == 75 {
             let run = engine.fight_run().unwrap();
@@ -1555,7 +1559,30 @@ fn bat_cave() -> (EncounterEngine, Fight, u64) {
     assert!(objective(&ready.replies, 1).contains(&(6611, 3)));
     engine.toggle_god();
     let fight = engine.fight_run().unwrap().definition().clone();
+    for (guid, _, _) in engine.standing_enemies() {
+        let npc = combat_plate(&ready.replies, guid);
+        assert_eq!(npc.name_scale, engine.wire_data().enemy_name_scale, "{guid}");
+    }
     (engine, fight, 2000)
+}
+
+#[test]
+fn bat_cave_damaged_boss_keeps_its_name_and_current_health_on_redraw() {
+    let (mut engine, fight, now) = bat_cave();
+    let (boss, pos) = actor(&fight, "boss");
+    let hit = engine.attack(boss, pos, WARRIOR, 0, now + 700).unwrap();
+    let bar = |p: &&Vec<u8>| p.starts_with(&[35, 0, 5, 0]) && p[4..12] == boss.to_le_bytes();
+    let update = hit.replies.iter().rev().find(bar).expect("Echolyss health after targeting and damage");
+    let maximum = u32::from_le_bytes(update[16..20].try_into().unwrap());
+    let left = u32::from_le_bytes(update[20..24].try_into().unwrap());
+    assert!((1..maximum).contains(&left));
+    let redraw = engine.on_zone_ready(WARRIOR, now + 701).unwrap();
+    let mut packets = redraw.replies.iter();
+    let spawn = packets.find(|p| p.starts_with(&[35, 0, 2, 0]) && p[4..12] == boss.to_le_bytes()).unwrap();
+    let npc = osfr_tools::startup_world::parse_add_npc(spawn).unwrap();
+    assert_eq!((npc.name_string_id, npc.hide_nameplate, npc.unknown_flag_41), (6449, 0, 1));
+    assert_eq!(npc.name_scale, engine.wire_data().enemy_name_scale);
+    assert_eq!(packets.find(bar).unwrap()[12..24], update[12..24]);
 }
 
 #[test]
@@ -1642,8 +1669,17 @@ fn bat_cave_call_opens_two_tunnels_before_defeat_and_does_not_replay() {
             if !p.starts_with(&[35, 0, 2, 0]) { continue; }
             let guid = u64::from_le_bytes(p[4..12].try_into().unwrap());
             for side in ["west", "east"] {
-                if guid == actor(&fight, &format!("{side}_tunnel")).0 { holes.push(delta); }
-                if guid == actor(&fight, &format!("{side}_screechling")).0 { adds.push(delta); }
+                if guid == actor(&fight, &format!("{side}_tunnel")).0 {
+                    let tunnel = osfr_tools::startup_world::parse_add_npc(p).unwrap();
+                    assert_eq!((tunnel.disposition, tunnel.unknown_flag_41), (1, 0));
+                    holes.push(delta);
+                }
+                if guid == actor(&fight, &format!("{side}_screechling")).0 {
+                    let add = combat_plate(&tick.replies, guid);
+                    assert_eq!(add.name_string_id, 422701);
+                    assert_eq!(add.name_scale, engine.wire_data().enemy_name_scale);
+                    adds.push(delta);
+                }
             }
         }
     }
@@ -1669,7 +1705,14 @@ fn bat_cave_breaking_a_web_stops_its_brood_without_elder_credit() {
         for _ in 0..15 {
             now += 200;
             let out = engine.tick(pos, WARRIOR, now).unwrap();
-            releases += out.replies.iter().filter(|p| dome_effect(p, 16334) && p[4..12] == web.to_le_bytes()).count();
+            let sprays = out.replies.iter().filter(|p| dome_effect(p, 16334) && p[4..12] == web.to_le_bytes()).count();
+            if sprays > 0 {
+                let spawned = spawned(&out.replies);
+                let brood = (1..=4).map(|n| actor(&fight, &format!("web_{i}_bat_{n}")).0)
+                    .find(|guid| spawned.contains(guid)).expect("web released a Shrieker");
+                assert_eq!(combat_plate(&out.replies, brood).name_string_id, 6452);
+                releases += sprays;
+            }
         }
         assert_eq!(releases, 1);
         let death = warrior_kill_packets(&mut engine, web, &mut now);
@@ -1777,6 +1820,23 @@ fn pondblasters_both_bridges_count_twenty_eight_but_rock_head_also_blocks_the_ex
     assert_eq!((won.win_completed, won.rewards.len()), (Some(14010), 1));
 }
 
+// A stop clears the owner's whole tag; it has no supplier field.
+fn protection_changes(packets: &[Vec<u8>], owner: u64) -> Vec<Option<(i32, u64)>> {
+    packets.iter().map(|p| unframe(p)).filter_map(|p| {
+        if p.get(4..12)? != owner.to_le_bytes() || p.get(12..16)? != 6_i32.to_le_bytes() {
+            return None;
+        }
+        match p[..4] {
+            [35, 0, 41, 0] => Some(Some((
+                i32::from_le_bytes(p[16..20].try_into().unwrap()),
+                u64::from_le_bytes(p[20..28].try_into().unwrap()),
+            ))),
+            [35, 0, 42, 0] => Some(None),
+            _ => None,
+        }
+    }).collect()
+}
+
 #[test]
 fn thugawug_bumbler_two_trios_and_two_counters_credit_eight_then_open_one_exit() {
     bumbler_run(false);
@@ -1790,10 +1850,11 @@ fn bumbler_run(shared: bool) {
     engine.set_player_guid(77);
     engine.set_player_job(BRAWLER, 20);
     engine.begin(14076, at([0.; 3]), BRAWLER).unwrap();
-    engine.on_zone_ready(BRAWLER, 1000).unwrap();
+    let ready = engine.on_zone_ready(BRAWLER, 1000).unwrap();
     engine.toggle_god();
     let fight = engine.fight_run().unwrap().definition().clone();
     let (boss, _) = actor(&fight, "boss");
+    literal_combat_plate(&ready.replies, boss, "Thugawug Bumbler");
     let zone = engine.zone().unwrap();
     assert_eq!((zone.name.as_str(), zone.zone_id), ("sg_random_encounter_clearing", 9600));
     assert_eq!(engine.standing_enemies().len(), 1);
@@ -1806,6 +1867,7 @@ fn bumbler_run(shared: bool) {
     let mut trios = Vec::new();
     let mut counters = Vec::new();
     let mut calls = Vec::new();
+    let mut shields = Vec::new();
     for _ in 0..240 {
         let live = engine.standing_enemies();
         let &(_, pos, shield) = live.iter().find(|e| e.0 == boss).unwrap();
@@ -1813,23 +1875,37 @@ fn bumbler_run(shared: bool) {
         let guards = run.alive("guards");
         if guards == 3 && trios.last() != Some(&credits.len()) {
             trios.push(credits.len());
+            let redraw = engine.clone().on_zone_ready(BRAWLER, now + 300).unwrap();
+            assert_eq!(protection_changes(&redraw.replies, boss), [Some((15068, boss))]);
         }
         let throwing = run.alive("actor:thrower_1") + run.alive("actor:thrower_2");
         if throwing > 0 {
             assert_eq!((throwing, live.len(), guards), (1, 1, 0), "lone thrower must not be targetable");
             assert!(shield, "boss must finish the counter even against a high-level attacker");
-            if counters.last() != Some(&credits.len()) { counters.push(credits.len()); }
+            if counters.last() != Some(&credits.len()) {
+                counters.push(credits.len());
+                let redraw = engine.clone().on_zone_ready(BRAWLER, now + 300).unwrap();
+                assert_eq!(protection_changes(&redraw.replies, boss), [Some((15068, boss))]);
+            }
         }
         if guards > 0 { assert!(shield); }
+        assert_eq!(
+            shields.last().copied().flatten(),
+            (guards > 0 || throwing > 0).then_some((15068, boss)),
+            "the self-bound bubble must span the counter and clear on its last frame"
+        );
         let (target, at, _) = live.into_iter().find(|e| e.0 != boss).unwrap_or((boss, pos, shield));
         now += 750;
         let hit = engine.attack(target, at, BRAWLER, 0, now).unwrap();
-        if shared {
+        let group = if shared {
             let players = [77, 78].map(|id| engine.arena_participant(id, at).unwrap());
-            engine.tick_shared_run(&players, now + 200);
-        }
+            engine.tick_shared_run(&players, now + 200)
+        } else {
+            Vec::new()
+        };
         let tick = engine.tick(at, BRAWLER, now + 250).unwrap();
-        for batch in [&hit.replies, &tick.replies] {
+        for batch in [&hit.replies, &group, &tick.replies] {
+            shields.extend(protection_changes(batch, boss));
             for id in [75607, 75471] {
                 calls.extend(captions(batch, boss, id).map(|hud| (id, hud)));
             }
@@ -1843,6 +1919,7 @@ fn bumbler_run(shared: bool) {
     }
     assert_eq!(trios, [0, 4]);
     assert_eq!(counters, [3, 7]);
+    assert_eq!(shields, [Some((15068, boss)), None].repeat(2));
     assert_eq!(credits.len(), 9, "{credits:?}");
     assert!(credits[..8].iter().all(|k| k.0 == 1638));
     assert_eq!(credits[3].1, actor(&fight, "thrower_1").0);
@@ -1930,6 +2007,9 @@ fn troll_summoner_slips_away_and_opens_the_door_with_both_guardians_alive() {
 fn showdown_mac_challenges_once_in_two_red_lines_before_the_exit_opens() {
     let (mut engine, fight, mut now) = enter_dungeon(14117);
     let (mac, camp) = actor(&fight, "mac");
+    assert_eq!(engine.fight_run().unwrap().alive("actor:sheila"), 1);
+    let (guard, post) = actor(&fight, "fire_guard");
+    assert!((post[0] - camp[0]).hypot(post[2] - camp[2]) < 3.0);
     // The filmed approach starts above the sacks, not inside the second camp.
     let [x, _, z] = fight.place.arrive;
     let [dx, _, dz] = fight.place.heading;
@@ -1939,10 +2019,20 @@ fn showdown_mac_challenges_once_in_two_red_lines_before_the_exit_opens() {
     assert_eq!(guards.iter().filter(|(_, p, _)| p[0] > 440. && (160.0..180.0).contains(&p[2])).count(), 2);
     assert_eq!(guards.iter().filter(|(_, p, _)| p[0] > 450. && p[2] < 155.).count(), 3);
     let bar = |on: u8| [vec![32, 0, 9, 0], mac.to_le_bytes().to_vec(), vec![on]].concat();
+    let pack: Vec<_> = fight.roster.iter().enumerate().filter(|(_, s)| s.kind == "gloamling")
+        .map(|(i, _)| fight.guid(Some(i))).collect();
+    assert_eq!(pack.len(), 5);
     let mut lines = Vec::new();
     for pos in [fight.place.arrive, camp, camp, fight.place.arrive, camp, camp] {
         now += 2500;
         let tick = engine.tick(pos, WARRIOR, now).unwrap();
+        if now == 9500 {
+            for &id in &pack {
+                let npc = enemy_with_health(&tick.replies, id);
+                assert_eq!((npc.model_id, npc.name_string_id), (4201, 441457));
+            }
+        }
+        assert_eq!(engine.fight_run().unwrap().alive("wave:return_pack"), if now < 9500 { 0 } else { 5 });
         for p in tick.replies {
             let r = unframe(&p);
             if r.starts_with(&[15, 0, 4, 0]) && r[4..12] == mac.to_le_bytes() {
@@ -1952,30 +2042,51 @@ fn showdown_mac_challenges_once_in_two_red_lines_before_the_exit_opens() {
         }
     }
     assert_eq!(lines, [(7000, 38431), (9500, 38436)]);
-    let pack: Vec<_> = fight.roster.iter().enumerate().filter(|(_, s)| s.kind == "gloamling")
-        .map(|(i, _)| fight.guid(Some(i))).collect();
-    assert!(!engine.standing_enemies().iter().any(|e| pack.contains(&e.0)));
+    assert!(!engine.fight_run().unwrap().exit_is_open());
+    warrior_kill(&mut engine, pack[0], &mut now);
     now += 700;
     let hit = engine.attack(mac, camp, WARRIOR, 0, now).unwrap();
     assert!(hit.replies.contains(&bar(1)), "show the bar only on first damage");
-    let death = if remaining_health(&engine, mac) > 0 {
-        warrior_kill_packets(&mut engine, mac, &mut now)
-    } else {
-        hit.replies
-    };
-    assert_eq!(pack.len(), 5);
-    for &id in &pack {
-        let npc = enemy_with_health(&death, id);
-        assert_eq!((npc.model_id, npc.name_string_id), (4201, 441457));
+    if remaining_health(&engine, mac) > 0 {
+        warrior_kill(&mut engine, mac, &mut now);
     }
+    assert_eq!(engine.fight_run().unwrap().alive("wave:return_pack"), 4);
     assert!(!engine.fight_run().unwrap().exit_is_open());
     now += 3000;
     let farewell = engine.tick(camp, WARRIOR, now).unwrap();
     assert!(farewell.replies.contains(&bar(0)));
     assert!(fight.exit_spot()[2] < 191., "back across the bridge by the web");
-    warrior_kill(&mut engine, pack[0], &mut now);
+    assert_eq!(engine.fight_run().unwrap().alive("actor:sheila"), 0);
+    assert!(engine.standing_enemies().iter().any(|e| e.0 == guard && e.1 == post),
+        "the archer holds the camp and is not required to open the exit");
     assert_eq!(engine.standing_enemies().iter().filter(|e| pack.contains(&e.0)).count(), 4);
     take_dungeon_exit(&mut engine, &fight, now);
+}
+
+#[test]
+fn showdown_mac_taunts_once_in_a_sustained_fight_but_not_after_a_fast_clear() {
+    let (mut engine, fight, mut now) = enter_dungeon(14117);
+    let (mac, camp) = actor(&fight, "mac");
+    let mut bubbles = Vec::new();
+    for _ in 0..105 {
+        now += 250;
+        let tick = engine.tick(camp, WARRIOR, now).unwrap();
+        for announced in captions(&tick.replies, mac, 38437) {
+            assert!(!announced);
+            bubbles.push(now);
+        }
+    }
+    assert_eq!(bubbles.len(), 1);
+    assert!(bubbles[0] >= 14_000);
+    assert!(!engine.fight_run().unwrap().exit_is_open());
+
+    let (mut engine, _, mut now) = enter_dungeon(14117);
+    warrior_kill(&mut engine, mac, &mut now);
+    assert_eq!(engine.fight_run().unwrap().alive("wave:return_pack"), 5);
+    let tick = engine.tick(camp, WARRIOR, now + 15_000).unwrap();
+    assert!(!said(&tick.replies, mac, 38437));
+    assert_eq!(engine.fight_run().unwrap().alive("wave:return_pack"), 5);
+    take_dungeon_exit(&mut engine, &fight, now + 15_000);
 }
 
 #[test]
@@ -2076,6 +2187,56 @@ fn alpha_wolf_waits_for_the_troll_and_requires_every_straggler_after_the_alpha()
     for (guid, _, _) in engine.standing_enemies() {
         warrior_kill(&mut engine, guid, &mut now);
     }
+    take_dungeon_exit(&mut engine, &fight, now);
+}
+
+#[test]
+fn grave_danger_ghosts_and_elemental_announce_each_line_once_until_the_bones_are_gone() {
+    let mut engine = shipped_engine();
+    engine.load_behaviours(&content_dir().join("behaviours.json")).unwrap();
+    engine.prepare_fights().unwrap();
+    engine.set_player_guid(77);
+    engine.set_player_job(WARRIOR, 20);
+    engine.begin(14026, at([0.; 3]), WARRIOR).unwrap();
+    engine.on_zone_ready(WARRIOR, 1000).unwrap();
+    engine.toggle_god();
+    let fight = engine.fight_run().unwrap().definition().clone();
+    let [(first, a), (second, b), (third, c), (lord, post)] =
+        ["first", "second", "third", "lord"].map(|key| actor(&fight, key));
+
+    // Gwiz8NCIyjE: green Ghost at 4/16/34 s, red Grave Elemental at 36/42/64 s.
+    // One localized packet draws both the bubble and the named HUD caption.
+    let mut calls = Vec::new();
+    for now in (2000..=27000).step_by(100) {
+        let pos = if now < 4500 { a } else if now < 7000 { b } else { c };
+        let tick = engine.tick(pos, WARRIOR, now).unwrap();
+        for packet in &tick.replies {
+            let r = unframe(packet);
+            if !r.starts_with(&[15, 0, 4, 0]) { continue; }
+            let speaker = u64::from_le_bytes(r[4..12].try_into().unwrap());
+            let id = i32::from_le_bytes(r[12..16].try_into().unwrap());
+            assert_eq!(engine.fight_run().unwrap().life(speaker), Some(director::Life::Alive));
+            assert_eq!(&r[16..19], &[0, 1, 1], "bubble and HUD for {id}");
+            calls.push((now, speaker, id, i32::from_le_bytes(r[19..23].try_into().unwrap())));
+        }
+    }
+    // The reveal follows the warning by 1.8 s. The two feeding timers start on engagement.
+    assert_eq!(calls, [
+        (2000, first, 141634, 3), (4500, second, 141635, 3), (7000, third, 141639, 3),
+        (9100, lord, 141640, 1), (14800, lord, 141641, 1), (26800, lord, 141642, 1),
+    ]);
+    let mut now = 27000;
+    for key in ["hill", "bank", "fork", "island", "north", "west", "south", "east", "bend"] {
+        warrior_kill(&mut engine, actor(&fight, key).0, &mut now);
+    }
+    assert_eq!(engine.fight_run().unwrap().alive("bone_cluster"), 0);
+    assert!(!engine.fight_run().unwrap().exit_is_open());
+    now += 24000;
+    let quiet = engine.tick(post, WARRIOR, now).unwrap();
+    for id in [141641, 141642] {
+        assert!(!said(&quiet.replies, lord, id), "no feeding call without Bones");
+    }
+    warrior_kill(&mut engine, lord, &mut now);
     take_dungeon_exit(&mut engine, &fight, now);
 }
 
@@ -2323,14 +2484,19 @@ fn precursor_tunnels_count_the_holes_not_their_broods_and_garros_blocks_the_quee
     let power = engine.tick(at, WARRIOR, now).unwrap();
     assert!(said(&power.replies, garros, 409585));
     assert_eq!(engine.fight_run().unwrap().alive("garros_relic"), 1);
-    warrior_kill(&mut engine, actor(&fight, "source_1").0, &mut now);
+    let first = actor(&fight, "source_1").0;
+    assert_eq!(protection_changes(&power.replies, garros), [Some((15860, first))]);
+    let broken = warrior_kill_packets(&mut engine, first, &mut now);
+    assert_eq!(protection_changes(&broken, garros), [None]);
     assert_eq!(engine.fight_run().unwrap().alive("garros_relic"), 0);
     now += 12100;
     engine.tick(at, WARRIOR, now).unwrap();
     now += 100;
-    engine.tick(at, WARRIOR, now).unwrap();
+    let second = engine.tick(at, WARRIOR, now).unwrap();
     assert_eq!(engine.fight_run().unwrap().alive("actor:source_2"), 1);
-    warrior_kill(&mut engine, garros, &mut now);
+    assert_eq!(protection_changes(&second.replies, garros), [Some((15860, actor(&fight, "source_2").0))]);
+    let down = warrior_kill_packets(&mut engine, garros, &mut now);
+    assert_eq!(protection_changes(&down, garros), [None]);
     let run = engine.fight_run().unwrap();
     assert_eq!(run.goal("garros"), Some((Done, 1, 1)));
     assert_eq!(run.alive("garros_relic"), 0);
@@ -2345,14 +2511,82 @@ fn precursor_tunnels_count_the_holes_not_their_broods_and_garros_blocks_the_quee
 }
 
 #[test]
+fn precursor_overlapping_relics_keep_one_garros_link_until_last_loss_or_owner_death() {
+    let (mut engine, fight, mut now) = enter_dungeon(13076);
+    let (garros, at) = actor(&fight, "garros");
+    let [first, second] = ["source_1", "source_2"].map(|key| actor(&fight, key).0);
+    let mut links = Vec::new();
+    for dt in [1000, 5000, 100, 12100, 100] {
+        now += dt;
+        let tick = engine.tick(at, WARRIOR, now).unwrap();
+        links.extend(protection_changes(&tick.replies, garros));
+    }
+    assert_eq!(engine.fight_run().unwrap().alive("garros_relic"), 2);
+    assert_eq!(links, [Some((15860, first))]);
+
+    for (lost, survivor) in [(first, second), (second, first)] {
+        let (mut branch, mut time) = (engine.clone(), now);
+        let broken = warrior_kill_packets(&mut branch, lost, &mut time);
+        let changes = protection_changes(&broken, garros);
+        if lost == first {
+            assert_eq!(changes, [Some((15860, survivor))]);
+        } else {
+            assert!(changes.is_empty());
+        }
+        let redraw = branch.on_zone_ready(WARRIOR, time).unwrap();
+        assert_eq!(protection_changes(&redraw.replies, garros), [Some((15860, survivor))]);
+        let last = warrior_kill_packets(&mut branch, survivor, &mut time);
+        assert_eq!(protection_changes(&last, garros), [None]);
+        let down = warrior_kill_packets(&mut branch, garros, &mut time);
+        assert!(protection_changes(&down, garros).is_empty());
+    }
+
+    // The boss death withdraws both still-live relics in the very same action.
+    let down = warrior_kill_packets(&mut engine, garros, &mut now);
+    assert_eq!(protection_changes(&down, garros), [None]);
+    assert_eq!(engine.fight_run().unwrap().alive("garros_relic"), 0);
+    let redraw = engine.on_zone_ready(WARRIOR, now).unwrap();
+    assert!(protection_changes(&redraw.replies, garros).is_empty());
+}
+
+#[test]
 fn precursor_venoxa_releases_guardians_in_order_without_requiring_tunnels_or_an_artifact_click() {
     let (mut engine, fight, mut now) = enter_dungeon(13076);
     let (queen, at) = actor(&fight, "venoxa");
     let relic = actor(&fight, "artifact").0;
-    let open = warrior_kill_packets(&mut engine, actor(&fight, "garros").0, &mut now);
-    assert!(open.iter().map(|p| unframe(p)).any(|p| p.starts_with(&[35, 0, 41, 0])
-        && p[4..12] == queen.to_le_bytes() && p[16..20] == 15853_i32.to_le_bytes()
-        && p[20..28] == relic.to_le_bytes()));
+    let garros = actor(&fight, "garros").0;
+    let open = warrior_kill_packets(&mut engine, garros, &mut now);
+    assert!(protection_changes(&open, garros).is_empty(), "no relic ever appeared");
+    let check_scene = |packets: &[Vec<u8>]| {
+        assert_eq!(protection_changes(packets, queen), [Some((15853, relic))]);
+        let beam = packets.iter().map(|p| unframe(p)).position(|p| p.starts_with(&[35, 0, 41, 0])
+            && p[4..12] == queen.to_le_bytes() && p[16..20] == 15853_i32.to_le_bytes()).unwrap();
+        for guid in [queen, relic] {
+            let adds = packets.iter().map(|p| unframe(p)).enumerate().filter(|(_, p)|
+                p.starts_with(&[35, 0, 2, 0]) && p[4..12] == guid.to_le_bytes()
+            ).map(|(i, _)| i).collect::<Vec<_>>();
+            assert!(matches!(adds.as_slice(), [i] if *i < beam), "endpoint {guid}: {adds:?}, beam {beam}");
+        }
+    };
+    check_scene(&open);
+    check_scene(&engine.on_zone_ready(WARRIOR, now).unwrap().replies);
+    let mut arena = engine.open_arena(77).unwrap();
+    assert!(arena.protection_links().contains(&(queen, relic, 15853)));
+    let mut peer = shipped_engine();
+    peer.set_player_guid(78);
+    peer.set_player_job(WARRIOR, 20);
+    peer.begin(13076, self::at([0.; 3]), WARRIOR).unwrap();
+    arena.members.insert(78);
+    assert!(peer.enter_arena(&arena, 78));
+    check_scene(&peer.on_zone_ready(WARRIOR, now).unwrap().replies);
+    peer.leave_arena(&mut arena);
+    arena.members.remove(&78);
+    assert!(arena.protection_links().contains(&(queen, relic, 15853)));
+    assert!(engine.enter_arena(&arena, 77));
+    let players = [engine.arena_participant(77, at).unwrap()];
+    let same_frame = engine.tick_shared_run(&players, now);
+    assert!(protection_changes(&same_frame, queen).is_empty());
+    engine.leave_arena(&mut arena);
     for _ in 0..40 {
         now += 700;
         engine.attack(queen, at, WARRIOR, 0, now).unwrap();
@@ -2374,7 +2608,8 @@ fn precursor_venoxa_releases_guardians_in_order_without_requiring_tunnels_or_an_
         assert!(captions(&reply.replies, queen, hiss).eq([true]));
         assert!(!engine.fight_run().unwrap().exit_is_open());
     }
-    warrior_kill(&mut engine, queen, &mut now);
+    let down = warrior_kill_packets(&mut engine, queen, &mut now);
+    assert_eq!(protection_changes(&down, queen), [None]);
     assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, 0);
     take_dungeon_exit(&mut engine, &fight, now);
 }
@@ -2564,6 +2799,61 @@ fn grexan_camp_kill_leaves_the_travelers_rescuable() {
     assert_eq!(win.job_xp, 251);
 }
 
+#[test]
+fn mugwort_green_bolt_only_hits_a_target_still_at_the_cast_point() {
+    let (mut engine, fight, start) = enter_dungeon(14023);
+    assert!(!engine.toggle_god());
+    let (elder, mut aim) = actor(&fight, "first");
+    aim[2] += 6.;
+    let arena = engine.open_arena(77).unwrap();
+    assert!(engine.enter_arena(&arena, 77));
+    let mut target = engine.arena_participant(77, aim).unwrap();
+    target.dodge = 0;
+    target.absorb = 0;
+    target.grace_until = 0;
+    let observer = engine.arena_participant(78, fight.place.arrive).unwrap();
+
+    for (sidestep, leave) in [(false, false), (true, false), (false, true)] {
+        let mut run = engine.clone();
+        let mut players = [observer.clone(), target.clone()];
+        let mut cast = false;
+        let mut launched = None;
+        let mut impacts = 0;
+        for elapsed in (100..=5000).step_by(100) {
+            let now = start + elapsed;
+            // Depart for one tick and rejoin with the same GUID before impact.
+            let away = leave && launched == Some(now - 100);
+            let present = if away { &players[..1] } else { &players[..] };
+            for (_, _, packets) in run.tick_arena_enemies(present, now, 100) {
+                for p in packets {
+                    if p.len() < 12 || p[4..12] != elder.to_le_bytes() { continue; }
+                    assert!(!dome_effect(&p, 5607), "a loose mana ball has no stop handle");
+                    if p.starts_with(&[36, 0, 3, 0]) {
+                        assert_eq!(p[12..20], 77_u64.to_le_bytes());
+                        cast = true;
+                    }
+                    if p.starts_with(&[36, 0, 4, 0]) {
+                        assert!(cast && launched.is_none());
+                        assert_eq!(p[36..44], 77_u64.to_le_bytes());
+                        assert_eq!(p[56..60], 1113_i32.to_le_bytes());
+                        assert_eq!(p[118..122], 5607_i32.to_le_bytes());
+                        launched = Some(now);
+                    }
+                    if p.starts_with(&[32, 0, 7, 0]) {
+                        assert_eq!(now - launched.expect("hit without a bolt"), 600);
+                        assert_eq!(p[20..28], 77_u64.to_le_bytes());
+                        assert_ne!(p[28..32], [0; 4]);
+                        impacts += 1;
+                    }
+                }
+            }
+            if launched.is_some() && sidestep { players[1].position[0] = aim[0] + 4.; }
+            if launched.is_some_and(|t| now >= t + 800) { break; }
+        }
+        assert!(launched.is_some(), "no Mugwort launch");
+        assert_eq!(impacts, i32::from(!sidestep && !leave), "sidestep={sidestep}, leave={leave}");
+    }
+}
 fn camp_battle(id: u32) -> (EncounterEngine, Fight, u64) {
     let mut engine = shipped_engine();
     engine.set_player_guid(77);
@@ -2658,6 +2948,22 @@ fn mugwort_retreats_twice_and_the_last_farewell_precedes_the_exit() {
         assert!(!engine.fight_run().unwrap().exit_is_open());
     }
     let at = actor(&fight, "boss").1;
+    // A new session may have a much younger clock than the fight. Reconnect
+    // partway through the farewell, then again just before the exit opens.
+    let run = engine.fight_run().unwrap();
+    let before = run.score(now).seconds;
+    let saved = serde_json::to_vec(&run.save()).unwrap();
+    let mut resumed = director::Run::restore(&fight, &serde_json::from_slice(&saved).unwrap(), 50).unwrap();
+    assert_eq!(resumed.score(50).seconds, before);
+    director::tick(&mut resumed, 9_950, &mut Vec::new());
+    assert!(!resumed.exit_is_open());
+    let mut again = director::Run::restore(&fight, &resumed.save(), 0).unwrap();
+    director::tick(&mut again, 99, &mut Vec::new());
+    assert!(!again.exit_is_open());
+    director::tick(&mut again, 100, &mut Vec::new());
+    assert!(again.exit_is_open());
+    assert_eq!(again.score(100).seconds, before + 10);
+
     let farewell = engine.tick(at, WARRIOR, now + 9_900).unwrap();
     assert!(!farewell.replies.contains(&hide));
     assert!(!engine.fight_run().unwrap().exit_is_open());
@@ -3611,12 +3917,19 @@ fn hot_springs_haven_umari_freezes_the_player_and_clears_the_ice_on_expiry_or_ex
     let (mut engine, fight, mut now) = enter_dungeon(14013);
     assert!(!engine.toggle_god());
     let (boss, pos) = actor(&fight, "boss");
+    let mut warning = None;
     let mut frozen = None;
     let mut shell = None;
     for _ in 0..200 {
         now += 100;
         let tick = engine.tick(pos, WARRIOR, now).unwrap();
+        for hud in captions(&tick.replies, boss, 45830) {
+            assert!(!hud, "the short warning is a bubble, not a second entrance caption");
+            assert!(warning.replace(now).is_none(), "only one warning for this cast");
+        }
         if tick.replies.contains(&wire::state(77, 1 | wire::bits::FROZEN)) {
+            assert!(warning.is_some_and(|at| at < now && now - at < 2000),
+                "Umari warns during the windup, not on arrival or after the freeze");
             assert!(frozen.replace(now).is_none());
             assert!(engine.has_status(77, "umari_ice", now));
             assert!(!engine.has_status(boss, "umari_ice", now));
@@ -3780,13 +4093,17 @@ fn forest_troll_fort_two_scouts_and_surviving_reinforcements_do_not_block_exit()
         warrior_kill(&mut engine, actor(&fight, key).0, &mut now);
     }
     let (boss, pos) = actor(&fight, "boss");
+    let seer = actor(&fight, "help_2").0;
     let mut calls = 0;
     for _ in 0..150 {
         now += 700;
         engine.attack(boss, pos, WARRIOR, 0, now).unwrap();
         now += 100;
         let tick = engine.tick(pos, WARRIOR, now).unwrap();
-        calls += usize::from(said(&tick.replies, boss, 36234));
+        if said(&tick.replies, boss, 36234) {
+            literal_combat_plate(&tick.replies, seer, "Troll Seerdoctor");
+            calls += 1;
+        }
         if remaining_health(&engine, boss) == 0 { break; }
     }
     assert_eq!(calls, 1);
@@ -3794,7 +4111,6 @@ fn forest_troll_fort_two_scouts_and_surviving_reinforcements_do_not_block_exit()
     assert_eq!(run.goal("bonus").unwrap().1, 2);
     assert_eq!(run.score(now).bonus_points, 0);
     assert_eq!(run.alive("reinforcements"), 3);
-    let seer = actor(&fight, "help_2").0;
     assert!(engine.standing_enemies().iter().any(|e| e.0 == seer));
     take_dungeon_exit(&mut engine, &fight, now);
 }
@@ -4653,6 +4969,98 @@ fn snakes_in_a_maze_credits_each_species_and_only_cobra_bites_leave_ticking_pois
 }
 
 #[test]
+fn snarling_hedges_staging_keeps_old_runs_and_rejects_conflicting_spawns() {
+    let dir = content_dir();
+    let catalogue = director::Catalogue::load(&dir).unwrap();
+    let mut row = read(&dir.join("fights/14042.json"));
+    let parse = |value: &Value| Fight::parse(&serde_json::to_vec(value).unwrap(), &catalogue, "14042");
+    let fight = parse(&row).unwrap();
+    let (nogg, _) = actor(&fight, "boss");
+    row["actors"]["boss"].as_object_mut().unwrap().remove("staged");
+    let old = parse(&row).unwrap();
+    let mut run = director::begin(&old, &director::Party::default());
+    director::tick(&mut run, 1000, &mut Vec::new());
+    let restore = |run: &director::Run| {
+        let bytes = serde_json::to_vec(&run.save()).unwrap();
+        director::Run::restore(&fight, &serde_json::from_slice(&bytes).unwrap(), 5000).unwrap()
+    };
+    assert_eq!(restore(&run).life(nogg), Some(director::Life::Waiting));
+    director::on_fact(&mut run, &director::Signal::Reached { place: "clearing".into() }, &mut Vec::new());
+    director::tick(&mut run, 1100, &mut Vec::new());
+    let mut resumed = restore(&run);
+    assert_eq!(resumed.life(nogg), Some(director::Life::Alive));
+    let mut acts = Vec::new();
+    director::tick(&mut resumed, 6300, &mut acts);
+    director::tick(&mut resumed, 7600, &mut acts);
+    assert_eq!(acts.iter().filter(|a| matches!(a, director::DirectorAct::Actor { guid, .. } if *guid == nogg)).count(), 1);
+
+    row["actors"]["boss"]["staged"] = true.into();
+    let reject = |value: &Value| assert!(parse(value).unwrap_err().to_string().contains("/actors/boss/staged"));
+    row["actors"]["boss"]["dormant"] = false.into();
+    reject(&row);
+    row["actors"]["boss"]["dormant"] = true.into();
+    row["actors"]["boss"]["side"] = "ally".into();
+    reject(&row);
+    row["actors"]["boss"]["side"] = "enemy".into();
+    row["waves"] = serde_json::json!([{"id":"late", "spawn":[{"actor":"boss", "at":"clearing"}]}]);
+    reject(&row);
+}
+
+fn waiting_nogg(packets: &[Vec<u8>], guid: u64, spot: [f32; 3]) {
+    let mut bodies = packets.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]) && p[4..12] == guid.to_le_bytes());
+    let npc = osfr_tools::startup_world::parse_add_npc(bodies.next().unwrap()).unwrap();
+    assert!(bodies.next().is_none());
+    assert_eq!((npc.model_id, npc.name_string_id, npc.disposition), (75, 4093, 1));
+    assert_eq!(npc.position[..3], spot);
+    assert_eq!((npc.hide_nameplate, npc.unknown_flag_41), (0, 1));
+    assert!(!said(packets, guid, 21376));
+    assert!(!packets.iter().any(|p| match p.get(..4) {
+        Some([35, 0, 5 | 28, 0] | [32, 0, 9, 0]) => p[4..12] == guid.to_le_bytes(),
+        Some([35, 0, 35, 0]) => p[12..20] == guid.to_le_bytes(),
+        _ => false,
+    }));
+}
+
+#[test]
+fn snarling_hedges_one_party_member_wakes_the_same_waiting_nogg_for_both() {
+    let (mut host, fight, now) = enter_dungeon(14042);
+    let (nogg, spot) = actor(&fight, "boss");
+    let mut arena = host.open_arena(77).unwrap();
+    let mut guest = shipped_engine();
+    guest.set_player_guid(78);
+    guest.set_player_job(WARRIOR, 20);
+    guest.begin(14042, at([0.; 3]), WARRIOR).unwrap();
+    arena.members.insert(78);
+    assert!(guest.enter_arena(&arena, 78));
+    waiting_nogg(&guest.on_zone_ready(WARRIOR, now).unwrap().replies, nogg, spot);
+    guest.leave_arena(&mut arena);
+    assert!(host.enter_arena(&arena, 77));
+    let mut players = [77, 78].map(|id| host.arena_participant(id, fight.place.arrive).unwrap());
+    let hostile = [vec![35, 0, 28, 0], nogg.to_le_bytes().to_vec(), 0_i32.to_le_bytes().to_vec()].concat();
+    players[1].position = [661., -27.5, 204.1];
+    let outside = host.tick_shared_run(&players, now + 100);
+    assert!(!outside.contains(&hostile));
+    assert_eq!(host.fight_run().unwrap().life(nogg), Some(director::Life::Waiting));
+    players[1].position[2] = 204.;
+    let wake = host.tick_shared_run(&players, now + 200);
+    assert_eq!(wake.iter().filter(|p| **p == hostile).count(), 1);
+    assert!(!spawned(&wake).contains(&nogg));
+    assert!(wake.iter().any(|p| p.starts_with(&[35, 0, 5, 0]) && p[4..12] == nogg.to_le_bytes()));
+    assert!(!wake.iter().any(|p| p.starts_with(&[32, 0, 9, 0])));
+    assert!(!said(&wake, nogg, 21376));
+    let next = host.tick_shared_run(&players, now + 1400);
+    assert!(!next.contains(&hostile));
+    assert_eq!(captions(&next, nogg, 21376).collect::<Vec<_>>(), [true]);
+    host.leave_arena(&mut arena);
+    assert!(guest.enter_arena(&arena, 78));
+    let redraw = guest.on_zone_ready(WARRIOR, now + 1500).unwrap();
+    assert_eq!(combat_plate(&redraw.replies, nogg).disposition, 0);
+    assert!(!said(&redraw.replies, nogg, 21376));
+    assert!(!redraw.replies.iter().any(|p| p.starts_with(&[32, 0, 9, 0])));
+    guest.leave_arena(&mut arena);
+}
+
+#[test]
 fn snarling_hedges_nogg_opens_the_exit_even_without_the_island_detour() {
     let gate = [-901.38, -49.96, 1835.92];
     for island in [false, true] {
@@ -4671,7 +5079,8 @@ fn snarling_hedges_nogg_opens_the_exit_even_without_the_island_detour() {
         engine.toggle_god();
         let fight = engine.fight_run().unwrap().definition().clone();
         let mut now = 2000;
-        let (nogg, _) = actor(&fight, "boss");
+        let (nogg, post) = actor(&fight, "boss");
+        waiting_nogg(&ready.replies, nogg, post);
         let live = |e: &EncounterEngine, id| e.standing_enemies().iter().any(|a| a.0 == id);
         if island {
             for n in 1..=3 {
@@ -4686,12 +5095,25 @@ fn snarling_hedges_nogg_opens_the_exit_even_without_the_island_detour() {
             }
         }
         assert!(!engine.fight_run().unwrap().exit_is_open());
-        now += 500;
-        engine.tick([656., -28., 214.], WARRIOR, now).unwrap();
+        for pos in [[655., -30., 250.], [658., -27.5, 218.], [661., -27.5, 204.1]] {
+            now += 500;
+            let outside = engine.tick(pos, WARRIOR, now).unwrap();
+            assert!(!live(&engine, nogg));
+            assert!(!said(&outside.replies, nogg, 21376));
+        }
+        waiting_nogg(&engine.on_zone_ready(WARRIOR, now).unwrap().replies, nogg, post);
+        // Even a close stale click or strike before the next proximity tick cannot pull him.
+        let hp = remaining_health(&engine, nogg);
+        assert!(engine.handle(&click(nogg), 77, post, WARRIOR, now).unwrap().replies.is_empty());
+        let early = engine.attack(nogg, post, WARRIOR, 0, now).unwrap();
+        assert!(early.kills.is_empty() && early.rewards.is_empty());
+        assert_eq!(remaining_health(&engine, nogg), hp);
         assert!(!live(&engine, nogg));
+        assert!(!engine.fight_run().unwrap().exit_is_open());
         now += 1500;
         let approach = engine.tick([660., -27., 188.], WARRIOR, now).unwrap();
         assert!(live(&engine, nogg));
+        assert!(!spawned(&approach.replies).contains(&nogg));
         let bar = |on: u8| [vec![32, 0, 9, 0], nogg.to_le_bytes().to_vec(), vec![on]].concat();
         assert!(!approach.replies.contains(&bar(1)));
         now += 700;
@@ -4700,6 +5122,8 @@ fn snarling_hedges_nogg_opens_the_exit_even_without_the_island_detour() {
         assert!(hit.replies.contains(&bar(1)));
         let defeat = warrior_kill_packets(&mut engine, nogg, &mut now);
         assert!(!defeat.contains(&bar(0)), "empty bar stays until the exit");
+        let cleared = engine.on_zone_ready(WARRIOR, now).unwrap();
+        assert!(!spawned(&cleared.replies).contains(&nogg));
         let run = engine.fight_run().unwrap();
         assert!(run.exit_is_open());
         assert_eq!(run.goal("bonus").unwrap().1, if island { 3 } else { 0 });
@@ -4727,7 +5151,7 @@ fn snarling_hedges_clearing_has_two_casting_statues_and_no_bears_on_the_maze_wal
         let [_, y, z, _] = bear.position;
         if z < 340. {
             assert!((y + 30.).abs() < 0.2, "Cursed Bear above the maze floor: {:?}", bear.position);
-            assert_eq!((bear.hide_nameplate, bear.unknown_flag_41), (1, 0));
+            assert_eq!((bear.hide_nameplate, bear.unknown_flag_41), (0, 1));
             if z > 300. {
                 clearing.insert(bear.actor_id);
                 ranks[usize::from(z > 320.) + usize::from(z > 328.)] += 1;
@@ -4755,7 +5179,7 @@ fn snarling_hedges_clearing_has_two_casting_statues_and_no_bears_on_the_maze_wal
             } else if p.starts_with(&[35, 0, 2, 0]) {
                 let n = osfr_tools::startup_world::parse_add_npc(p).unwrap();
                 if n.name_string_id != 4230 { continue; }
-                assert_eq!((n.model_id, n.hide_nameplate), (180, 1));
+                assert_eq!((n.model_id, n.hide_nameplate, n.unknown_flag_41), (180, 0, 1));
                 let (i, &(guid, spot)) = mouths.iter().enumerate().find(|(_, (_, spot))|
                     (n.position[0] - spot[0]).abs() < 0.2).expect("viper did not leave the mouth");
                 assert!((1.5..2.1).contains(&(n.position[2] - spot[2])));
@@ -5731,8 +6155,8 @@ fn bone_bog_mausoleum_guards_lead_and_the_boss_bar_waits_for_damage() {
         let npc = combat_plate(&ready.replies, id);
         assert_eq!(npc.model_id, 751);
     }
-    let npc = enemy_with_health(&ready.replies, boss);
-    assert_eq!((npc.name_string_id, npc.hide_nameplate, npc.unknown_flag_41), (3082, 0, 0));
+    let npc = combat_plate(&ready.replies, boss);
+    assert_eq!(npc.name_string_id, 3082);
     let beam = |p: &Vec<u8>| p.starts_with(&[35, 0, 41, 0]) && p[4..12] == boss.to_le_bytes()
         && p[16..20] == 5486_i32.to_le_bytes();
     let bar = [vec![32, 0, 9, 0], boss.to_le_bytes().to_vec(), vec![1]].concat();
@@ -6222,13 +6646,24 @@ fn combat_plate(packets: &[Vec<u8>], guid: u64) -> osfr_tools::startup_world::Np
     npc
 }
 
+fn literal_combat_plate(packets: &[Vec<u8>], guid: u64, name: &str) {
+    let npc = spawn_with_health(packets, guid);
+    assert_eq!((npc.name_string_id, npc.npc_name.as_str()), (0, name));
+    assert_eq!((npc.hide_nameplate, npc.unknown_flag_41), (0, 1), "{guid}");
+}
+
 fn enemy_with_health(packets: &[Vec<u8>], guid: u64) -> osfr_tools::startup_world::NpcSpawn {
+    let npc = spawn_with_health(packets, guid);
+    assert!(npc.name_string_id > 0, "missing localized name for {guid}");
+    npc
+}
+
+fn spawn_with_health(packets: &[Vec<u8>], guid: u64) -> osfr_tools::startup_world::NpcSpawn {
     let target = guid.to_le_bytes();
     let mut stream = packets.iter();
     let spawn = stream.find(|p| p.starts_with(&[35, 0, 2, 0]) && p[4..12] == target)
         .unwrap_or_else(|| panic!("missing enemy spawn {guid}"));
     let npc = osfr_tools::startup_world::parse_add_npc(spawn).unwrap();
-    assert!(npc.name_string_id > 0, "missing name for {guid}");
     let bar = stream.find(|p| p.starts_with(&[35, 0, 5, 0]) && p[4..12] == target)
         .unwrap_or_else(|| panic!("missing health bar for {guid}"));
     assert_eq!(bar[12..16], 100_i32.to_le_bytes());
@@ -6272,7 +6707,7 @@ fn each_bone_pile_stays_until_its_own_explorer_dies() {
     assert_eq!((elder.model_id, elder.scale), (471, 1.3), "not the final boss shell");
     assert_eq!(elder.tint_alias, "gold");
     assert_eq!(spawn("rise_1").tint_alias, "pea");
-    assert_eq!((elder.hide_nameplate, elder.unknown_flag_41, elder.name_scale), (0, 1, 0.0));
+    assert_eq!(elder.name_scale, engine.wire_data().enemy_name_scale);
     engine.handle(&click(bones), 77, fight.place.arrive, BRAWLER, 1100).unwrap();
     assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, 0);
     let freed = engine.handle(&click(bones), 77, spot, BRAWLER, 1200).unwrap();
@@ -6594,8 +7029,8 @@ fn cracked_claw_eggs_burst_once_and_can_hatch_after_victory() {
     for i in 1..=8 {
         let (egg, spot) = actor(&fight, &format!("pearls_{i}"));
         assert!(dots.contains(&egg));
-        let shell = enemy_with_health(&ready.replies, egg);
-        assert_eq!((shell.model_id, shell.hide_nameplate), (682, 1));
+        let shell = combat_plate(&ready.replies, egg);
+        assert_eq!(shell.model_id, 682);
         let burst = warrior_kill_packets(&mut engine, egg, &mut now);
         let mut contents = 0;
         for packet in burst.iter().filter(|p| p.starts_with(&[35, 0, 2, 0])) {
@@ -6711,6 +7146,7 @@ fn sheep_watch() -> (EncounterEngine, Fight, [f32; 3]) {
     let (female, ridge) = actor(&fight, "female");
     let alpha = combat_plate(&ready.replies, female);
     assert_eq!(alpha.name_string_id, 92276);
+    assert_eq!(alpha.name_scale, engine.wire_data().enemy_name_scale);
     assert!(alpha.position[2] > ridge[2] + 10. && alpha.position[1] > ridge[1] + 3.);
     assert_eq!(engine.standing_enemies(), [(female, alpha.position[..3].try_into().unwrap(), true)]);
     (engine, fight, zone.position)
@@ -7041,9 +7477,15 @@ fn sheep_watch_tapping_sends_only_that_sheep_to_the_center_without_credit() {
     let mut walked = false;
     for t in (1400..=3900).step_by(100) {
         let tick = engine.tick(away, WARRIOR, t).unwrap();
-        walked |= tick.replies.iter().any(|p| p.starts_with(&[125, 0]) && p[2..10] == sheep.to_le_bytes());
+        if !walked && tick.replies.iter().any(|p| p.starts_with(&[125, 0]) && p[2..10] == sheep.to_le_bytes()) {
+            let scene = engine.clone().on_zone_ready(WARRIOR, t).unwrap();
+            assert_ne!(redrawn_walker(&scene.replies, sheep, 3), spot);
+            walked = true;
+        }
     }
     assert!(walked);
+    let settled = engine.on_zone_ready(WARRIOR, 4000).unwrap();
+    redrawn_walker(&settled.replies, sheep, 1);
     let state = saved(&engine);
     let followers = state["followers"].as_object().unwrap();
     assert_eq!(followers.len(), 1);
@@ -7434,7 +7876,7 @@ fn wolf_houses_release_single_wolves_from_the_porch_until_broken() {
                 let wolf = osfr_tools::startup_world::parse_add_npc(p).unwrap();
                 if wolf.model_id != 176 { continue; }
                 assert!(step > 24, "{key} released a wolf on the other side of the pass");
-                assert_eq!(wolf.hide_nameplate, 1);
+                assert_eq!((wolf.hide_nameplate, wolf.unknown_flag_41), (0, 1));
                 let (dx, dz) = (wolf.position[0] - spot[0], wolf.position[2] - spot[2]);
                 assert!((2.6..3.).contains(&(dx * fx + dz * fz)) && (dx * fz - dz * fx).abs() < 0.2);
                 assert_eq!(flashes.next().unwrap()[4..12], guid.to_le_bytes());
@@ -7668,6 +8110,137 @@ fn snognosh_warns_the_patrol_then_can_be_rushed_without_clearing_it() {
     assert_eq!(won.rewards.len(), 1);
 }
 
+fn redrawn_walker(packets: &[Vec<u8>], guid: u64, stand: i64) -> [f32; 3] {
+    let mut bodies = packets.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]) && p[4..12] == guid.to_le_bytes());
+    let npc = osfr_tools::startup_world::parse_add_npc(bodies.next().unwrap()).unwrap();
+    assert!(bodies.next().is_none());
+    assert_eq!(i64::from(npc.stand_animation_id), stand);
+    assert!(!packets.iter().any(|p| p.starts_with(&[125, 0]) && p[2..10] == guid.to_le_bytes()));
+    npc.position[..3].try_into().unwrap()
+}
+
+#[test]
+fn camp_lair_edmond_keeps_walking_on_redraw_then_stops_at_the_player() {
+    let (mut game, fight, now) = camp_battle(14116);
+    let (edmond, start) = actor(&fight, "edmond");
+    game.tick(start, WARRIOR, now + 100).unwrap();
+    let mut away = start;
+    away[0] += 12.;
+    game.tick(away, WARRIOR, now + 350).unwrap();
+    let scene = game.on_zone_ready(WARRIOR, now + 351).unwrap();
+    let moved = redrawn_walker(&scene.replies, edmond, 3);
+    assert_ne!(moved, start);
+    game.tick(moved, WARRIOR, now + 600).unwrap();
+    let stopped = game.on_zone_ready(WARRIOR, now + 601).unwrap();
+    assert_eq!(redrawn_walker(&stopped.replies, edmond, 1), moved);
+}
+
+#[test]
+fn cubs_keep_their_stride_on_a_party_handoff_and_stop_once_at_the_new_leader() {
+    use osfr_tools::encounter::animation;
+
+    let (mut host, fight, now) = camp_battle(14016);
+    let (cub, spot) = actor(&fight, "cub_1");
+    let home = actor(&fight, "mother").1;
+    let mut arena = host.open_arena(77).unwrap();
+    assert!(host.enter_arena(&arena, 77));
+    let mut players = [77, 78].map(|id| host.arena_participant(id, spot).unwrap());
+    host.tick_shared_run(&players, now + 100);
+    let pickup = host.handle(&click(cub), 77, spot, WARRIOR, now + 110).unwrap();
+    assert!(said(&pickup.replies, cub, 140091));
+    players[0].position = home;
+    let check_step = |packets: &[Vec<u8>], moves: usize, base: Option<i32>| {
+        assert_eq!(packets.iter().filter(|p| p.starts_with(&[125, 0]) && p[2..10] == cub.to_le_bytes()).count(), moves);
+        let poses = packets.iter().filter(|p| p.starts_with(&[35, 0, 8, 0]) && p[4..12] == cub.to_le_bytes());
+        assert!(poses.eq(base.map(|id| animation(cub, id, true)).iter()));
+    };
+    check_step(&host.tick_shared_run(&players, now + 200), 1, Some(3));
+    host.leave_arena(&mut arena);
+
+    let mut guest = shipped_engine();
+    guest.set_player_guid(78);
+    guest.set_player_job(WARRIOR, 20);
+    guest.begin(14016, at([0.; 3]), WARRIOR).unwrap();
+    arena.members.insert(78);
+    assert!(guest.enter_arena(&arena, 78));
+    let join = guest.on_zone_ready(WARRIOR, now + 210).unwrap();
+    let here = redrawn_walker(&join.replies, cub, 3);
+    assert_ne!(here, spot);
+    players[1].position = here;
+    let take = guest.handle(&click(cub), 78, here, WARRIOR, now + 220).unwrap();
+    assert!(said(&take.replies, cub, 140091));
+    check_step(&guest.tick_shared_run(&players, now + 300), 0, Some(1));
+    check_step(&guest.tick_shared_run(&players, now + 400), 0, None);
+    let paused = guest.on_zone_ready(WARRIOR, now + 410).unwrap();
+    assert_eq!(redrawn_walker(&paused.replies, cub, 1), here);
+
+    players[1].position = home;
+    check_step(&guest.tick_shared_run(&players, now + 500), 1, Some(3));
+    guest.leave_arena(&mut arena);
+    assert!(host.enter_arena(&arena, 77));
+    let back = host.handle(&click(cub), 77, here, WARRIOR, now + 510).unwrap();
+    assert!(said(&back.replies, cub, 140091));
+    check_step(&host.tick_shared_run(&players[..1], now + 600), 1, None);
+    let mut deliveries = 0;
+    for t in (850..=20850).step_by(250) {
+        let step = host.tick_shared_run(&players, now + t);
+        deliveries += usize::from(said(&step, cub, 140093));
+    }
+    assert_eq!(deliveries, 1);
+    host.leave_arena(&mut arena);
+    assert!(guest.enter_arena(&arena, 78));
+    let reunited = guest.on_zone_ready(WARRIOR, now + 21000).unwrap();
+    let rest = redrawn_walker(&reunited.replies, cub, 1);
+    assert_eq!(guest.fight_run().unwrap().goal("bonus").unwrap().1, 1);
+    let retry = guest.handle(&click(cub), 78, rest, WARRIOR, now + 21100).unwrap();
+    assert!(!said(&retry.replies, cub, 140091));
+    check_step(&guest.tick_shared_run(&players, now + 21200), 0, None);
+    guest.leave_arena(&mut arena);
+}
+
+#[test]
+fn cubs_stop_sending_movement_when_the_last_step_rounds_to_the_same_spot() {
+    use osfr_tools::encounter::animation;
+
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    engine.set_player_job(WARRIOR, 20);
+    engine.begin(14016, at([0.; 3]), WARRIOR).unwrap();
+    let mut now = 1000;
+    engine.on_zone_ready(WARRIOR, now).unwrap();
+    engine.toggle_god();
+    let (cub, spot) = actor(engine.fight_run().unwrap().definition(), "cub_1");
+    let movement = |p: &[u8]| p.starts_with(&[125, 0]) && p[2..10] == cub.to_le_bytes();
+    engine.handle(&click(cub), 77, spot, WARRIOR, now + 50).unwrap();
+    now += 100;
+    engine.tick(spot, WARRIOR, now).unwrap();
+
+    // Walk from the real spawn to the recorded stop, 3.7000067 m from the rescuer.
+    let lead = [175.10295, 35.74855, 164.71819];
+    let rescuer = [174.92137, 37.077003, 164.35365];
+    let mut last = [0.; 3];
+    for _ in 0..5 {
+        now += 200;
+        let out = engine.tick(lead, WARRIOR, now).unwrap();
+        let p = out.replies.iter().find(|p| movement(p)).unwrap();
+        last = std::array::from_fn(|i| f32::from_le_bytes(p[10 + i * 4..14 + i * 4].try_into().unwrap()));
+    }
+    assert_eq!(last, [171.70534, 37.04039, 166.18318]);
+    let idle = animation(cub, 1, true);
+    let running = animation(cub, 3, true);
+    for i in 0..3 {
+        now += 100;
+        let out = engine.tick(rescuer, WARRIOR, now).unwrap();
+        assert!(!out.replies.iter().any(|p| movement(p)));
+        assert_eq!(out.replies.iter().filter(|p| **p == idle).count(), usize::from(i == 0));
+        assert!(!out.replies.contains(&running));
+    }
+    let out = engine.tick([176., rescuer[1], rescuer[2]], WARRIOR, now + 100).unwrap();
+    assert!(out.replies.iter().any(|p| movement(p)));
+    assert!(out.replies.contains(&running));
+    assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, 0);
+}
+
 #[test]
 fn cubs_follow_once_and_count_only_when_reunited() {
     let mut engine = shipped_engine();
@@ -7687,6 +8260,14 @@ fn cubs_follow_once_and_count_only_when_reunited() {
     let walking = engine.tick(home, BRAWLER, 1500).unwrap();
     assert!(walking.replies.iter().any(|p| p.starts_with(&[125, 0]) && p[2..10] == cub.to_le_bytes()));
     assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, 0);
+    let scene = engine.clone().on_zone_ready(BRAWLER, 1501).unwrap();
+    assert_ne!(redrawn_walker(&scene.replies, cub, 3), spot);
+    // Cold login hands a dynamic fight back to the world, not a moving escort.
+    let state = serde_json::from_slice(&serde_json::to_vec(engine.state()).unwrap()).unwrap();
+    let mut cold = EncounterEngine::load(content_dir(), Some(state)).unwrap();
+    assert_eq!(cold.take_dropped_return().unwrap().position, [0.; 3]);
+    assert!(!cold.active());
+    assert!(!spawned(&cold.on_zone_ready(BRAWLER, 1501).unwrap().replies).contains(&cub));
     let mut deliveries = 0;
     for now in (1750..=25000).step_by(250) {
         let out = engine.tick(home, BRAWLER, now).unwrap();
@@ -7813,12 +8394,17 @@ fn an_archer_sidesteps_at_a_wall_or_ledge_without_falling_or_losing_its_shot() {
 
 #[test]
 fn hooligan_archer_fires_at_range_and_a_sidestep_avoids_the_shot() {
+    check_archer_shot(14043, "g2");
+    check_archer_shot(14117, "fire_guard");
+}
+
+fn check_archer_shot(id: u32, key: &str) {
     let mut engine = shipped_engine();
     engine.set_player_guid(77);
     engine.set_player_job(BRAWLER, 13);
-    engine.begin(14043, at([0.; 3]), BRAWLER).unwrap();
+    engine.begin(id, at([0.; 3]), BRAWLER).unwrap();
     engine.on_zone_ready(BRAWLER, 0).unwrap();
-    let (archer, [x, y, z]) = actor(engine.fight_run().unwrap().definition(), "g2");
+    let (archer, [x, y, z]) = actor(engine.fight_run().unwrap().definition(), key);
     for dodge in [false, true] {
         let mut fight = engine.clone();
         let mut fired = None;

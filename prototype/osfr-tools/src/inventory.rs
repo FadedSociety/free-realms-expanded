@@ -690,7 +690,7 @@ impl Inventory {
                 load_catalogue(file)?
             } else {
                 let (rows, names) = item_table::load(&read_catalogue_file(file)?)?;
-                // Only the supplement can translate a missing PC name. Require the original
+                // Only the supplement can correct a PC name. Require the original
                 // NameId at +4 (008e3760); neither captured rows nor corrected names are replaced.
                 for (id, [original, pc]) in names {
                     if name != "item-table-supplement.json" || id <= 0 || original <= 0 || pc <= 0 {
@@ -703,6 +703,19 @@ impl Inventory {
                         row.bytes[4..8].copy_from_slice(&pc.to_le_bytes());
                     }
                 }
+                // These conditioners share the shampoo tooltip. Keep the shampoo rows,
+                // captured definitions and any already-corrected descriptions intact.
+                if name == "item-table-supplement.json" {
+                    for id in (37_030..=37_040).chain([907, 910, 56_780]) {
+                        if let Some(row) = definitions.get_mut(&id)
+                            && !captured_definition_ids.contains(&id)
+                            && row.class_id == 73 && row.slot == 201
+                            && le::i32(&row.bytes, 8) == Some(20_265)
+                        {
+                            row.bytes[8..12].copy_from_slice(&6_100_202_i32.to_le_bytes());
+                        }
+                    }
+                }
                 rows
             };
             for (id, definition) in rows {
@@ -712,6 +725,12 @@ impl Inventory {
             // to a capture or the standalone original table.
             if name != "item-table.json" {
                 prepare_farm_clothing(&mut definitions, &captured_definition_ids);
+                if let Some(row) = definitions.get_mut(&18119)
+                    && !captured_definition_ids.contains(&row.id)
+                    && let Some(icon) = wind_wheel_icon(row)
+                {
+                    row.bytes[12..16].copy_from_slice(&icon.to_le_bytes());
+                }
                 for &(id, expected_name, image) in crate::pets::PC_PET_IMAGES {
                     if let Some(row) = definitions.get_mut(&id)
                         && !captured_definition_ids.contains(&id)
@@ -992,6 +1011,62 @@ impl Inventory {
             .definitions
             .get(&definition_id)
             .map(|definition| definition.bytes.as_slice())
+    }
+
+    /// ScriptsBase Housing:PopulateItems reads the inventory data source, not 127/43.
+    /// Use separate client-only definitions so a boombox can appear under furniture
+    /// without changing how the actual consumable works in Stuff. Never create a bag row.
+    pub(crate) fn decorate_tray(
+        &self,
+        offers: impl Iterator<Item = (i32, i32)>,
+        visible: &mut Arc<[i32]>,
+        packets: &mut Vec<Vec<u8>>,
+    ) -> io::Result<()> {
+        let mut next = Vec::with_capacity(visible.len());
+        let mut records = Vec::new();
+        let mut ids = Vec::new();
+        let live: BTreeSet<_> = self.state.items.iter().map(|item| item.id).collect();
+        for (id, source) in offers {
+            if live.contains(&id) { continue; }
+            if visible.binary_search(&id).is_ok() {
+                next.push(id);
+                continue;
+            }
+            if self.has_definition(id) { continue; }
+            let Some(definition) = self.content.definitions.get(&source) else { continue };
+            let bytes = definition.bytes.as_slice();
+            let Some(at) = past_model_strings(bytes) else { continue };
+            let Some(category) = le::i32(bytes, at + 8) else { continue };
+            let mut record = bytes.to_vec();
+            record[..4].copy_from_slice(&id.to_le_bytes());
+            record[44..46].copy_from_slice(&[1, 1]); // NoTrade, NoSale
+            repair_tray_display(definition, &mut record);
+            if matches!(category, 3 | 308) { // carried boomboxes and the farm sprinkler
+                record[at + 8..at + 12].copy_from_slice(&53i32.to_le_bytes());
+            }
+            next.push(id);
+            ids.push(id);
+            records.push(record);
+        }
+        next.sort_unstable();
+        if next.as_slice() == &**visible { return Ok(()); }
+        for &id in visible.iter() {
+            if next.binary_search(&id).is_err() && !live.contains(&id) {
+                packets.push(item_remove(id));
+            }
+        }
+        if !ids.is_empty() {
+            packets.push(v2_fixes::encode_definition_batch_v2(&records, &ids).map_err(invalid)?);
+            for (&id, record) in ids.iter().zip(records) {
+                let item = InventoryItem {
+                    id, definition_id: id, count: 1, tint: 0, consumed_count: 0, stored_count: 0,
+                    last_cast_time: i64::from(i32::MAX), rental: None, ability_count: 0, activate_enabled: false,
+                };
+                packets.push(item_add(&item, &record)?);
+            }
+        }
+        *visible = next.into();
+        Ok(())
     }
 
     /// Type 5 cards carry the recipe id in Param1 (`Unknown36`, the word after ResellValue
@@ -1622,9 +1697,7 @@ impl Inventory {
         let mut replies = Vec::new();
         for old in &self.state.items {
             if !staged.state.items.iter().any(|item| item.id == old.id) {
-                let mut reply = header(38, 4);
-                put(&mut reply, old.id);
-                replies.push(reply);
+                replies.push(item_remove(old.id));
             }
         }
         for item in &staged.state.items {
@@ -1650,13 +1723,7 @@ impl Inventory {
                             .map_err(invalid)?,
                         );
                     }
-                    let mut payload = Vec::new();
-                    write_item(&mut payload, item)?;
-                    payload.extend_from_slice(&definition.bytes);
-                    let mut reply = header(38, 2);
-                    put(&mut reply, payload.len() as i32);
-                    reply.extend(payload);
-                    replies.push(reply);
+                    replies.push(item_add(item, &definition.bytes)?);
                 }
             }
         }
@@ -1786,13 +1853,7 @@ impl Inventory {
                 activate_enabled: false,
             };
             outcome.granted.push((id, quantity));
-            let mut payload = Vec::new();
-            write_item(&mut payload, &item)?;
-            payload.extend_from_slice(bytes);
-            let mut reply = header(38, 2);
-            put(&mut reply, payload.len() as i32);
-            reply.extend(payload);
-            outcome.replies.push(reply);
+            outcome.replies.push(item_add(&item, bytes)?);
             self.state.items.push(item);
         }
         outcome.changed = true;
@@ -1872,9 +1933,7 @@ impl Inventory {
                 outcome.replies.push(reply);
             }
             staged.state.items.remove(index);
-            let mut reply = header(38, 4);
-            put(&mut reply, item_id);
-            outcome.replies.push(reply);
+            outcome.replies.push(item_remove(item_id));
         } else {
             let item = &mut staged.state.items[index];
             item.count -= quantity;
@@ -2265,6 +2324,72 @@ fn past_model_strings(bytes: &[u8]) -> Option<usize> {
     skip_text(bytes, skip_text(bytes, 46)?)
 }
 
+// Tintable Wind Wheel shares 18118's wheel_02 art, not 18117's wheel_01.
+// Preserve any pack that supplies its own image instead of the PC error tile.
+fn wind_wheel_icon(row: &Definition) -> Option<i32> {
+    (row.id == 18119
+        && row.model == "hsg_deco_wheel_02.adr"
+        && row.texture == "fun-windwheeltint-L1"
+        && le::i32(&row.bytes, 4) == Some(147946)
+        && le::i32(&row.bytes, 12) == Some(189))
+        .then_some(6766)
+}
+
+// Only the editor copy: leave captured items, prices and other content packs alone.
+// Legacy has missing/blank Global.Text labels, a developer tag and a misspelling.
+// Use PC labels for the same object or material family, not raw asset names.
+fn repair_tray_display(definition: &Definition, record: &mut [u8]) {
+    let source = definition.id;
+    let name: i32 = match (source, le::i32(record, 4)) {
+        (9046, Some(-1)) => 9188,
+        (15978, Some(21674)) => 4217,
+        (18165, Some(147994)) => 147993,
+        (18167, Some(147996)) => 8306,
+        (22917, Some(1114)) => 4826,
+        (22918, Some(1114)) => 432839,
+        (22919, Some(1114)) => 139881,
+        (22920, Some(1114)) => 103279,
+        (36550, Some(147749)) => 147746,
+        _ => 0,
+    };
+    if name != 0 {
+        record[4..8].copy_from_slice(&name.to_le_bytes());
+    }
+    // ImageSets.txt -> ImageSetMappings.txt -> Images.txt. 189 is the error
+    // tile, 6351 points to absent images. Water pieces use their pool's icon.
+    let icon: i32 = match (source, le::i32(record, 12)) {
+        (2713, Some(0)) => 8746,
+        (3067, Some(0)) => 6438,
+        (3068, Some(0)) => 6433,
+        (3069, Some(0)) => 6444,
+        (9046, Some(189)) => 6346,
+        (16014, Some(189)) => 6749,
+        (16024, Some(189)) => 6837,
+        (16025, Some(189)) => 6836,
+        (16834, Some(189)) => 6828,
+        (16843, Some(189)) => 6830,
+        (16844, Some(189)) => 6831,
+        (16849, Some(189)) => 6832,
+        (16869, Some(189)) => 6345,
+        (16873, Some(189)) => 6664,
+        (16875, Some(189)) => 6478,
+        (16887, Some(6351)) | (18165, Some(189)) => 6815,
+        (18112, Some(189)) => 6708,
+        (18114, Some(189)) => 6829,
+        (18137, Some(189)) => 6689,
+        (18149, Some(189)) => 6833,
+        (18162, Some(189)) => 6445,
+        (18163, Some(189)) => 6814,
+        (18166, Some(189)) => 6816,
+        (18170, Some(189)) => 6786,
+        _ => {
+            let Some(icon) = wind_wheel_icon(definition) else { return };
+            icon
+        }
+    };
+    record[12..16].copy_from_slice(&icon.to_le_bytes());
+}
+
 fn member_discount_offset(bytes: &[u8]) -> Option<usize> {
     let alias = past_model_strings(bytes)?.checked_add(48)?;
     let at = skip_text(bytes, alias)?.checked_add(1)?;
@@ -2495,6 +2620,23 @@ fn span_bytes(state: &InventoryState, kind: &str, profile_id: i32) -> io::Result
     }
     Ok(bytes)
 }
+fn item_add(item: &InventoryItem, definition: &[u8]) -> io::Result<Vec<u8>> {
+    let mut packet = Vec::with_capacity(38 + definition.len());
+    packet.extend([38, 0, 2, 0, 0, 0, 0, 0]);
+    write_item(&mut packet, item)?;
+    packet.extend_from_slice(definition);
+    let len = (packet.len() - 8) as u32;
+    packet[4..8].copy_from_slice(&len.to_le_bytes());
+    Ok(packet)
+}
+
+pub(crate) fn item_remove(id: i32) -> Vec<u8> {
+    let mut packet = Vec::with_capacity(8);
+    packet.extend([38, 0, 4, 0]);
+    put(&mut packet, id);
+    packet
+}
+
 fn item_update(item: &InventoryItem) -> Vec<u8> {
     v2_fixes::encode_item_update_v2(v2_fixes::ItemUpdateV2 {
         item_id: item.id,
@@ -2546,6 +2688,17 @@ pub fn equip_change_packet(
     slot: i32,
     profile: i32,
 ) -> Vec<u8> {
+    equip_change_with_wield(actor_guid, item_id, attachment, slot, profile, 0)
+}
+
+pub(crate) fn equip_change_with_wield(
+    actor_guid: u64,
+    item_id: i32,
+    attachment: Option<&crate::startup_world::NpcAttachment>,
+    slot: i32,
+    profile: i32,
+    wield: i32,
+) -> Vec<u8> {
     let mut bytes = header(35, 6);
     bytes.extend(actor_guid.to_le_bytes());
     put(&mut bytes, item_id);
@@ -2556,6 +2709,6 @@ pub fn equip_change_packet(
     crate::startup_world::write_npc_attachment(&mut bytes, attachment.unwrap_or(&cleared));
     put(&mut bytes, profile);
     put(&mut bytes, 0);
-    put(&mut bytes, 0);
+    put(&mut bytes, wield);
     bytes
 }

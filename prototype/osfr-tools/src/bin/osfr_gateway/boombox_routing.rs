@@ -91,7 +91,7 @@ pub(super) fn tick(world: &mut SharedWorld, sessions: &mut SessionMap, now_ms: u
 
 /// Queue each packet on its recipient's session (`owner` is the session being dispatched, which
 /// is not in `sessions`). A recipient that left is skipped; one whose queue refuses gets no more.
-fn deliver(
+pub(super) fn deliver(
     sends: Sends,
     mut owner: Option<&mut Session>,
     sessions: &mut SessionMap,

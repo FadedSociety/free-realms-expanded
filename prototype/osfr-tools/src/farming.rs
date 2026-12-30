@@ -10,7 +10,7 @@ pub(crate) mod plot;
 mod ranks;
 pub(crate) mod treasure;
 mod view;
-pub(crate) use view::{Flight, exit_packet};
+pub(crate) use view::{Flight, exit_packet, tool_art, tool_packet};
 
 use crate::{
     housing::{HousingError, LotSnapshot},
@@ -19,6 +19,15 @@ use crate::{
 use crops::{CROPS, Crop};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+
+/// Public overlays applied after AddPc. A borrowed shovel has no shed icon,
+/// and a selected tool without a mesh need not displace the weapon until work starts.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FarmVisuals {
+    pub icon: Option<crate::npc_notifications::Notification>,
+    /// None keeps the outfit, Some(0) clears slot 7, other IDs show a prop.
+    pub hand: Option<u32>,
+}
 
 pub(crate) const WILDS_TRACTOR: i32 = 910_380;
 // Vending Machine, rev 46940 (retail video, 0–12s): display order and

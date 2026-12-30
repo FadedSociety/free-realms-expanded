@@ -140,8 +140,10 @@ def main():
     stage(4420082, 4420083, pappy, pappy, [goal(4420087, 'talk', actor_guid=pappy), goal(5100268, 'defeat', definition_id=920001)], coins=20)
     stage(4420090, 4420091, pappy, bartle, [goal(4420095, 'talk', actor_guid=bartle)])
     stage(4420098, 4420099, bartle, bartle, [goal(5100332, 'interact', actor_guid=g, description=f'Destroy Gloam Artifact{i}.') for i, g in enumerate(artifacts, 1)])
-    stage(4420106, 4420107, bartle, bartle, [goal(4420111, 'defeat', definition_id=920002)], coins=25)
-    stage(4420114, 4420115, bartle, queen, [goal(4420119, 'visit', zone_id=0, position=lookup[queen]['position'], radius=25.0), goal(5100330, 'talk', actor_guid=queen)], coins=25)
+    stage(4420106, 4420107, bartle, bartle, [goal(4420111, 'defeat', definition_id=920002)], coins=28,
+          provenance='JrQj6bJmXhE 8:02–8:08 and Fanbyte FR Quest:Cobblestone Showdown: 28 coins from Bartle after defeating Mac. Quest and actor bindings reconstructed.')
+    stage(4420114, 4420115, bartle, queen, [goal(4420119, 'visit', zone_id=0, position=lookup[queen]['position'], radius=25.0), goal(5100330, 'talk', actor_guid=queen)], coins=30,
+          provenance='yrpmMEqgcL4 0:00–0:12: Queen Valerian Thanks then Visiting the Job Center. Fanbyte FR Quest:Off to the Queen: 30 coins. Quest and actor bindings reconstructed.')
     stage(5100479, 5100480, mae, mae, [goal(0, 'class_selected', profile_id=45, description='Switch to Chef.'), goal(5100033, 'gather', 3, resource_id=1001, description='Harvest3 more Rainleaf bundles.'), goal(5100033, 'gather', 3, resource_id=1002, description='Harvest3 more Gummyfruit bundles.'), goal(5100039, 'craft', recipe_id=2001)])
     stage(5100483, 5100484, cleetus, cleetus, [goal(0, 'class_selected', profile_id=14, description='Switch to Miner.'), goal(5100117, 'gather', 10, resource_id=1003, description='Mine10 more Copper Ore for the local bonus contract.')])
     stage(5100487, 5100488, cleetus, cleetus, [goal(0, 'class_selected', profile_id=14, description='Switch to Miner.'), goal(5100121, 'craft', 5, recipe_id=2002), goal(0, 'class_selected', profile_id=16, description='Switch to Blacksmith.'), goal(5100503, 'craft', recipe_id=2003, description='Forge another local beginner hammer.')])

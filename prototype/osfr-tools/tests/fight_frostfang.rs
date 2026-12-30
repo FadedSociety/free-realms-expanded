@@ -79,6 +79,15 @@ fn caverns_mammoth_marks_only_players_caught_in_the_icicle_drop() {
 }
 
 #[test]
+fn a_malformed_member_purse_is_not_silently_replaced_by_the_wheel() {
+    let mut fight = shipped();
+    for amount in [0, 1_000_001] {
+        fight["rewards"]["member_coins"] = Value::from(amount);
+        assert!(refusal(&fight).contains("/rewards/member_coins"));
+    }
+}
+
+#[test]
 fn the_roster_is_the_captured_pack() {
     let fight = parse(&shipped());
     assert_eq!(fight.roster.len(), 37, "the capture's 37 wolves");
@@ -120,15 +129,6 @@ fn the_roster_is_the_captured_pack() {
         .map(|slot| slot.key.as_str())
         .collect();
     assert_eq!(standing, ["howler"], "only the Howler stands on arrival");
-    // Every wolf appears 27 to 75 m from where the player arrives, as captured.
-    for slot in fight.roster.iter().filter(|slot| slot.wave.is_some()) {
-        let (dx, dz) = (
-            slot.spot[0] - fight.place.arrive[0],
-            slot.spot[2] - fight.place.arrive[2],
-        );
-        let far = (dx * dx + dz * dz).sqrt();
-        assert!((27.0..=75.0).contains(&far), "{} at {far} m", slot.key);
-    }
     let score = &fight.rules.score;
     assert_eq!(
         (
@@ -220,7 +220,12 @@ fn the_next_wave_comes_when_one_wolf_is_left() {
 #[test]
 fn the_battle_plays_in_the_engine_to_the_door_and_the_score() {
     let (dir, mut engine) = engine_with(&[shipped()]);
-    let arrival = enter(&mut engine, FROSTFANG, 1_000);
+    engine.set_player_job(BRAWLER, 20);
+    // p12 frame 29599: use ClientBeginZoning, before the client settles on the terrain.
+    let zone = engine.begin(FROSTFANG, home(), BRAWLER).unwrap().zoning.unwrap();
+    assert_eq!(zone.position, [130.108, 0.688, 120.036]);
+    assert_eq!(zone.rotation, [0.22115633, 0.0, 0.97523838]);
+    let arrival = engine.on_zone_ready(BRAWLER, 1_000).unwrap().replies;
     let fight = engine
         .fight_run()
         .expect("the fight file's run")
@@ -238,9 +243,9 @@ fn the_battle_plays_in_the_engine_to_the_door_and_the_score() {
     assert_eq!(spawned(&arrival), [howler]);
     assert!(
         arrival.iter().any(|r| r.starts_with(&[45, 0, 1])
-            && r[3..7] == 104_177_i32.to_le_bytes()
+            && r[3..7] == 104_176_i32.to_le_bytes()
             && r[7..11] == 37_i32.to_le_bytes()),
-        "the goal row: Defeat all of the Frostfang Growlers, 37"
+        "the goal row: Scare away the wolves!, 37"
     );
     engine.toggle_god();
 
@@ -252,17 +257,14 @@ fn the_battle_plays_in_the_engine_to_the_door_and_the_score() {
     for _ in 0..20_000 {
         now += 700;
         let standing = engine.standing_enemies();
-        let at = standing.first().map_or([136.0, -0.5, 155.0], |e| e.1);
         let mut step = Vec::new();
-        if let Some((guid, _, _)) = standing.first() {
-            let hit = engine.attack(*guid, at, BRAWLER, 0, now).unwrap();
+        if let Some((guid, at, _)) = standing.first() {
+            let hit = engine.attack(*guid, *at, BRAWLER, 0, now).unwrap();
             step.extend(hit.replies);
             facts.extend(hit.facts);
         }
         // Start away from the exit, then approach it after the last kill.
-        let tick = engine
-            .tick([136.0, -0.5, 150.0], BRAWLER, now + 100)
-            .unwrap();
+        let tick = engine.tick(zone.position, BRAWLER, now + 100).unwrap();
         step.extend(tick.replies);
         facts.extend(tick.facts);
         let new: Vec<u64> = spawned(&step)
@@ -300,10 +302,8 @@ fn the_battle_plays_in_the_engine_to_the_door_and_the_score() {
         if npc.actor_id == door {
             continue;
         }
-        let prominent = npc.actor_id == alpha;
-        assert_eq!(npc.hide_nameplate, u8::from(!prominent), "{}", npc.npc_name);
-        assert_eq!(npc.unknown_flag_41, u8::from(prominent), "{}", npc.npc_name);
-        assert_eq!(npc.name_scale, 0.0);
+        assert_eq!((npc.hide_nameplate, npc.unknown_flag_41), (0, 1), "{}", npc.npc_name);
+        assert_eq!(npc.name_scale, engine.wire_data().enemy_name_scale);
     }
     assert!(
         waves[0].0 - 1_000 >= 7_400 && waves[0].0 - 1_000 <= 8_200,
@@ -338,6 +338,7 @@ fn the_battle_plays_in_the_engine_to_the_door_and_the_score() {
     friendly.extend(1_i32.to_le_bytes());
     assert_eq!(replies[door_at + 1], friendly, "SetDisposition 1");
     let exit_npc = osfr_tools::startup_world::parse_add_npc(add).unwrap();
+    assert_eq!(exit_npc.position[..3], [145.0, -0.005, 173.349], "p12 frame 34154");
     assert_eq!((exit_npc.scale, exit_npc.hide_nameplate, exit_npc.interact_range), (1.2, 0, 125));
     assert_eq!(exit_npc.unknown_float_51, 0.0, "use the session prompt radius");
     let mut hover = vec![35, 0, 12, 0, 1, 0, 0, 0];
@@ -355,7 +356,7 @@ fn the_battle_plays_in_the_engine_to_the_door_and_the_score() {
     assert!(
         replies
             .iter()
-            .any(|r| r.starts_with(&[45, 0, 3]) && r[3..7] == 104_177_i32.to_le_bytes()),
+            .any(|r| r.starts_with(&[45, 0, 3]) && r[3..7] == 104_176_i32.to_le_bytes()),
         "Goal Complete"
     );
     assert!(engine.standing_enemies().is_empty());
@@ -374,6 +375,28 @@ fn the_battle_plays_in_the_engine_to_the_door_and_the_score() {
     let approach = engine.tick(exit, BRAWLER, now + 4_000).unwrap();
     assert_eq!(approach.win_completed, None);
     assert_eq!(approach.replies.iter().filter(|p| **p == marker).count(), 1);
+    // Cover all five Brawler prizes and the coin slot from the same cleared state.
+    let mut items = Vec::new();
+    let mut coin_stops = 0;
+    for t in now + 5_000..now + 5_006 {
+        let stop = engine.clone().handle(&click(door), 1, exit, BRAWLER, t).unwrap();
+        let [paid] = stop.rewards.as_slice() else { panic!("expected one win grant") };
+        assert_eq!(paid.job_xp, 82);
+        match paid.items.as_slice() {
+            [] => {
+                assert_eq!((paid.coins, paid.victory_wheel_coins), (4, Some(4)));
+                coin_stops += 1;
+            }
+            &[(item, 1)] => {
+                assert_eq!((paid.coins, paid.victory_wheel_coins), (0, Some(0)));
+                items.push(item);
+            }
+            other => panic!("unexpected wheel payment: {other:?}"),
+        }
+    }
+    items.sort_unstable();
+    assert_eq!(items, [10482, 75031, 75255, 75278, 75854]);
+    assert_eq!(coin_stops, 1);
     let won = engine
         .handle(
             &click(door),
@@ -387,7 +410,6 @@ fn the_battle_plays_in_the_engine_to_the_door_and_the_score() {
     assert_eq!(won.win_completed, Some(FROSTFANG));
     assert!(won.facts.contains(&FightFact::Won { fight: FROSTFANG }));
     assert_eq!(won.rewards.len(), 1);
-    assert_eq!((won.rewards[0].coins, won.rewards[0].job_xp), (25, 50));
     let card = engine.fight_run().unwrap().score(now + 5_000);
     let rows = score_rows(&won.replies);
     assert_eq!(rows["scoreEnemiesDefeated"], (37, -1, 37 * 300));

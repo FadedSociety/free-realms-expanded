@@ -60,7 +60,6 @@ const GUID_LOW: u64 = 0x0170_0652;
 const FLT_MAX_BITS: u32 = 0x7f7f_ffff;
 /// (R) Base of the AI pose clock tail; the capture's is a client clock in the 2.88e9 range.
 const CLOCK_BASE: u32 = 2_881_000_000;
-const BIG: f64 = 1.0e9;
 
 // (R) A one-second look ahead and lane change. The speedster/zipster collision body is
 // 2.10 x 3.68 m; the moving Wildwood 33/5s show aligned passes ~3 m apart (slots 2/3).
@@ -809,34 +808,25 @@ impl AiField {
         (best.min(last), finish, last)
     }
 
-    /// (key, progress, finished) of each racer at race second `t_s`: the sort key puts a finished
-    /// racer ahead of every unfinished one, earlier finish first.
+    /// Racer, crossing time (infinity while running), and progress at race second `t_s`.
     fn standings(&self, t_s: f64) -> Vec<(Who, f64, f64)> {
-        let mut rows: Vec<(Who, f64, f64)> = self
-            .racers
-            .iter()
-            .enumerate()
-            .map(|(i, r)| {
-                let p = self.progress(r, t_s);
-                let key = if t_s >= self.finish_s(r) {
-                    BIG - self.finish_s(r)
-                } else {
-                    p
-                };
-                (Who::Ai(i), key, p.min(self.total))
-            })
-            .collect();
-        let (key, p) = match self.finished {
-            Some(done) => (BIG - (done.at_ms as f64 / 1000.0).max(0.0), self.total),
-            None => (self.p_local, self.p_local.min(self.total)),
-        };
-        rows.push((Who::Local, key, p));
-        // Start with the local racer for an exact finish tie, as in placement().
-        if self.finished.is_some() {
-            rows.rotate_right(1);
+        let mut rows = Vec::with_capacity(self.racers.len() + 1);
+        for (i, r) in self.racers.iter().enumerate() {
+            let finish = self.finish_s(r);
+            let (time, p) = if t_s >= finish {
+                (finish, self.total)
+            } else {
+                (f64::INFINITY, self.progress(r, t_s).min(self.total))
+            };
+            rows.push((Who::Ai(i), time, p));
         }
-        // Descending key; the slot orders ties so the board is stable.
-        rows.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+        let (time, p) = match self.finished {
+            Some(done) => (done.at_ms as f64 / 1000.0, self.total),
+            None => (f64::INFINITY, self.p_local.min(self.total)),
+        };
+        rows.push((Who::Local, time, p));
+        // Stable sort: equal-time AI slots precede the local racer, as in finish().
+        rows.sort_by(|a, b| a.1.total_cmp(&b.1).then_with(|| b.2.total_cmp(&a.2)));
         rows
     }
 
@@ -1209,6 +1199,7 @@ impl AiField {
         pos: [f64; 3],
         [a, center, b]: [[f64; 3]; 3],
         [gx, gz]: [f64; 2],
+        merging: bool,
     ) -> (f64, f64, f64) {
         let Some(strips) = self.banks.as_deref().filter(|s| !s.is_empty()) else {
             return (pos[1], gx, gz);
@@ -1220,7 +1211,12 @@ impl AiField {
         for (end, t) in [(a, 1.0), (a, 0.5), (center, 0.0), (b, 0.5), (b, 1.0)] {
             let at = |i: usize| pos[i] + (end[i] - center[i]) * t;
             let (x, z) = (at(0) as f32, at(2) as f32);
-            if let Some((y, [sx, sz])) = strips.iter().find_map(|bank| bank.sample(x, z)) {
+            // A passing lane can climb almost 4 m across a bank, but the
+            // Tangletrack overpass is a different road about 10 m higher.
+            // The opening grid is wider and has its own surveyed heights.
+            if let Some((y, [sx, sz])) = strips.iter().find_map(|bank| {
+                bank.sample(x, z).filter(|(y, _)| merging || (f64::from(*y) - at(1)).abs() <= 5.0)
+            }) {
                 if t == 0.0 {
                     height = f64::from(y);
                 }
@@ -1242,7 +1238,8 @@ impl AiField {
         let n = dx.hypot(dz).max(1e-9);
         let (sin, cos) = (dx / n, dz / n);
         let (mut merge_x, mut merge_z) = (0.0, 0.0);
-        if t_s < self.join_s {
+        let merging = t_s < self.join_s;
+        if merging {
             let grid = self.position_at(self.s_grid + r.ahead);
             let (mut x, mut z) = (r.grid[0] - grid[0], r.grid[2] - grid[2]);
             let fade = self.grid_fade(t_s);
@@ -1270,7 +1267,7 @@ impl AiField {
         }
         pos[0] += cos * r.drive.lane;
         pos[2] -= sin * r.drive.lane;
-        let (height, gx, gz) = self.road_plane(pos, [a, center, b], [sin * dy / n, cos * dy / n]);
+        let (height, gx, gz) = self.road_plane(pos, [a, center, b], [sin * dy / n, cos * dy / n], merging);
         pos[1] = height;
         let (speed, across) = if t_s >= self.finish_s(r) {
             (merge_x, merge_z) = (0.0, 0.0);
@@ -1496,7 +1493,7 @@ impl AiField {
         self.advance(now_ms);
         let elapsed_ms = self.started_ms.map_or(0, |s| now_ms.saturating_sub(s));
         let local_s = elapsed_ms as f64 / 1000.0;
-        let place = self.racers.iter().filter(|r| self.finish_s(r) < local_s).count() as u8 + 1;
+        let place = self.racers.iter().filter(|r| self.finish_s(r) <= local_s).count() as u8 + 1;
         self.finished = Some(LocalFinish { at_ms: elapsed_ms, place });
         (self.board_frames(now_ms, local_guid), place, self.beat_rival())
     }
@@ -1509,8 +1506,8 @@ impl AiField {
         }
         let local_s = done.at_ms as f64 / 1000.0;
         let mut order = Vec::with_capacity(self.racers.len() + 1);
-        order.push((Who::Local, local_s));
         order.extend(self.racers.iter().enumerate().map(|(i, r)| (Who::Ai(i), self.finish_s(r))));
+        order.push((Who::Local, local_s));
         order.sort_by(|a, b| a.1.total_cmp(&b.1));
         let leaders: [u64; 4] =
             std::array::from_fn(|i| order.get(i).map_or(0, |r| self.guid_of(r.0, local_guid)));
@@ -1546,7 +1543,7 @@ impl AiField {
     pub fn beat_rival(&self) -> Option<bool> {
         let done = self.finished?;
         let rival = self.racers.iter().find(|r| r.rival)?;
-        Some(self.finish_s(rival) >= done.at_ms as f64 / 1000.0)
+        Some(self.finish_s(rival) > done.at_ms as f64 / 1000.0)
     }
 
     /// Applies the field's place to the local racer's `33/14`.
@@ -1574,5 +1571,70 @@ pub fn set_npc_count(race: &mut KartServiceContent, count: u32) {
         if let ScheduledFrame::NpcCount(value) = &mut step.frame {
             *value = count;
         }
+    }
+}
+
+#[test]
+fn tangletrack_underpass_keeps_each_deck_on_its_own_road() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let ai = KartAi::load(&dir).unwrap().unwrap();
+    let tracks = crate::kart_tracks::load(&dir).unwrap();
+    let track = &tracks["bw_kt_track"];
+    let field = ai.field(Some(38), "bw_kt_track", &track.race, track.start_basis()).unwrap();
+    let plane = |x, y, z| {
+        let p = [x, y, z];
+        field.road_plane(p, [[x + 2.9, y, z + 0.8], p, [x - 2.9, y, z - 0.8]], [0.0, 0.0], false)
+    };
+    // Lower passing lane, including the two surrounding strips. Chassis
+    // height is 0.11 m above the lower collision surface, not the roof.
+    for (x, z, center, expected) in [
+        (596.92, 407.06, 55.68, 55.955),
+        (595.41, 406.63, 55.61, 55.888),
+        (592.38, 405.75, 55.47, 55.754),
+        (589.35, 404.89, 55.29, 55.553),
+        (587.84, 404.46, 55.19, 55.434),
+    ] {
+        let y = plane(x, center, z).0;
+        assert!((y - expected).abs() < 0.04, "lower deck at ({x}, {z}): {y}");
+    }
+    // Neither height nor tilt may leak from a survey on a different deck.
+    assert_eq!(plane(592.38, 66.61, 405.75), (66.61, 0.0, 0.0));
+    assert_eq!(plane(592.38, 42.0, 405.75), (42.0, 0.0, 0.0));
+    assert_eq!(plane(0.0, 55.47, 0.0), (55.47, 0.0, 0.0));
+}
+
+#[test]
+fn matching_a_rivals_time_is_not_placing_higher() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let scene = "sh_kt_track";
+    let mut ai = KartAi::load(&dir).unwrap().unwrap();
+    // Use the constant-speed path so the rival crosses at exactly 128 s.
+    ai.file.roads.remove(scene);
+    let track = crate::kart_tracks::load(&dir).unwrap().remove(scene).unwrap();
+    let mut field = ai.field(Some(635), scene, &track.race, track.start_basis()).unwrap();
+    let rival = racer_guid(field.rival_slot().unwrap());
+    for r in &mut field.racers {
+        r.speed = (field.total - r.ahead) / if r.rival { 128.0 } else { 256.0 };
+    }
+    let local = 42;
+    for (ms, place, beat, leader) in [
+        (127_999, 1, true, local),
+        (128_000, 2, false, rival),
+        (128_001, 2, false, rival),
+    ] {
+        field.start(0);
+        let (_, rank, won) = field.finish(ms, local);
+        assert_eq!((rank, won), (place, Some(beat)));
+        assert_eq!((field.placement(), field.beat_rival()), (Some(place), Some(beat)));
+        let board = field.local_board(ms, local);
+        assert_eq!(board.leaders[0], leader);
+        assert_eq!(board.slot + 1, i32::from(place));
+        let remaining = field.remaining_results(local);
+        let row = kart_progress_native::decode_progress(
+            &remaining[0][4..],
+            kart_progress_native::NonFinitePolicy::RefuseNaN,
+        ).unwrap();
+        assert_eq!(row.tail_0x29, leader);
+        assert_eq!(row.slot, i32::from(place));
     }
 }

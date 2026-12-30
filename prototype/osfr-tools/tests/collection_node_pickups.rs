@@ -646,6 +646,53 @@ fn fancy_keys_unlock_the_snowhill_outfit_once_not_the_playground_prize() {
     }
 }
 #[test]
+fn highroad_leaf_is_a_personal_collection_not_a_firework_or_a_second_activity() {
+    use npc_quest_chain::{menu_option, npc_select, send};
+    const CRATE: u64 = 100_000_002_941;
+    let fixture = PickupFixture::new("highroad-leaf");
+    let leaf = node(53901);
+    let here = at(leaf.position);
+    let mut rolls = shipped_nodes();
+    let seed = (0..4096).find(|&seed| {
+        rolls.seed_rolls(seed);
+        rolls.collect_item(leaf.guid) == Some(23254)
+    }).expect("the filmed Golden Delicious Apple");
+    item_catalogue::write(fixture.dir(), &[item_catalogue::sized_row(23254, 64)]);
+    let mut game = fixture.load(None);
+    let start = at(game.npc_table().unwrap().actor_position(CRATE).unwrap());
+    let menu = click(&mut game, CRATE, &start, 100);
+    let offer = send(&mut game, &start, &npc_select(CRATE, menu_option(&menu, 104138)), 200);
+    let card = offer.replies.iter().find(|p| p.starts_with(&[39, 0, 16])).unwrap();
+    game.seed_collection_rolls(seed);
+    let denied = click(&mut game, leaf.guid, &here, 300);
+    assert!(!denied.changed && said(&denied.replies, "Finish what you are doing first."));
+
+    view(&mut game, &start);
+    let go = [&[39, 0, 5][..], &card[3..7], &[255; 8]].concat();
+    let begun = send(&mut game, &start, &go, 1_000);
+    let first = begun.replies.iter().filter_map(|p| parse_add_npc(p).ok())
+        .find(|npc| npc.model_id == 1291).unwrap();
+    let before = game.state();
+    let out = click(&mut game, leaf.guid, &here, 31_000);
+    assert_eq!(state_delta(&before, &game.state()), [(23254, 1)]);
+    assert_eq!(entry_packet(&out), Some(&add_entry(1129)));
+    assert!(removed(&out.replies, leaf.guid));
+    assert!(!out.replies.iter().any(|p| matches!(p.first(), Some(45 | 47))));
+    assert!(!raw_click(&mut game, leaf.guid, &here, 31_100).changed);
+
+    // The first firework is still due and the original clock still expires at 120 s.
+    let target = at(first.position[..3].try_into().unwrap());
+    let hit = game.pet_tick(&target, 120_999).unwrap();
+    assert!(hit.replies.contains(&vec![47, 0, 3, 2, 0, 0, 0]));
+    let lost = game.pet_tick(&target, 121_000).unwrap();
+    assert!(lost.replies.iter().any(|p| p.starts_with(&[39, 0, 18]) && p[15] == 0));
+    assert_eq!(before.inventory.coins, game.inventory_state().coins);
+    view(&mut game, &here);
+    assert!(!added(&game.tick(&here, 330_999).unwrap().replies, leaf.guid));
+    assert!(added(&game.tick(&here, 331_000).unwrap().replies, leaf.guid));
+    assert!(collected(&game, 1129));
+}
+#[test]
 fn a_jobless_player_gets_the_pinned_item_and_its_entry_through_the_real_click() {
     let fixture = PickupFixture::new("collect-node");
     define_water_drops(&fixture);

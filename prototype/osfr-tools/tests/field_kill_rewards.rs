@@ -44,7 +44,7 @@ const ENEMY_TWO: u64 = 131000109002;
 const LEVEL_ONE: i32 = 930108;
 const WOLF: i32 = 3156;
 /// T245's level-5 MID-F1 camp wolf. The shipped row keeps definition 3156, so
-/// the kind's override (not the level 5-8 band) owns its payout.
+/// the kind's coin override and the level 5-8 stars both apply.
 const MID_F1: u64 = 131_000_102_013;
 
 /// The one fixed refusal line for a reward the wallet or active job cannot
@@ -186,11 +186,9 @@ fn a_solo_field_kill_pays_once_and_only_the_active_job() {
     assert_eq!(field_view(&field, ENEMY), field_before);
 }
 
-/// L927: with the release `job_xp_curve.json` in the content, a kill pays the active job's
-/// per-kill rate in place of the band's XP (Brawler 4, band 5); a row that pays none stays unpaid.
 #[test]
-fn a_field_kill_pays_the_active_jobs_per_kill_rate_from_the_curve_file() {
-    for (row_xp, paid) in [(5, Some(&4)), (0, None)] {
+fn the_release_job_curve_preserves_different_kill_payouts_and_explicit_zero() {
+    for (row_xp, paid) in [(5, Some(&5)), (25, Some(&25)), (0, None)] {
         let fixture = RewardFixture::new(vec![actor(ENEMY, LEVEL_ONE, 1, [0.0; 3], 100)]);
         fixture.write_rewards(&levels(2, row_xp));
         fs::copy(
@@ -210,10 +208,7 @@ fn a_field_kill_pays_the_active_jobs_per_kill_rate_from_the_curve_file() {
 }
 
 #[test]
-fn the_mid_level_farnum_camp_pays_the_kind_override_rate() {
-    // The level-5 MID-F camp reuses definition 3156. The override exists so the
-    // kind's rate cannot be retuned by a level edit; it wins over the level 5-8
-    // band for this camp, so the payout stays 2 coins / 5 job XP.
+fn the_mid_level_farnum_camp_pays_level_stars_and_kind_coins() {
     let (row, home) = shipped_field_actor(MID_F1);
     assert_eq!(row["level"], 5);
     let fixture = RewardFixture::new(vec![row]);
@@ -231,19 +226,19 @@ fn the_mid_level_farnum_camp_pays_the_kind_override_rate() {
     );
     assert_eq!(
         packet(&lethal.replies, 38, 14),
-        carrier(38, 14, &[43, 1, 5, 0, 0, 0]).as_slice(),
-        "and its 5 job XP, not the level 5-8 band's 15"
+        carrier(38, 14, &[43, 1, 15, 0, 0, 0]).as_slice(),
+        "a level 5 wolf earns more stars than a level 1 wolf"
     );
     assert_eq!(game.state().inventory.coins, 2);
     assert_eq!(
         game.state().profiles.as_ref().unwrap().experience.get(&43),
-        Some(&5)
+        Some(&15)
     );
 }
 
 #[test]
 fn a_shared_kill_pays_each_credited_player_once() {
-    // Definition 3156's override pays 2/5 at level 3, where the band pays 4/10.
+    // Definition 3156 keeps its 2 coins but pays 10 stars at level 3.
     let fixture = RewardFixture::new(vec![actor(ENEMY, WOLF, 3, [0.0; 3], 500)]);
     let a_at = [1.0, 0.0, 0.0];
     let b_at = [-1.0, 0.0, 0.0];
@@ -282,7 +277,7 @@ fn a_shared_kill_pays_each_credited_player_once() {
         "the definition override wins over the level-3 band"
     );
     assert_eq!(a.state().inventory.coins, 2);
-    assert_eq!(a.state().profiles.unwrap().experience.get(&43), Some(&5));
+    assert_eq!(a.state().profiles.unwrap().experience.get(&43), Some(&10));
 
     let c_before = bank(&c);
     c.tick_shared_effects(&mut field, &c_character, killed_at + 50)
@@ -299,12 +294,12 @@ fn a_shared_kill_pays_each_credited_player_once() {
     assert_eq!(count(&claimed.replies, 38, 19), 1);
     assert_eq!(
         packet(&claimed.replies, 38, 14),
-        carrier(38, 14, &[35, 1, 5, 0, 0, 0]).as_slice(),
+        carrier(38, 14, &[35, 1, 10, 0, 0, 0]).as_slice(),
         "B's new active job receives the XP"
     );
     let paid = bank(&b);
     assert_eq!(paid.0, 2);
-    assert_eq!(paid.1.get(&35), Some(&5));
+    assert_eq!(paid.1.get(&35), Some(&10));
     assert_eq!(paid.1.get(&43), None);
 
     // The killer is not duplicated through the credit path.

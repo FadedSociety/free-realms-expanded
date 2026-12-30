@@ -136,6 +136,60 @@ fn minigame() {
     );
 }
 #[test]
+fn booby_trapped_starts_once_and_only_needs_one_successful_inspection() {
+    use osfr_tools::quest_engine::{QuestProgress, QuestStatus};
+    const QUEST: u32 = 3_060_041;
+    let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let load = |save| QuestEngine::from_split_content(
+        &content, 1, CharacterEligibility::default(), save,
+    ).unwrap();
+    let mut save = load(None).state().clone();
+    save.quests.insert(QUEST, QuestProgress { status: QuestStatus::Active, counts: vec![0; 3] });
+    let mut game = load(Some(save));
+    let win = QuestEvent::FinishMinigame { minigame_id: 658 };
+    let talk = QuestEvent::TalkToNpc { npc_id: 9_000_000_111 };
+    assert!(!game.on_event(win.clone()).unwrap().changed);
+    assert!(!game.on_event(talk.clone()).unwrap().changed);
+    game.on_event(QuestEvent::CarInspectionStarted).unwrap();
+    assert_eq!(game.progress(QUEST).unwrap().counts, [1, 0, 0]);
+    // A timeout or quit has no win. Reload the same counters an older save can carry.
+    let mut game = load(Some(game.state().clone()));
+    assert!(!game.on_event(QuestEvent::CarInspectionStarted).unwrap().changed);
+    assert!(!game.on_event(QuestEvent::FinishMinigame { minigame_id: 659 }).unwrap().changed);
+    assert!(!game.on_event(talk.clone()).unwrap().changed);
+    game.on_event(win.clone()).unwrap();
+    assert_eq!(game.progress(QUEST).unwrap().counts, [1, 1, 0]);
+    assert!(!game.on_event(win).unwrap().changed);
+    assert_eq!(game.state().pending_turnin, None);
+    game.on_event(talk).unwrap();
+    assert_eq!(game.progress(QUEST).unwrap().counts, [1, 1, 1]);
+    assert_eq!(game.state().pending_turnin, Some(QUEST));
+}
+
+#[test]
+fn noglash_retains_a_saved_delivery_and_needs_only_the_local_barrel_then_nog() {
+    let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let eligibility = CharacterEligibility { member: true, member_quest_limit: 30, ..Default::default() };
+    let id = 3_954_177;
+    let nog = 9_500_000_925;
+    let mut engine = QuestEngine::from_split_content(&content, 1, eligibility.clone(), None).unwrap();
+    assert!(engine.offer(id, nog).changed);
+    assert!(engine.accept(id).changed);
+    let mut save = engine.state().clone();
+    // Old active saves can have a paid delivery with no Wugachug visit.
+    save.quests.get_mut(&id).unwrap().counts = vec![1, 0, 0];
+    let mut engine = QuestEngine::from_split_content(&content, 1, eligibility, Some(save)).unwrap();
+    let barrel = QuestEvent::InteractNpc { npc_id: 100_000_003_110 };
+    assert!(!engine.on_event(QuestEvent::TalkToNpc { npc_id: nog }).unwrap().changed);
+    assert!(!engine.on_event(QuestEvent::InteractNpc { npc_id: 100_000_001_647 }).unwrap().changed);
+    assert!(engine.on_event(barrel.clone()).unwrap().changed);
+    assert!(!engine.on_event(barrel).unwrap().changed);
+    assert_eq!(engine.progress(id).unwrap().counts, [1, 1, 0]);
+    assert!(engine.on_event(QuestEvent::TalkToNpc { npc_id: nog }).unwrap().changed);
+    assert_eq!(engine.progress(id).unwrap().counts, [1, 1, 1]);
+}
+
+#[test]
 fn replaying_level_one_counts_for_ramirez_but_cannot_replace_cammys_second_level() {
     use osfr_tools::content::ArtifactCount;
     let mut total = engine(ObjectiveKind::Artifact(ArtifactCount::Levels), 5);
@@ -148,6 +202,47 @@ fn replaying_level_one_counts_for_ramirez_but_cannot_replace_cammys_second_level
     }
     assert_eq!(total.progress(1).unwrap().counts, [3]);
     assert_eq!(best.progress(1).unwrap().counts, [2]);
+}
+
+#[test]
+fn missing_soccer_balls_requires_a_win_then_eddie_and_keeps_earned_rewards() {
+    use osfr_tools::quest_engine::{QuestProgress, QuestStatus};
+    const QUEST: u32 = 3_140_017;
+    let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let load = |save| QuestEngine::from_split_content(
+        &content, 1, CharacterEligibility::default(), save,
+    ).unwrap();
+    let mut old = load(None).state().clone();
+    old.quests.insert(QUEST, QuestProgress { status: QuestStatus::Active, counts: vec![1] });
+    let mut game = load(Some(old.clone()));
+    assert_eq!(game.progress(QUEST).unwrap().counts, [0, 0]);
+    let eddie = QuestEvent::TalkToNpc { npc_id: 9_000_000_053 };
+    for event in [
+        QuestEvent::TalkToNpc { npc_id: 9_500_003_335 },
+        QuestEvent::InteractNpc { npc_id: 100_000_004_281 },
+        QuestEvent::FinishMinigame { minigame_id: 36 },
+        eddie.clone(),
+    ] {
+        game.on_event(event).unwrap();
+        assert_eq!(game.progress(QUEST).unwrap().counts, [0, 0]);
+    }
+    let win = QuestEvent::FinishMinigame { minigame_id: 334 };
+    game.on_event(win.clone()).unwrap();
+    let mut game = load(Some(game.state().clone()));
+    game.on_event(win).unwrap();
+    assert_eq!(game.progress(QUEST).unwrap().counts, [1, 0]);
+    assert_eq!(game.state().pending_turnin, None);
+    game.on_event(eddie).unwrap();
+    assert_eq!(game.state().pending_turnin, Some(QUEST));
+    old.pending_turnin = Some(QUEST);
+    let pending = load(Some(old.clone()));
+    assert_eq!(pending.progress(QUEST).unwrap().counts, [1, 1]);
+    assert_eq!(pending.state().pending_turnin, Some(QUEST));
+    old.pending_turnin = None;
+    old.quests.get_mut(&QUEST).unwrap().status = QuestStatus::Completed;
+    let paid = load(Some(old));
+    assert_eq!(paid.progress(QUEST).unwrap().status, QuestStatus::Completed);
+    assert_eq!(paid.state().pending_turnin, None);
 }
 
 #[test]
@@ -166,6 +261,44 @@ fn reach() {
         QuestEvent::ReachPoi { poi_id: 8 },
     );
 }
+#[test]
+fn ernest_needs_one_trout_after_reaching_the_tournament_not_a_catch_to_arrive() {
+    use osfr_tools::quest_engine::{QuestProgress, QuestStatus};
+    const QUEST: u32 = 3_070_035;
+    let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let load = |save| QuestEngine::from_split_content(
+        &content, 1, CharacterEligibility::default(), save,
+    ).unwrap();
+    let mut save = load(None).state().clone();
+    save.quests.insert(3_070_034, QuestProgress { status: QuestStatus::Completed, counts: vec![1; 4] });
+    save.quests.insert(QUEST, QuestProgress { status: QuestStatus::Active, counts: vec![0; 4] });
+    let mut engine = load(Some(save));
+    let visit = |zone_id, position| QuestEvent::VisitPosition { zone_id, position };
+    let landing = [447.0, -64.68, 325.0];
+    let trout = QuestEvent::CollectItem { item_id: 68001, quantity: 1 };
+    let dwight = QuestEvent::TalkToNpc { npc_id: 9_500_000_784 };
+    engine.on_event(visit(0, landing)).unwrap();
+    engine.on_event(QuestEvent::ReachPoi { poi_id: 120 }).unwrap();
+    engine.on_event(QuestEvent::FinishMinigame { minigame_id: 599 }).unwrap();
+    assert_eq!(engine.progress(QUEST).unwrap().counts, [0, 0, 0, 0]);
+    engine.on_event(visit(562, landing)).unwrap();
+    engine.on_event(visit(562, landing)).unwrap();
+    engine.on_event(trout.clone()).unwrap();
+    assert_eq!(engine.progress(QUEST).unwrap().counts, [1, 0, 0, 0]);
+    // Also the old save shape after one catch in the Shallows.
+    let mut engine = load(Some(engine.state().clone()));
+    engine.on_event(visit(562, [569.0, -39.74, 274.0])).unwrap();
+    engine.on_event(QuestEvent::CollectItem { item_id: 68058, quantity: 1 }).unwrap();
+    engine.on_event(dwight.clone()).unwrap();
+    assert_eq!(engine.progress(QUEST).unwrap().counts, [1, 1, 0, 0]);
+    engine.on_event(trout).unwrap();
+    engine.on_event(QuestEvent::FinishMinigame { minigame_id: 599 }).unwrap();
+    assert_eq!(engine.progress(QUEST).unwrap().counts, [1, 1, 1, 0]);
+    assert_eq!(engine.state().pending_turnin, None);
+    engine.on_event(dwight).unwrap();
+    assert_eq!(engine.state().pending_turnin, Some(QUEST));
+}
+
 #[test]
 fn position_radius_and_zone() {
     advances(

@@ -476,25 +476,40 @@ fn empty_reward(bytes: &mut Vec<u8>) {
     bytes.extend([0; 69]);
 }
 
+// The recorded Thanks panels have an empty preview. Paid reports grant on 49/14.
+pub(crate) fn turnin_screen(guid: u64, quest: u32, text: u32) -> Vec<u8> {
+    let mut bytes = packet(13);
+    crate::quest_engine::put_end_screen_ids(&mut bytes, quest as i32, guid, text);
+    empty_reward(&mut bytes);
+    bytes.extend(0.0f32.to_le_bytes());
+    bytes
+}
+
+pub(crate) fn offer_screen(
+    guid: u64, quest_id: u32, intro: u32, title: u32, description: u32,
+) -> io::Result<Vec<u8>> {
+    let mut reward = Vec::new();
+    empty_reward(&mut reward);
+    crate::npc_interaction::encode_quest_offer_49_1(&crate::npc_interaction::QuestOfferPacket49_1 {
+        quest_id,
+        intro_text_string_id: intro,
+        field_2: title,
+        name_string_id: title,
+        description_string_id: description,
+        field_5: title,
+        members_only: false,
+        reward_bundle_body: reward,
+        trailing_dwords: [guid as u32, (guid >> 32) as u32],
+        trailing_float_bits: 0,
+        trailing_flags: [false; 2],
+    }).map_err(|_| invalid("invalid opening offer"))
+}
+
 impl JobCenterDialogue {
     /// The Queen's 49/1. As on a regional offer, the trailing pair names the
     /// visible speaker, not the unrebound opening actor or a quest definition.
     pub fn offer_packet(guid: u64) -> io::Result<Vec<u8>> {
-        let mut reward = Vec::new();
-        empty_reward(&mut reward);
-        crate::npc_interaction::encode_quest_offer_49_1(&crate::npc_interaction::QuestOfferPacket49_1 {
-            quest_id: JOB_CENTER,
-            intro_text_string_id: 5100580,
-            field_2: 5100581,
-            name_string_id: 5100581,
-            description_string_id: 5100582,
-            field_5: 5100581,
-            members_only: false,
-            reward_bundle_body: reward,
-            trailing_dwords: [guid as u32, (guid >> 32) as u32],
-            trailing_float_bits: 0,
-            trailing_flags: [false; 2],
-        }).map_err(|_| invalid("invalid Job Center offer"))
+        offer_screen(guid, JOB_CENTER, 5100580, 5100581, 5100582)
     }
 
     /// The third Sunspark interaction. The empty preview is intentional;
@@ -503,11 +518,7 @@ impl JobCenterDialogue {
         if guid == 0 {
             return Err(invalid("missing Job Center turn-in actor"));
         }
-        let mut bytes = packet(13);
-        crate::quest_engine::put_end_screen_ids(&mut bytes, JOB_CENTER as i32, guid, 5100583);
-        empty_reward(&mut bytes);
-        bytes.extend(0.0f32.to_le_bytes());
-        Ok(bytes)
+        Ok(turnin_screen(guid, JOB_CENTER, 5100583))
     }
 }
 

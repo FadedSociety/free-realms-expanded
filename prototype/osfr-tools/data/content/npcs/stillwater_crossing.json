@@ -3815,6 +3815,14 @@
       "name": "Francis Panic",
       "name_reason": null,
       "name_string_id": 116518,
+      "quest_replies": [
+        {
+          "quest_id": 3000100,
+          "objective_ids": [1],
+          "text_id": 116775,
+          "response_text_id": 8075
+        }
+      ],
       "name_string_ids": [
         {
           "table": "client_locale",
@@ -3851,10 +3859,27 @@
               "evidence": "Power Problems (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_power_problems_b1b613)."
             }
           ]
+        },
+        {
+          "quest_id": 3000100,
+          "title": "Back for More",
+          "title_string_id": 104114,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 116472, 116474, 116912 and 116985: Francis sends the player back to Valerie."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_back_for_more_ee1bef.html: Back for More follows Power Problems and leads to Grave Danger."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3950324
+        3950324,
+        3000100
       ],
       "quests_given_text": [
         "Introduce Yourself (target); Power Problems (he asks for a power crystal; sponsor Laurin at Thunder Falls Speedway; thanks the player in 1739923908). Receives a flier (\"Give a flier to Francis Panic\", 2704291466)."
@@ -3902,6 +3927,12 @@
         }
       ],
       "field_sources": {
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 116775: Francis asks whether the player has talked to Valerie on the return trip."
+          }
+        ],
         "npc_id": [
           {
             "kind": "client",
@@ -13215,6 +13246,14 @@
       "name": "Valerie",
       "name_reason": null,
       "name_string_id": 116458,
+      "quest_replies": [
+        {
+          "quest_id": 3000022,
+          "objective_ids": [1],
+          "text_id": 116765,
+          "response_text_id": 8075
+        }
+      ],
       "name_string_ids": [
         {
           "table": "client_locale",
@@ -13351,6 +13390,12 @@
         }
       ],
       "field_sources": {
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 116765: Valerie asks whether the player has met Francis Panic during Introduce Yourself."
+          }
+        ],
         "npc_id": [
           {
             "kind": "client",

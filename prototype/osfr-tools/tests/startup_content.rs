@@ -58,10 +58,8 @@ fn scrub_self(data: &mut SelfData) {
     // unknown identity (the client reader `00944fe0` stores it unchecked).
     data.account.birthday = NEUTRAL_BIRTHDAY;
     data.identity.unknown_identity_u64 = 0;
-    // The capturing server's tag.
-    for row in &mut data.post_quest_records.keyed_strings {
-        row.value_bytes.clear();
-    }
+    // 00944fe0 -> 008e73b0: even an empty name adds a visible acquaintance.
+    data.post_quest_records.keyed_strings.clear();
     // (R) None of the sample character's progress: its second quest list (101 records) and the
     // achievement-points dword after it (client `00940e60`), known recipes and pet rows. Gameplay
     // writes none of these at login. The one effect row stays: with none, the client crashes
@@ -277,6 +275,7 @@ fn self_data_content_is_typed_json_that_round_trips() {
         "achievement points start at 0"
     );
     let post = &data.post_quest_records;
+    assert!(post.keyed_strings.is_empty(), "fresh characters have no acquaintances");
     assert!(post.recipes.is_empty() && post.variable_records.is_empty());
     assert!(
         data.collections

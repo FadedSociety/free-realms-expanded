@@ -161,6 +161,22 @@ fn wug_lesson(run: &mut FarmRun) -> Outcome {
 }
 
 #[test]
+fn chug_gives_the_shade_hint_only_when_snowberry_harvest_is_accepted() {
+    let id = 3_960_010;
+    let mut run = FarmRun::begin(id, &[]);
+    let hint = osfr_tools::chat::string_say(CHUG, 434783);
+    assert_eq!(run.accepted.replies.iter().filter(|p| **p == hint).count(), 1);
+    assert!(!run.send(quest_reply(id, true)).replies.contains(&hint));
+
+    assert!(run.send(npc_quest_chain::quest_abandon(id)).changed);
+    run.client.walk(CHUG, Some(id)).unwrap();
+    let decline = run.send(quest_reply(id, false));
+    assert!(decline.changed);
+    assert!(!decline.replies.contains(&hint));
+    assert!(!run.send(quest_reply(id, true)).replies.contains(&hint));
+}
+
+#[test]
 fn snowberry_harvest_counts_snowberry_samples_not_other_wild_plants() {
     let mut run = FarmRun::begin(3_960_010, &[]);
     assert!(objective_activated(&run.accepted, run.id, 1));

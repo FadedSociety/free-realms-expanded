@@ -38,7 +38,7 @@ const ARCHER_ORIGINAL: i32 = 1952;
 const ARCHER_REGIONAL: u32 = 3_010_035;
 /// An original id no crosswalk lists (T542 mapped every shipped Jobs-window row).
 const UNMAPPED_ORIGINAL: i32 = 1969;
-/// A quest that is active in the fixture's saved state, so the login sync sends a 49/3.
+/// An active quest restored through self-data, independently of the Jobs list.
 const ACTIVE_QUEST: u32 = 3_050_004;
 
 fn capture() -> Vec<u8> {
@@ -190,15 +190,7 @@ fn world_entry_sends_one_147_1() {
     let lists = frames(&entry.replies, &LIST);
     assert_eq!(lists.len(), 1, "exactly one 147/1 at world entry");
     assert_eq!(lists[0].1, &shipped().packet);
-    let quest_frames = frames(&entry.replies, &[49, 0, 3, 0]);
-    assert!(
-        !quest_frames.is_empty(),
-        "the fixture's active quest is synced"
-    );
-    assert!(
-        quest_frames.iter().all(|(index, _)| *index < lists[0].0),
-        "the list follows the 49/3 sync"
-    );
+    assert!(frames(&entry.replies, &[49, 0, 3, 0]).is_empty(), "no duplicate quest starts");
 
     // The same session asks again (zone ready): nothing more is sent.
     let again = game.initialize_world(&character(), 1).unwrap();

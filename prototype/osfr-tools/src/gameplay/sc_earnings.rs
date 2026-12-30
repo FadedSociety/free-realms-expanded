@@ -113,7 +113,8 @@ impl Gameplay {
                 .profile_content_directory
                 .as_deref()
                 .ok_or_else(|| invalid("minigame XP needs profile content"))?;
-            self.profiles = Some(Profiles::adopt(&self.profiles, directory, next.profiles)?);
+            let profiles = Profiles::adopt(&self.profiles, directory, next.profiles)?;
+            self.adopt_reward_profiles(profiles, out)?;
             self.npc_quest_profiles_changed(out)?;
         }
         // The wallet is part of the transaction: a refused grant never reaches this adopt.

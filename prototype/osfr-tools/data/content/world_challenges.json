@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "source": [
-    "L937: client minigame TYPE 1 (SAMPLE) in-world timed challenges, one row per MiniGameData id. Names, descriptions, icons and difficulties are the client's own; every count, timer, radius, reward and distance is a reconstruction (R).",
+    "L937: client minigame TYPE 1 (SAMPLE) in-world timed challenges, one row per MiniGameData id. Names, descriptions, icons and difficulties are the client's own; counts, timers, radii, rewards and distances are reconstructions (R) unless sourced on the row.",
     "Adapted from the Sanctuary community server fork (BubbaJoeX) Resources/Challenges.json and ChallengeManager.cs, AGPL-3.0; see NOTICE.",
     "301 Biting Back runs without the Mail Morph transform (P-quest-games): the Tricksters are caught by clicking them. 302 visits two of its three recipients (Toilin has no NPC row).",
     "Only a win pays and credits quests. A job-less row (profile 0) pays the active job. xp is the fallback; the job's activity_xp (data/release/job_xp_curve.json) pays instead where one challenge is one unit of the job's activity (not for the combat jobs, whose rate is per kill).",
@@ -272,7 +272,7 @@
     {
       "id": 126,
       "title": "Pig Pen Panic",
-      "giver": 9500000160,
+      "giver": 9500005991,
       "name_id": 36607,
       "description_id": 36603,
       "icon_id": 9550,
@@ -298,7 +298,7 @@
         "goals: wiki fr_minigame_pig_pen_panic",
         "kind, counts, timer: community fork Challenges.json (R)",
         "Grab those pigs: checked model for 'Grab those pigs'",
-        "giver: fork names lazi (R)",
+        "giver: Global.Text 36672 and 130478: the barrel to Lazi’s right.",
         "time limit 120 s, coins, xp: wiki or fork, (R)"
       ]
     },
@@ -725,14 +725,15 @@
         }
       ],
       "bonuses": [],
-      "coins": 50,
+      "coins": 2,
       "xp": 35,
       "source": [
+        "Win the Game: 2 coins (Fanbyte fr_minigame_wumpig_s_deliveries_d3abd3).",
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_wumpig_s_deliveries",
         "recipients: the 4 nearest drawn NPCs (R)",
         "giver: the quest's giver (R)",
-        "time limit 120 s, coins, xp: (R) by difficulty"
+        "time limit 120 s, xp: (R) by difficulty"
       ]
     },
     {
@@ -828,14 +829,15 @@
         }
       ],
       "bonuses": [],
-      "coins": 50,
+      "coins": 2,
       "xp": 35,
       "source": [
+        "Win the Game: 2 coins (Fanbyte fr_minigame_going_coco_nuts_129ba5).",
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_going_coco_nuts",
         "recipients: the 4 nearest drawn NPCs (R)",
         "giver: the quest's giver (R)",
-        "time limit 120 s, coins, xp: (R) by difficulty"
+        "time limit 120 s, xp: (R) by difficulty"
       ]
     },
     {
@@ -1244,14 +1246,15 @@
         }
       ],
       "bonuses": [],
-      "coins": 50,
+      "coins": 2,
       "xp": 35,
       "source": [
+        "Win the Game: 2 coins (Fanbyte fr_minigame_running_on_sunshine_324828).",
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_running_on_sunshine",
         "kind, counts: community fork Challenges.json (R)",
         "giver: fork names sundancer (R)",
-        "coins, xp: wiki or fork, (R)",
+        "xp: wiki or fork, (R)",
         "time limit 240 s: video SJ_n2ctXExo, wiki 4 min; 3:57 at 0:04"
       ]
     },
@@ -1411,14 +1414,15 @@
         }
       ],
       "bonuses": [],
-      "coins": 60,
+      "coins": 3,
       "xp": 41,
       "source": [
+        "Win the Game: 3 coins (Fanbyte fr_minigame_the_race_is_on_445b59).",
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_the_race_is_on",
         "kind, counts: community fork Challenges.json (R)",
         "giver: fork names sundancer (R)",
-        "coins, xp: wiki or fork, (R)",
+        "xp: wiki or fork, (R)",
         "time limit 120 s: video e3VOkXNPIqk, wiki 2 min; 1:57 at 0:04"
       ]
     },
@@ -1448,14 +1452,15 @@
         }
       ],
       "bonuses": [],
-      "coins": 70,
+      "coins": 5,
       "xp": 47,
       "source": [
+        "Win the Game: 5 coins (Fanbyte fr_minigame_one_more_to_go_1fd21a).",
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_one_more_to_go",
         "kind, counts, timer: community fork Challenges.json (R)",
         "giver: fork names sundancer (R)",
-        "time limit 180 s, coins, xp: wiki or fork, (R)"
+        "time limit 180 s, xp: wiki or fork, (R)"
       ]
     },
     {
@@ -1516,25 +1521,27 @@
         {
           "kind": "race",
           "count": 12,
-          "radius": 75.0,
+          "radius": 55.0,
           "name_id": 100375
         },
         {
           "kind": "race",
           "count": 12,
-          "radius": 75.0,
+          "radius": 55.0,
           "name_id": 100414
         }
       ],
       "bonuses": [],
-      "coins": 80,
+      "coins": 5,
       "xp": 53,
       "source": [
+        "Win the Game: 5 coins (Fanbyte fr_minigame_final_stretch_d4476d).",
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_final_stretch",
         "kind, counts: community fork Challenges.json (R)",
+        "(R) Keep both twelve-flag loops within 55 m of Sundancer for the recorded 105-second limit, allowing for separated checkpoint approaches.",
         "giver: fork names sundancer (R)",
-        "coins, xp: wiki or fork, (R)",
+        "xp: wiki or fork, (R)",
         "time limit 105 s: video ZkCPS4EY3DM, wiki 1:45; 1:44 at 0:06"
       ]
     },
@@ -2392,16 +2399,32 @@
       "stages": [
         {
           "kind": "race",
-          "count": 10,
-          "radius": 70.0,
-          "name_id": 100375
-        },
-        {
-          "kind": "race",
-          "count": 10,
-          "radius": 70.0,
-          "name_id": 141796
+          "count": 20,
+          "radius": 160.0,
+          "name_id": 141658
         }
+      ],
+      "race_flags": [
+        [-550.0, -1.1, -1154.0],
+        [-588.0, 1.1, -1148.0],
+        [-596.0, 5.4, -1116.0],
+        [-550.0, 5.5, -1124.0],
+        [-528.0, 4.0, -1140.0],
+        [-492.0, 2.4, -1148.0],
+        [-442.0, 8.8, -1144.0],
+        [-414.0, 10.3, -1136.0],
+        [-450.0, 7.9, -1136.0],
+        [-452.0, 4.4, -1152.0],
+        [-460.0, -1.9, -1162.0],
+        [-440.0, -3.1, -1188.0],
+        [-402.0, -3.6, -1174.0],
+        [-420.0, -3.1, -1194.0],
+        [-445.0, -3.325, -1199.0],
+        [-475.0, -1.65, -1172.0],
+        [-516.0, 2.2, -1144.0],
+        [-539.0, -1.95, -1153.0],
+        [-536.0, -5.6, -1165.0],
+        [-546.0, -7.9, -1180.0]
       ],
       "bonuses": [],
       "coins": 70,
@@ -2410,6 +2433,7 @@
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_medic_no_pain_no_gain",
         "kind, counts, timer: community fork Challenges.json (R)",
+        "(R) Global.Text 74798, 141656 and 141658: one lap around Seaside through all checkpoints. Keep the reconstructed twenty flags on one measured route from the school past the market and back. Original coordinates unknown.",
         "giver: fork names doctor callahan (R)",
         "time limit 150 s, coins, xp: wiki or fork, (R)"
       ]
@@ -2886,16 +2910,17 @@
         }
       ],
       "bonuses": [],
-      "coins": 60,
+      "coins": 2,
       "xp": 39,
       "source": [
+        "Win the Game: 2 coins (Fanbyte fr_minigame_gathering_coconuts_ab4917).",
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_gathering_coconuts",
         "kind, counts, timer: community fork Challenges.json (R)",
         "Gather coconuts: fork model",
         "Gather more coconuts!: fork model",
         "giver: fork names quinton coco (R)",
-        "time limit 60 s, coins, xp: wiki or fork, (R)"
+        "time limit 60 s, xp: wiki or fork, (R)"
       ]
     },
     {
@@ -3365,7 +3390,7 @@
     {
       "id": 1037,
       "title": "The Great Treeble Race",
-      "giver": 9500000299,
+      "giver": 9500005992,
       "name_id": 429253,
       "description_id": 429254,
       "icon_id": 9550,
@@ -3377,9 +3402,21 @@
         {
           "kind": "race",
           "count": 10,
-          "radius": 60.0,
+          "radius": 155.0,
           "name_id": 429253
         }
+      ],
+      "race_flags": [
+        [-1513.0, -40.7, -588.0],
+        [-1484.0, -43.9, -561.0],
+        [-1484.0, -44.4, -549.0],
+        [-1498.0, -41.9, -494.0],
+        [-1524.0, -45.6, -467.0],
+        [-1537.0, -40.7, -465.0],
+        [-1554.0, -44.3, -492.0],
+        [-1558.0, -43.3, -521.0],
+        [-1553.0, -43.0, -565.0],
+        [-1547.0, -40.7, -606.0]
       ],
       "bonuses": [],
       "coins": 70,
@@ -3387,8 +3424,9 @@
       "source": [
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_the_great_treeble_race",
+        "(R) Global.Text 429257: run around the lake on foot. Ten measured zone-0 flag sites from the Camp Chatty barrel around both shores and back; the original marker positions are unknown.",
         "kind, counts, timer: community fork Challenges.json (R)",
-        "giver: fork names counselor jake (R)",
+        "giver: Global.Text 429258: start at the barrel; spawn 4631 has the race name 429253 beside Counselor Jake.",
         "time limit 55 s, coins, xp: wiki or fork, (R)"
       ]
     },
@@ -3435,25 +3473,32 @@
       "profile": 0,
       "time_limit_seconds": 120,
       "win_goal_id": 388162,
+      "ordered_contacts": true,
+      "collect_sites": [
+        [-42, -10],
+        [10, -30],
+        [42, -2],
+        [-8, -8],
+        [-30, 26]
+      ],
       "stages": [
-        {
-          "kind": "collect",
-          "count": 5,
-          "radius": 40.0,
-          "name_id": 101999,
-          "label_id": 101663,
-          "model_id": 268
-        }
+        { "kind": "collect", "count": 1, "name_id": 101661, "label_id": 101663, "radius": 44, "model_id": 268 },
+        { "kind": "collect", "count": 1, "name_id": 101664, "label_id": 101663, "radius": 44, "model_id": 268 },
+        { "kind": "collect", "count": 1, "name_id": 101666, "label_id": 101663, "radius": 44, "model_id": 268 },
+        { "kind": "collect", "count": 1, "name_id": 101668, "label_id": 101663, "radius": 44, "model_id": 268 },
+        { "kind": "collect", "count": 1, "name_id": 101670, "label_id": 101663, "radius": 44, "model_id": 268 }
       ],
       "bonuses": [],
-      "coins": 40,
-      "xp": 30,
+      "coins": 1,
+      "xp": 0,
+      "pays_own_xp": true,
       "source": [
-        "names, icon, difficulty: client MiniGameData",
-        "goals: wiki fr_minigame_package_recovery",
-        "Recover five Stolen Packages: mail package model (R)",
+        "Names, icon, difficulty: MiniGameData 538 (type 2). The in-world type 1 presentation requests the filmed results board.",
+        "Win The Game: 1 coin (Fanbyte fr_minigame_package_recovery; video 3g-uAEiAZVs at 0:46), separate from returning to Jonelle",
+        "3g-uAEiAZVs 0:46: Total Stars Earned 0. Results show Win The Game and Primary: Recover five Stolen Packages (Global.Text 101999).",
+        "3g-uAEiAZVs 0:02–0:42: five visible ordinal goals, one moving pin, contacts by 0:08, 0:18, 0:26, 0:34 and 0:42. Global.Text 101661 through 101670.",
+        "(R) Minimap fits against FabledRealms L0, offsets from the bag. Second and fourth moved downhill; the client slides off the blue bank above the fourth. Model 268 sg_mail_package_01.adr and the gold dust loop approximate the parcels.",
         "giver: Jonelle's Mailbag, the wiki's start",
-        "coins, xp: wiki or (R) by difficulty",
         "(R) time limit 120 s: video 3g-uAEiAZVs, start card 0:00, 1:58 at 0:02"
       ]
     },
@@ -3468,33 +3513,35 @@
       "profile": 0,
       "time_limit_seconds": 120,
       "win_goal_id": 388162,
+      "ordered_contacts": true,
+      "collect_sites": [
+        [-24, -30],
+        [-60, -62],
+        [-72, -4],
+        [-82, 48],
+        [-28, 64]
+      ],
       "stages": [
-        {
-          "kind": "collect",
-          "count": 5,
-          "radius": 40.0,
-          "name_id": 115750,
-          "label_id": 115749,
-          "model_id": 847
-        }
+        { "kind": "collect", "count": 1, "name_id": 115752, "label_id": 115749, "radius": 96, "model_id": 1291 },
+        { "kind": "collect", "count": 1, "name_id": 115754, "label_id": 115749, "radius": 96, "model_id": 1291 },
+        { "kind": "collect", "count": 1, "name_id": 115756, "label_id": 115749, "radius": 96, "model_id": 1291 },
+        { "kind": "collect", "count": 1, "name_id": 115758, "label_id": 115749, "radius": 96, "model_id": 1291 },
+        { "kind": "collect", "count": 1, "name_id": 115760, "label_id": 115749, "radius": 96, "model_id": 1291 }
       ],
       "bonuses": [],
       "coins": 1,
-      "xp": 30,
+      "xp": 0,
+      "pays_own_xp": true,
       "source": [
-        "C9 2026-11-12: coins 1 from the fanbyte 'Fireworks Frenzy!' primary goal (fanbyte harvest lab/references/fanbyte-wiki-20261102); a value the page leaves blank stays (R)",
-        "names, icon, difficulty: client MiniGameData",
-        "goals: wiki fr_minigame_fireworks_frenzy",
-        "Collect five Piles of Fireworks: the fireworks model (R)",
-        "giver: the Crate of Fireworks, the wiki's start",
-        "coins, xp: wiki or (R) by difficulty",
-        "(R) time limit 120 s: video reG3scjbZuY, start card 0:00, 1:58 at 0:02"
+        "Names, icon, difficulty: MiniGameData 539. Fanbyte fr_minigame_fireworks_frenzy_627973: click the crate, Win The Game 1 coin, Primary: Collect five Piles of Fireworks (Global.Text 115750).",
+        "reG3scjbZuY 0:02 to 0:46: 1:58 remaining, five ordinal tasks (115752 to 115760), one active pin, 0 stars. Returning to Ranger Ricardo is a separate quest reward.",
+        "(R) Minimap fits against FabledRealms L0, terrain-cleared offsets from the crate. The striped fireworks at 0:06, 0:14 and 0:36 are loose, not boxed: 1291 sg_firecracker_no_col_01.adr with the gold dust loop."
       ]
     },
     {
       "id": 540,
       "title": "Chef: Harvest Hiccup!",
-      "giver": 9000000096,
+      "giver": 9600000540,
       "name_id": 116497,
       "description_id": 116983,
       "icon_id": 9550,
@@ -3502,25 +3549,29 @@
       "profile": 0,
       "time_limit_seconds": 120,
       "win_goal_id": 388162,
+      "ordered_contacts": true,
+      "collect_sites": [
+        [46, -2],
+        [50, -62],
+        [98, -22],
+        [72, 18],
+        [0, 30]
+      ],
       "stages": [
-        {
-          "kind": "collect",
-          "count": 5,
-          "radius": 40.0,
-          "name_id": 116971,
-          "label_id": 116966,
-          "model_id": 80
-        }
+        { "kind": "collect", "count": 1, "name_id": 116973, "label_id": 116966, "radius": 104, "model_id": 274 },
+        { "kind": "collect", "count": 1, "name_id": 116975, "label_id": 116966, "radius": 104, "model_id": 274 },
+        { "kind": "collect", "count": 1, "name_id": 116977, "label_id": 116966, "radius": 104, "model_id": 274 },
+        { "kind": "collect", "count": 1, "name_id": 116979, "label_id": 116966, "radius": 104, "model_id": 274 },
+        { "kind": "collect", "count": 1, "name_id": 116981, "label_id": 116966, "radius": 104, "model_id": 274 }
       ],
       "bonuses": [],
-      "coins": 40,
-      "xp": 30,
+      "coins": 1,
+      "xp": 0,
+      "pays_own_xp": true,
       "source": [
-        "names, icon, difficulty: client MiniGameData",
-        "goals and two minutes: wiki fr_minigame_harvest_hiccup",
-        "Collect five Bundles of Ingredients: sack model (R)",
-        "giver: Gavin Greenpetal, the quest's giver",
-        "time limit 120 s, coins, xp: wiki or (R) by difficulty"
+        "MiniGameData 540. Fanbyte fr_minigame_harvest_hiccup_df1b34: accept Gavin's quest, click the Basket of Ingredients. Win The Game: 1 coin.",
+        "SwH-BxzeBWM 0:00 to 0:50: Primary 116971, 1:58 remaining at 0:02, five ordinal tasks and a single active target. One coin, 0 stars and Return to Gavin before the separate quest receipt.",
+        "(R) Minimap fits on FabledRealms, adjusted for ground and clearance. A single open crate with yellow and purple produce at 0:06, 0:14, 0:24, 0:34 and 0:46 matches sg_farming_node_common_01.adr, not a sack."
       ]
     },
     {
@@ -3814,14 +3865,15 @@
           "exclusive": true
         }
       ],
-      "coins": 40,
+      "coins": 2,
       "xp": 30,
       "source": [
+        "Win the Game: 2 coins (Fanbyte fr_minigame_even_the_odds_80e8d4).",
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_even_the_odds",
         "the pit crew's bombs: bomb model, three (R); Linx Redline's kart: his kart model",
         "giver: Verve McNichols, the quest's giver (R)",
-        "coins, xp: wiki or (R) by difficulty",
+        "xp: wiki or (R) by difficulty",
         "(R) time limit 120 s: video 2up1aPhLEBg, 1:55 already running at 0:00; 25.1 s at 1:30 and ~1:38 elapsed on the result card",
         "bonus: Global.Text 395000-1 requires strictly less than 60 seconds"
       ]
@@ -4006,16 +4058,17 @@
         }
       ],
       "bonuses": [],
-      "coins": 45,
+      "coins": 3,
       "xp": 35,
       "source": [
+        "Win the Game: 3 coins (Fanbyte fr_minigame_can_i_have_your_autograph_63e170).",
         "(R) id 592: the client's MiniGameData.txt has no row for this game (its kart rows run 585, 587, 588, 590, 591, 593; 589 and 592 are unused), so the server names it by a free id in that range, absent from the client table, the client Lua and the Legacy reference data.",
         "wiki fr_minigame_can_i_have_your_autograph: Timed, Easy, 'Sign enough autographs before time runs out!', started by clicking the barrel next to Roxy; quest page fr_quest_kart_driver_the_price_of_fame: Talk to Roxy in Seaside, click the barrel, beat the game, talk to Roxy, talk to Ace O'Mally.",
         "name 395139 'Beat the \"Can I Have Your Autograph?\" minigame' is the only client string that names the game (the title itself never shipped in the locale); description 394798 is the wiki's one-line description; icon 9550 and difficulty 1 (Easy) as the other Kart Driver rows.",
         "goals: the client's 'Sign an autograph for <fan>' lines 394796-394881 (objective group 394794 'Autograph IWMG OBJ GRP', timer group 394899) name 18 fans. The six with Seaside NPC rows nearest Roxy are the stops, in route order from her barrel: Cole 9500000567 (394796), Brenna 9500000562 (394843), Gaius 9500000585 (394847), Sanford 9500000622 (394857), Esther Summerspark 9500000582 (394861), Banani 9500000554 (394863): 288 m of straight legs.",
         "(R) left out: Aimee, Winnie and Kenny (npc_spawns_extra bodies with no content key), Tigee, Taffy, Swatch and Saul (no body anywhere), Flurrie Flo, the Great Koodini, Duane, Diggy and Kendall (rows 270-335 m out, beyond an Easy run's timer). The fans' thank-you lines 394818, 394821, 394824, 394826 and 394828 are not spoken.",
         "giver: Roxy 9500000620 (Seaside, name 395119; her lines 395127 and 431357 say to click the barrel next to her). The barrel, npc_spawns_extra 100000001742 'Roxy's Barrel' (model 83, 2.2 m from her), has no NPC content key, so her own menu offers the game, as Amber Violet's does for 660 (R).",
-        "time limit 150 s, coins 45, one stop per stage: (R) by difficulty as 588; the live game's 'as many as you can' count is unknown. xp 35 is only the fallback: with data/release/job_xp_curve.json in the bundle a win pays the Kart Driver's activity_xp (97 per race, L927), as every profile-48 row does.",
+        "time limit 150 s, one stop per stage: (R) by difficulty as 588; the live game's 'as many as you can' count is unknown. xp 35 is only the fallback: with data/release/job_xp_curve.json in the bundle a win pays the Kart Driver's activity_xp (97 per race, L927), as every profile-48 row does.",
         "P-autograph hand row",
         "A87 2026-12-07: giver is Roxy's Barrel 9500005519 beside Roxy, as the wiki's start line says (\"Click on the barrel next to Roxy to begin this minigame.\"); kart_driver quest 3080023 binds it"
       ]
@@ -4035,7 +4088,8 @@
       "stages": [
         {
           "kind": "catch",
-          "count": 8,
+          "count": 5,
+          "spawn_count": 8,
           "radius": 40.0,
           "name_id": 130746,
           "model_id": 489,
@@ -4050,9 +4104,9 @@
         "goal: client 130746 'Terrorize the Tricksters', the things 130764 'PCA Trickster'; wiki fr_minigame_biting_back (Mail Delivery style, Snowhill)",
         "model 489: Sanctuary-BubbaJoeX-20261031 Npcs.json 'PCA Trickster' rows (33657) use human_m_hooligan_brawler_02.agr, the same model the shipped PCA Takedown row uses for its Campers",
         "giver: Snowhill Postboxes (Global.Text 130743 and Fanbyte Biting Back: Snowhill Postboxes); NPC Loryn is not the start object.",
-        "(R) not modelled: the Wolf and Chihuahua Mail Morph forms (client 130747 'Use your Mail-Morph ability to turn into a wolf and then click on the PCA Tricksters'); a plain click within click_range counts, and the fireball mailbox attacks are left out",
-        "count 8, radius 40, time limit 120 s, coins 50, xp 35: (R) by difficulty 2, as lab/tools/world_challenge_rows.py sizes a row with no fork entry",
-        "Global.Text 130747: click the Tricksters; Mail-Morph is not modeled."
+        "Five Tricksters to win: Jaime Skelton, Postman Leveling Guide: 15-20 (2009-09-28), https://www.gameyum.com/free-realms/50737-postman-guide. The guide does not specify how many appear.",
+        "(R) Up to 8 candidates, radius 40, time limit 120 s, coins 50, xp 35: retained difficulty 2 estimates from lab/tools/world_challenge_rows.py.",
+        "(R) Plain close clicks still count. Wolf and Chihuahua Mail Morph, waiting for cower before clicking, and the mailbox fireball attacks are not modelled (client 130743/130747; Fanbyte fr_minigame:Biting_Back)."
       ]
     }
   ]

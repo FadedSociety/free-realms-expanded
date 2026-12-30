@@ -46,29 +46,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -46.426,
-        -31.0,
-        -1167.776
+        -49.7,
+        -33.95,
+        -1179.5
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.009494857330316058,
+        0.422032528,
         0.0,
-        0.9999549228261627
+        0.906580689
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 84,
-          "poi_name": "Cray Caves",
-          "match_score": 10
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 84 by longest normalized whole-name score 10; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) Face the path from the sand between the dune grass and the cave. The POI offset put Acade behind the boards. Exact position and facing reconstructed.",
       "source": [
         {
           "kind": "client",
@@ -275,17 +269,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=84 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=84 NameId=71694 matches native name_string_id."
+            "evidence": "Global.Text 74834, 74845: on the beach near the Cray Caves entrance. FabledRealms terrain object 1254784346 (ss_dune_grass_01.adr) is on the beach side of tunnel 1254784359 and cave entrance 1254784361."
+          },
+          {
+            "kind": "video",
+            "evidence": "txeDpeLEVAw @0: boards and coral close off the Cray Caves entrance beyond the tire. Landmark only, not a capture of Acade."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Face the path from the sand between the dune grass and the cave. The POI offset put Acade behind the boards. Exact position and facing reconstructed."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Face the path from the sand between the dune grass and the cave. The POI offset put Acade behind the boards. Exact position and facing reconstructed."
           }
         ],
         "position_w": [
@@ -296,36 +294,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=84 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=84 NameId=71694 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Face the path from the sand between the dune grass and the cave. The POI offset put Acade behind the boards. Exact position and facing reconstructed."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Global.Text 74834, 74845: on the beach near the Cray Caves entrance. FabledRealms terrain object 1254784346 (ss_dune_grass_01.adr) is on the beach side of tunnel 1254784359 and cave entrance 1254784361."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Global.Text 74834, 74845: on the beach near the Cray Caves entrance. FabledRealms terrain object 1254784346 (ss_dune_grass_01.adr) is on the beach side of tunnel 1254784359 and cave entrance 1254784361."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) The beach landmark replaces the Cray Caves POI offset."
           }
         ],
         "capture_match": [
@@ -351,11 +345,35 @@
             "kind": "reconstructed",
             "evidence": "(R) No separate greeting identified for Acade Vulgari; keep the quest dialogue rather than borrowing another speaker’s greeting."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Face the path from the sand between the dune grass and the cave. The POI offset put Acade behind the boards. Exact position and facing reconstructed."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Acade_Vulgari_3ca22efb.html: only seen while on the related Medic quest."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 74844, 74849: meet Acade, then escort him while he collects eggs. Return to Doctor Callahan after the escort."
+          }
         ]
       },
       "model_id": 771,
       "model_file_name": "human_m_acade_vulgari.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": 0.87137225,
+      "quest_gate": {
+        "quest": 3090030,
+        "objectives": [
+          1,
+          2
+        ]
+      }
     },
     {
       "npc_id": 9500000548,
@@ -4763,11 +4781,55 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "quest_replies": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_card_duelist_meet_the_boss_681a52.html:196–211: the Baron plays his Resource, Trick, Creature and Tournament decks before the confrontation."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 439472, 439475, 439478 and 439481 match the four decks in MiniGameData 423–426."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the same Play Cards! (439430) and Goodbye (14559) choices as Clancy, for the current deck only."
+          }
         ]
       },
       "model_id": 3883,
       "model_file_name": "dwarf_darkcheat.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "quest_replies": [
+        {
+          "quest_id": 3040057,
+          "objective_ids": [2],
+          "text_id": 439472,
+          "response_text_id": 14559,
+          "duel_game": 423
+        },
+        {
+          "quest_id": 3040057,
+          "objective_ids": [3],
+          "text_id": 439475,
+          "response_text_id": 14559,
+          "duel_game": 424
+        },
+        {
+          "quest_id": 3040057,
+          "objective_ids": [4],
+          "text_id": 439478,
+          "response_text_id": 14559,
+          "duel_game": 425
+        },
+        {
+          "quest_id": 3040057,
+          "objective_ids": [5],
+          "text_id": 439481,
+          "response_text_id": 14559,
+          "duel_game": 426
+        }
+      ]
     },
     {
       "npc_id": 9500000557,
@@ -10216,29 +10278,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -631.06,
-        9.61,
-        -1037.52
+        -785.0,
+        15.75,
+        -1026.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.8572989891886034,
+        0.743268575,
         0.0,
-        0.5148188449699553
+        0.668993144
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 13,
-          "poi_name": "Seaside",
-          "match_score": 7
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 13 by longest normalized whole-name score 7; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Landing 2026-11-10: the row stands where the warpstone-rock build (L1125) put it, clear of the Seaside Warpstone; the vendor body follows it, probe stand.y 9.613, slope 2.9, every direction walkable (world editor /api/probe).",
+      "position_reason": "(R) Reconstructed cart beside the Seaside approach south of the town stone, facing the arriving shopper. The radar places the player, not the exact stall or its heading.",
       "source": [
         {
           "kind": "client",
@@ -10513,21 +10569,25 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=13 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=13 NameId=3501 matches native name_string_id."
+            "evidence": "Seaside terrain object 1254782746 sg_tree_fallen_01.adr marks the north edge of the clearing on the Despoiler road. Model 4103 includes Cragara and her load."
+          },
+          {
+            "kind": "video",
+            "evidence": "6tprZb9SDgM 124–140s: travel to the shop, cart in reach and Stealthy Despoiler nearby. Road and coast on the radar match lPWru_CDw5I 254/294s, erbCR5kKNUg 108s and pAKyY5sX7yc 32s near XZ [-781,-1027]."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Reconstructed cart beside the Seaside approach south of the town stone, facing the arriving shopper. The radar places the player, not the exact stall or its heading."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) L1125 warpstone rock: this NPC stood on the warpstone dais (or inside its floating rock, model 280 sg_warpstone_01.adr, now drawn at every stone); moved 3.6 m out to open ground at the height grid's level."
+            "kind": "wiki",
+            "evidence": "FR Mob:Cragara lists the Seaside visit south of the warpstone."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Reconstructed cart beside the Seaside approach south of the town stone, facing the arriving shopper. The radar places the player, not the exact stall or its heading."
           }
         ],
         "position_w": [
@@ -10538,36 +10598,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=13 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=13 NameId=3501 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Reconstructed cart beside the Seaside approach south of the town stone, facing the arriving shopper. The radar places the player, not the exact stall or its heading."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Seaside terrain object 1254782746 sg_tree_fallen_01.adr marks the north edge of the clearing on the Despoiler road. Model 4103 includes Cragara and her load."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Seaside terrain object 1254782746 sg_tree_fallen_01.adr marks the north edge of the clearing on the Despoiler road. Model 4103 includes Cragara and her load."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -10587,10 +10643,17 @@
             "kind": "legacy-data",
             "evidence": "data/content/npc_spawns_extra.json spawn_guid=9500000739 (same name)"
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Reconstructed cart beside the Seaside approach south of the town stone, facing the arriving shopper. The radar places the player, not the exact stall or its heading."
+          }
         ]
       },
       "model_id": 4103,
-      "model_file_name": "sogg_f_vendor.adr"
+      "model_file_name": "sogg_f_vendor.adr",
+      "heading": 1.675886
     },
     {
       "npc_id": 9500000570,
@@ -13983,19 +14046,16 @@
         ],
         "model_id": [
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/sanctuary.json npc_id=9000000073 (same name)"
-          }
-        ],
-        "model_file_name": [
+            "kind": "video",
+            "evidence": "fcrEm6xnz9k 62s: Doctor Gordon stands by the bottle-sign hospital door in Sanctuary."
+          },
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/sanctuary.json npc_id=9000000073 (same name)"
+            "kind": "reconstructed",
+            "evidence": "(R) Seaside guide cross-reference, not a second doctor. The borrowed model 506 and name 7610 already belong to the active hospital trainer 9000000073."
           }
         ]
       },
-      "model_id": 506,
-      "model_file_name": "human_m_doctor_gordon.agr"
+      "model_id": null
     },
     {
       "npc_id": 9500000575,
@@ -44175,29 +44235,23 @@
       ],
       "services_reason": null,
       "position": [
-        -637.920403,
-        9.31,
-        -1038.042347
+        -454.1,
+        -2.89,
+        -1173.9
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.8572989891886034,
+        0.931646669,
         0.0,
-        0.5148188449699553
+        0.363365496
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 13,
-          "poi_name": "Seaside",
-          "match_score": 7
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 13 by longest normalized whole-name score 7; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) Use the Summer Splash station north of the fireworks cart per fr_mob_Teaspoon_Tarisa_4a3612ea.html. Place the chef facing her table 100000095461 on the open lawn, away from the warpstone. Estimated location and facing, not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -44484,17 +44538,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=13 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=13 NameId=3501 matches native name_string_id."
+            "evidence": "FabledRealms terrain object 1254783696 is the Seaspray Inn. Its south lawn lies between palms 1254783428 and 1254783623, north of cart 1254783447 and fireworks 1254783451, 1254783455 and 1254783462."
+          },
+          {
+            "kind": "video",
+            "evidence": "grNFvdCouJQ 22–36s (2009 Summer Splash): pass the fireworks cart toward the green-roofed Seaspray Inn; the cooking station is on the lawn in front of the inn beside the palms. w-9vtebjou4 0s and 100s: ocean and palms, Sizzlebottom behind."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Use the Summer Splash station north of the fireworks cart per fr_mob_Teaspoon_Tarisa_4a3612ea.html. Place the chef facing her table 100000095461 on the open lawn, away from the warpstone. Estimated location and facing, not a captured transform."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Use the Summer Splash station north of the fireworks cart per fr_mob_Teaspoon_Tarisa_4a3612ea.html. Place the chef facing her table 100000095461 on the open lawn, away from the warpstone. Estimated location and facing, not a captured transform."
           }
         ],
         "position_w": [
@@ -44505,36 +44563,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=13 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=13 NameId=3501 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Use the Summer Splash station north of the fireworks cart per fr_mob_Teaspoon_Tarisa_4a3612ea.html. Place the chef facing her table 100000095461 on the open lawn, away from the warpstone. Estimated location and facing, not a captured transform."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1254783696 is the Seaspray Inn. Its south lawn lies between palms 1254783428 and 1254783623, north of cart 1254783447 and fireworks 1254783451, 1254783455 and 1254783462."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1254783696 is the Seaspray Inn. Its south lawn lies between palms 1254783428 and 1254783623, north of cart 1254783447 and fireworks 1254783451, 1254783455 and 1254783462."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -44574,11 +44628,18 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the Summer Splash station north of the fireworks cart per fr_mob_Teaspoon_Tarisa_4a3612ea.html. Place the chef facing her table 100000095461 on the open lawn, away from the warpstone. Estimated location and facing, not a captured transform."
+          }
         ]
       },
       "model_id": 456,
       "model_file_name": "fairy_druid_f.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": 2.3978371
     },
     {
       "npc_id": 9500000634,

@@ -123,8 +123,8 @@ fn crop_disease_has_its_own_tier_independent_of_damage_and_yield() {
     });
     let mut crops = Vec::new();
     for (fx, status, icon, damage, tool, charge, slot) in [
-        (16752, 16334, 35597, 1, 7, 15963, 16), (16753, 16336, 35597, 0, 7, 15963, 16),
-        (16750, 16338, 35350, 3, 9, 15964, 17), (16751, 16340, 35350, 2, 9, 15964, 17),
+        (16752, 16334, 35597, 1, 7, 15963, 7), (16753, 16336, 35597, 0, 7, 15963, 7),
+        (16750, 16338, 35350, 3, 9, 15964, 4), (16751, 16340, 35350, 2, 9, 15964, 4),
     ] {
         let actor = spawns(&r.loaded).find(|s| s.composite_effect_id == fx).unwrap();
         let mut expected = vec![];
@@ -143,7 +143,7 @@ fn crop_disease_has_its_own_tier_independent_of_damage_and_yield() {
     let wilted = spawns(&r.loaded).find(|s| s.composite_effect_id == 16731).unwrap();
     assert_eq!(statuses(&mut r, &wilted), [(35344, 435235), (35344, 434891)]);
     r.equip(3);
-    cast(&mut r, &wilted, 7);
+    cast(&mut r, &wilted, 17);
     r.tick(2000);
     assert!(statuses(&mut r, &wilted).is_empty());
     crops.push((wilted, 5));
@@ -154,7 +154,7 @@ fn crop_disease_has_its_own_tier_independent_of_damage_and_yield() {
     r.loaded = r.visit(CHUG);
     for (actor, yield_count) in crops {
         let before = r.held(38753);
-        cast(&mut r, &actor, 14);
+        cast(&mut r, &actor, 1);
         r.tick(2000);
         assert_eq!(r.held(38753), before + yield_count);
     }
@@ -174,7 +174,7 @@ fn a_scare_crossing_maturity_cannot_harvest_or_credit_chug() {
     let ripened = r.tick(100);
     assert_exit(&ripened, &rabbit);
     let ripe = spawns(&ripened).find(|s| s.model_id == 3445).unwrap();
-    cast(&mut r, &ripe, 14);
+    cast(&mut r, &ripe, 1);
     r.tick(2_000);
     assert_eq!((r.held(38_753), r.progress()), (5, vec![1, 0, 0]));
 }
@@ -213,7 +213,7 @@ fn withered_beds_offer_the_same_recovery_after_drought_or_a_pest_attack() {
     let message = std::str::from_utf8(&help[8..help.len() - 1]).unwrap();
     assert!(message.contains("Miracle Grow") && message.contains("Scythe"));
     r.equip(3);
-    cast(&mut r, &damaged, 7);
+    cast(&mut r, &damaged, 17);
     let healed = r.tick(2_000);
     assert_redrawn(&healed, damaged.actor_id);
     assert!(spawns(&healed).any(|s| s.actor_id == damaged.actor_id && s.model_id == 3562));
@@ -243,7 +243,9 @@ fn scything_does_not_harvest_or_open_a_vault_and_the_same_bed_can_be_tilled() {
         let refused = guest.handle_in_world(&npc_interact(crop.actor_id), &at, 3100).unwrap();
         assert!(!removed(&refused, crop.actor_id) && refused.house_broadcast.is_none());
         r.equip(15);
-        assert_eq!(r.client.game.farm_tool_icon(&r.client.at).unwrap().image_id, 341);
+        let visuals = r.client.game.farm_visuals(&r.client.at);
+        assert_eq!(visuals.icon.unwrap().image_id, 341);
+        assert_eq!(visuals.hand, None, "selection alone does not clear a weapon");
         let before = r.client.game.inventory_state().clone();
         cast(&mut r, &crop, 14);
         r.equip(0);
@@ -272,7 +274,10 @@ fn scything_does_not_harvest_or_open_a_vault_and_the_same_bed_can_be_tilled() {
         assert_eq!(r.client.game.inventory_state(), &before);
         r.equip(11);
         let soil = r.held(SOIL);
-        cast(&mut r, &spent, 2);
+        let till = r.use_actor(&spent);
+        assert_eq!(word(response(&till, 36, 3), 24), 3_900_002);
+        let shovel = b"tool_ar_ag_weapon_shovel.adr";
+        assert!(!till.replies.iter().any(|p| p.windows(shovel.len()).any(|w| w == shovel)));
         let tilled = r.tick(2_000);
         assert_eq!(r.held(SOIL), soil - 1);
         assert_redrawn(&tilled, spent.actor_id);
@@ -289,7 +294,7 @@ fn watering_that_crosses_the_wither_deadline_keeps_the_charge() {
     r.client.game.set_event_clock(Some(SOWING + 119_000));
     cast(&mut r, &crop, 4);
     r.client.game.set_event_clock(Some(SOWING + 120_000));
-    let end = r.tick(2_000);
+    let end = r.tick(3_000);
     response(&end, 36, 18);
     assert_eq!(r.held(WATER), 3);
     assert_eq!(r.progress(), [1, 1, 0, 0]);
@@ -322,7 +327,7 @@ fn full_bags_leave_ripe_crops_and_vaultberries_for_one_retry_after_reentry() {
         let ripe = r.fixture(model);
         assert_eq!(ripe.actor_id, crop.actor_id);
         assert_eq!(r.client.game.inventory_state().bag_stacks(), BAG_STACKS);
-        cast(&mut r, &ripe, 14);
+        cast(&mut r, &ripe, 1);
         let refused = r.tick(2_000);
         assert!(refused.granted_items.is_empty() && refused.house_broadcast.is_none());
         assert!(!removed(&refused, ripe.actor_id));
@@ -337,7 +342,7 @@ fn full_bags_leave_ripe_crops_and_vaultberries_for_one_retry_after_reentry() {
         assert_eq!(r.fixture(model).actor_id, ripe.actor_id);
         r.place(SOIL, [1395., BED[1], 751.]);
         assert_eq!(r.client.game.inventory_state().bag_stacks(), BAG_STACKS - 1);
-        cast(&mut r, &ripe, 14);
+        cast(&mut r, &ripe, 1);
         let received = r.tick(2_000);
         assert_eq!(received.granted_items.len(), 1);
         assert_eq!(received.granted_items[0].1, if seed == BERRY { 5 } else { 1 });
@@ -370,7 +375,7 @@ fn a_retired_animal_cannot_harvest_the_ripe_crop_on_a_stale_click() {
     r.use_actor(&rabbit);
     r.tick(2_000);
     assert_eq!(r.held(38753), before);
-    cast(&mut r, &crop, 14);
+    cast(&mut r, &crop, 1);
     let harvested = r.tick(2_000);
     assert!(!removed(&harvested, rabbit.actor_id));
     assert_eq!(r.held(38753), before + 5);
@@ -706,7 +711,7 @@ fn a_live_sprinkler_waters_revived_crops_but_cannot_revive_them_itself() {
     r.place(15972, [1398., BED[1], 749.]);
     assert_eq!((timer(&mut r, &left), timer(&mut r, &right)), (-1., -1.));
     r.equip(3);
-    cast(&mut r, &left, 7);
+    cast(&mut r, &left, 17);
     r.tick(10_000);
     assert_eq!((timer(&mut r, &left), timer(&mut r, &right)), (300., -1.));
     let placed = r.place(11494, [1398., BED[1], 752.]);
@@ -892,27 +897,59 @@ fn the_starter_can_waters_three_beds_then_needs_a_refill() {
     r.use_actor(&r.fixture(3415));
     r.send(vec![188, 0, 6, 0]);
     // With seeds left the stamp stays active until the empty can replaces it.
-    transition(&r.send(vec![188, 0, 7, 0, 1, 0, 0, 0]), 297, 331);
+    let before = r.client.game.inventory_state().equipment.clone();
+    let selection = r.send(vec![188, 0, 7, 0, 1, 0, 0, 0]);
+    transition(&selection, 297, 331);
+    let empty = response(&selection, 35, 6);
+    let model = b"tool_ar_ag_weapon_wateringcan.adr";
+    assert!(!empty.windows(model.len()).any(|v| v == model));
+    assert!(selection.nearby.iter().any(|p| p.as_slice() == empty));
+    assert_eq!(r.client.game.farm_visuals(&r.client.at).hand, Some(0));
     for (crop, remaining) in crops.iter().zip([2, 1, 0, 2]) {
         if remaining == 2 {
             let dry = r.use_actor(crop);
             assert_eq!(word(response(&dry, 188, 20), 4), 434893);
             assert_eq!(timer(&mut r, crop), -1.);
-            cast(&mut r, &well, 15);
-            transition(&r.tick(10_000), 331, 258);
+            let reach = r.use_actor(&well);
+            assert_eq!(word(response(&reach, 36, 3), 24), 3_900_001);
+            let prop = response(&reach, 35, 6);
+            assert!(prop.windows(model.len()).any(|v| v == model));
+            assert!(reach.nearby.iter().any(|p| p.as_slice() == prop));
+            assert_eq!(r.client.game.farm_visuals(&r.client.at).hand, Some(1));
+            transition(&r.tick(2_000), 331, 258);
             assert_eq!(r.held(WATER), 3);
         }
-        cast(&mut r, crop, 4);
-        let pour = r.tick(10_000);
+        let start = r.use_actor(crop);
+        assert_eq!(word(response(&start, 36, 3), 24), 3_900_004);
+        assert_eq!(f32::from_bits(word(response(&start, 36, 3), 32)), 3.);
+        let mid = r.tick(2_999);
+        assert_eq!(r.held(WATER), remaining + 1);
+        assert_eq!(r.client.game.farm_visuals(&r.client.at).hand, Some(1));
+        assert!(!start.replies.iter().chain(&mid.replies).any(|p| p.starts_with(&[35, 0, 6, 0])));
+        let pour = r.tick(1);
+        assert_eq!(r.client.game.inventory_state().equipment, before);
         if remaining == 0 {
             transition(&pour, 258, 331);
+            assert_eq!(response(&pour, 35, 6), empty);
+            assert!(pour.nearby.iter().any(|p| p.as_slice() == empty));
+            assert_eq!(r.client.game.farm_visuals(&r.client.at).hand, Some(0));
         } else {
             transition(&pour, 0, 0);
+            assert!(!pour.replies.iter().any(|p| p.starts_with(&[35, 0, 6, 0])));
+            assert_eq!(r.client.game.farm_visuals(&r.client.at).hand, Some(1));
         }
+        assert_eq!(r.held(WATER), remaining);
+        let later = r.tick(1_000);
+        transition(&later, 0, 0);
+        assert!(!later.nearby.iter().any(|p| p.starts_with(&[35, 0, 6, 0])));
         assert_eq!(r.held(WATER), remaining);
         assert_eq!(timer(&mut r, crop), 300.);
     }
-    transition(&r.send(vec![188, 0, 7, 0, 0, 0, 0, 0]), 258, 0);
+    let clear = r.send(vec![188, 0, 7, 0, 0, 0, 0, 0]);
+    transition(&clear, 258, 0);
+    let restored = response(&clear, 35, 6);
+    assert!(!restored.windows(model.len()).any(|v| v == model));
+    assert!(clear.nearby.iter().any(|p| p.as_slice() == restored));
     assert_eq!(r.held(WATER), 0);
 }
 
@@ -920,15 +957,71 @@ fn the_starter_can_waters_three_beds_then_needs_a_refill() {
 fn leaving_tool_mode_or_entering_planning_stops_the_cast_without_a_receipt() {
     let mut r = FarmRun::begin(3_960_002, &[]);
     let well = r.fixture(3519);
+    let before = r.client.game.inventory_state().equipment.clone();
+    r.equip(1);
+    cast(&mut r, &well, 1);
+    r.client.at.position[0] += 20.;
+    let interrupted = r.tick(1_000);
+    response(&interrupted, 36, 18);
+    assert_eq!(r.client.game.farm_visuals(&r.client.at).hand, Some(0));
+    assert_eq!(r.held(WATER), 0);
     for cancel in [vec![188, 0, 7, 0, 0, 0, 0, 0], vec![127, 0, 6, 0, 1]] {
         r.equip(1);
-        cast(&mut r, &well, 15);
+        cast(&mut r, &well, 1);
+        assert_eq!(r.client.game.farm_visuals(&r.client.at).hand, Some(1));
         let stopped = r.send(cancel);
+        assert_eq!(r.client.game.farm_visuals(&r.client.at).hand, None);
+        assert_eq!(r.client.game.inventory_state().equipment, before);
+        let restored = response(&stopped, 35, 6);
+        assert!(stopped.nearby.iter().any(|p| p.as_slice() == restored));
         assert_eq!(&response(&stopped, 36, 18)[4..12], &r.client.at.guid.to_le_bytes());
         assert_eq!(stopped.replies.iter().filter(|p| p.starts_with(&[36, 0, 18, 0])).count(), 1);
         let later = r.tick(10_000);
         assert_eq!(r.held(WATER), 0);
         assert!(!later.replies.iter().any(|p| p.starts_with(&[50, 0, 1])));
+    }
+}
+
+#[test]
+fn switching_tools_or_leaving_the_lot_mid_pour_cannot_water_the_crop() {
+    let mut r = FarmRun::begin(3_960_002, &[(BERRY, 1), (SOIL, 1)]);
+    let crop = r.sow(BERRY, SOWING, BED);
+    let well = r.fixture(3519);
+    let before = r.client.game.inventory_state().equipment.clone();
+    for leave in [false, true] {
+        r.equip(1);
+        cast(&mut r, &well, 1);
+        r.tick(2_000);
+        cast(&mut r, &crop, 4);
+        r.tick(2_500);
+        assert_eq!(r.held(WATER), 3);
+        assert_eq!(r.client.game.farm_visuals(&r.client.at).hand, Some(1));
+        if leave {
+            let exit = r.send(vec![127, 0, 10, 0]);
+            assert!(exit.scene_zoning.is_some());
+            let visuals = r.client.game.farm_visuals(&r.client.at);
+            assert!(visuals.hand.is_none() && visuals.icon.is_none());
+            r.client.at.zone_id = 0;
+            r.loaded = r.visit(CHUG);
+            let dry = r.fixture(3417);
+            assert_eq!(timer(&mut r, &dry), -1.);
+        } else {
+            // A busy cast only accepts deselection. A direct tool request
+            // cannot skip the shed or silently interrupt the pour.
+            let blocked = r.send(vec![188, 0, 7, 0, 3, 0, 0, 0]);
+            assert!(!blocked.replies.iter().any(|p| p.starts_with(&[188, 0, 23, 0])));
+            assert_eq!(r.client.game.farm_visuals(&r.client.at).hand, Some(1));
+            assert_eq!(r.held(WATER), 3);
+            let stopped = r.send(vec![188, 0, 7, 0, 0, 0, 0, 0]);
+            assert_eq!(&response(&stopped, 36, 18)[4..12], &r.client.at.guid.to_le_bytes());
+            assert_eq!(r.held(WATER), 0);
+            r.equip(3);
+            r.tick(10_000);
+            assert_ne!(r.client.game.farm_visuals(&r.client.at).hand, Some(1));
+            assert_eq!(timer(&mut r, &crop), -1.);
+        }
+        assert_eq!(r.held(WATER), 0);
+        assert_eq!(r.client.game.inventory_state().equipment, before);
     }
 }
 
@@ -940,17 +1033,17 @@ fn upgraded_watering_tools_top_up_only_to_capacity_and_never_bank_charges() {
         let crop = r.sow(BERRY, SOWING, [x, BED[1], 751.]);
         r.equip(tool);
         assert_eq!(word(response(&r.use_actor(&crop), 188, 20), 4), 434893);
-        cast(&mut r, &well, 15);
+        cast(&mut r, &well, 1);
         let filled = r.tick(10_000);
         let receipt = filled.replies.iter().find(|p| p.starts_with(&[50, 0, 1, 1])).unwrap();
         assert_eq!(word(receipt, 85), max);
         assert_eq!(r.held(water), max);
         assert_eq!(word(response(&r.use_actor(&well), 188, 20), 4), 434909);
         cast(&mut r, &crop, 4);
-        r.tick(10_000);
+        r.tick(2_000);
         assert_eq!(r.held(water), max - 1);
         assert!(r.client.game.state().inventory.items.iter().all(|i| i.definition_id != water));
-        cast(&mut r, &well, 15);
+        cast(&mut r, &well, 1);
         let topped = r.tick(10_000);
         let receipt = topped.replies.iter().find(|p| p.starts_with(&[50, 0, 1, 1])).unwrap();
         assert_eq!(word(receipt, 85), 1);
@@ -964,8 +1057,8 @@ fn upgraded_watering_tools_top_up_only_to_capacity_and_never_bank_charges() {
 fn broken_boulders_leave_shared_rubble_until_shoveled_even_across_reload() {
     let mut r = FarmRun::begin(3_960_002, &[(15965, 2), (SOIL, 2)]);
     for (npc, sizes) in [
-        (CHUG, [(3512, 3442, 8, 9), (3511, 3441, 13, 3)]),
-        (REGINALD, [(3784, 3789, 8, 9), (3783, 3788, 13, 3)]),
+        (CHUG, [(3512, 3442, 8, 11), (3511, 3441, 13, 3)]),
+        (REGINALD, [(3784, 3789, 8, 11), (3783, 3788, 13, 3)]),
     ] {
         r.loaded = r.visit(npc);
         for (model, patch, tool, slot) in sizes {
@@ -1014,7 +1107,7 @@ fn broken_boulders_leave_shared_rubble_until_shoveled_even_across_reload() {
 #[test]
 fn rock_sizes_require_their_own_tools_and_only_the_largest_spends_dynamite() {
     let mut r = FarmRun::begin(3_960_002, &[(15965, 1)]);
-    for (model, tool, anim, wrong) in [(3442, 4, 3, 434902), (3512, 8, 9, 434905), (3511, 13, 3, 434908)] {
+    for (model, tool, anim, wrong) in [(3442, 4, 3, 434902), (3512, 8, 11, 434905), (3511, 13, 3, 434908)] {
         let rock = r.fixture(model);
         assert_eq!(word(response(&r.use_actor(&rock), 188, 20), 4), wrong);
         r.equip(tool);

@@ -1487,18 +1487,15 @@ impl GuildService {
                 }
             }
             GuildRequest::Invite {
-                first_guid,
-                second_guid,
+                player_guid,
+                guild_guid,
                 player_name,
             } => {
-                let Some(guild_guid) = self.store.guild_guid_for(actor) else {
-                    return out;
-                };
-                if first_guid != 0 && first_guid != guild_guid {
+                if self.store.guild_guid_for(actor) != Some(guild_guid) {
                     return out;
                 }
-                let target = if second_guid != 0 {
-                    Some(second_guid)
+                let target = if player_guid != 0 {
+                    Some(player_guid)
                 } else {
                     resolve(player_name.trim()).filter(|guid| *guid != 0)
                 };
@@ -1530,36 +1527,15 @@ impl GuildService {
                     Err(error) => push_error(&mut out.messages, actor, error),
                 }
             }
-            GuildRequest::Promote {
-                first_guid,
-                second_guid,
-            } => self.manage(
-                caller,
-                first_guid,
-                second_guid,
-                GuildAction::Promote,
-                &mut out,
-            ),
-            GuildRequest::Demote {
-                first_guid,
-                second_guid,
-            } => self.manage(
-                caller,
-                first_guid,
-                second_guid,
-                GuildAction::Demote,
-                &mut out,
-            ),
-            GuildRequest::Remove {
-                first_guid,
-                second_guid,
-            } => self.manage(
-                caller,
-                first_guid,
-                second_guid,
-                GuildAction::Remove,
-                &mut out,
-            ),
+            GuildRequest::Promote { player_guid, guild_guid } => {
+                self.manage(caller, player_guid, guild_guid, GuildAction::Promote, &mut out);
+            }
+            GuildRequest::Demote { player_guid, guild_guid } => {
+                self.manage(caller, player_guid, guild_guid, GuildAction::Demote, &mut out);
+            }
+            GuildRequest::Remove { player_guid, guild_guid } => {
+                self.manage(caller, player_guid, guild_guid, GuildAction::Remove, &mut out);
+            }
             GuildRequest::Quit { guild_guid } => {
                 if self.store.guild_guid_for(actor) != Some(guild_guid) {
                     return out;
@@ -1784,37 +1760,18 @@ impl GuildService {
             .unwrap_or_default()
     }
 
-    /// 129/4..6 name the guild and the member in an order the client never disambiguates;
-    /// accept whichever guid is the guild and treat the other as the member (R).
-    fn member_target(&self, actor: u64, first_guid: u64, second_guid: u64) -> Option<u64> {
-        let guild_guid = self.store.guild_guid_for(actor)?;
-        let candidate = if first_guid == guild_guid {
-            second_guid
-        } else if second_guid == guild_guid {
-            first_guid
-        } else if first_guid != 0 {
-            first_guid
-        } else {
-            second_guid
-        };
-        (candidate != 0).then_some(candidate)
-    }
-
     fn manage(
         &mut self,
         caller: &GuildCaller<'_>,
-        first_guid: u64,
-        second_guid: u64,
+        target: u64,
+        guild_guid: u64,
         action: GuildAction,
         out: &mut GuildOutcome,
     ) {
         let actor = caller.character_guid;
-        let Some(target) = self.member_target(actor, first_guid, second_guid) else {
+        if target == 0 || self.store.guild_guid_for(actor) != Some(guild_guid) {
             return;
-        };
-        let Some(guild_guid) = self.store.guild_guid_for(actor) else {
-            return;
-        };
+        }
         let snapshot = self.snapshot(guild_guid);
         let guild_name = self.guild_name(guild_guid);
         let result = match action {
@@ -2025,24 +1982,25 @@ pub fn decode_request(bytes: &[u8]) -> Result<GuildRequest, GuildProtocolError> 
         2 => GuildRequest::Delete {
             guild_guid: reader.u64()?,
         },
-        // Client writer `00c0f830`: two 8-byte GUIDs then an IString.
+        // Lua passes (guild, player); 00c10330 stores player at +0x10 and guild
+        // at +0x18. 00c0f830 writes in offset order, as do 129/4..6.
         3 => GuildRequest::Invite {
-            first_guid: reader.u64()?,
-            second_guid: reader.u64()?,
+            player_guid: reader.u64()?,
+            guild_guid: reader.u64()?,
             player_name: reader.string()?,
         },
         // Writers `00c0fba0`, `00c0fcc0`, `00c0f960`: two 8-byte GUIDs.
         4 => GuildRequest::Promote {
-            first_guid: reader.u64()?,
-            second_guid: reader.u64()?,
+            player_guid: reader.u64()?,
+            guild_guid: reader.u64()?,
         },
         5 => GuildRequest::Demote {
-            first_guid: reader.u64()?,
-            second_guid: reader.u64()?,
+            player_guid: reader.u64()?,
+            guild_guid: reader.u64()?,
         },
         6 => GuildRequest::Remove {
-            first_guid: reader.u64()?,
-            second_guid: reader.u64()?,
+            player_guid: reader.u64()?,
+            guild_guid: reader.u64()?,
         },
         // Client writer `00c0fa80`: one 8-byte guild GUID.
         7 => GuildRequest::Quit {
@@ -2112,21 +2070,21 @@ pub enum GuildRequest {
         guild_guid: u64,
     },
     Invite {
-        first_guid: u64,
-        second_guid: u64,
+        player_guid: u64,
+        guild_guid: u64,
         player_name: String,
     },
     Promote {
-        first_guid: u64,
-        second_guid: u64,
+        player_guid: u64,
+        guild_guid: u64,
     },
     Demote {
-        first_guid: u64,
-        second_guid: u64,
+        player_guid: u64,
+        guild_guid: u64,
     },
     Remove {
-        first_guid: u64,
-        second_guid: u64,
+        player_guid: u64,
+        guild_guid: u64,
     },
     Quit {
         guild_guid: u64,

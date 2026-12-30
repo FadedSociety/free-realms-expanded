@@ -303,6 +303,45 @@ fn mudshell_can_be_cleared_solo_after_rescuing_the_player() {
 }
 
 #[test]
+fn chugawump_anger_expires_once_while_down_and_rearms_with_a_new_tag() {
+    use osfr_tools::encounter::{EncounterOutcome, wire};
+    let mut e = engine();
+    e.set_player_job(BRAWLER, 13);
+    e.begin(14081, home(), BRAWLER).unwrap();
+    e.on_zone_ready(BRAWLER, 1000).unwrap();
+    let (boss, at, _) = e.standing_enemies()[0];
+    let anger = |e: &mut EncounterEngine, now| {
+        let mut out = EncounterOutcome::default();
+        assert!(e.apply_status(boss, "chugawug_anger", 1500, now, &mut out));
+        let p = out.replies.iter().find(|p| p.starts_with(&[35, 0, 41, 0])).unwrap();
+        assert_eq!(p[4..12], boss.to_le_bytes());
+        assert_eq!(p[16..20], 5225_i32.to_le_bytes());
+        wire::detach(boss, i32::from_le_bytes(p[12..16].try_into().unwrap()))
+    };
+    let first = anger(&mut e, 1100);
+    let ko = e.receive_arena_damage(u32::MAX, 1500);
+    assert_eq!(e.player_health().0, 0);
+    assert!(!ko.replies.contains(&first));
+    assert_eq!(e.enemy_dealt_factor(boss), 1.5);
+    assert!(!e.tick(at, BRAWLER, 2599).unwrap().replies.contains(&first));
+    let end = e.tick(at, BRAWLER, 2600).unwrap();
+    assert_eq!(e.player_health().0, 0);
+    assert_eq!(end.replies.iter().filter(|p| **p == first).count(), 1);
+    assert_eq!(e.enemy_dealt_factor(boss), 1.0);
+    let revive = [vec![41, 0, 122, 0], vec![0; 9]].concat();
+    let up = e.handle(&revive, 1, at, BRAWLER, 2700).unwrap();
+    assert!(e.player_health().0 > 0);
+    assert!(!up.replies.contains(&first));
+    let second = anger(&mut e, 2800);
+    assert_ne!(first, second);
+    let end = e.tick(at, BRAWLER, 4300).unwrap();
+    assert_eq!(end.replies.iter().filter(|p| **p == second).count(), 1);
+    assert!(!end.replies.contains(&first));
+    let next = e.tick(at, BRAWLER, 4500).unwrap();
+    assert!(!next.replies.contains(&first) && !next.replies.contains(&second));
+}
+
+#[test]
 fn chugawump_fights_alone_and_trades_defense_for_damage() {
     let mut engine = engine();
     let mut abilities = OpeningAbilities::load(&content()).unwrap();
@@ -312,26 +351,55 @@ fn chugawump_fights_alone_and_trades_defense_for_damage() {
     // Observe a full cycle without a knockout interrupting the boss's clock.
     engine.set_player_job(BRAWLER, 13);
     engine.toggle_god();
-    engine.begin(14081, home(), BRAWLER).unwrap();
+    let zone = engine.begin(14081, home(), BRAWLER).unwrap().zoning.unwrap();
+    assert_eq!(zone.name, "bw_random_encounter_bristlewood_01");
     engine.on_zone_ready(BRAWLER, 1000).unwrap();
     let [(boss, at, false)] = engine.standing_enemies()[..] else {
         panic!("single combat must start with one attackable opponent");
     };
+    let mut loops = Vec::new();
+    let mut tags = Vec::new();
+    let mut removed = Vec::new();
+    let mut welcomes = 0;
     let mut notices = Vec::new();
-    for now in (1250..=47000).step_by(250) {
+    // The approach takes longer than the first shield delay. Neither the
+    // challenge nor the shield clock should start at the entrance.
+    for now in (1250..=11000).step_by(250) {
+        let out = engine.tick(zone.position, BRAWLER, now).unwrap();
+        assert!(!out.replies.iter().any(|p| p.starts_with(&[15, 0, 4, 0]) && p[4..12] == boss.to_le_bytes()));
+        assert!(!engine.has_status(boss, "chugawug_shield", now));
+    }
+    assert_eq!(engine.standing_enemies()[0].1, at);
+    for now in (11250..=57000).step_by(250) {
         for p in engine.tick(at, BRAWLER, now).unwrap().replies {
+            if p.starts_with(&[15, 0, 4, 0]) && p[4..12] == boss.to_le_bytes()
+                && p[12..16] == 140274_i32.to_le_bytes()
+            {
+                assert_eq!(p[18], 0, "the challenge is a bubble, not a second HUD alert");
+                welcomes += 1;
+            }
+            if p.starts_with(&[35, 0, 41, 0]) && p[4..12] == boss.to_le_bytes() {
+                loops.push(i32::from_le_bytes(p[16..20].try_into().unwrap()));
+                tags.push(i32::from_le_bytes(p[12..16].try_into().unwrap()));
+            }
+            if p.starts_with(&[35, 0, 42, 0]) && p[4..12] == boss.to_le_bytes() {
+                removed.push(i32::from_le_bytes(p[12..16].try_into().unwrap()));
+            }
             if p.starts_with(&[103, 0]) {
                 let id = i32::from_le_bytes(p[2..6].try_into().unwrap());
                 if matches!(id, 423162 | 423163) {
                     notices.push(id);
-                    assert_eq!(engine.has_status(boss, "damage_reduction", now), id == 423162);
-                    assert!(!engine.has_status(1, "damage_reduction", now));
-                    assert!(!engine.has_status(1, "damage_up", now));
-                    assert_eq!(engine.enemy_dealt_factor(boss) > 1.0, id == 423163);
+                    assert_eq!(engine.has_status(boss, "chugawug_shield", now), id == 423162);
+                    assert!(!engine.has_status(1, "chugawug_shield", now));
+                    assert!(!engine.has_status(1, "chugawug_anger", now));
+                    assert_eq!(engine.enemy_dealt_factor(boss), if id == 423163 { 1.5 } else { 1.0 });
                 }
             }
         }
     }
+    assert_eq!(welcomes, 1);
+    assert_eq!(loops, [16384, 5225, 16384]);
+    assert_eq!(removed, tags[..2], "only the two expired loops should be removed, once each");
     assert_eq!(notices, [423162, 423163, 423162]);
     assert_eq!(sim.end, SimEnd::Won);
     assert!((BAND.0..=BAND.1).contains(&sim.seconds));

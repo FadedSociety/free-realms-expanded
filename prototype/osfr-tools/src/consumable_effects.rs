@@ -535,6 +535,17 @@ impl EffectStack {
         tag
     }
 
+    /// Combat can resolve ahead of the personal tick. Leave other effects
+    /// (including their public appearance updates) for that tick.
+    pub(crate) fn expire_food(&mut self, guid: u64, now_ms: u64) -> Option<Emit> {
+        if now_ms < self.slots[COMBAT]?.ends_at {
+            return None;
+        }
+        let mut emit = Emit::default();
+        self.end(guid, COMBAT, &mut emit);
+        Some(emit)
+    }
+
     pub(crate) fn has_expired_row(&self, now_ms: u64) -> bool {
         self.slots.iter().flatten().any(|live| now_ms >= live.ends_at)
     }

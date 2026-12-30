@@ -281,8 +281,8 @@ fn submit_guild_name(guild: u64, name: &str) -> Vec<u8> {
 
 fn invite(guild: u64, target: u64, name: &str) -> Vec<u8> {
     let mut bytes = vec![129, 0, 3, 0];
-    bytes.extend(guild.to_le_bytes());
     bytes.extend(target.to_le_bytes());
+    bytes.extend(guild.to_le_bytes());
     string(&mut bytes, name);
     bytes
 }

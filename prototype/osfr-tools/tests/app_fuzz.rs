@@ -851,6 +851,7 @@ fn seeds() -> Vec<(&'static str, Vec<u8>)> {
     result.push(("card_game", [vec![39, 0, 37], vec![0xff; 12]].concat()));
     // L962: a movie report with no open minigame is answered by nothing.
     result.push(("minigame_movie", [vec![39, 0, 14], vec![0xff; 12]].concat()));
+    result.push(("loot_wheel", [vec![39, 0, 46], vec![0xff; 12]].concat()));
     // How to Play closing, with or without "Show again?": answered by nothing.
     for sub in [25, 26] {
         result.push(("minigame_tutorial", [vec![39, 0, sub], vec![0xff; 12]].concat()));

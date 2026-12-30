@@ -90,7 +90,7 @@ fn a_wild_plant_gives_its_harvest_once_per_regrow() {
     );
     assert_eq!(held(&table, BUNDLE), before + 1, "a Bundle of Bumbleberry is in the bag");
     assert_eq!(held(&table, SAMPLE), samples + 3, "a field plant gives three samples");
-    assert!(picked.contains(&osfr_tools::encounter::animation(1, 3_900_011, false)));
+    assert!(picked.contains(&osfr_tools::encounter::animation(1, 3_900_000, false)));
     table.tick(2_001);
     assert!(!visible(&table), "the plant and its prompt leave shared interest");
     let spent = table.send(0, &click, 3_000);
@@ -108,6 +108,40 @@ fn a_wild_plant_gives_its_harvest_once_per_regrow() {
     assert!(said(&regrown, "You gathered"), "after 300 s it gives again");
     assert_eq!(held(&table, BUNDLE), before + 2);
     assert_eq!(held(&table, SAMPLE), samples + 6);
+}
+
+#[test]
+fn late_viewer_sees_bare_hands_only_during_an_armed_wild_pick() {
+    let Some(mut table) = table("f4-pick-hands", BUMBLEBERRY_AT) else { return };
+    table.send(0, &[26, 0, 13, 0, 43, 0, 0, 0], 1_500); // Brawler
+    let equipment = |table: &Table| {
+        table.server.sessions[&table.keys[0]].gateway.gameplay().unwrap()
+            .inventory_state().equipment.clone()
+    };
+    let equipped = equipment(&table);
+    let clear = osfr_tools::inventory::equip_change_packet(1, 0, None, 7, 43);
+    let picked = table.send(0, &npc(8, BUMBLEBERRY, None), 2_000);
+    let motion = osfr_tools::encounter::animation(1, 3_900_000, false);
+    let index = |packet: &[u8]| picked.iter().position(|p| p == packet).unwrap();
+    assert!(index(&clear) < index(&motion));
+
+    let owner = table.server.sessions[&table.keys[0]].id;
+    let viewer = SessionId(2);
+    let players = &mut table.server.world.players;
+    let farmer = players.get(owner).unwrap();
+    let (zone, at) = (farmer.zone, farmer.position);
+    let arrived = players.join(viewer, 10_002, 2, zone, at, 0.).unwrap();
+    let mut packets = arrived.iter().filter(|m| m.recipient == viewer);
+    assert_eq!(packets.next().unwrap().kind, osfr_tools::players::MessageKind::Spawn);
+    assert_eq!(&packets.next().unwrap().bytes[7..], clear);
+    assert!(!packets.any(|m| m.bytes[7..].starts_with(&[35, 0, 10, 0])));
+    players.update_pose(viewer, zone, [at[0] + 900., at[1], at[2]], 0.).unwrap();
+    super::t889_shared_gateway::tick_client(&mut table, 0, 4_000);
+    let returned = table.server.world.players.update_pose(viewer, zone, at, 0.).unwrap();
+    assert!(returned.iter().any(|m| m.recipient == viewer
+        && m.kind == osfr_tools::players::MessageKind::Spawn));
+    assert!(!returned.iter().any(|m| m.recipient == viewer && m.bytes.ends_with(&clear)));
+    assert_eq!(equipment(&table), equipped);
 }
 
 #[test]

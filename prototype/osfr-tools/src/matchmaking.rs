@@ -1115,8 +1115,8 @@ impl QueueListResponse {
     }
 }
 
-/// 141/14 response has two count-prefixed u32 arrays; their meaning is the
-/// UI's pending-request and average-wait columns, not names recovered by bytes.
+/// 141/14 carries average wait seconds, then pending requests, in 141/2 row order.
+/// The lobby displays those columns in the opposite order (Waiting, Avg Wait).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct QueueStatsResponse {
     pub session_key: u64,

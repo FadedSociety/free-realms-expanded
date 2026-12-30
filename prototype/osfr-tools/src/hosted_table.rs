@@ -62,14 +62,13 @@ impl HostedTable {
     }
 
     /// Gives up `guid`'s seat: what the other seat is owed.
-    pub fn forfeit(&mut self, guid: u64) -> io::Result<Vec<ChessMessage>> {
+    pub fn forfeit(&mut self, guid: u64, now_ms: u64) -> io::Result<Vec<ChessMessage>> {
         match self {
             Self::Chess(table) => Ok(table.forfeit(guid)?.messages),
             Self::Checkers(game) => game.forfeit(guid),
             Self::TreasureWar(game) => game.forfeit(guid),
             Self::Derby(derby) => derby.forfeit(guid).map(messages),
-            // The ship leaves the others' sea at once; the time only stamps a player already gone.
-            Self::Pirates(pirates) => Ok(messages(pirates.forfeit(guid, 0))),
+            Self::Pirates(pirates) => Ok(messages(pirates.forfeit(guid, now_ms))),
             Self::Snowfight(game) => {
                 game.release(guid);
                 Ok(Vec::new())
@@ -104,7 +103,7 @@ impl HostedTable {
 
     /// The seat it waits on took too long: it loses, and both seats hear. Each client's own
     /// `FRServer_GameOver` settles it; one that has gone is released when its session ends.
-    pub fn time_out(&mut self) -> io::Result<Vec<ChessMessage>> {
+    pub fn time_out(&mut self, now_ms: u64) -> io::Result<Vec<ChessMessage>> {
         // Both picks are simultaneous: a joint timeout is nobody's win.
         if let Self::TreasureWar(game) = self {
             return game.time_out();
@@ -112,7 +111,7 @@ impl HostedTable {
         let Some(guid) = self.waiting_on() else {
             return Ok(Vec::new());
         };
-        let mut messages = self.forfeit(guid)?;
+        let mut messages = self.forfeit(guid, now_ms)?;
         if let Self::Checkers(game) = self {
             messages.extend(game.timed_out(guid)?);
         }

@@ -46,7 +46,8 @@ fn private_paths() -> (PathBuf, PathBuf, PathBuf) {
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     (
         manifest.join("../../../lab/references/rust-gateway-reference"),
-        manifest.join("../../../lab/references/rust-gameplay"),
+        // A real turn-in awards Adventurer XP and needs a character profile.
+        manifest.join("../../../lab/references/opening-anvil-placement-v1/content"),
         manifest.join("data/content"),
     )
 }
@@ -77,8 +78,6 @@ fn saved_regional_quest_syncs_on_world_entry_and_bad_application_messages_are_dr
         })
         .unwrap();
     assert_eq!(quests.state().pending_turnin, Some(QUEST_ID));
-    let accepted_record = quests.quest_add_packet(QUEST_ID).unwrap();
-
     let mut saved = base.state();
     saved.npc_quests = Some(quests.state().clone());
     let manifest: serde_json::Value =
@@ -91,12 +90,15 @@ fn saved_regional_quest_syncs_on_world_entry_and_bad_application_messages_are_dr
     )
     .unwrap();
     gateway.set_trace_enabled(true);
-    gateway
+    let login = gateway
         .handle(&login(
             character.guid,
             manifest["client_version"].as_str().unwrap(),
         ))
         .unwrap();
+    let journal = osfr_tools::startup_selfdata::parse_self_with_quest_bindings(&login.replies[7], &[]).quest_records;
+    let row = journal.first.iter().find(|row| row.quest_id() == QUEST_ID).unwrap();
+    assert_eq!(row.objectives[0].tail[0], 2, "turn-in is ready on login");
     gateway.handle(&packet(13, &[])).unwrap();
     let entered = gateway.handle(&packet(10, &[])).unwrap();
     assert!(entered.entered_world);
@@ -110,7 +112,7 @@ fn saved_regional_quest_syncs_on_world_entry_and_bad_application_messages_are_dr
                 && u32::from_le_bytes(body[6..10].try_into().unwrap()) == QUEST_ID
         })
         .collect();
-    assert_eq!(records, [&accepted_record[..]]);
+    assert!(records.is_empty(), "the restored quest was announced a second time");
 
     let mut malformed = vec![49, 0, 2, 0, 0, 0];
     malformed.extend(QUEST_ID.to_le_bytes());

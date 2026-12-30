@@ -109,6 +109,12 @@
             ],
             "do": [
               {
+                "say": {
+                  "text_id": 45830,
+                  "how": "bubble"
+                }
+              },
+              {
                 "attack": {
                   "id": "umari_nova"
                 }
@@ -1997,7 +2003,7 @@
     },
     {
       "kind": "video",
-      "evidence": "QHfkcL2_pfg 142–166 s: ramp to the dance platform, both speeches, Umari, open exit with bonus incomplete. e9fd77v24Fk 46, 192, 282–286, 302–334 s: nine radio breaks, radial blast at 318, bonus Kusa Ninja Tabi Boots at 336. The last radios can still break after Umari."
+      "evidence": "QHfkcL2_pfg 142–166 s: ramp to the dance platform, both speeches, Umari, open exit with bonus incomplete. e9fd77v24Fk 46, 192, 282–286, 302–334 s: nine radio breaks, radial blast at 318, bonus Kusa Ninja Tabi Boots at 336. The last radios can still break after Umari. OdIj6Tu3F30 436–438 s and e9fd77v24Fk 316–318 s: separate white Get out! bubble as Umari raises his arms and the blast lands. Global.Text 45829–45830; exact cue timing reconstructed."
     },
     {
       "kind": "reconstructed",

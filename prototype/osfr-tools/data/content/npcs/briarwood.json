@@ -903,29 +903,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -532.950366,
-        -66.2589,
-        2219.196629
+        -643,
+        -54.725,
+        2064.5
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.5375256121392393,
+        -0.448422801,
         0.0,
-        0.8432474229396352
+        0.893821566
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 93,
-          "poi_name": "Bristlewood",
-          "match_score": 11
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 93 by longest normalized whole-name score 11; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) PL-A npc-placement-a, 2026-11-12: moved from [-530.559604, -66.509, 2219.927558]: it stood 2.4 m from Malarkilanihani; the new spot is on walkable ground clear of props and other bodies.",
+      "position_reason": "(R) Start on the lower road facing the farm approach, not beside the distant warpstone. W5NLGqGVa0E 60–90s identifies the farm, not a particular point along his path. Estimated feet and facing, not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -1128,17 +1122,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=93 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=93 NameId=3203 matches native name_string_id."
+            "evidence": "FabledRealms terrain object 1254797714 is the large tree east of the lower forest road. The road runs northwest from Brambleback Farm past the trees 1254796216–18."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Andante_1822fbb6.html: Andante wanders the lower path northwest of Brambleback Farm."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Start on the lower road facing the farm approach, not beside the distant warpstone. W5NLGqGVa0E 60–90s identifies the farm, not a particular point along his path. Estimated feet and facing, not a captured transform."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Start on the lower road facing the farm approach, not beside the distant warpstone. W5NLGqGVa0E 60–90s identifies the farm, not a particular point along his path. Estimated feet and facing, not a captured transform."
           }
         ],
         "position_w": [
@@ -1149,36 +1147,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=93 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=93 NameId=3203 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Start on the lower road facing the farm approach, not beside the distant warpstone. W5NLGqGVa0E 60–90s identifies the farm, not a particular point along his path. Estimated feet and facing, not a captured transform."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1254797714 is the large tree east of the lower forest road. The road runs northwest from Brambleback Farm past the trees 1254796216–18."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1254797714 is the large tree east of the lower forest road. The road runs northwest from Brambleback Farm past the trees 1254796216–18."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -1204,11 +1198,18 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Start on the lower road facing the farm approach, not beside the distant warpstone. W5NLGqGVa0E 60–90s identifies the farm, not a particular point along his path. Estimated feet and facing, not a captured transform."
+          }
         ]
       },
       "model_id": 312,
       "model_file_name": "human_m_freestyle_03.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -0.93
     },
     {
       "npc_id": 9000000008,
@@ -7556,7 +7557,7 @@
       "services_reason": "The regional row lists no distinct service.",
       "position": [
         -799.3,
-        4.9,
+        5.8226,
         1583.6
       ],
       "position_w": null,
@@ -7571,7 +7572,7 @@
       "placement_confidence": "medium",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "Video archive placement index (2026-10-29): Buttercup Webbywand solved at x=-799.3 z=1583.6, error 4.6 m, 5 sightings in 2 videos (ring), confidence medium; height sampled from the zone-0 terrain grid. Replaces the reconstructed offset position [-812.052225, -21.029, 1627.395637].",
+      "position_reason": "Video archive placement index (2026-10-29): Buttercup Webbywand solved at x=-799.3 z=1583.6, error 4.6 m, 5 sightings in 2 videos (ring), confidence medium. Replaces the reconstructed offset position [-812.052225, -21.029, 1627.395637]. (R) Stand on the lower walk surface inside the Briarheart tunnel, not the terrain underneath or the roof above. Preserve the video XZ.",
       "source": [
         {
           "kind": "client",
@@ -7876,13 +7877,21 @@
         "position": [
           {
             "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Buttercup Webbywand solved at x=-799.3 z=1583.6, error 4.6 m, 5 sightings in 2 videos (ring), confidence medium; height sampled from the zone-0 terrain grid."
+            "evidence": "Video archive placement index (2026-10-29): Buttercup Webbywand solved at x=-799.3 z=1583.6, error 4.6 m, 5 sightings in 2 videos (ring), confidence medium."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Stand on the lower walk surface inside the Briarheart tunnel, not the terrain underneath or the roof above. Preserve the video XZ."
           }
         ],
         "position_reason": [
           {
             "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Buttercup Webbywand solved at x=-799.3 z=1583.6, error 4.6 m, 5 sightings in 2 videos (ring), confidence medium; height sampled from the zone-0 terrain grid."
+            "evidence": "Video archive placement index (2026-10-29): Buttercup Webbywand solved at x=-799.3 z=1583.6, error 4.6 m, 5 sightings in 2 videos (ring), confidence medium."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Stand on the lower walk surface inside the Briarheart tunnel, not the terrain underneath or the roof above. Preserve the video XZ."
           }
         ],
         "position_w": [
@@ -45269,9 +45278,9 @@
         }
       ],
       "name_string_id_reason": null,
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "zone": "Briarwood",
+      "zone_id": 2,
+      "zone_reason": null,
       "region_pages": [
         "Briarwood"
       ],
@@ -45284,7 +45293,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Not placed."
+        "West-northwest of the Briarwood warpstone."
       ],
       "quests_given": [
         {
@@ -45407,12 +45416,8 @@
         ],
         "zone": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Thistlerow and the hedge maze, row 51; source cell: [client]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob_mabel_quicktrack_2ee77c.html:214,218 places Mabel Quicktrack in Briarwood."
           }
         ],
         "zone_id": [
@@ -45423,12 +45428,8 @@
         ],
         "zone_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Thistlerow and the hedge maze, row 51; source cell: [client]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob_mabel_quicktrack_2ee77c.html:214,218 identifies the zone."
           }
         ],
         "region_pages": [
@@ -45475,8 +45476,8 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Thistlerow and the hedge maze, row 51; source cell: [client]"
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob_mabel_quicktrack_2ee77c.html:214,218: west-northwest of the Briarwood warpstone."
           }
         ],
         "quests_given": [
@@ -50149,29 +50150,23 @@
       ],
       "services_reason": null,
       "position": [
-        -270.067649,
-        -58.8,
-        1951.500514
+        -306.0,
+        -63.315,
+        1946.3
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.9006008816879351,
+        0.485417903,
         0.0,
-        0.43464704290137995
+        0.874282254
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 34,
-          "poi_name": "Tangletrack Speedway",
-          "match_score": 20
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 34 by longest normalized whole-name score 20; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) PL-A npc-placement-a, 2026-11-12: moved from [-272.53687, -58.82937, 1951.8916]: it stood 2.4 m from Shamus Sootbender; the new spot is on walkable ground clear of props and other bodies.",
+      "position_reason": "(R) Speedway-facing edge of the root on the garage approach, clear of the Tangletrack turnstile. Estimated feet and facing from the recorded route and ground; later-edition position not captured.",
       "source": [
         {
           "kind": "client",
@@ -50184,6 +50179,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "client",
+          "evidence": "FabledRealms terrain 1254796619 bw_tree_large_05.adr on the Tangletrack slope before the garage; Global.Text 395441, 395450 and 395457 identify the contact and speedway."
+        },
+        {
+          "kind": "video",
+          "evidence": "n151vLzDLdY 168–174s (Aug 2009): tracked Talk to Mirana after The Right Stuff; Mirana Vega under the beam at the base of the tree, beside the path descending to Andrea Motorspark."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Speedway-facing edge of the root on the garage approach, clear of the Tangletrack turnstile. Estimated feet and facing from the recorded route and ground; later-edition position not captured."
         }
       ],
       "field_sources": {
@@ -50506,17 +50513,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=34 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=34 NameId=382856 matches native name_string_id."
+            "evidence": "FabledRealms terrain 1254796619 bw_tree_large_05.adr on the Tangletrack slope before the garage; Global.Text 395441, 395450 and 395457 identify the contact and speedway."
+          },
+          {
+            "kind": "video",
+            "evidence": "n151vLzDLdY 168–174s (Aug 2009): tracked Talk to Mirana after The Right Stuff; Mirana Vega under the beam at the base of the tree, beside the path descending to Andrea Motorspark."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Speedway-facing edge of the root on the garage approach, clear of the Tangletrack turnstile. Estimated feet and facing from the recorded route and ground; later-edition position not captured."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Speedway-facing edge of the root on the garage approach, clear of the Tangletrack turnstile. Estimated feet and facing from the recorded route and ground; later-edition position not captured."
           }
         ],
         "position_w": [
@@ -50527,36 +50538,36 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=34 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=34 NameId=382856 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Speedway-facing edge of the root on the garage approach, clear of the Tangletrack turnstile. Estimated feet and facing from the recorded route and ground; later-edition position not captured."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "FabledRealms terrain 1254796619 bw_tree_large_05.adr on the Tangletrack slope before the garage; Global.Text 395441, 395450 and 395457 identify the contact and speedway."
+          },
+          {
+            "kind": "video",
+            "evidence": "n151vLzDLdY 168–174s (Aug 2009): tracked Talk to Mirana after The Right Stuff; Mirana Vega under the beam at the base of the tree, beside the path descending to Andrea Motorspark."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "FabledRealms terrain 1254796619 bw_tree_large_05.adr on the Tangletrack slope before the garage; Global.Text 395441, 395450 and 395457 identify the contact and speedway."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Speedway-facing edge of the root on the garage approach, clear of the Tangletrack turnstile. Estimated feet and facing from the recorded route and ground; later-edition position not captured."
           }
         ],
         "placement_candidates": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "kind": "client",
+            "evidence": "FabledRealms terrain 1254796619 bw_tree_large_05.adr on the Tangletrack slope before the garage; Global.Text 395441, 395450 and 395457 identify the contact and speedway."
           }
         ],
         "capture_match": [
@@ -50583,6 +50594,12 @@
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
         ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Speedway-facing edge of the root on the garage approach, clear of the Tangletrack turnstile. Estimated feet and facing from the recorded route and ground; later-edition position not captured."
+          }
+        ],
         "quest_replies": [
           { "kind": "client", "evidence": "Global.Text 395447 asks for keys still missing, before completing the search." },
           { "kind": "reconstructed", "evidence": "(R) Limit each reminder to its open step, with Exit 4826." }
@@ -50591,6 +50608,7 @@
       "quest_replies": [
         { "quest_id": 3080038, "objective_ids": [2, 3], "text_id": 395447, "response_text_id": 4826 }
       ],
+      "heading": 1.0136822,
       "model_id": 825,
       "model_file_name": "human_f_mirana_vega.agr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
@@ -63095,8 +63113,16 @@
         ],
         "model_id": [
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/shrouded_glade.json npc_id=9500000712 (same name)"
+            "kind": "client",
+            "evidence": "Global.Text 45397 is Sera Bella. The Shrouded Glade record 9500000712 owns the druid student body and quests 3956066 and 3958592."
+          },
+          {
+            "kind": "video",
+            "evidence": "bgHR3By3b9g 340s: Sera Bella marker at the Academy."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the Briarwood homework reference as a mention only. Its borrowed Shrouded Glade body would duplicate the student 1.5 km away."
           }
         ],
         "model_file_name": [
@@ -63106,7 +63132,7 @@
           }
         ]
       },
-      "model_id": 456,
+      "model_id": null,
       "model_file_name": "fairy_druid_f.adr"
     },
     {
@@ -64268,29 +64294,23 @@
       ],
       "services_reason": null,
       "position": [
-        -271.972474,
-        -58.82937,
-        1954.258158
+        -309.8,
+        -65.205,
+        1951.7
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.9006008816879351,
+        0.665264701,
         0.0,
-        0.43464704290137995
+        0.74660758
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 34,
-          "poi_name": "Tangletrack Speedway",
-          "match_score": 20
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 34 by longest normalized whole-name score 20; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) Estimate at the road-facing end of the vine on the Tangletrack approach, facing up the slope. Neither the exact feet nor a final-edition transform was recovered.",
       "source": [
         {
           "kind": "client",
@@ -64307,6 +64327,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "client",
+          "evidence": "FabledRealms terrain: giant vine 1254796543 opposite the tree 1254796619 on the slope to the garage, above brazier 1254796651. Global.Text 395481 and 395483 identify the Miners Guild sponsor."
+        },
+        {
+          "kind": "video",
+          "evidence": "fGajjeV6eSE 92–96s (Aug 2009): after the Sprint race, Talk to Shamus Sootbender points downhill to the dwarf beside the road. n151vLzDLdY 168s: same dwarf across the path from Mirana by the tree."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Estimate at the road-facing end of the vine on the Tangletrack approach, facing up the slope. Neither the exact feet nor a final-edition transform was recovered."
         }
       ],
       "field_sources": {
@@ -64653,17 +64685,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=34 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=34 NameId=382856 matches native name_string_id."
+            "evidence": "FabledRealms terrain: giant vine 1254796543 opposite the tree 1254796619 on the slope to the garage, above brazier 1254796651. Global.Text 395481 and 395483 identify the Miners Guild sponsor."
+          },
+          {
+            "kind": "video",
+            "evidence": "fGajjeV6eSE 92–96s (Aug 2009): after the Sprint race, Talk to Shamus Sootbender points downhill to the dwarf beside the road. n151vLzDLdY 168s: same dwarf across the path from Mirana by the tree."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Estimate at the road-facing end of the vine on the Tangletrack approach, facing up the slope. Neither the exact feet nor a final-edition transform was recovered."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Estimate at the road-facing end of the vine on the Tangletrack approach, facing up the slope. Neither the exact feet nor a final-edition transform was recovered."
           }
         ],
         "position_w": [
@@ -64674,36 +64710,36 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=34 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=34 NameId=382856 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Estimate at the road-facing end of the vine on the Tangletrack approach, facing up the slope. Neither the exact feet nor a final-edition transform was recovered."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "FabledRealms terrain: giant vine 1254796543 opposite the tree 1254796619 on the slope to the garage, above brazier 1254796651. Global.Text 395481 and 395483 identify the Miners Guild sponsor."
+          },
+          {
+            "kind": "video",
+            "evidence": "fGajjeV6eSE 92–96s (Aug 2009): after the Sprint race, Talk to Shamus Sootbender points downhill to the dwarf beside the road. n151vLzDLdY 168s: same dwarf across the path from Mirana by the tree."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "FabledRealms terrain: giant vine 1254796543 opposite the tree 1254796619 on the slope to the garage, above brazier 1254796651. Global.Text 395481 and 395483 identify the Miners Guild sponsor."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Estimate at the road-facing end of the vine on the Tangletrack approach, facing up the slope. Neither the exact feet nor a final-edition transform was recovered."
           }
         ],
         "placement_candidates": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "kind": "client",
+            "evidence": "FabledRealms terrain: giant vine 1254796543 opposite the tree 1254796619 on the slope to the garage, above brazier 1254796651. Global.Text 395481 and 395483 identify the Miners Guild sponsor."
           }
         ],
         "capture_match": [
@@ -64729,11 +64765,18 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Estimate at the road-facing end of the vine on the Tangletrack approach, facing up the slope. Neither the exact feet nor a final-edition transform was recovered."
+          }
         ]
       },
       "model_id": 382,
       "model_file_name": "dwarf_miner_m.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": 1.4556966
     },
     {
       "npc_id": 9500000211,

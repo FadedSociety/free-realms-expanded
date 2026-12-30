@@ -1048,6 +1048,8 @@ pub struct WarpRegistry {
     events: BTreeMap<i32, String>,
     running: BTreeSet<String>,
     merchant_away: bool,
+    /// A visiting stall outside the town's discovery circle. Never saved across visits.
+    merchant_stall: Option<[f32; 3]>,
 }
 
 /// (R) How the whole-table `57` shows a warpstone the character has not found.
@@ -1109,17 +1111,25 @@ impl WarpRegistry {
         }
     }
 
-    /// The merchant marker uses the local stone's safe arrival (R), except
-    /// Snowhill where we have a captured arrival for the stall itself.
-    pub(crate) fn merchant_visit(&mut self, stone: i32) -> bool {
+    /// Keep Snowhill's captured arrival. Elsewhere use the local stone unless
+    /// the current seller is outside its discovery circle (R).
+    pub(crate) fn merchant_visit(&mut self, stone: i32, stall: Option<[f32; 3]>) -> bool {
+        self.merchant_stall = None;
         if stone == 0 {
             self.merchant_away = true;
             return self.destination(155).is_some();
         }
         self.merchant_away = false;
-        if self.destination(155).is_none() || !self.destination(stone).is_some_and(|d| d.is_warpstone) {
+        let Some(town) = self.destination(stone).filter(|d| d.is_warpstone) else {
+            return false;
+        };
+        if self.destination(155).is_none() {
             return false;
         }
+        let [tx, _, tz, _] = town.position;
+        self.merchant_stall = stall.filter(|&[x, _, z]| {
+            (x - tx).hypot(z - tz) > self.rules.attune_radius_m
+        });
         self.requires.insert(155, stone);
         true
     }
@@ -1211,7 +1221,11 @@ impl WarpRegistry {
             && let Some(site) = self.definitions.iter().find(|row| row.id == stone)
             && let Some(pin) = rows.iter_mut().find(|row| row.id == 155)
         {
-            (pin.x, pin.y, pin.z, pin.heading) = (site.x, site.y, site.z, site.heading);
+            if let Some([x, y, z]) = self.merchant_stall {
+                (pin.x, pin.y, pin.z, pin.heading) = (x, y, z, (x - site.x).atan2(z - site.z));
+            } else {
+                (pin.x, pin.y, pin.z, pin.heading) = (site.x, site.y, site.z, site.heading);
+            }
             pin.atlas_name.clone_from(&site.atlas_name);
         }
         point_of_interest_reply_message(&rows)
@@ -1320,9 +1334,21 @@ impl WarpRegistry {
         if id == 155
             && let Some(landing) = self.merchant_landing().and_then(|stone| self.destination(stone))
         {
-            destination.position = landing.position;
-            destination.rotation = landing.rotation;
-            destination.facing_known = landing.facing_known;
+            if let Some([x, y, z]) = self.merchant_stall {
+                // (R) Approach from town, facing the cart and inside the shop's use radius.
+                let dx = x - landing.position[0];
+                let dz = z - landing.position[2];
+                let distance = dx.hypot(dz);
+                let (fx, fz) = (dx / distance, dz / distance);
+                let approach = distance.min(5.0);
+                destination.position = [x - approach * fx, y, z - approach * fz, 1.0];
+                destination.rotation = [fx, 0.0, fz, 0.0];
+                destination.facing_known = true;
+            } else {
+                destination.position = landing.position;
+                destination.rotation = landing.rotation;
+                destination.facing_known = landing.facing_known;
+            }
         }
         let mut to = arrive_at_destination(&destination, ctx, world);
         // A marker inside a cave keeps its own height; a warpstone stands on the ground.

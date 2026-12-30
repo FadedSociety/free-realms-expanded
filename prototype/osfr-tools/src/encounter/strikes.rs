@@ -230,6 +230,9 @@ impl EncounterEngine {
     ) {
         let Some((a, s)) = self.enemy(guid) else { return };
         let (definition, level, boss) = (a.definition_id, a.level, a.boss);
+        let rank = a.rank
+            .or_else(|| self.scale.catalogue().by_kind(definition).and_then(|kind| kind.rank))
+            .unwrap_or(if boss { Rank::Boss } else { Rank::Normal });
         let keep_body = boss && a.boss_bar_hit_to_results;
         let killed_at = s.position;
         let target_name = a.name.clone();
@@ -260,6 +263,16 @@ impl EncounterEngine {
         }
         // T256: the shared field also credits the killer's own quests.
         self.record_kill(definition, guid, boss, false, out);
+        // Pay the actual defeat before the director can close the fight, including the last boss.
+        if field_index.is_none() && !self.in_rehearsal() && !nekark::part(guid) {
+            let xp = self.field_rewards.kill_xp(level, rank);
+            if xp > 0 {
+                out.rewards.push(EncounterReward::kill(xp));
+                if self.arena.acting.is_some() {
+                    self.arena.kill_xp.insert(guid, (now_ms, xp));
+                }
+            }
+        }
         self.arena.forget(guid);
         // A director run owns its goals and its win; without one the single legacy goal runs.
         let directed = self.run_kill(guid, now_ms, out);
@@ -299,9 +312,16 @@ impl EncounterEngine {
             .as_ref()
             .is_none_or(|a| a.phase == EncounterPhase::Fighting)
         {
-            let reward =
-                field_index.filter(|_| !nekark::part(guid))
-                    .and_then(|_| self.field_rewards.reward_for(definition, level));
+            let reward = field_index.and_then(|_| {
+                if guid == nekark::BODY {
+                    // (R) One boss defeat for the whole reef. Treasure stays on the chest.
+                    Some(field_rewards::FieldReward::stars(self.field_rewards.kill_xp(level, Rank::Boss)))
+                } else if nekark::part(guid) {
+                    None
+                } else {
+                    self.field_rewards.field_kill(definition, level, rank)
+                }
+            });
             let engaged = field_index.and_then(|i| self.field_sim.enemies[i].target);
             self.pace_heal_drop(guid, killed_at, now_ms, out);
             self.credit_field_kill(

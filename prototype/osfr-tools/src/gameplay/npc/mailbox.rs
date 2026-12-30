@@ -47,7 +47,18 @@ impl Gameplay {
         Some((id, engine.title_string_id(id)?))
     }
 
-    pub(crate) fn postbox_has_challenges(&self, guid: u64) -> bool {
+    /// A fresh mailbox dialog replaces even a menu on the same actor.
+    pub(crate) fn open_postbox(&mut self, guid: u64) -> bool {
+        if let Some(menu) = &mut self.npc_interaction {
+            menu.open_direct_dialogue();
+        }
+        self.quest_conversation = None;
+        self.pending_quest_choice = None;
+        self.pending_choice_packets.clear();
+        self.postbox_has_challenges(guid)
+    }
+
+    fn postbox_has_challenges(&self, guid: u64) -> bool {
         self.content_npc_key(guid)
             .zip(self.npc_interaction.as_ref())
             .is_some_and(|(key, menu)| menu.has_challenges(key))

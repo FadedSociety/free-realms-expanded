@@ -1203,7 +1203,25 @@ fn edit_mode_is_reported_in_typed_house_info() {
 }
 
 #[test]
-fn a_denied_request_encodes_the_recovered_53_body() {
+fn privacy_changes_are_owner_only_and_update_both_list_and_current_house() {
+    let mut service = service_with_lot();
+    let mut stock = TestStock::new(vec![]);
+    let mut lock = vec![127, 0, 22, 0];
+    lock.extend(HOUSE.to_le_bytes());
+    lock.push(1);
+    assert!(service.handle(GUEST, &lock, &mut stock).is_err());
+    let result = service.handle(OWNER, &lock, &mut stock).unwrap();
+    let [HousingReply::InstanceList(list)] = result.replies.as_slice() else { panic!() };
+    assert!(result.changed && list.records[0].is_locked);
+    assert!(!service.handle(OWNER, &lock, &mut stock).unwrap().changed);
+    enter(&mut service, &mut stock);
+    let unlocked = service.handle(OWNER, &[127, 0, 11, 0], &mut stock).unwrap();
+    let [HousingReply::HouseInfo(info)] = unlocked.replies.as_slice() else { panic!() };
+    assert!(unlocked.changed && !info.is_locked && info.in_edit_mode);
+    assert!(!service.lot(HOUSE).unwrap().locked);
+}
+#[test]
+fn only_capacity_errors_encode_the_native_maximum_fixtures_warning() {
     let mut service = service_with_lot();
     let mut stock = TestStock::new(vec![owned(INSTANCE, BLOCK_ITEM, 1)]);
     enter(&mut service, &mut stock);
@@ -1215,7 +1233,9 @@ fn a_denied_request_encodes_the_recovered_53_body() {
         )
         .unwrap_err();
 
-    let body = error.denial_reply().encode_inner().unwrap();
+    assert!(error.denial_reply().is_none());
+    let error = ServiceError::Housing(HousingError::FixtureLimitReached);
+    let body = error.denial_reply().unwrap().encode_inner().unwrap();
     assert_eq!(&body[..4], &[0x7f, 0x00, 0x35, 0x00]);
     let message = housing_native::PlacementDenied::decode(&body[2..]).unwrap();
     assert_eq!(message.message, error.denial_message());
@@ -1606,8 +1626,9 @@ fn the_reconstructed_default_catalog_has_source_tagged_fixture_rows() {
     let mut empty_config = FixtureConfig::capture_defaults();
     empty_config.rows.clear();
     let empty_state = HousingServiceState {
-        schema_version: SERVICE_SCHEMA_VERSION,
+        schema_version: housing_service::UNTIMED_SCHEMA_VERSION,
         lots: Vec::new(),
+        timed: Default::default(),
     };
     let empty_inventory = InventoryState {
         coins: 0,
@@ -1654,8 +1675,10 @@ fn bundled_fixtures() -> FixtureConfig {
 fn the_bundled_fixture_table_covers_the_placeable_items() {
     let config = bundled_fixtures();
     config.validate().expect("the generated table validates");
-    // These four placeables were missing even though the client has their exact models.
-    for (id, model) in [(38_816, 4014), (38_817, 4013), (910_221, 4058), (910_222, 4060)] {
+    for (id, model) in [
+        (38_816, 4014), (38_817, 4013), (910_221, 4058), (910_222, 4060),
+        (18_112, 3079), (70_428, 16), (70_430, 6), (70_431, 1962),
+    ] {
         assert_eq!(config.row_for_item_definition(id).unwrap().model_id, model);
     }
     // The generator sorts by item id, so a regenerated table reviews as a small diff.
@@ -1767,8 +1790,23 @@ fn the_bundled_fixture_table_covers_the_placeable_items() {
             "item {item} is not in the pinned item data"
         );
     }
-    // The new rows carry the model of the item's own ModelName (the same client Models.txt id).
-    for (item, model) in [(878, 1_936), (69_825, 4_428), (76_928, 2_201)] {
+    // Eligibility follows the reference asset; the placed actor must match the
+    // playable box, including its aliases, not a mismatched Legacy appearance.
+    let boxes = osfr_tools::boombox::Catalogue::load(
+        &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content"),
+    ).unwrap();
+    for row in placement_rows {
+        let actor = boxes.get(row.item_definition_id).unwrap();
+        assert_eq!(row.model_id, actor.model_id);
+        assert_eq!(row.texture_alias, actor.texture_alias);
+        assert_eq!(row.default_tint_id, actor.tint_id);
+        let tint = match actor.tints.as_slice() {
+            [only] => only.alias.as_str(),
+            _ => "",
+        };
+        assert_eq!(row.tint_alias, tint);
+    }
+    for (item, model) in [(878, 1_936), (69_825, 1_062), (76_928, 2_201), (76_935, 4_428)] {
         assert_eq!(
             config.row_for_item_definition(item).unwrap().model_id,
             model,
@@ -1797,8 +1835,9 @@ fn a_duplicated_fixture_row_is_refused_at_load() {
     );
     // The load path refuses the whole table before any lot is adopted.
     let empty = HousingServiceState {
-        schema_version: SERVICE_SCHEMA_VERSION,
+        schema_version: housing_service::UNTIMED_SCHEMA_VERSION,
         lots: Vec::new(),
+        timed: Default::default(),
     };
     assert!(matches!(
         HousingService::from_state(config, &empty, &no_items()),
@@ -2004,7 +2043,7 @@ fn the_housing_snapshot_seam_is_path_free() {
     place(&mut service, &mut stock);
     let state = service.state();
     let encoded = serde_json::to_value(&state).unwrap();
-    assert_eq!(encoded["schema_version"], SERVICE_SCHEMA_VERSION);
+    assert_eq!(encoded["schema_version"], housing_service::UNTIMED_SCHEMA_VERSION);
     assert!(encoded.get("path").is_none());
     let round_trip: HousingServiceState = serde_json::from_value(encoded).unwrap();
     assert_eq!(round_trip, state);
@@ -2954,7 +2993,7 @@ fn a_schema_one_document_migrates_placed_by_to_the_owner() {
     enter(&mut service, &mut stock);
     place(&mut service, &mut stock);
     let current = service.state();
-    assert_eq!(current.schema_version, SERVICE_SCHEMA_VERSION);
+    assert_eq!(current.schema_version, housing_service::UNTIMED_SCHEMA_VERSION);
 
     let mut old = serde_json::to_value(&current).unwrap();
     old["schema_version"] = json!(1);
@@ -3044,6 +3083,33 @@ fn a_creative_catalog_lists_every_fixture_row_unowned() {
     }
 }
 
+#[test]
+fn every_advertised_fixture_previews_places_and_picks_up_without_a_bag_grant() {
+    let mut service = service_with_config(bundled_fixtures()).with_creative_catalog(true);
+    let mut stock = TestStock::new(vec![]);
+    let entered = enter(&mut service, &mut stock);
+    let list = housing_native::FixtureItemList::decode(&entered.replies[3].encode().unwrap()).unwrap();
+    let transform = block_transform(position(), ZERO_ROTATION, 1.0);
+    for (info, definition) in list.items.iter().zip(&list.definitions) {
+        let selector = u32::try_from(info.fixture_guid).unwrap();
+        let id = info.item_definition_id;
+        let asked = service.handle(OWNER, &place_request_frame(selector), &mut stock).unwrap();
+        let asset = housing_native::FixtureAsset::decode(&asked.replies[0].encode().unwrap()).unwrap();
+        assert_eq!(&asset.definition, definition, "preview {id}");
+        let placed = service.handle(OWNER, &place_frame(selector, &transform), &mut stock).unwrap();
+        let update = housing_native::FixtureUpdate::decode(&placed.replies[0].encode().unwrap()).unwrap();
+        assert_eq!(update.info.item_definition_id, id);
+        let [housing_service::FixtureActor::Spawn(npc)] = &placed.actors[..] else {
+            panic!("missing actor for {id}")
+        };
+        assert_eq!(npc.model_id as u32, asset.model_id, "model {id}");
+        assert_eq!(npc.texture_alias, asset.texture_alias, "texture {id}");
+        assert_eq!(npc.tint_id as u32, asset.tint_id, "tint {id}");
+        service.handle(OWNER, &pickup_frame(update.instance.guid), &mut stock).unwrap();
+        assert_eq!(service.lot(HOUSE).unwrap().count, 0, "pickup {id}");
+        assert!(stock.instances.is_empty(), "unexpected bag grant for {id}");
+    }
+}
 #[test]
 fn a_catalog_placement_costs_nothing_and_places_again() {
     let (mut service, mut stock) = creative_lot();
@@ -3143,6 +3209,41 @@ fn picking_up_a_creative_piece_grants_nothing_even_after_the_catalog_goes_off() 
 }
 
 #[test]
+fn the_last_restorable_slot_is_shared_by_the_owners_lots() {
+    let (mut service, mut stock) = creative_lot();
+    place_from_catalog(&mut service, &mut stock, BLOCK_ITEM, at(12.)).unwrap();
+    let mut state = service.state();
+    let mut other = state.lots[0].clone();
+    other.property_id += 1;
+    other.zone_id += 1;
+    other.lot_guid += 1;
+    other.max_fixtures = housing_service::MAX_STATE_FIXTURES as u32;
+    let mut content = test_housing_content();
+    content.lots.push(lot_definition(PropertyDefinition {
+        property_id: other.property_id, zone_id: other.zone_id, max_fixtures: other.max_fixtures,
+        ..property()
+    }));
+    let mut copy = other.fixtures.pop().unwrap();
+    copy.house_guid = other.lot_guid;
+    for n in 0..other.max_fixtures - 2 {
+        copy.fixture_guid = 0x7f00_0000_0000_0000 + u64::from(n);
+        copy.item_instance_id += 1;
+        other.fixtures.push(copy.clone());
+    }
+    other.count = other.fixtures.len() as u32;
+    state.lots.push(other);
+    let mut restored = HousingService::from_state_with_content(
+        FixtureConfig::capture_defaults(), content, &state, &no_items(),
+    ).unwrap().with_creative_catalog(true);
+    let load = enter(&mut restored, &mut stock);
+    assert!(load.replies.iter().any(|r| matches!(r, HousingReply::InstanceData(data) if data.max_fixtures == 2)));
+    place_from_catalog(&mut restored, &mut stock, BLOCK_ITEM, at(13.)).unwrap();
+    assert!(matches!(place_from_catalog(&mut restored, &mut stock, BLOCK_ITEM, at(14.)),
+        Err(ServiceError::Housing(HousingError::FixtureLimitReached))));
+    assert_eq!(restored.lot(HOUSE).unwrap().count, 2);
+    HousingService::from_state(FixtureConfig::capture_defaults(), &restored.state(), &no_items()).unwrap();
+}
+#[test]
 fn pickup_all_returns_only_the_owned_pieces() {
     let (mut service, mut stock) = creative_lot();
     place_owned_block(&mut service, &mut stock, 10.0);
@@ -3156,13 +3257,19 @@ fn pickup_all_returns_only_the_owned_pieces() {
     assert_eq!(service.lot(HOUSE).unwrap().count, 0);
     assert_eq!(stock.instances.len(), 1, "one unit, the owned block");
     assert_eq!(stock.instances[0].definition_id, BLOCK_ITEM);
-    let selector = housing_service::creative::selector(14_300).unwrap();
-    let stale = place_frame(selector, &block_transform(at(14.0), ZERO_ROTATION, 1.0));
+    // PickupAll does not make the returned bag unit spendable without an offer.
+    // The client's cached unlimited catalog remains usable without spending it.
+    let returned = stock.instances[0].instance_id;
+    let transform = block_transform(at(14.0), ZERO_ROTATION, 1.0);
     assert_eq!(
-        service.handle(OWNER, &stale, &mut stock).unwrap_err(),
-        ServiceError::UnresolvedSelection { selection_id: selector }
+        service.handle(OWNER, &place_frame(returned, &transform), &mut stock).unwrap_err(),
+        ServiceError::UnresolvedSelection { selection_id: returned }
     );
     assert_eq!(service.lot(HOUSE).unwrap().count, 0);
+    let selector = housing_service::creative::selector(14_300).unwrap();
+    service.handle(OWNER, &place_frame(selector, &transform), &mut stock).unwrap();
+    assert_eq!(service.lot(HOUSE).unwrap().count, 1);
+    assert_eq!(stock.instances, [owned(returned, BLOCK_ITEM, 1)]);
 }
 
 #[test]
@@ -3392,6 +3499,10 @@ fn hand_decoded_request_bodies_refuse_every_wrong_length() {
         ),
         (frame(4, &[0]), one_extra),
         (frame(10, &[]), Ok(Request::Leave)),
+        (frame(11, &[]), Ok(Request::ToggleLocked)),
+        (frame(11, &[0]), one_extra),
+        (frame(22, &[1; 8]), Err(RequestError::BodyRejected)),
+        (frame(22, &[2; 9]), Err(RequestError::BodyRejected)),
         (frame(5, &[1; 43]), Err(RequestError::BodyRejected)),
         (save_frame(0), Err(RequestError::BodyRejected)),
     ];

@@ -679,7 +679,7 @@ fn every_hole_pays_the_fish_shown_and_credits_the_right_game() {
         let mut round = Round::new(true);
         round.spots = spots();
         round.start_at(npc);
-        // The service selects by cast sequence. Stop once every eligible species has landed.
+        // Stop once every eligible species has landed.
         for n in 0..1024 {
             if n == 1 {
                 round.service.update_fisherman_level(PLAYER, 20).unwrap();
@@ -697,10 +697,26 @@ fn every_hole_pays_the_fish_shown_and_credits_the_right_game() {
             assert_eq!(fish["icon_id"], card.at_24, "{name}: {key}");
             let is_item = fish["source_tags"]["junk"].is_string();
             assert_eq!(card.at_1c, is_item, "{name}: size and weight only for fish: {key}");
-            if is_item {
-                assert_eq!((card.at_50, card.at_74), (1624, 15881), "{name}: {key}");
-            }
             let item = catalog["items"][key][card.at_3c as usize - 1].as_i64().unwrap() as i32;
+            if is_item {
+                assert_eq!(catch.caught_fish, None, "{key} is not a fish");
+                assert_eq!((card.at_50, card.at_74), (1624, 15881), "{name}: {key}");
+            } else {
+                let paid = catch.caught_fish.expect("paid catch in the admitted scene");
+                assert_eq!(paid.name_id as u32, card.at_20);
+                let zone = spot["scene"]["zone_id"].as_u64().unwrap();
+                let album = match (zone, key) {
+                    (561, "bitter_betta") | (560, _) => 303,
+                    (561, _) => 304,
+                    (562, _) => 302,
+                    (563, _) => 301,
+                    (565, "frostgill_smelt" | "spineless_stickleback") | (564, _) => 299,
+                    (565, _) => 300,
+                    _ => panic!("unexpected fishing scene {zone}"),
+                };
+                assert_eq!(paid.collection_id, album, "{name}: {key}");
+                assert_eq!(paid.xl_item, (card.at_3c == 4).then_some(item));
+            }
             assert!(matches!(catch.quest_events.as_slice(), [
                 QuestEvent::CollectItem { item_id, quantity: 1 },
                 QuestEvent::FinishMinigame { minigame_id },
@@ -742,6 +758,16 @@ fn school_catch(service: &FishingService, at: u64, [x, y, z]: [f32; 3], precise:
     assert!(paid.paid);
     let held = trial.tick(PLAYER, hook + landed_ms()).unwrap();
     catch_card(&held.replies).at_20
+}
+
+#[test]
+fn fresh_casts_at_the_same_spot_do_not_always_hook_the_same_species() {
+    let round = Round::started(true);
+    let first = school_catch(&round.service, T0, SPOT, false);
+    assert!(
+        (1..16).any(|n| school_catch(&round.service, T0 + n * 10_000, SPOT, false) != first),
+        "each fresh trip replayed the same first catch"
+    );
 }
 
 #[test]
@@ -787,6 +813,16 @@ fn all_lakes_target_the_moving_finder_school_not_its_old_spawn() {
             service.set_lure(PLAYER, Some("frostflies")).unwrap();
             let resident = school_catch(service, at, [x, y, z], true);
             lure_changed_a_pick |= plain != resident;
+            // Compare paired casts at identical times, not just one particular first roll.
+            if !lure_changed_a_pick {
+                let mut bare = service.clone();
+                bare.set_lure(PLAYER, None).unwrap();
+                lure_changed_a_pick = (1..=8).any(|n| {
+                    let when = at + n * 1_000;
+                    school_catch(&bare, when, [x, y, z], true)
+                        != school_catch(service, when, [x, y, z], true)
+                });
+            }
             for caught in [plain, resident] {
                 assert!(
                     finder.iter().any(|row| {
@@ -1095,6 +1131,7 @@ fn a_session_cap_stops_payouts_and_survives_a_new_trip() {
 
     let blocked = round.catch(at);
     assert!(!blocked.paid);
+    assert_eq!(blocked.caught_fish, None, "capped catches earn no album credit");
     assert!(blocked.changed, "the attempt still ends");
     assert_eq!(
         ids(&blocked.replies),
@@ -1450,6 +1487,7 @@ fn a_catch_that_cannot_be_stored_is_released_and_says_so() {
     round.service.tick(PLAYER, at + 10 + hook_ms()).unwrap();
     let caught = round.service.handle(&reel(), PLAYER, at + 20 + hook_ms()).unwrap();
     assert!(!caught.paid);
+    assert_eq!(caught.caught_fish, None, "a released fish cannot fill an album");
     assert_eq!(caught.notices.len(), 1);
     assert_eq!(round.fish_held(), 0);
     assert_eq!(round.fisherman_xp(), 0);

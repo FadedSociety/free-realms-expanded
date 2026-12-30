@@ -126,7 +126,15 @@ fn pools_reference_types_and_spawns_fit_the_caps_and_respawn_policy() {
             .unwrap_or_else(|| panic!("spawn {} names an unknown pool", spawn.id));
         assert_eq!(spawn.zone_definition_id, pool.zone_definition_id);
     }
+    // The import supplies pairs; the Highroad footage only establishes a rare pile.
     for pool in content.pools.iter().filter(|pool| pool.game_id.is_none()) {
+        if pool.key == "highroad-leaves-rare" {
+            assert_eq!(pool.node_type, "rare-leaves");
+            assert!(!pools.contains_key("highroad-leaves"));
+            assert!(pool.drop_table.iter().map(|d| d.item_definition_id)
+                .eq([23119].into_iter().chain(23121..=23126).chain(23251..=23266)));
+            continue;
+        }
         let pair = pool.key.strip_suffix("-rare").map(str::to_owned)
             .unwrap_or_else(|| format!("{}-rare", pool.key));
         assert!(pools.contains_key(pair.as_str()), "{} lacks its common/rare pair", pool.key);
@@ -500,12 +508,12 @@ fn provenance_and_policy_tags_are_present() {
             assert!(pool.source_tag.as_deref().is_some_and(|tag| tag.starts_with("video:")));
             continue;
         }
-        assert!(
-            pool.source_tag
-                .as_deref()
-                .unwrap_or("")
-                .starts_with("sanctuary@10f129e:")
-        );
+        let source = pool.source_tag.as_deref().unwrap_or_default();
+        if pool.key == "highroad-leaves-rare" {
+            assert!(source.starts_with("video:reG3scjbZuY "));
+        } else {
+            assert!(source.starts_with("sanctuary@10f129e:"));
+        }
         assert_eq!(
             pool.source_tags.get("max_active_nodes").map(String::as_str),
             Some("community_policy_R")
@@ -522,7 +530,7 @@ fn provenance_and_policy_tags_are_present() {
         }
     }
     for spawn in &content.spawns {
-        if spawn.zone_definition_id != 1 {
+        if spawn.zone_definition_id != 1 || spawn.pool_key == "highroad-leaves-rare" {
             assert!(spawn.source_tag.as_deref().is_some_and(|tag| tag.starts_with("video:")));
             assert!(spawn.source_tags["position"].starts_with("(R) "));
             assert!(spawn.source_tags["heading"].starts_with("(R) "));

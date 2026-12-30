@@ -91,21 +91,8 @@ impl Gameplay {
         // L087: a live coin booster raises the coins here; `award_job_xp` raises the stars.
         let boost = self.consumable_effects.boost();
         let coins = boost.coins(reward.coins);
-        // L927: a field kill pays the active job's per-kill `activity_xp` in place of its row's
-        // XP; a row that pays none still pays none.
-        let job_xp = match self.profiles.as_ref() {
-            Some(profiles) if reward.kill_xp > 0 => {
-                profiles
-                    .kill_xp(profiles.active())
-                    .map_or(reward.job_xp, |rate| {
-                        reward
-                            .job_xp
-                            .saturating_sub(reward.kill_xp)
-                            .saturating_add(rate)
-                    })
-            }
-            _ => reward.job_xp,
-        };
+        // Combat already priced the kill. The active job's curve controls progression, not the payout.
+        let job_xp = reward.job_xp;
         let stars = boost.stars(job_xp);
         let coins_fit = self.inventory.can_grant_coins(coins);
         let xp_fit = job_xp == 0

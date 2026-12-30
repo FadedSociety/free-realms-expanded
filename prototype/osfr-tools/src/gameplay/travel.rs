@@ -581,7 +581,7 @@ mod tests {
         let here = context([0.0; 3]);
         for (_, stone, _) in crate::npc_interaction::MERCHANT_STOPS {
             let mut registry = shipped();
-            assert!(registry.merchant_visit(stone));
+            assert!(registry.merchant_visit(stone, None));
             let denied = registry.handle(&travel(155), &here, 0, &no_world()).unwrap();
             assert_eq!(denied.rejection, Some(WarpRejection::LockedDestination(155)));
             registry.attune(stone);
@@ -594,6 +594,23 @@ mod tests {
             };
             assert_eq!(to.relocation.unwrap().position, expected);
         }
+    }
+
+    #[test]
+    fn a_distant_stall_uses_its_town_for_access_but_not_as_the_arrival() {
+        let mut registry = shipped();
+        let [x, y, z, _] = registry.destination(4).unwrap().position;
+        let here = context([0.0; 3]);
+        assert!(registry.merchant_visit(4, Some([x, y, z + 60.0])));
+        let denied = registry.handle(&travel(155), &here, 0, &no_world()).unwrap();
+        assert_eq!(denied.rejection, Some(WarpRejection::LockedDestination(155)));
+        registry.attune(4);
+        let to = registry.handle(&travel(155), &here, 0, &no_world()).unwrap().relocation.unwrap();
+        assert_eq!(to.position, [x, y, z + 55.0]);
+        assert_eq!(to.rotation, [0.0, 0.0, 1.0]);
+        assert!(registry.merchant_visit(4, Some([x, y, z + 6.0])));
+        let back = registry.handle(&travel(155), &here, 10_000, &no_world()).unwrap();
+        assert_eq!(back.relocation.unwrap().position, [x, y, z]);
     }
 
     #[test]

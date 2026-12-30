@@ -29,7 +29,7 @@ use osfr_tools::{
     opening_abilities::OpeningAbilities,
     profiles::ProfileState,
     quest_engine::{
-        CharacterEligibility, QuestEngine, QuestEvent, QuestMessage, QuestProgress, QuestStatus,
+        CharacterEligibility, QuestEngine, QuestEvent, QuestProgress, QuestStatus,
     },
     rewards::RewardState,
 };
@@ -1036,9 +1036,14 @@ fn cook_off_catastrophe_keeps_partial_servant_credit_on_a_fresh_entry_after_relo
         assert_eq!(resumed.progress(quest).unwrap().counts, [count, 0]);
     }
     assert!(!resumed.on_event(servant(930008)).unwrap().changed);
-    let login = resumed.active_login_packets(&BTreeSet::new()).unwrap();
-    assert!(login.contains(&npc_quest_chain::objective_activated_packet(quest, 2, 1)));
-    assert!(!login.contains(&npc_quest_chain::objective_activated_packet(quest, 1, 8)));
+    let mut journal = osfr_tools::startup_selfdata::QuestRecords::default();
+    resumed.restore_journal(&mut journal, &BTreeSet::new()).unwrap();
+    let row = journal.first.iter().find(|r| r.quest_id() == quest).unwrap();
+    assert_eq!(row.prefix[29], 0, "future quest notices must not be muted");
+    assert_eq!(&row.prefix[30..], &0.5f32.to_le_bytes());
+    let goals = &row.objectives;
+    assert_eq!(goals.iter().map(|g| (g.key, g.tail[0], g.tail[4], g.tail[8])).collect::<Vec<_>>(),
+        [(1, 2, 8, 8), (2, 1, 0, 1)], "eight earned, only the return goal active");
     assert!(resumed.on_event(QuestEvent::TalkToNpc { npc_id: TARISA }).unwrap().changed);
     assert_eq!(resumed.state().pending_turnin, Some(quest));
 }
@@ -1074,11 +1079,12 @@ fn safety_first_counts_both_species_before_whigguma_in_either_order() {
         assert!(!q.on_event(hit(first.0)).unwrap().changed);
         assert!(!q.on_event(talk()).unwrap().changed);
         q = QuestEngine::from_split_content(&content(), CHARACTER, eligibility(), Some(q.state().clone())).unwrap();
-        let packets = q.active_login_packets(&BTreeSet::new()).unwrap();
-        for (id, required) in [(1, 6), (2, 3), (3, 1)] {
-            let activation = QuestMessage::ObjectiveActivated { quest_id: QUEST, objective_id: id, required };
-            assert_eq!(packets.contains(&activation.encode_exact().unwrap()), id == second.2);
-        }
+        let mut journal = osfr_tools::startup_selfdata::QuestRecords::default();
+        q.restore_journal(&mut journal, &BTreeSet::new()).unwrap();
+        let row = journal.first.iter().find(|r| r.quest_id() == QUEST).unwrap();
+        let states = row.objectives.iter().map(|g| (g.key, g.tail[0], g.tail[8])).collect::<Vec<_>>();
+        assert_eq!(states, [(1, if first.2 == 1 { 2 } else { 1 }, 6),
+                            (2, if first.2 == 2 { 2 } else { 1 }, 3), (3, 0, 1)]);
         for n in 1..=second.1 {
             assert_eq!(q.on_event(hit(second.0)).unwrap().activated_step(), n == second.1);
         }

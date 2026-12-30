@@ -1082,8 +1082,15 @@ fn the_existing_battles_and_content_are_unchanged() {
         assert_eq!(u32_field(row, "reward_coins"), coins, "battle {id}");
     }
 
-    // Actor GUIDs and positions are pinned per shipped row.
-    let actors: [(u32, &[(u64, [f32; 3])]); 8] = [
+    // The ring entrance follows Carlos; brawler_mongo_chain checks its placement.
+    let ring = battle(&file, 12400);
+    assert_eq!(u64_field(&ring["spawner"], "guid"), 100000124000);
+    let opponents = ring["enemies"].as_array().unwrap();
+    assert_eq!(opponents.len(), 1);
+    assert_eq!(u64_field(&opponents[0], "guid"), 100000124001);
+    assert_eq!(position(&opponents[0]["position"]), [136.0, -0.6, 175.0]);
+
+    let actors: [(u32, &[(u64, [f32; 3])]); 7] = [
         (
             96,
             &[
@@ -1152,13 +1159,6 @@ fn the_existing_battles_and_content_are_unchanged() {
                 (100001231101, [133.0, -0.6, 173.0]),
                 (100001231102, [136.0, -0.6, 175.0]),
                 (100001231103, [139.0, -0.6, 173.0]),
-            ],
-        ),
-        (
-            12400,
-            &[
-                (100000124000, [-1908.92576, -39.4, 410.69792]),
-                (100000124001, [136.0, -0.6, 175.0]),
             ],
         ),
     ];

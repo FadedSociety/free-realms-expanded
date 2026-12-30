@@ -38,6 +38,32 @@ static SWEETWATER: Route = Route {
     ],
 };
 
+// One quest-owned pickup on the shared clock. (R) Terrain north of Isabella;
+// the original pages describe a wandering bear, not its pace or exact path.
+static GOLDEN_BEAR: Route = Route {
+    center: [-1610., -40., -441.],
+    radius: 19.,
+    phase_ms: 0,
+    file: &[Walker {
+        guid: crate::harvest_nodes::GOLDEN_BEAR,
+        model: 91,
+        delay: 0,
+        points: &[
+            (0, [-1628., -39.3, -444.]), (2300, [-1624., -39.8, -443.]),
+            (4800, [-1620., -39.9, -441.]), (7000, [-1616., -39.975, -440.5]),
+            (9200, [-1612., -39.8, -441.]), (11400, [-1608., -39.75, -441.]),
+            (13700, [-1604., -39.8, -442.]), (15900, [-1600., -40.0, -442.]),
+            (18200, [-1596., -40.0, -441.]), (20600, [-1593., -39.85, -438.]),
+            (23600, [-1593., -39.85, -438.]), (26000, [-1596., -40.0, -441.]),
+            (28300, [-1600., -40.0, -442.]), (30500, [-1604., -39.8, -442.]),
+            (32800, [-1608., -39.75, -441.]), (35000, [-1612., -39.8, -441.]),
+            (37200, [-1616., -39.975, -440.5]), (39400, [-1620., -39.9, -441.]),
+            (41900, [-1624., -39.8, -443.]), (44200, [-1628., -39.3, -444.]),
+            (47200, [-1628., -39.3, -444.]),
+        ],
+    }],
+};
+
 const GREENWOOD: &[(u64, [f32; 3])] = include!("../../data/content/greenwood_walk.in");
 // (R) Sanctuary FabledRealms 3454–56, road 939–937 toward 936. vuhd_FeDKEs
 // 26–34: ~3 intervals past the flower stakes in four seconds; a 3.24 m gap.
@@ -140,10 +166,12 @@ impl Walker {
     }
 
     fn clip(&self, tick: u64) -> i32 {
-        if matches!(self.model, 8 | 9 | 92 | 403) {
+        if matches!(self.model, 8 | 9 | 91 | 92 | 403) {
             let next = self.next(tick);
             return if self.points[next - 1].1 == self.points[next].1 {
                 patrol::ANIM_ID_STAND
+            } else if self.model == 91 {
+                patrol::ANIM_ID_WALK
             } else {
                 patrol::ANIM_ID_RUN
             };
@@ -200,7 +228,7 @@ impl NpcVisibility {
         &mut self, zone: u32, at: [f32; 3], now_ms: u64, falling: Option<u64>,
     ) -> bool {
         let old = self.march;
-        let route = [&ARCHERS, &SURFERS, &TREE, &SWEETWATER].into_iter().find(|route| {
+        let route = [&ARCHERS, &SURFERS, &TREE, &SWEETWATER, &GOLDEN_BEAR].into_iter().find(|route| {
             zone == OPEN_WORLD_ZONE
                 && distance_squared(at, route.center) <= (NPC_VISIBILITY_RADIUS + route.radius).powi(2)
                 // A partial fixture or an inactive invasion must leave the residents at home.

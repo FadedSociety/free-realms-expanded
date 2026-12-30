@@ -185,7 +185,7 @@ fn a_kill_reward_row_with_loot_pays_the_rolled_items() {
     assert_eq!((paid[0].coins, paid[0].job_xp), (3, 4));
     assert_eq!(
         paid[0].kill_xp, 4,
-        "L927: the row's own XP, which a per-kill rate replaces"
+        "the kill portion excludes rolled loot"
     );
     assert_eq!(paid[0].bonus_items, vec![(2001, 2)]);
 

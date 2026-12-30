@@ -6,6 +6,7 @@
 //! (`tell`), so goal rows, quest facts and results reach each member once.
 use super::fight::*;
 use super::run::Life;
+use super::wire::PROTECTION_TAG;
 use super::*;
 use serde_json::json;
 
@@ -30,7 +31,6 @@ pub(super) const WAKE_TAG: i32 = 4;
 
 /// A repeated cast replaces only its own visual, never a pose, marker or emergence.
 const CAST_TAG: i32 = 5;
-const PROTECTION_TAG: i32 = 6;
 
 fn near(a: [f32; 3], b: [f32; 3], m: f32) -> bool {
     (a[1] - b[1]).abs() <= MAX_SNAP && horizontal_distance(a, b) <= m
@@ -148,7 +148,7 @@ fn actor_of(fight: &Fight, i: usize, group: u8) -> Option<Actor> {
         "boss_bar_hit_to_results": kind.boss_bar_hit_to_results,
         // Not in the fight until its wave or a wake brings it in.
         "dormant": !slot.start,
-        "staged": slot.wave.is_some_and(|(w, _)| fight.waves[w].staged),
+        "staged": row.is_some_and(|r| r.staged) || slot.wave.is_some_and(|(w, _)| fight.waves[w].staged),
         "rank": slot.rank,
         "tags": slot.tags,
         "scale": row.and_then(|r| r.scale).or(kind.scale),
@@ -378,6 +378,10 @@ impl EncounterEngine {
         self.fight_state.fights.keys().copied().collect()
     }
 
+    pub(crate) fn battle_member_coins(&self, fight: u32) -> Option<u32> {
+        self.fight_state.fights.get(&fight)?.rewards.member_coins
+    }
+
     /// The run in progress, if it is a fight file's.
     pub fn fight_run(&self) -> Option<&Run> {
         self.run.run.as_ref().filter(|run| !run.legacy)
@@ -461,23 +465,20 @@ impl EncounterEngine {
             self.arena.acting.is_some() && self.run.run.as_ref().is_some_and(|run| run.fight == id);
         if !joined {
             let fight = self.fight_state.fights.get(&id).cloned();
-            self.run.run = Some(match fight.filter(|f| self.compiled(f)) {
+            let mut run = match fight.filter(|f| self.compiled(f)) {
                 Some(fight) => begin(&fight, &self.party()),
                 None => Run::legacy(id, now_ms),
-            });
+            };
+            // The first shared loader does not drive the run in run_step.
+            if self.arena.acting.is_some() {
+                Self::guardian_links(&mut run, out);
+            }
+            self.run.run = Some(run);
         }
         let Some(run) = self.fight_run() else {
             return;
         };
         let def = run.def.clone();
-        // Existing runs already sent their beams in run_goals, before this step.
-        if !joined {
-            Self::guardian_links(run, None, out);
-        }
-        // What the others already see: the door and the allies.
-        for &guid in &run.bind.shown {
-            self.send_extra(run, guid, out);
-        }
         if self.held_power_up.is_none() {
             self.held_power_up.clone_from(&def.rules.power_up);
         }
@@ -526,26 +527,47 @@ impl EncounterEngine {
         for guid in &run.bind.shown {
             self.send_extra(run, *guid, out);
         }
-        Self::guardian_links(run, None, out);
+        for &(owner, source, fx) in &run.bind.links {
+            out.replies.push(wire::attach(owner, PROTECTION_TAG, fx, source));
+        }
         true
     }
 
-    fn guardian_links(run: &Run, appeared: Option<&[u64]>, out: &mut EncounterOutcome) {
-        for &(i, j, fx) in &run.def.links {
-            let owner = run.def.guid(Some(i));
-            let source = run.def.guid(Some(j));
-            if run.lives[i] == Life::Alive && run.lives[j] == Life::Alive
-                && appeared.is_none_or(|ids| ids.contains(&owner) || ids.contains(&source))
-            {
-                // An actor-bound ward has one tag, regardless of the pack size.
-                if run.protection(owner).is_some_and(|p| p.effect_on_recipient && p.damage_percent == 0) {
-                    if run.def.links.iter().any(|&(other, k, _)| {
-                        other == i && k < j && run.lives[k] == Life::Alive
-                    }) { continue; }
-                    out.replies.push(wire::attach(owner, PROTECTION_TAG, fx, owner));
+    /// Reconcile after the entire step, once both endpoints have their AddNpc and all
+    /// simultaneous deaths have been processed. A surviving supplier replaces the same tag.
+    fn guardian_links(run: &mut Run, out: &mut EncounterOutcome) {
+        let def = &run.def;
+        for group in def.links.chunk_by(|a, b| a.0 == b.0) {
+            let i = group[0].0;
+            let owner = def.guid(Some(i));
+            let current = run.bind.links.iter().position(|link| link.0 == owner);
+            let self_ward = run.protection(owner)
+                .is_some_and(|p| p.effect_on_recipient && p.damage_percent == 0);
+            let next = if run.lives[i] != Life::Alive {
+                None
+            } else if self_ward && run.counter_pending(owner) {
+                // The last guard hands immunity to the counter. The lobber is not a beam endpoint.
+                Some((owner, group[0].2))
+            } else {
+                group.iter().find_map(|&(_, j, fx)| {
+                    let source = def.guid(Some(j));
+                    (run.lives[j] == Life::Alive
+                        && (def.roster[j].side == Side::Enemy || run.bind.shown.contains(&source)))
+                        .then_some((if self_ward { owner } else { source }, fx))
+                })
+            };
+            if let Some((source, fx)) = next {
+                let link = (owner, source, fx);
+                if let Some(index) = current {
+                    if run.bind.links[index] == link { continue; }
+                    run.bind.links[index] = link;
                 } else {
-                    out.replies.push(wire::attach(owner, PROTECTION_TAG, fx, source));
+                    run.bind.links.push(link);
                 }
+                out.replies.push(wire::attach(owner, PROTECTION_TAG, fx, source));
+            } else if let Some(index) = current {
+                run.bind.links.remove(index);
+                out.replies.push(wire::detach(owner, PROTECTION_TAG));
             }
         }
     }
@@ -569,7 +591,6 @@ impl EncounterEngine {
             }).unwrap_or_else(|| begin(&fight, &self.party())),
             None => Run::legacy(id, now_ms),
         };
-        Self::guardian_links(&run, None, out);
         self.run.run = Some(run);
         self.fight_state.seen = Seen { paid, ..Seen::default() };
         self.fight_state.saved = None;
@@ -806,6 +827,7 @@ impl EncounterEngine {
         };
         if !run.legacy {
             self.feed(&mut run, fact, now_ms, out);
+            Self::guardian_links(&mut run, out);
             let ended = self.tell(&run, out);
             self.save_run(&run, out);
             self.run.run = Some(run);
@@ -847,6 +869,7 @@ impl EncounterEngine {
                 run.wound_ally(i, left, max);
             }
         }
+        Self::guardian_links(&mut run, out);
         self.save_run(&run, out);
         self.run.run = Some(run);
     }
@@ -886,7 +909,10 @@ impl EncounterEngine {
     /// viewer. Recreate at the top instead of interpolating back uphill.
     fn roll_hazards(&mut self, run: &mut Run, now_ms: u64, out: &mut EncounterOutcome) {
         let def = run.def.clone();
-        let Some(start) = run.started else { return };
+        if run.started.is_none() || def.rollers.is_empty() {
+            return;
+        }
+        let fight_ms = run.elapsed_at(now_ms);
         for &(i, length) in &def.rollers {
             let slot = &def.roster[i];
             let guid = def.guid(Some(i));
@@ -899,7 +925,7 @@ impl EncounterEngine {
                 continue;
             }
             let Some(roll) = &def.actors[&slot.key].rolling else { continue };
-            let elapsed = now_ms.saturating_sub(start).saturating_add(roll.offset_ms);
+            let elapsed = fight_ms.saturating_add(roll.offset_ms);
             let along = elapsed as f64 * f64::from(roll.speed) / 1000.;
             let pass = (along / f64::from(length)) as u64;
             let mut remaining = (along % f64::from(length)) as f32;
@@ -1004,17 +1030,6 @@ impl EncounterEngine {
             }
         }
         for i in died {
-            for &(owner, source, _) in &def.links {
-                if i == owner || i == source && run.lives[owner] == Life::Alive {
-                    let guid = def.guid(Some(owner));
-                    if i == source && run.protection(guid).is_some_and(|p| p.effect_on_recipient && p.damage_percent == 0)
-                        && def.links.iter().any(|&(other, k, _)| {
-                            other == owner && k != source && run.lives[k] == Life::Alive
-                        })
-                    { continue; }
-                    out.replies.push(wire::detach(guid, PROTECTION_TAG));
-                }
-            }
             let slot = &def.roster[i];
             let fact = Signal::Died {
                 guid: def.guid(Some(i)),
@@ -1043,6 +1058,7 @@ impl EncounterEngine {
         let mut acts = Vec::new();
         tick(run, now_ms, &mut acts);
         self.apply_director(run, acts, now_ms, out);
+        Self::guardian_links(run, out);
     }
 
     /// A guarded leader runs to its post independently of aggro, once per group.
@@ -1200,7 +1216,10 @@ impl EncounterEngine {
                     let [x, y, z] = home.spot;
                     let [dx, dz] = [[0.0, 1.0], [-0.866, -0.5], [0.866, -0.5]][i % 3];
                     let ring = (goal.radius * 0.5).min(2.0);
-                    Some(([x + ring * dx, y, z + ring * dz], 0.1, goal.speed, true))
+                    // Each resting spot can be uphill or downhill from the mother.
+                    let mut rest = [x + ring * dx, y, z + ring * dz];
+                    ground.snap(&mut rest);
+                    Some((rest, 0.1, goal.speed, true))
                 } else {
                     Some((rescuer, 1.5 + (i % 3) as f32 * 1.1, goal.speed, false))
                 }
@@ -1216,7 +1235,7 @@ impl EncounterEngine {
                         next[a] += (to[a] - next[a]) * step / gap;
                     }
                     ground.snap(&mut next);
-                    if arena_ai::clear_segment(&ground, follower.at, next) {
+                    if next != follower.at && arena_ai::clear_segment(&ground, follower.at, next) {
                         let heading = arena_ai::facing(follower.at, to).unwrap_or_default();
                         out.replies.push(movement(guid, next, heading));
                         follower.at = next;
@@ -1702,15 +1721,16 @@ impl EncounterEngine {
                 {
                     animation = chest.opened_pose;
                 }
+                let follower = run.bind.followers.get(&i);
+                let walking = run.bind.walking.contains(&i) || follower.is_some_and(|f| f.moving);
                 let mut motion = wire::SpawnMotion {
-                    stand: if run.bind.walking.contains(&i) { 3 } else { animation.max(1) },
+                    stand: if walking { 3 } else { animation.max(1) },
                     ..wire::STANDING
                 };
                 if let Some(flee) = def.actors.get(&def.roster[i].key).and_then(|row| row.flee.as_ref()) {
                     animation = if run.fleeing(i).is_some() { flee.animation } else { 1 };
                     motion = wire::SpawnMotion { stand: animation, speed: flee.speed };
                 }
-                let follower = run.bind.followers.get(&i);
                 let at = run.bind.spots.get(&i).map(|s| s.0)
                     .or_else(|| follower.map(|f| f.at)).unwrap_or(ally.position);
                 // A countered throw is staged beside the actual opponent,
@@ -1849,7 +1869,6 @@ impl EncounterEngine {
                 }
             }
             out.replies.extend(instance_relevance(&wake, false));
-            Self::guardian_links(run, Some(&wake), out);
             out.changed = true;
             self.enemies_spawned(&wake, now_ms, out);
             for guid in &wake {
@@ -2200,9 +2219,10 @@ impl EncounterEngine {
                 return;
             }
             if let Some(run) = self.run.run.as_mut() {
-                run.bind.followers.insert(i, super::run::Follower {
-                    leader: Some(leader), at, moving: false,
-                });
+                // A handoff changes the destination, not the last animation the party saw.
+                run.bind.followers.entry(i)
+                    .and_modify(|f| f.leader = Some(leader))
+                    .or_insert(super::run::Follower { leader: Some(leader), at, moving: false });
             }
             // Only a shared run needs to allow another player to take over.
             if gather || self.arena.acting.is_none() {

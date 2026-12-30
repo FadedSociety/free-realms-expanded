@@ -60,7 +60,6 @@ const RING_RETURN: u32 = 3_030_005;
 const RING_FIRST: u32 = 3_030_004;
 const CARLOS: u64 = 9_000_000_042;
 const GATE: u64 = 100_000_124_000;
-const GATE_POSITION: [f32; 3] = [-1908.92576, -39.4, 410.69792];
 const ARENA_ZONE: u32 = 9_600;
 const ARENA_ARRIVAL: [f32; 3] = [136.0, -0.5, 155.0];
 /// "Missing Sisters": visit the wolf field, three 3156 kills, Talk to Geoffrey.
@@ -228,7 +227,7 @@ fn an_unwon_ring_after_entry_still_pins_the_same_gate() {
     let selected = send(&mut game, &at, &select_packet(RING_RETURN), 1_000);
     assert_eq!(
         pins(&selected),
-        vec![active_pin(RING_RETURN, 2, GATE, GATE_POSITION)]
+        vec![active_pin(RING_RETURN, 2, GATE, chain::ring_gate_position())]
     );
 }
 
@@ -251,11 +250,11 @@ fn the_pin_clears_in_the_arena_and_moves_to_the_talk_back_after_the_return() {
     let selected = send(&mut game, &at, &select_packet(RING_RETURN), 1_000);
     assert_eq!(
         pins(&selected),
-        vec![active_pin(RING_RETURN, 1, GATE, GATE_POSITION)]
+        vec![active_pin(RING_RETURN, 1, GATE, chain::ring_gate_position())]
     );
 
     // Marker -> start screen -> Go -> the arena's zone ready clears the pin once.
-    at.position = GATE_POSITION;
+    at.position = chain::ring_gate_position();
     let screen = interact(&mut game, &at, GATE, 1_100);
     let details = screen
         .replies

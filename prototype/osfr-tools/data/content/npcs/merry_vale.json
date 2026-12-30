@@ -2749,29 +2749,23 @@
       ],
       "services_reason": null,
       "position": [
-        -1177.260874,
-        -34.7662,
-        -438.417351
+        -1113.5,
+        -40.0,
+        -424.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.6954169800098072,
+        -0.535415816,
         0.0,
-        0.7186064457782433
+        0.8445886
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 14,
-          "poi_name": "Merry Vale",
-          "match_score": 0
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 14. This is not a recovered NPC transform.",
+      "position_reason": "(R) Birthday Bash street encounter, not the Queensfields instance starter. The 20 m and 31 m ranges intersect on the level road south of the party flyers; estimated position and facing during the encounter, not the original spawn transform.",
       "source": [
         {
           "kind": "client",
@@ -3068,17 +3062,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 14 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "FabledRealms terrain object 1254767426 and rails 1254767428–29 flank the Merry Vale cobbled road, between the roadside lights 1254767463 and 1254767464. Global.Text 6710 announces Cakenstein in Merry Vale."
+          },
+          {
+            "kind": "video",
+            "evidence": "mAyN-7xjr8s 0–20s: Cakenstein on the fenced cobble road. Opening HUD shows Duana at 20 m and Michelle Mundy at 31 m."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Birthday Bash street encounter, not the Queensfields instance starter. The 20 m and 31 m ranges intersect on the level road south of the party flyers; estimated position and facing during the encounter, not the original spawn transform."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Birthday Bash street encounter, not the Queensfields instance starter. The 20 m and 31 m ranges intersect on the level road south of the party flyers; estimated position and facing during the encounter, not the original spawn transform."
           }
         ],
         "position_w": [
@@ -3089,36 +3087,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 14 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Birthday Bash street encounter, not the Queensfields instance starter. The 20 m and 31 m ranges intersect on the level road south of the party flyers; estimated position and facing during the encounter, not the original spawn transform."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1254767426 and rails 1254767428–29 flank the Merry Vale cobbled road, between the roadside lights 1254767463 and 1254767464. Global.Text 6710 announces Cakenstein in Merry Vale."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1254767426 and rails 1254767428–29 flank the Merry Vale cobbled road, between the roadside lights 1254767463 and 1254767464. Global.Text 6710 announces Cakenstein in Merry Vale."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -3138,10 +3132,17 @@
             "kind": "client",
             "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Birthday Bash street encounter, not the Queensfields instance starter. The 20 m and 31 m ranges intersect on the level road south of the party flyers; estimated position and facing during the encounter, not the original spawn transform."
+          }
         ]
       },
       "model_id": 22,
-      "model_file_name": "cakenstein.adr"
+      "model_file_name": "cakenstein.adr",
+      "heading": -1.13
     },
     {
       "npc_id": 9500000374,
@@ -10011,7 +10012,8 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"His last known location was Merry Vale.\" (2376396376). No video."
+        "\"His last known location was Merry Vale.\" (2376396376).",
+        "Tracked at the north robgoblin camp approach, not the warpstone."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -10027,29 +10029,23 @@
       ],
       "services_reason": null,
       "position": [
-        -1184.00724,
-        -34.879,
-        -431.028239
+        -1004.0,
+        -39.7,
+        -479.5
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.6954169800098072,
+        -0.867423226,
         0.0,
-        0.7186064457782433
+        0.497571048
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 14,
-          "poi_name": "Merry Vale",
-          "match_score": 10
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 14 by longest normalized whole-name score 10; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) Estimated on open ground by the camp fence, facing into camp. Ranges from XZ (-901, -436) and (-2315, 1268) intersect near (-1003, -478); the markers locate the objective area, not exact feet or facing.",
       "source": [
         {
           "kind": "client",
@@ -10062,6 +10058,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 26475 names Freddy in Merry Vale. FabledRealms fence 1254785692 and keg 1254785722 border the open approach to the robgoblin camp."
+        },
+        {
+          "kind": "video",
+          "evidence": "2013 Freddy Slowhands quest markers: C4AEXgK7NhE 10/26s (one Merry Vale north bridge view, 110 m), 8o_iRufmctQ 0s (Bone Bog, 2184 m). S3bQMYO_TyI 0s (transition, about 2936 m with Tanglewood Fort 21 m away) supports the camp branch, not the northeast bank."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Estimated on open ground by the camp fence, facing into camp. Ranges from XZ (-901, -436) and (-2315, 1268) intersect near (-1003, -478); the markers locate the objective area, not exact feet or facing."
         }
       ],
       "field_sources": {
@@ -10253,6 +10261,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part B. Job trainers and job-line NPCs, row 48; source cell: [client][wiki]"
+          },
+          {
+            "kind": "video",
+            "evidence": "2013 Freddy Slowhands quest markers: C4AEXgK7NhE 10/26s (one Merry Vale north bridge view, 110 m), 8o_iRufmctQ 0s (Bone Bog, 2184 m). S3bQMYO_TyI 0s (transition, about 2936 m with Tanglewood Fort 21 m away) supports the camp branch, not the northeast bank."
           }
         ],
         "quests_given": [
@@ -10332,17 +10344,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=14 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=14 NameId=4428 matches native name_string_id."
+            "evidence": "Global.Text 26475 names Freddy in Merry Vale. FabledRealms fence 1254785692 and keg 1254785722 border the open approach to the robgoblin camp."
+          },
+          {
+            "kind": "video",
+            "evidence": "2013 Freddy Slowhands quest markers: C4AEXgK7NhE 10/26s (one Merry Vale north bridge view, 110 m), 8o_iRufmctQ 0s (Bone Bog, 2184 m). S3bQMYO_TyI 0s (transition, about 2936 m with Tanglewood Fort 21 m away) supports the camp branch, not the northeast bank."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Estimated on open ground by the camp fence, facing into camp. Ranges from XZ (-901, -436) and (-2315, 1268) intersect near (-1003, -478); the markers locate the objective area, not exact feet or facing."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Estimated on open ground by the camp fence, facing into camp. Ranges from XZ (-901, -436) and (-2315, 1268) intersect near (-1003, -478); the markers locate the objective area, not exact feet or facing."
           }
         ],
         "position_w": [
@@ -10353,36 +10369,56 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=14 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=14 NameId=4428 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Estimated on open ground by the camp fence, facing into camp. Ranges from XZ (-901, -436) and (-2315, 1268) intersect near (-1003, -478); the markers locate the objective area, not exact feet or facing."
           }
         ],
         "placement": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 26475 names Freddy in Merry Vale. FabledRealms fence 1254785692 and keg 1254785722 border the open approach to the robgoblin camp."
+          },
+          {
+            "kind": "video",
+            "evidence": "2013 Freddy Slowhands quest markers: C4AEXgK7NhE 10/26s (one Merry Vale north bridge view, 110 m), 8o_iRufmctQ 0s (Bone Bog, 2184 m). S3bQMYO_TyI 0s (transition, about 2936 m with Tanglewood Fort 21 m away) supports the camp branch, not the northeast bank."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Estimated on open ground by the camp fence, facing into camp. Ranges from XZ (-901, -436) and (-2315, 1268) intersect near (-1003, -478); the markers locate the objective area, not exact feet or facing."
           }
         ],
         "placement_source": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 26475 names Freddy in Merry Vale. FabledRealms fence 1254785692 and keg 1254785722 border the open approach to the robgoblin camp."
+          },
+          {
+            "kind": "video",
+            "evidence": "2013 Freddy Slowhands quest markers: C4AEXgK7NhE 10/26s (one Merry Vale north bridge view, 110 m), 8o_iRufmctQ 0s (Bone Bog, 2184 m). S3bQMYO_TyI 0s (transition, about 2936 m with Tanglewood Fort 21 m away) supports the camp branch, not the northeast bank."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Estimated on open ground by the camp fence, facing into camp. Ranges from XZ (-901, -436) and (-2315, 1268) intersect near (-1003, -478); the markers locate the objective area, not exact feet or facing."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Estimated on open ground by the camp fence, facing into camp. Ranges from XZ (-901, -436) and (-2315, 1268) intersect near (-1003, -478); the markers locate the objective area, not exact feet or facing."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 26475 names Freddy in Merry Vale. FabledRealms fence 1254785692 and keg 1254785722 border the open approach to the robgoblin camp."
+          },
+          {
+            "kind": "video",
+            "evidence": "2013 Freddy Slowhands quest markers: C4AEXgK7NhE 10/26s (one Merry Vale north bridge view, 110 m), 8o_iRufmctQ 0s (Bone Bog, 2184 m). S3bQMYO_TyI 0s (transition, about 2936 m with Tanglewood Fort 21 m away) supports the camp branch, not the northeast bank."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Estimated on open ground by the camp fence, facing into camp. Ranges from XZ (-901, -436) and (-2315, 1268) intersect near (-1003, -478); the markers locate the objective area, not exact feet or facing."
           }
         ],
         "capture_match": [
@@ -10408,11 +10444,18 @@
             "kind": "reconstructed",
             "evidence": "(R) Resources/Models.txt: robgoblin_m_freddieslowhands.adr is named for this NPC; checked with lab/tools/model-view (2026-11-08)."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Estimated on open ground by the camp fence, facing into camp. Ranges from XZ (-901, -436) and (-2315, 1268) intersect near (-1003, -478); the markers locate the objective area, not exact feet or facing."
+          }
         ]
       },
       "model_id": 4033,
       "model_file_name": "robgoblin_m_freddieslowhands.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -2.1
     },
     {
       "npc_id": 9500000388,
@@ -29595,9 +29638,31 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part B. Job trainers and job-line NPCs, row 44; source cell: [client][wiki]"
             }
           ]
+        },
+        {
+          "quest_id": 3160014,
+          "title": "Wizard: Feeding the Storyteller",
+          "title_string_id": 141685,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Wizard_Feeding_the_Storyteller_9e7191ae.html: Talespinner Yvelle gives the quest after Merry Magical Story."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 141684 is Yvelle's request for mushroom soup; 141685 is the quest title."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) data/content/quests/wizard.json links batch key 3160014 to giver 9500000427."
+            }
+          ]
         }
       ],
-      "quest_ids_given": [],
+      "quest_ids_given": [
+        3160014
+      ],
       "quests_given_text": [
         "Wizard: Merry Magical Story (Yaren Sunstare and Morgulg send the player here, 1865305324, 1155246064); Wizard: Feeding the Storyteller; Yvelle's Got a Tale to Tell (title 3376437174; sweet bun from Fenwink, sasparilla from Rimpadun, a sunflower from Alvie; story text 30950484, 1104210890, 3792470178; a cut twin \"NOT LIVE - Yvelle's Got a Tale to Tell\" exists, 1865743833); Festival: A Tale of Two Hearts (the missing diary pages, 2332588223) and Potent Love Potion (wiki givers)."
       ],
@@ -29848,12 +29913,20 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part B. Job trainers and job-line NPCs, row 44; source cell: [client][wiki]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_Wizard_Feeding_the_Storyteller_9e7191ae.html: Talespinner Yvelle gives the quest after Merry Magical Story."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 141684 is Yvelle's request for mushroom soup; 141685 is the quest title."
           }
         ],
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+            "evidence": "(R) data/content/quests/wizard.json links batch key 3160014 to giver 9500000427."
           }
         ],
         "quests_given_text": [

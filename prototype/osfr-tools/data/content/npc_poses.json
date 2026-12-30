@@ -264,6 +264,12 @@
       "source": "4pEM5UFXWO4 5:20–5:24 and 5:46: legs forward on grass; model 689 amb_loop_01 is the seated child loop."
     },
     {
+      "guid": 100000003292,
+      "name": "Dartmoor fire miner, west",
+      "animation_id": 2120,
+      "source": "UQNUNJ8mn6k 0:50–0:54 and 1:18–1:22: both miners by the log face each other, feet planted and hands raised, with no overhead pick or rock face. (R) Model 38 inspectingrocks_loop for the upright gesture, as on partner 3291."
+    },
+    {
       "guid": 100000003314,
       "name": "Dartmoor spur miner",
       "animation_id": 2100,
@@ -540,12 +546,6 @@
       "source": "F6 floor audit (tests/npc_life.rs, lab terrain bake 2026-10-28)"
     },
     {
-      "guid": 9500000207,
-      "name": "Sera / Bella",
-      "keep_height": "stands level with the 2014 placement sh_gates_01.adr (1.6 m away, +0.24 m), 0.9 m below the baked floor: that is its floor, which the bake has no collision for",
-      "source": "F6 floor audit (tests/npc_life.rs, lab terrain bake 2026-10-28)"
-    },
-    {
       "guid": 9500000217,
       "name": "Sperry",
       "keep_height": "Legacy spawn height (npcs/*.json placement legacy_data), 1.0 m above the baked floor: the original-derived height is kept; the bake lacks what it stands on (R)",
@@ -619,7 +619,7 @@
       "source": "F6 floor audit (tests/npc_life.rs, lab terrain bake 2026-10-28)"
     },
     {
-      "guid": 9500000455,
+      "guid": 9500000729,
       "name": "Bruce",
       "animation_id": 1,
       "source": "(R) a vendor or trainer stands at its stall (loc_stand, so the client fidget runs): at the Snowhill forge market video 2fhn8kePbKQ frame 00612 shows Vaal <Miner Gear> and Bruno Battlerock <Crafting Supplies> standing"
@@ -4286,12 +4286,6 @@
     },
     {
       "model_ids": [
-        847
-      ],
-      "source": "sg_fireworks_01.adr: no walk, run, emote, fidget or combat clip"
-    },
-    {
-      "model_ids": [
         849
       ],
       "source": "sg_foodtray_01.adr: no walk, run, emote, fidget or combat clip"
@@ -4361,6 +4355,12 @@
         930
       ],
       "source": "sg_dpo_flower_01_red.agr: no walk, run, emote, fidget or combat clip"
+    },
+    {
+      "model_ids": [
+        946
+      ],
+      "source": "sg_firecracker_box_01.adr: no walk, run, emote, fidget or combat clip"
     },
     {
       "model_ids": [

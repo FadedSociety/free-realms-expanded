@@ -87,7 +87,27 @@ pub(super) struct FieldReward {
     loot: Option<(LootChance, Arc<crate::loot_tables::LootTables>)>,
 }
 
+/// (R) Half-steps over Studio's level payout. Round up so even a one-star band pays a minion.
+fn ranked_xp(base: u32, rank: Rank) -> u32 {
+    let halves = match rank {
+        Rank::Object => 0,
+        Rank::Minion => 1,
+        Rank::Normal => 2,
+        Rank::Tough => 3,
+        Rank::Elite => 4,
+        Rank::Boss => 6,
+        Rank::DungeonBoss => 8,
+        Rank::NamedBoss => 10,
+        Rank::WorldBoss => 12,
+    };
+    (base * halves).div_ceil(2)
+}
+
 impl FieldReward {
+    pub(super) fn stars(job_xp: u32) -> Self {
+        Self { coins: 0, job_xp, loot: None }
+    }
+
     #[cfg(test)]
     pub(super) fn pair(&self) -> (u32, u32) {
         (self.coins, self.job_xp)
@@ -283,7 +303,8 @@ impl FieldKillRewards {
         })
     }
 
-    /// The override first, then the band containing `level`. A level outside
+    /// A kind may add stars but cannot flatten harder variants below their level band.
+    /// An explicit zero still opts out. A level outside
     /// 1..=20, or one no band covers, pays nothing rather than guessing.
     pub(super) fn reward_for(&self, definition_id: i32, level: u32) -> Option<FieldReward> {
         if !(1..=MAX_LEVEL).contains(&level) {
@@ -299,12 +320,25 @@ impl FieldKillRewards {
             .binary_search_by_key(&definition_id, |row| row.definition_id)
         {
             let row = &self.overrides[index];
-            return Some(reward(row.coins, row.job_xp, &row.loot));
+            let xp = if row.job_xp == 0 { 0 } else { row.job_xp.max(self.band(level).map_or(0, |b| b.job_xp)) };
+            return Some(reward(row.coins, xp, &row.loot));
         }
-        self.bands
-            .iter()
-            .find(|band| (band.min_level..=band.max_level).contains(&level))
-            .map(|band| reward(band.coins, band.job_xp, &band.loot))
+        self.band(level).map(|band| reward(band.coins, band.job_xp, &band.loot))
+    }
+
+    fn band(&self, level: u32) -> Option<&LevelReward> {
+        self.bands.iter().find(|b| (b.min_level..=b.max_level).contains(&level))
+    }
+
+    pub(super) fn field_kill(&self, definition: i32, level: u32, rank: Rank) -> Option<FieldReward> {
+        let mut reward = self.reward_for(definition, level)?;
+        reward.job_xp = ranked_xp(reward.job_xp, rank);
+        Some(reward)
+    }
+
+    /// Arena and opening enemies share the level bands, never field coins or drop tables.
+    pub(super) fn kill_xp(&self, level: u32, rank: Rank) -> u32 {
+        self.band(level).map_or(0, |band| ranked_xp(band.job_xp, rank))
     }
 }
 
@@ -351,7 +385,7 @@ impl EncounterEngine {
                 return;
             }
             self.place_raven_chest(now_ms, out);
-            (None, None)
+            (None, reward.map(|r| FieldReward::stars(r.job_xp)))
         } else {
             (table, reward)
         };
@@ -574,7 +608,8 @@ mod tests {
             );
             Ok(())
         }).unwrap();
-        assert!(kill.rewards.is_empty(), "no automatic band payout");
+        assert_eq!(kill.rewards.len(), 1);
+        assert_eq!((kill.rewards[0].coins, kill.rewards[0].job_xp), (0, 9));
         let chest = |out: &EncounterOutcome| {
             let mut spawns = out.replies.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]));
             let actor = crate::startup_world::parse_add_npc(spawns.next().unwrap()).unwrap();
@@ -588,6 +623,9 @@ mod tests {
         // (77), a distant group member (73), nor a bystander (78) count.
         field.retain_casters(&BTreeSet::from([70, 71, 72, 73, 74, 76, 77, 78]), death + 1);
         let mut other = helper.clone();
+        let departed = other.shared_effects(&mut field, 75, death + 2).unwrap();
+        assert!(departed.defeated.is_empty() && other.pickup_count() == 0);
+        assert_eq!(departed.rewards[0].job_xp, 9, "earned stars survive departure, not the chest");
         for player in [70, 73, 74, 75, 77, 78] {
             let denied = other.shared_effects(&mut field, player, death + 2).unwrap();
             assert!(denied.defeated.is_empty() && denied.rewards.is_empty());
@@ -596,9 +634,10 @@ mod tests {
         let claim = helper.shared_effects(&mut field, 71, death + 1_000).unwrap();
         let guid = chest(&claim);
         assert_eq!(claim.defeated, [930_336]);
-        assert!(claim.rewards.is_empty());
+        assert_eq!(claim.rewards.len(), 1);
+        assert_eq!((claim.rewards[0].coins, claim.rewards[0].job_xp), (0, 9));
         let replay = helper.shared_effects(&mut field, 71, death + 1_001).unwrap();
-        assert!(replay.defeated.is_empty() && helper.pickup_count() == 1);
+        assert!(replay.defeated.is_empty() && replay.rewards.is_empty() && helper.pickup_count() == 1);
         chest(&other.shared_effects(&mut field, 72, death + 1_002).unwrap());
         other.bind_run_instance(1, true).unwrap();
         other.shared_effects(&mut field, 76, death + CREDIT_TTL_MS).unwrap();
@@ -611,7 +650,7 @@ mod tests {
     }
 
     #[test]
-    fn bands_pay_their_levels_and_the_override_wins() {
+    fn bands_set_the_xp_floor_without_changing_override_coins() {
         let bytes = table(
             serde_json::json!([band(1, 2, 2, 5), band(3, 4, 4, 10)]),
             serde_json::json!([{
@@ -625,10 +664,15 @@ mod tests {
         let pair = |definition, level| rewards.reward_for(definition, level).map(|r| r.pair());
         assert_eq!(pair(930050, 1), Some((2, 5)));
         assert_eq!(pair(930050, 3), Some((4, 10)));
-        assert_eq!(pair(3156, 3), Some((1, 3)));
+        assert_eq!(pair(3156, 3), Some((1, 10)));
         assert_eq!(rewards.reward_for(930050, 0), None);
         assert_eq!(rewards.reward_for(930050, 21), None);
         assert_eq!(rewards.reward_for(930050, 5), None);
+        let ranks = [Rank::Object, Rank::Minion, Rank::Normal, Rank::Tough, Rank::Elite,
+            Rank::Boss, Rank::DungeonBoss, Rank::NamedBoss, Rank::WorldBoss];
+        assert_eq!(ranks.map(|rank| rewards.kill_xp(1, rank)), [0, 3, 5, 8, 10, 15, 20, 25, 30]);
+        assert_eq!(rewards.field_kill(930050, 3, Rank::Elite).unwrap().pair(), (4, 20));
+        assert_eq!(rewards.kill_xp(5, Rank::Boss), 0);
     }
 
     #[test]
@@ -745,7 +789,7 @@ mod tests {
         }
         // The shipped levels 1/3/5/7/9/10/11/12/13/14 exercise every band,
         // including the level-14 high Wilds shaman; the level-5/11/12 Hooligan
-        // Wolves stay on the definition override (2/5).
+        // Wolves keep their 2-coin override but earn their level's stars.
         for (definition_id, level, expected) in [
             (940102, 1, (2, 5)),
             (930050, 3, (4, 10)),
@@ -757,7 +801,7 @@ mod tests {
             (944727, 5, (8, 15)),
             (944728, 2, (2, 5)),
             (3156, 1, (2, 5)),
-            (3156, 5, (2, 5)),
+            (3156, 5, (2, 15)),
             (930060, 7, (7, 15)),
             (930025, 9, (12, 25)),
             (930053, 10, (12, 25)),
@@ -831,7 +875,6 @@ mod tests {
         assert_eq!(pair(930025, 14), Some((18, 35)));
         assert_eq!(pair(930025, 20), Some((18, 35)));
         assert_eq!(rewards.reward_for(930025, 21), None);
-        // The wolf override still owns every level-14 definition-3156 kill.
-        assert_eq!(pair(3156, 14), Some((2, 5)));
+        assert_eq!(pair(3156, 14), Some((2, 35)));
     }
 }

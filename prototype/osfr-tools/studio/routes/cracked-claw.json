@@ -8,7 +8,7 @@
   "source": "Brawler, entry through exit. Times are video seconds. (R) World metres and horizontal camera turns estimated from minimap, room features and walkable decks; the source does not encode camera pitch or exact inputs. Look targets are x,z. Compare damage, effects and pickup timing visually; not every drop is guaranteed.",
   "steps": [
     {"t": 0, "name": "Landing", "at": [234,43,205], "pause": 1050, "check": "Facing the first toads, crystals on both sides. Stationary through 1.2 s"},
-    {"t": 3.8, "name": "Opening pack", "at": [250,41,219], "box": [248,39,217,262,44,230], "count": {"giant_toad": 4, "spotted_toad": 2}, "attack": 2300, "check": "Dark and spotted toads, no cray; first swing, full 776 on lethal hits and hit sparks"},
+    {"t": 3.8, "name": "Opening pack", "at": [250,41,219], "box": [248,39,217,262,44,231], "count": {"giant_toad": 4, "spotted_toad": 2}, "attack": 2300, "check": "Dark and spotted toads, no cray; first swing, full 776 on lethal hits and hit sparks"},
     {"t": 9.8, "name": "Left bend", "at": [240,41,231], "attack": 950, "check": "One spotted and two dark toads, then four spotted on ledge"},
     {"t": 13.6, "name": "Ledge", "at": [226,40,235], "box": [218,39,225,245,43,240], "count": {"giant_toad": 2, "spotted_toad": 5}, "attack": 1300, "check": "Blue shield and finishing swing before drop"},
     {"t": 16.2, "name": "Water lip", "at": [221.5,40,239.2], "look": [222,248], "check": "Turn past the crystals before walking off the ledge"},

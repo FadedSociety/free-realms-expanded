@@ -1294,6 +1294,7 @@ impl PlaytestContent {
                 "zones.json",
                 "jobs.json",
                 "field_kill_rewards.json",
+                "loot_tables.json",
                 "npc_spawns_extra.json",
                 "client_areas.json",
                 "boomboxes.json",
@@ -2154,15 +2155,14 @@ fn has_text(messages: &[Vec<u8>], needle: &str) -> bool {
         .any(|message| message.windows(needle.len()).any(|window| window == needle))
 }
 
-/// The group id snapshot's member GUIDs in roster order (40/8 reader
-/// `0093daf0` case 8 -> `0092aed0`: two i16, count, member rows).
+/// The 40/8 roster in wire order: family, subtype, count, member rows.
 fn group_snapshot_guids(messages: &[Vec<u8>]) -> Vec<Vec<u64>> {
     messages
         .iter()
         .filter_map(|message| {
             let body = family_body(message, 40, 8)?;
-            let count = i32::from_le_bytes(body.get(8..12)?.try_into().ok()?);
-            let mut at = 12;
+            let count = i32::from_le_bytes(body.get(4..8)?.try_into().ok()?);
+            let mut at = 8;
             let mut guids = Vec::new();
             for _ in 0..count {
                 guids.push(u64::from_le_bytes(body.get(at..at + 8)?.try_into().ok()?));

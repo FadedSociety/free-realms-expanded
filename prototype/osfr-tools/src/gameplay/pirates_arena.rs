@@ -101,8 +101,18 @@ pub(super) struct PirateArena {
 }
 
 impl PirateArena {
+
     fn me(&self) -> u64 {
         self.return_to.guid
+    }
+
+    fn remove_lost_seat(&self, out: &mut Outcome) {
+        if !self.entered {
+            // Terminate the outstanding 41/107 before removing its seat.
+            // The dock card observes the resulting invalid row via its prize list.
+            out.replies.push(crate::encounter::wire::terminate(self.game_id.cast_unsigned(), self.run_id));
+        }
+        out.replies.push(crate::minigame::state_remove_packet(self.run_id, self.game_id));
     }
 
     /// `packets` for every player who hears the match: this client's own replies when it does, the
@@ -190,9 +200,8 @@ impl PirateArena {
     }
 
     /// This player's start packets on Go: the ship combat processor on, the arena, the players and
-    /// AI ships the match holds, the match's state, every ship with its standings row (this
-    /// player's own ship makes the client's local player, 00a6c3b0), this player's Ship Selection
-    /// lists, the camera, the X marks and the chests.
+    /// AI ships the match holds, the match's state, the camera, every ship with its standings
+    /// row, this player's Ship Selection lists, the X marks and the chests.
     fn start_packets(&self, content: &ship_combat::Content, extras: &offer_extras::Extras) -> Vec<Vec<u8>> {
         let (Some(fleet), me) = (self.fleet.as_ref(), self.me()) else {
             return Vec::new();
@@ -209,6 +218,9 @@ impl PirateArena {
             ship_combat::zone_config(place, &content.zone_config, colours, &content.treasure, &movies),
             fleet.player_count(),
             ship_combat::game_state(fleet.state_of(me)),
+            // Status selects the ship controller. A frame can run as soon as a ship exists,
+            // even while the remaining ships and selection lists are still in transit.
+            ship_combat::camera_config(&content.camera),
         ];
         for helm in fleet.plunder.helms() {
             let slot = helm.slot as usize;
@@ -222,8 +234,6 @@ impl PirateArena {
             out.push(ship_combat::player_card(helm.guid, name, &helm.ship, flag, colour));
         }
         out.push(ship_combat::ship_lists(me, &content.fleet, &content.decals));
-        // Its camera's config, which the ship camera reads from its first frame.
-        out.push(ship_combat::camera_config(&content.camera));
         out.extend(fleet.crew().iter().flat_map(|bot| bot.introduce(content)));
         out.push(ship_combat::mark_treasure(&place.pickups));
         out.extend(ship_combat::show_pickups(&place.pickups, &content.treasure));
@@ -356,9 +366,18 @@ impl Gameplay {
         spec.description_id = ship_combat::OFFER_DESCRIPTION;
         // The offer's Prizes and the wheel after the board: this map's own, the rows the player
         // may wear (a boys' or girls' piece only to that gender, `reward_fits_gender`).
-        let wheel = arena.wheel(seed, |prize| {
+        let mut wheel = arena.wheel(seed, |prize| {
             self.inventory.reward_fits_gender(prize.item_id, self.gender)
         });
+        // RewardPreview.Entries resolves its own tint, not the item's default. Keep the
+        // same icon/tint pair for the offer and the eventual 39/45 landing.
+        for prize in &mut wheel {
+            if let Ok(item) = self.inventory.presentation(prize.item_id)
+                && item.icon_id == prize.icon_id
+            {
+                prize.icon_tint = item.icon_tint;
+            }
+        }
         let coins = if wheel.is_empty() { 0 } else { arena.wheel_coins };
         spec.reward_bundles = ship_combat::wheel_bundles(&wheel, coins);
         // The game's own board comes first. With a wheel, 39/19 then opens the end screen that
@@ -741,8 +760,7 @@ impl Gameplay {
         if state == ship_combat::EXITING && !arena.told_exit {
             arena.told_exit = true;
             if arena.waiting_go {
-                // The match went on without this player: the offer closes, and home.
-                out.replies.push(crate::minigame::state_remove_packet(arena.run_id, arena.game_id));
+                arena.remove_lost_seat(out);
                 out.replies.push(chat::system(PIRATES_SEAT_LOST));
             } else {
                 out.replies.push(ship_combat::game_state(ship_combat::EXITING));
@@ -860,7 +878,7 @@ impl Gameplay {
         let me = arena.me();
         if arena.hosted.is_some() && arena.fleet.is_none() {
             // The World no longer has the match: home, as from a quit.
-            out.replies.push(crate::minigame::state_remove_packet(arena.run_id, arena.game_id));
+            arena.remove_lost_seat(&mut out);
             if arena.entered {
                 let back = arena.return_to.clone();
                 out.replies.push(crate::kart_gateway::player_status(back.guid, ship_combat::STATUS_NORMAL));
@@ -973,8 +991,8 @@ impl Gameplay {
     }
 
     /// The shared World's line is open to this session.
-    pub(crate) fn open_pirates_line(&mut self, stats: (u32, u32)) {
-        self.pirates_link.line = Some(stats);
+    pub(crate) fn open_pirates_line(&mut self, (waiting, seconds): (u32, u32)) {
+        self.pirates_link.line = Some((seconds, waiting));
     }
 
     /// The line request this transaction made, for the World after the commit.

@@ -12,6 +12,8 @@ use std::path::Path;
 pub const JOB_CENTER: u32 = 910016;
 const SPLIT_RELEASE: &str = "c1f5ed3b124bdc35a5b51f56cbe596f83c88efa577242495b02b0421832a4470";
 const UNIFIED_RELEASE: &str = "c658e1658d98ef49568a54276a52aef6f03c1a58a956337ccec54175faa33110";
+const SHOWDOWN_RELEASE: &str = "215bbb1a528d7d9d46eb6f4283d05e6ab0c2ed19e1459b7213bf9d8f5ba1af33";
+const QUEEN_RELEASE: &str = "7204b93a4c6637add93b08b8f4e5a3f9f4d79b2ec394774f9d56574ead3781eb";
 
 /// Stock speech IDs in the order observed in yrpmMEqgcL4. A panel response
 /// continues a conversation; only the final response is an opening interaction.
@@ -43,6 +45,9 @@ pub struct OpeningProgress {
     pub counts: Vec<u32>,
     pub completed: bool,
     pub rewarded: bool,
+    /// Stock already owned at each credited pick, only until Mae's exchange.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mae_stock: Option<[(u64, u64); 2]>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -58,7 +63,7 @@ impl OpeningProgress {
     fn validate(
         &self,
         eligible: bool,
-        ordered: bool,
+        stage: Option<&OpeningStage>,
         requirements: impl ExactSizeIterator<Item = u32>,
     ) -> io::Result<()> {
         if self.counts.len() != requirements.len()
@@ -67,15 +72,20 @@ impl OpeningProgress {
         {
             return Err(invalid("inconsistent opening progression save"));
         }
-        // A partial ordered goal must not pre-credit any later input.
-        let mut finished = true;
-        for (&count, required) in self.counts.iter().zip(requirements) {
-            if count > required || (count != 0 && (!self.accepted || (ordered && !finished))) {
+        // Legacy split stages were strictly ordered. Mae's two picks can arrive in either order.
+        let mut first = None;
+        for (i, (&count, required)) in self.counts.iter().zip(requirements).enumerate() {
+            let blocked = first.is_some_and(|n| !stage.is_some_and(|s| s.allows(n, i)));
+            if count > required || (count != 0 && (!self.accepted || blocked)) {
                 return Err(invalid("inconsistent opening progression save"));
             }
-            finished &= count == required;
+            if count < required {
+                first.get_or_insert(i);
+            }
         }
-        if self.completed && (!self.accepted || !finished) {
+        let holding = stage.is_some_and(|s| s.id == 910004) && self.counts.len() == 7
+            && self.counts[5] == 0 && self.counts[3..5] != [0, 0];
+        if self.mae_stock.is_some() != holding || (self.completed && (!self.accepted || first.is_some())) {
             return Err(invalid("inconsistent opening progression save"));
         }
         Ok(())
@@ -84,9 +94,13 @@ impl OpeningProgress {
 
 impl OpeningState {
     fn validate_and_migrate(&mut self, content: &OpeningContent, hash: &str) -> io::Result<()> {
-        let split = self.content_sha256 == SPLIT_RELEASE && hash == UNIFIED_RELEASE;
+        // Both payout corrections apply only to future hand-ins. Never replay a grant.
+        let split = self.content_sha256 == SPLIT_RELEASE
+            && matches!(hash, UNIFIED_RELEASE | SHOWDOWN_RELEASE | QUEEN_RELEASE);
+        let prior = matches!((self.content_sha256.as_str(), hash),
+            (UNIFIED_RELEASE, SHOWDOWN_RELEASE | QUEEN_RELEASE) | (SHOWDOWN_RELEASE, QUEEN_RELEASE));
         if self.version != 1
-            || (!split && self.content_sha256 != hash)
+            || (!split && !prior && self.content_sha256 != hash)
             || self.stages.len() != content.stages.len() + usize::from(split)
         {
             return Err(invalid("opening save does not match this content version"));
@@ -101,14 +115,14 @@ impl OpeningState {
                 .ok_or_else(|| invalid("opening save has unknown stages"))?;
             if split && stage.id == JOB_CENTER {
                 // Old saves had a single linear chain, including all three bonuses.
-                progress.validate(all_complete, true, [1; 4].into_iter())?;
+                progress.validate(all_complete, None, [1; 4].into_iter())?;
                 self.stages.get(&910017)
                     .ok_or_else(|| invalid("opening save missing the old epilogue"))?
-                    .validate(progress.completed, true, [1; 5].into_iter())?;
+                    .validate(progress.completed, None, [1; 5].into_iter())?;
             } else {
                 progress.validate(
                     if stage.optional { all_complete } else { story_complete },
-                    stage.ordered,
+                    Some(stage),
                     stage.objectives.iter().map(|goal| goal.required),
                 )?;
             }
@@ -125,6 +139,8 @@ impl OpeningState {
             // Only a turned-in epilogue is grandfathered. Other job/hat checks
             // cannot establish a Hide cast or a second conversation.
             job.counts.extend([tail.counts[0], u32::from(tail.completed), u32::from(tail.completed)]);
+        }
+        if split || prior {
             self.content_sha256 = hash.to_owned();
         }
         Ok(())
@@ -343,6 +359,38 @@ fn reward_valid(reward: &OpeningReward) -> bool {
             .all(|(id, n)| *id > 0 && *n > 0 && *n <= i32::MAX as u32)
 }
 
+impl OpeningStage {
+    // The direct-plant recording (3caQP-As968, 588–638s) shows both picks
+    // open together, then Return to Mae before the cooking table.
+    fn allows(&self, first: usize, index: usize) -> bool {
+        !self.ordered || index == first
+            || (self.id == 910004 && self.objectives.len() == 7 && first == 3 && index == 4)
+    }
+
+    fn add_mae_handoff(&mut self) -> io::Result<()> {
+        let [_, _, _, leaf, fruit, cook] = self.objectives.as_mut_slice() else {
+            return Err(invalid("unexpected Cooking 101 stage"));
+        };
+        if !self.ordered
+            || !matches!(leaf.trigger, OpeningTrigger::Gather { resource_id: 1001 })
+            || !matches!(fruit.trigger, OpeningTrigger::Gather { resource_id: 1002 })
+            || !matches!(cook.trigger, OpeningTrigger::Craft { recipe_id: 2001 })
+        {
+            return Err(invalid("unexpected Cooking 101 objectives"));
+        }
+        // New keys leave the six-goal checkpoint's journal-text bindings intact.
+        let goal = |id, text, description: &str, trigger| OpeningObjective {
+            id, name_id: text, description_id: text, description: description.into(),
+            required: 1, trigger, recovery: "Cooking 101 direct plant handoff".into(),
+        };
+        *leaf = goal(91000407, 5101005, "Collect a Bundle of Rainleaf", leaf.trigger.clone());
+        *fruit = goal(91000408, 5101007, "Collect a Bundle of Gummy Fruit", fruit.trigger.clone());
+        self.objectives.insert(5, goal(91000409, 5100037, "Return to Mae Farnum",
+            OpeningTrigger::Talk { actor_guid: self.giver_guid }));
+        Ok(())
+    }
+}
+
 impl OpeningEngine {
     pub fn load(content_directory: &Path, state: Option<OpeningState>) -> io::Result<Self> {
         let path = content_directory.join("opening.json");
@@ -357,8 +405,12 @@ impl OpeningEngine {
         if bytes.len() > 524_288 {
             return Err(invalid("opening content exceeds size bound"));
         }
-        let content: OpeningContent =
+        let mut content: OpeningContent =
             serde_json::from_slice(&bytes).map_err(|_| invalid("invalid opening content JSON"))?;
+        if state.as_ref().and_then(|s| s.stages.get(&910004)).is_some_and(|p| p.counts.len() == 7) {
+            content.stages.iter_mut().find(|s| s.id == 910004)
+                .ok_or_else(|| invalid("missing Cooking 101 stage"))?.add_mae_handoff()?;
+        }
         Self::validate_content(&content)?;
         let hash = format!("{:x}", Sha256::digest(&bytes));
         let mut state = state.unwrap_or_else(|| OpeningState {
@@ -374,6 +426,7 @@ impl OpeningEngine {
                         OpeningProgress {
                             accepted: false,
                             counts: vec![0; stage.objectives.len()],
+                            mae_stock: None,
                             completed: false,
                             rewarded: false,
                         },
@@ -481,6 +534,29 @@ impl OpeningEngine {
         Ok(())
     }
 
+    /// Bind before the first journal snapshot. Never reinterpret a six-goal
+    /// accepted save: it has already received the old acceptance supplies.
+    pub(crate) fn bind_mae_handoff(&mut self) -> io::Result<()> {
+        let Some(p) = self.state.stages.get_mut(&910004) else { return Ok(()) };
+        if !p.accepted && p.counts.len() == 6 {
+            let stage = std::sync::Arc::make_mut(&mut self.content).stages.iter_mut()
+                .find(|s| s.id == 910004).unwrap();
+            if stage.ordered {
+                stage.add_mae_handoff()?;
+                p.counts.insert(5, 0);
+            }
+        }
+        Ok(())
+    }
+
+    pub(crate) fn mae_progress(&self) -> Option<&OpeningProgress> {
+        self.state.stages.get(&910004).filter(|p| p.counts.len() == 7 && !p.completed)
+    }
+
+    pub(crate) fn set_mae_stock(&mut self, stock: Option<[(u64, u64); 2]>) {
+        self.state.stages.get_mut(&910004).unwrap().mae_stock = stock;
+    }
+
     pub fn state(&self) -> &OpeningState {
         &self.state
     }
@@ -533,10 +609,8 @@ impl OpeningEngine {
         if !progress.accepted {
             return stage.giver_guid == guid;
         }
-        let mut open = (stage.objectives.iter().zip(&progress.counts))
-            .filter(|(goal, count)| **count < goal.required)
-            .map(|(goal, _)| goal)
-            .peekable();
+        let mut open = stage.objectives.iter().zip(&progress.counts).enumerate()
+            .filter(|(_, (goal, count))| **count < goal.required);
         let wanted = |goal: &OpeningObjective| {
             match goal.trigger {
                 OpeningTrigger::Talk { actor_guid } | OpeningTrigger::Interact { actor_guid } => {
@@ -553,13 +627,10 @@ impl OpeningEngine {
                 _ => false,
             }
         };
-        if open.peek().is_none() {
-            stage.turnin_guid == guid
-        } else if stage.ordered {
-            open.next().is_some_and(wanted)
-        } else {
-            open.any(wanted)
-        }
+        let Some((first, (goal, _))) = open.next() else {
+            return stage.turnin_guid == guid;
+        };
+        wanted(goal) || open.any(|(i, (goal, _))| stage.allows(first, i) && wanted(goal))
     }
 
     pub(crate) fn tracking(&self, id: u32) -> bool {
@@ -751,8 +822,10 @@ impl OpeningEngine {
         let command = words.last().copied().unwrap_or("status");
         if matches!(command, "accept" | "turnin") {
             if let Some(stage) = self.active_stage() {
-                // This chapter uses the native Accept / Thanks responses, not chat.
-                if stage.id == JOB_CENTER && stage.separate_turnin {
+                // Do not bypass the native Yes / Thanks responses with a chat command.
+                if stage.id == 910012 || (stage.id == 910011 && command == "turnin")
+                    || (stage.id == JOB_CENTER && stage.separate_turnin)
+                {
                     return self.status();
                 }
                 let accepted = self.state.stages.get(&stage.id).is_some_and(|p| p.accepted);
@@ -1032,7 +1105,7 @@ impl OpeningEngine {
             .zip(&stage.objectives)
             .position(|(n, g)| *n < g.required);
         for (i, goal) in stage.objectives.iter().enumerate() {
-            if progress.counts[i] >= goal.required || (stage.ordered && Some(i) != next) {
+            if progress.counts[i] >= goal.required || !next.is_some_and(|n| stage.allows(n, i)) {
                 continue;
             }
             let quantity = match (&goal.trigger, &event) {

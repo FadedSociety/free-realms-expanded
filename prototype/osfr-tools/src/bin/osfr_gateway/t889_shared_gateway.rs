@@ -532,7 +532,7 @@ fn snowfight_calvin_to_two_seat_queue_private_field_and_disconnect() {
     let instance = |guid| table.server.membership.player_location(guid).unwrap().instance_id;
     assert_eq!(instance(1),instance(2));
     assert_ne!(instance(1),instance(3));
-    table.server.world.leave_rooms(2);
+    table.server.world.leave_rooms(2, 17_500);
     tick_client(&mut table,0,18_000);
     assert!(table.server.world.tables.is_empty());
     assert_eq!(table.server.sessions[&table.keys[0]].gateway.state().position, at);
@@ -751,7 +751,7 @@ fn soccer_lobby_starts_one_match_with_two_or_six_players() {
             assert!(member.ready);
             assert_eq!(member.instance_id, arena, "one private pitch for the room");
         }
-        table.server.world.leave_rooms(2);
+        table.server.world.leave_rooms(2, 8_500);
         let game = &table.server.world.tables[&id];
         assert!(!game.seated(2) && game.seated(1));
     }
@@ -865,11 +865,11 @@ fn two_clients_start_one_derby_from_the_lobby() {
     assert_eq!(phase(&table), Some(DerbyPhase::WaitingForState(4)));
 
     // A client that leaves the world gives its car up; the other is told, and the room is its own.
-    let gone = table.server.world.leave_rooms(2);
+    let gone = table.server.world.leave_rooms(2, 9_400);
     assert!(!gone.is_empty(), "the other driver hears the car go");
     assert!(table.server.world.tables.contains_key(&id));
     assert!(table.server.world.rooms.room_of(2).is_none());
-    table.server.world.leave_rooms(1);
+    table.server.world.leave_rooms(1, 9_500);
     assert!(!table.server.world.tables.contains_key(&id), "the last driver out closes the match");
 }
 
@@ -925,6 +925,342 @@ fn ship_report(guid: u64, at: [f32; 3]) -> Vec<u8> {
     }
     packet.extend([0; 32]);
     packet
+}
+
+fn invited_pirates(tag: &str) -> (Table, osfr_tools::ship_combat::Content, u32) {
+    let mut table = table(tag, MAD_JACK_AT, [BRAWLER; 2])
+        .expect("the gateway reference is required for the two-sailor test");
+    let content = osfr_tools::ship_combat::Content::load(
+        &std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content"),
+    ).unwrap().expect("shipped Pirate arenas");
+
+    // Direct test logins need social identities, but no pre-existing group.
+    for (index, first) in ["Alpha", "Beta"].into_iter().enumerate() {
+        let session = &table.server.sessions[&table.keys[index]];
+        let identity = SocialIdentity {
+            account_id: session.account_guid,
+            character_guid: session.character_guid,
+            name: SocialName::new(first, "").unwrap(),
+        };
+        let world = &mut table.server.world;
+        world.identities.insert(session.character_guid, identity.clone());
+        world.social.register(SocialLists::new(identity).unwrap()).unwrap();
+        world.social.login(session.character_guid).unwrap();
+        world.active_sessions.insert(session.character_guid, session.id);
+        world.joined.insert(session.id);
+        assert_eq!(world.social.group_of(session.character_guid), None);
+    }
+    let lobby = osfr_tools::base_ui::execute_script("Pirates.Play", &[]).unwrap();
+    assert!(table.send(0, &test_support::portal_play(1059), 2_000).contains(&lobby));
+
+    // Invite Friends sends an empty inviter and names the other player, not their guid.
+    let mut invite = vec![40, 0, 1, 0];
+    invite.extend([0; 28]); // inviter guid and empty NameData
+    invite.extend([0; 20]); // invitee guid and three NameData fields
+    invite.extend(4_u32.to_le_bytes());
+    invite.extend(b"Beta");
+    invite.extend([0; 28]); // empty last name, no group, five trailing dwords
+    table.send(0, &invite, 2_010);
+    let mut answer = table.drain(1, 2_020).into_iter()
+        .find(|p| p.starts_with(&[40, 0, 1, 0])).expect("Beta received the invitation");
+    // 40/4 echoes the actual 40/1 identity pair and token, then the accept byte.
+    let tail = answer.len() - 20;
+    let token = u32::from_le_bytes(answer[tail - 4..tail].try_into().unwrap());
+    assert_ne!(token, 0);
+    answer[2] = 4;
+    answer.insert(tail, 1);
+    table.send(1, &answer, 2_030);
+    let social = &table.server.world.social;
+    let group = social.group_of(1).expect("leader's group");
+    assert_eq!(social.group_leader(group), Some(1));
+    assert_eq!(social.group_of(2), Some(group));
+    assert!(table.server.world.pirate_queue.is_empty());
+    (table, content, token)
+}
+
+fn queue_invited_pirates(
+    table: &mut Table,
+    content: &osfr_tools::ship_combat::Content,
+    queued: u64,
+) -> (u32, [i32; 2], u64) {
+    let rules = content.queue.as_ref().expect("shared Pirate queue");
+    let has = |packets: &[Vec<u8>], head: &[u8]| packets.iter().any(|p| p.starts_with(head));
+    let mut join = vec![141, 0, 3, 0];
+    join.extend([0; 12]);
+    join.extend(rules.queue_id.to_le_bytes());
+    assert!(has(&table.send(0, &join, queued), &[141, 0, 4, 0]));
+    assert!(table.server.world.pirate_queue.waiting().eq([1]));
+    let formed = queued + u64::from(rules.wait_seconds) * 1_000;
+    room_routing::tick(&mut table.server, formed);
+    let world = &table.server.world;
+    assert!(world.pirate_queue.is_empty());
+    assert_eq!(world.tables.len(), 1);
+    let (&id, hosted) = world.tables.iter().next().unwrap();
+    assert!(hosted.seated(1) && hosted.seated(2));
+    let osfr_tools::hosted_table::HostedTable::Pirates(game) = hosted else {
+        panic!("expected a shared Pirate table");
+    };
+    let arena = &content.arenas[game.fleet.arena];
+    let mut runs = [0; 2];
+    for (i, run) in runs.iter_mut().enumerate() {
+        tick_client(table, i, formed + 10);
+        let replies = table.exchange_complete(i, &[141, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0], formed + 20);
+        assert!(!has(&replies, &[31, 0]), "still at the dock before Go");
+        let card = replies.iter().find(|p| p.starts_with(&[39, 0, 16])).expect("own offer");
+        *run = i32::from_le_bytes(card[3..7].try_into().unwrap());
+        assert_eq!(card[11..15], arena.minigame_id.to_le_bytes());
+    }
+    assert_ne!(runs[0], runs[1]);
+    for (i, run) in runs.iter().enumerate() {
+        let mut go = vec![39, 0, 5];
+        go.extend(run.to_le_bytes());
+        go.extend([255; 8]);
+        let zoned = table.exchange_complete(i, &go, formed + 100);
+        assert!(zoned.iter().any(|p| p.starts_with(&[31, 0])
+            && p.windows(arena.scene.len()).any(|s| s == arena.scene.as_bytes())));
+        let mut loaded = table.exchange_complete(i, &[13, 0], formed + 200);
+        loaded.extend(table.exchange_complete(i, &[10, 0], formed + 201));
+        let count = loaded.iter().find(|p| p.starts_with(&[94, 0, 7, 0])).unwrap();
+        assert_eq!(count[4..8], 2_u32.to_le_bytes());
+        assert_eq!(count[8..12], ((arena.docks.len() - 2) as u32).to_le_bytes());
+    }
+
+    let ready = [94, 0, 3, 0, 0x1a, 0, 0, 0];
+    let countdown = [94, 0, 2, 0, 5, 0, 0, 0];
+    assert!(!has(&table.send(0, &ready, formed + 300), &countdown));
+    assert!(has(&table.send(1, &ready, formed + 400), &countdown));
+    assert!(has(&table.drain(0, formed + 400), &countdown));
+    let playing = formed + 500 + u64::from(content.countdown_seconds) * 1_000;
+    for i in 0..2 {
+        tick_client(table, i, playing);
+        table.drain(i, playing);
+    }
+    // Observe each ship at its own dock and then underway from the other session.
+    for step in 0..=1 {
+        for i in 0..2 {
+            let guid = i as u64 + 1;
+            let mut at = arena.docks[i].bank;
+            at[2] += step as f32 * 2.0;
+            let now = playing + 100 + step * 500 + i as u64 * 10;
+            table.send(i, &ship_report(guid, at), now);
+            assert!(table.drain(1 - i, now).iter().any(|packet|
+                osfr_tools::ship_combat::ship_position(packet) == Some((guid, at))
+            ), "peer did not see ship {guid} at {at:?}");
+        }
+    }
+    (id, runs, playing)
+}
+
+fn leave_invited_pirates(table: &mut Table, id: u32, runs: [i32; 2], playing: u64) {
+    let has = |packets: &[Vec<u8>], head: &[u8]| packets.iter().any(|p| p.starts_with(head));
+    for (i, run) in runs.iter().enumerate() {
+        let now = playing + 1_000 + i as u64 * 4_000;
+        let coins = table.server.sessions[&table.keys[i]].gateway.gameplay().unwrap().inventory_state().coins;
+        let mut leave = vec![41, 0, 109, 0];
+        leave.extend(0_u32.to_le_bytes());
+        leave.extend(run.to_le_bytes());
+        assert!(has(&table.send(i, &leave, now), &[41, 0, 121, 0]));
+        table.send(i, &[26, 0, 42, 0], now + 50);
+        tick_client(table, i, now + 3_000);
+        let back = table.exchange_complete(i, &[13, 0], now + 3_100);
+        assert!(has(&back, &[31, 0]), "ship {i} did not return to the world");
+        table.exchange_complete(i, &[10, 0], now + 3_101);
+        let gateway = &table.server.sessions[&table.keys[i]].gateway;
+        assert!(gateway.hosted_table().is_none() && gateway.is_world_loaded());
+        assert_eq!(gateway.gameplay().unwrap().inventory_state().coins, coins);
+        assert!(!table.seen[i].iter().any(|p| p.starts_with(&[39, 0, 45])
+            && p[3..7] == run.to_le_bytes()), "no wheel for a forfeit");
+        if i == 0 {
+            assert!(table.server.world.tables[&id].seated(2), "leader exit stranded the invitee");
+        }
+    }
+    assert!(table.server.world.tables.is_empty() && table.server.world.pirate_queue.is_empty());
+}
+
+#[test]
+fn pirates_invite_by_name_joins_two_moving_ships_from_one_request() {
+    if !test_support::bin_test_target("t889") {
+        return;
+    }
+    let (mut table, content, token) = invited_pirates("t889-pirates-invite");
+    let (id, runs, playing) = queue_invited_pirates(&mut table, &content, 2_100);
+    leave_invited_pirates(&mut table, id, runs, playing);
+    for history in &table.seen {
+        assert!(!history.iter().any(|p| p.starts_with(&[39, 0, 45])), "no wheel for a forfeit");
+    }
+    println!("PIRATES_INVITE_TWO_RETURNED token={token} table={id} runs={runs:?}");
+}
+
+#[test]
+fn pirates_invited_pair_banks_sinks_settles_and_sails_again() {
+    if !test_support::bin_test_target("t889") {
+        return;
+    }
+    use osfr_tools::{hosted_table::HostedTable, ship_combat};
+    let (mut table, content, token) = invited_pirates("t889-pirates-paid");
+    let group = table.server.world.social.group_of(1).unwrap();
+    let (id, runs, playing) = queue_invited_pirates(&mut table, &content, 2_100);
+    let HostedTable::Pirates(game) = &table.server.world.tables[&id] else { unreachable!() };
+    let arena = &content.arenas[game.fleet.arena];
+    let home = arena.docks[0].bank;
+    let chest = arena.pickups[0];
+    let travel = |a: [f32; 3], b: [f32; 3]| {
+        let metres = (a[0] - b[0]).hypot(a[2] - b[2]);
+        ((metres / content.treasure.max_speed).ceil() as u64 + 1) * 1_000
+    };
+    let inventory = |t: &Table, i: usize| {
+        let state = t.server.sessions[&t.keys[i]].gateway.gameplay().unwrap().inventory_state();
+        let mut items = std::collections::BTreeMap::<i32, u32>::new();
+        for item in &state.items {
+            *items.entry(item.definition_id).or_default() += item.count;
+        }
+        (state.coins, items)
+    };
+    let mut expected = [inventory(&table, 0), inventory(&table, 1)];
+    let mut now = playing + 1_000 + travel(home, chest);
+    let gone = [94, 0, 29, 0, 1, 0, 0, 0];
+    assert!(table.send(0, &ship_report(1, chest), now).iter().any(|p| p.starts_with(&gone)));
+    assert!(table.drain(1, now).iter().any(|p| p.starts_with(&gone)));
+    now += travel(chest, home);
+    let value = content.treasure.value;
+    assert_eq!(value, 3_250);
+    let banked = ship_combat::player_gold(1, value, 0, value);
+    assert!(table.send(0, &ship_report(1, home), now).contains(&banked));
+    assert!(table.drain(1, now).contains(&banked));
+
+    // Beta sinks Alpha off Alpha's pad. The kill breaks ties, not a lead in banked gold.
+    let cave = arena.docks[0].enter;
+    let abeam = [cave[0] - 30.0, cave[1], cave[2]];
+    now += travel(home, cave).max(travel(arena.docks[1].bank, abeam));
+    table.send(0, &ship_report(1, cave), now);
+    table.send(1, &ship_report(2, abeam), now);
+    let mut fire = vec![94, 0, 20, 0];
+    fire.extend([0; 16]);
+    fire.extend(1_u32.to_le_bytes());
+    let limit = now + 60_000;
+    let mut fired = false;
+    let kill = ship_combat::player_gold(2, 0, 1, value);
+    loop {
+        fired |= table.send(1, &fire, now).iter().any(|p| p.starts_with(&[94, 0, 26, 0]));
+        now += 1_000;
+        tick_client(&mut table, 0, now);
+        let hits = table.drain(0, now);
+        let gunner = table.drain(1, now);
+        if hits.contains(&kill) {
+            assert!(fired && gunner.contains(&kill));
+            assert!(hits.iter().any(|p| p.starts_with(&[94, 0, 17, 0])
+                && p[4..12] == 1_u64.to_le_bytes() && p[16..20] == 0_i32.to_le_bytes()));
+            break;
+        }
+        assert!(now < limit, "Beta's broadside did not sink Alpha");
+    }
+    now += ((content.zone_config["MaxSinkingTime"] + content.zone_config["RespawnTime"]) * 1000.0) as u64;
+    tick_client(&mut table, 0, now);
+    let reset = table.drain(0, now).into_iter().find(|p| p.starts_with(&[94, 0, 11, 0])
+        && p[4..12] == 1_u64.to_le_bytes()).expect("Alpha refloated");
+    assert_eq!(reset[60..64], home[0].to_le_bytes());
+    assert_eq!(reset[68..72], home[2].to_le_bytes());
+    assert!(table.drain(1, now).contains(&reset));
+    now += 2_000;
+    tick_client(&mut table, 0, now);
+    assert!(table.drain(0, now).iter().any(|p| p.starts_with(&[94, 0, 17, 0])
+        && p[4..12] == 1_u64.to_le_bytes()
+        && p[16..20] == content.opening_ship().health.to_le_bytes()));
+    table.drain(1, now);
+
+    let over = playing + (content.zone_config["PlayTime"] * 1000.0) as u64;
+    assert!(now < over);
+    let from = [table.seen[0].len(), table.seen[1].len()];
+    for i in 0..2 {
+        assert_eq!(inventory(&table, i), expected[i], "no pay during play");
+        tick_client(&mut table, i, over);
+        table.drain(i, over);
+    }
+    let HostedTable::Pirates(game) = &table.server.world.tables[&id] else { unreachable!() };
+    assert_eq!(game.fleet.game.state(), ship_combat::GAME_OVER);
+    assert_eq!(game.fleet.plunder.placement(1), 1, "including AI ships");
+    assert!(game.fleet.plunder.placement(2) > 1);
+    let close = [94, 0, 3, 0, 0, 8, 0, 0];
+    let word = |p: &[u8], at: usize| u32::from_le_bytes(p[at..at + 4].try_into().unwrap());
+    let mut deltas = [0; 2];
+    for (i, run) in runs.iter().enumerate() {
+        let ended = table.exchange_complete(i, &close, over + 10);
+        let mut results = ended.iter().filter(|p| p.starts_with(&[39, 0]));
+        for sub in [14, 18, 47, 45, 19] {
+            let packet = results.next().expect("missing result packet");
+            assert_eq!(packet[2], sub);
+            assert_eq!(packet[3..7], run.to_le_bytes());
+            assert_eq!(word(packet, 11), arena.minigame_id);
+            if sub == 14 {
+                let verdict = b"OnGameWonMsg\0";
+                assert_eq!(word(packet, 15) as usize, verdict.len());
+                assert_eq!(&packet[19..], verdict);
+            } else if sub == 18 {
+                assert_eq!(packet[15], 1, "both finishers qualify for the wheel");
+                assert_eq!(word(packet, 24), if i == 0 { value } else { 0 });
+            }
+        }
+        assert!(results.next().is_none(), "unexpected extra result packet");
+        table.send(i, &close, over + 20);
+        let history = &table.seen[i];
+        let offer = history.iter().find(|p| p.starts_with(&[39, 0, 16])
+            && p[3..7] == run.to_le_bytes()).unwrap();
+        let once = |head: &[u8]| {
+            let mut packets = history[from[i]..].iter().filter(|p| p.starts_with(head));
+            let p = packets.next().expect("missing settlement packet");
+            assert!(packets.next().is_none(), "duplicate {head:?}");
+            p
+        };
+        let wheel = once(&[39, 0, 45]);
+        let bundle = &wheel[15..];
+        let (coins, items) = &mut expected[i];
+        deltas[i] = content.win_coins;
+        match word(bundle, 61) {
+            0 => {
+                assert_eq!(word(bundle, 1), arena.wheel_coins);
+                deltas[i] += arena.wheel_coins;
+            }
+            1 => {
+                assert_eq!(word(bundle, 1), 0);
+                assert_eq!(word(bundle, 65), 1);
+                let row = &bundle[65..103];
+                assert!(offer.windows(row.len()).any(|w| w == row), "own preview item and tint");
+                let quantity = word(bundle, 82);
+                let item = word(bundle, 86) as i32;
+                assert!(arena.prizes.iter().any(|p| p.item_id == item && p.quantity == quantity));
+                *items.entry(item).or_default() += quantity;
+            }
+            n => panic!("unexpected wheel item count {n}"),
+        }
+        *coins += deltas[i];
+        assert_eq!(word(once(&[38, 0, 19, 0]), 4), *coins);
+        let displayed = once(&[50, 0, 1]);
+        assert_eq!(word(displayed, 4), deltas[i]);
+        assert_eq!(displayed[48..56], (i as u64 + 1).to_le_bytes());
+        assert_eq!(inventory(&table, i), expected[i]);
+    }
+    for i in 0..2 {
+        table.send(i, &[26, 0, 42, 0], over + 30);
+        tick_client(&mut table, i, over + 5_000);
+        let back = table.exchange_complete(i, &[13, 0], over + 5_100);
+        assert!(back.iter().any(|p| p.starts_with(&[31, 0])));
+        table.exchange_complete(i, &[10, 0], over + 5_101);
+        let gateway = &table.server.sessions[&table.keys[i]].gateway;
+        assert!(gateway.hosted_table().is_none() && gateway.is_world_loaded());
+        assert_eq!(table.server.world.social.group_of(i as u64 + 1), Some(group));
+    }
+    assert!(table.server.world.tables.is_empty() && table.server.world.pirate_queue.is_empty());
+    let lobby = osfr_tools::base_ui::execute_script("Pirates.Play", &[]).unwrap();
+    assert!(table.send(0, &test_support::portal_play(1059), over + 5_200).contains(&lobby));
+    let (next, fresh, started) = queue_invited_pirates(&mut table, &content, over + 5_300);
+    assert_ne!(next, id);
+    assert!(fresh.iter().all(|run| !runs.contains(run)));
+    leave_invited_pirates(&mut table, next, fresh, started);
+    for i in 0..2 {
+        assert_eq!(inventory(&table, i), expected[i], "replay must not pay again");
+        assert_eq!(table.seen[i].iter().filter(|p| p.starts_with(&[39, 0, 45])).count(), 1);
+    }
+    println!("PIRATES_INVITE_TWO_PAID token={token} table={id} runs={runs:?} bank={value} kill=2->1 deltas={deltas:?} replay={next} fresh={fresh:?}");
 }
 
 #[test]
@@ -995,8 +1331,10 @@ fn sail_one_pirates_match<const N: usize>(tag: &str) {
         let packet = replies.iter().find(|p| p.starts_with(&[141, 0, 14, 0])).expect("queue stats");
         let counts = QueueStatsResponse::decode(packet).unwrap();
         assert_eq!(counts.session_key, 29);
+        // 141/14 sends Avg Wait first. The native roster renders the second array as Waiting.
         (counts.values_a[slot], counts.values_b[slot])
     };
+    assert_eq!(stats(&mut table, 1_950), (0, 0), "no admissions and nobody in line");
     let lobby = osfr_tools::base_ui::execute_script("Pirates.Play", &[]).unwrap();
     let mut play = vec![141, 0, 3, 0];
     play.extend([0; 12]);
@@ -1020,7 +1358,7 @@ fn sail_one_pirates_match<const N: usize>(tag: &str) {
             assert_ne!(replacement[4..12], row[4..12], "rejoin gets a new request");
         }
     }
-    assert_eq!(stats(&mut table, 2_050), (N as u32, 0));
+    assert_eq!(stats(&mut table, 2_050), (0, N as u32), "busy line, no wait sample yet");
     let formed = if N == rules.max_players {
         2_100
     } else {
@@ -1069,6 +1407,10 @@ fn sail_one_pirates_match<const N: usize>(tag: &str) {
         starts.push(loaded);
     }
     for (index, start) in starts.iter().enumerate() {
+        let first_ship = start.iter().position(|p| p.starts_with(&[94, 0, 9, 0])).expect("ship");
+        let camera = start.iter().position(|p| p.starts_with(&[94, 0, 13, 0])).expect("CameraConfig");
+        assert!(has(&start[..camera], &[35, 0, 20, 0]), "client {index}: activate ship combat first");
+        assert!(camera < first_ship, "client {index}: configure the view before any crew member spawns");
         let ships: Vec<u64> = (start.iter().filter(|r| r.starts_with(&[94, 0, 9, 0])))
             .map(|r| u64::from_le_bytes(r[4..12].try_into().unwrap()))
             .collect();
@@ -1230,7 +1572,7 @@ fn sail_one_pirates_match<const N: usize>(tag: &str) {
     };
     let before: Vec<_> = (0..N).map(|i| balance(&table, i)).collect();
     // Client 2 departs without ending the match for the others.
-    let left = table.server.world.leave_rooms(2);
+    let left = table.server.world.leave_rooms(2, later + 1);
     assert!(!left.is_empty(), "client 1 is told");
     assert!(table.server.world.tables[&id].seated(1));
     assert!(!table.server.world.tables[&id].seated(2));
@@ -1265,7 +1607,7 @@ fn sail_one_pirates_match<const N: usize>(tag: &str) {
         table.exchange_complete(0, &[13, 0], over + 5_100);
         table.exchange_complete(0, &[10, 0], over + 5_101);
         let seconds = if N == rules.max_players { 0 } else { rules.wait_seconds };
-        assert_eq!(stats(&mut table, over + 5_200), (0, seconds));
+        assert_eq!(stats(&mut table, over + 5_200), (seconds, 0), "empty line retains the mean wait");
         // Invite Friends uses the social group. Only the leader queues; the
         // invitee can decline the new offer without ever leaving the dock.
         let friend = N - 1;
@@ -1288,7 +1630,7 @@ fn sail_one_pirates_match<const N: usize>(tag: &str) {
         assert!(table.send(0, &test_support::portal_play(1059), over + 5_300).contains(&lobby));
         let replay = table.send(0, &play, over + 5_301);
         assert!(has(&replay, &[141, 0, 4, 0]), "can queue again after collecting the prize");
-        assert_eq!(stats(&mut table, over + 5_400), (1, seconds));
+        assert_eq!(stats(&mut table, over + 5_400), (seconds, 1), "one request for the party");
         let reformed = over + 5_400 + u64::from(rules.wait_seconds) * 1000;
         room_routing::tick(&mut table.server, reformed);
         let second = offer_at_dock(&mut table, friend, reformed + 1);
@@ -1298,6 +1640,7 @@ fn sail_one_pirates_match<const N: usize>(tag: &str) {
         decline.extend([255; 8]);
         let declined = table.send(friend, &decline, reformed + 2);
         assert!(has(&declined, &[39, 0, 19]));
+        assert!(!has(&declined, &[41, 0, 121, 0]), "a client decline already cancels the offer");
         assert!(!has(&declined, &[31, 0]) && !has(&declined, &[39, 0, 45]));
         assert!(table.server.sessions[&table.keys[friend]].gateway.hosted_table().is_none());
         let offered = offer_at_dock(&mut table, 0, reformed + 3);
@@ -1318,6 +1661,71 @@ fn sail_one_pirates_match<const N: usize>(tag: &str) {
         tick_client(&mut table, 0, reformed + 3_000);
         assert_eq!(balance(&table, 0), replay_balance, "abandoning the replay paid nothing");
         assert!(table.server.world.tables.is_empty());
+
+        // A pending seat closes without manufacturing a start, score or wheel.
+        let again = reformed + 3_100;
+        table.exchange_complete(0, &[13, 0], again);
+        table.exchange_complete(0, &[10, 0], again + 1);
+        assert!(has(&table.send(0, &play, again + 2), &[141, 0, 4, 0]));
+        let formed = again + 2 + u64::from(rules.wait_seconds) * 1000;
+        room_routing::tick(&mut table.server, formed);
+        let deadline = formed + u64::from(content.report_timeout_seconds) * 1000;
+        let pending = [0, friend].map(|index| (index, offer_at_dock(&mut table, index, formed + 1)));
+        let pending = if N == 5 {
+            // The native X sends 26/42 before its 39/6. Local dismissal restores the HUD.
+            let dismissed = table.send(friend, &[26, 0, 42, 0], formed + 2);
+            assert!(has(&dismissed, &[39, 0, 19]) && !has(&dismissed, &[41, 0, 121, 0]));
+            assert!(table.server.sessions[&table.keys[friend]].gateway.hosted_table().is_none());
+            &pending[..1]
+        } else {
+            &pending[..]
+        };
+        for &(index, _) in pending {
+            tick_client(&mut table, index, deadline - 1);
+            let early = table.drain(index, deadline - 1);
+            assert!(!has(&early, &[39, 0, 19]) && !has(&early, &[41, 0, 121, 0]));
+        }
+        for &(index, run) in pending {
+            let paid = balance(&table, index);
+            let start = table.seen[index].iter().find(|p| {
+                p.starts_with(&[41, 0, 107, 0]) && p[8..12] == run.to_le_bytes()
+            }).expect("this offer's encounter");
+            let mut terminate = vec![41, 0, 121, 0];
+            terminate.extend_from_slice(&start[4..12]);
+            terminate.push(0);
+            tick_client(&mut table, index, deadline);
+            let expired = table.drain(index, deadline);
+            let removed = expired.iter().position(|p| p.starts_with(&[39, 0, 19]) && p[3..7] == run.to_le_bytes())
+                .expect("the expired card is removed");
+            assert!(expired[..removed].contains(&terminate), "cancel before removing the pending game");
+            assert_eq!(expired.iter().filter(|p| p.starts_with(&[41, 0, 121, 0])).count(), 1);
+            assert!(!expired.iter().any(|p| matches!(p.as_slice(), [31, 0, ..] | [39, 0, 17 | 18 | 45 | 47, ..])));
+            assert_eq!(balance(&table, index), paid);
+            assert!(table.server.sessions[&table.keys[index]].gateway.hosted_table().is_none());
+        }
+        for &(index, _) in pending {
+            tick_client(&mut table, index, deadline + 100);
+            assert!(!has(&table.drain(index, deadline + 100), &[41, 0, 121, 0]));
+        }
+        let queued = deadline + 200;
+        assert!(has(&table.send(0, &play, queued), &[141, 0, 4, 0]), "can requeue after expiry");
+        let next = queued + u64::from(rules.wait_seconds) * 1000;
+        room_routing::tick(&mut table.server, next);
+        let fresh = offer_at_dock(&mut table, 0, next + 1);
+        let expired_run = pending[0].1;
+        assert_ne!(fresh, expired_run);
+        // Late Go, cancel and removal acknowledgements from the expired card
+        // must neither accept nor close the replacement.
+        replay_go[3..7].copy_from_slice(&expired_run.to_le_bytes());
+        for subtype in [5, 6, 7, 7] {
+            replay_go[2] = subtype;
+            let late = table.send(0, &replay_go, next + u64::from(subtype));
+            assert!(!late.iter().any(|p| matches!(p.as_slice(), [31, 0, ..] | [39, 0, 17 | 19 | 45, ..] | [41, 0, 121, 0, ..])));
+        }
+        replay_go[2] = 5;
+        replay_go[3..7].copy_from_slice(&fresh.to_le_bytes());
+        assert!(has(&table.exchange_complete(0, &replay_go, next + 10), &[31, 0]));
+        assert_eq!(balance(&table, 0), replay_balance);
         return;
     }
     // Leave via the actual client quit path. The last exit must not pay a wheel.

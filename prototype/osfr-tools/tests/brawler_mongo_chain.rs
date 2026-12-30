@@ -21,6 +21,9 @@
 mod chain;
 #[path = "common/combat_scale.rs"]
 mod combat_scale;
+#[path = "../src/restoration/piece_098.rs"]
+#[allow(dead_code)]
+mod assets;
 
 use chain::{
     QUEST_CHOICE, TALK_LABEL, accept, assert_packet_changes_nothing, character_at_for, coins,
@@ -59,7 +62,6 @@ const BRAWLER: i32 = 43;
 const FIRST: u32 = 3_030_004;
 const SECOND: u32 = 3_030_005;
 const CLAIM: u32 = 3_030_006;
-const GATE_MODEL: i32 = 3126;
 const MONGO_MODEL: i32 = 168;
 const TITLE_ID: i32 = 24_276;
 const MONGO_NAME_ID: i32 = 20_482;
@@ -78,7 +80,6 @@ const SECOND_END_TEXT: u32 = 94_285;
 const ATTACK_CHOICE: i32 = 103;
 const ARENA_ZONE: u32 = 9600;
 const ARENA_ARRIVAL: [f32; 3] = [136.0, -0.5, 155.0];
-const GATE_POSITION: [f32; 3] = [-1908.92576, -39.4, 410.69792];
 
 static NEXT_NOW: AtomicU64 = AtomicU64::new(1_000);
 static RUNTIME_INVENTORY: OnceLock<Inventory> = OnceLock::new();
@@ -603,7 +604,7 @@ fn samantha_offers_bringing_back_brazenfist_only_to_brawlers() {
 
 #[test]
 fn the_brawling_ring_gate_starts_the_mongo_battle() {
-    let (mut game, mut character, mut at) = brawler_at(GATE_POSITION);
+    let (mut game, mut character, mut at) = brawler_at(chain::ring_gate_position());
 
     // A wrong actor and an out-of-range gate request open nothing and change nothing.
     let before = saved(&game);
@@ -617,7 +618,8 @@ fn the_brawling_ring_gate_starts_the_mongo_battle() {
     );
     assert_eq!(saved(&game), before, "the wrong actor changed the save");
     let mut away = character.clone();
-    away.position = [GATE_POSITION[0] + 50.0, GATE_POSITION[1], GATE_POSITION[2]];
+    away.position = chain::ring_gate_position();
+    away.position[0] += 50.0;
     at += 100;
     let far = interact(&mut game, &away, GATE, at);
     assert!(
@@ -647,7 +649,7 @@ fn the_brawling_ring_gate_starts_the_mongo_battle() {
     // Busy: with the encounter active (Occupation::Encounter) the gate refuses a second start.
     let mut back = character.clone();
     back.zone_id = 0;
-    back.position = GATE_POSITION;
+    back.position = chain::ring_gate_position();
     let busy_before = saved(&game);
     at += 100;
     let busy = interact(&mut game, &back, GATE, at);
@@ -675,7 +677,7 @@ fn the_brawling_ring_gate_starts_the_mongo_battle() {
     assert!(left.zoning.is_some(), "41/109 returns to the world");
     assert!(active_phase(&game).is_none());
     character.zone_id = 0;
-    character.position = GATE_POSITION;
+    character.position = chain::ring_gate_position();
     at += 100;
     game.initialize_world(&character, at).expect("world return");
 
@@ -683,7 +685,8 @@ fn the_brawling_ring_gate_starts_the_mongo_battle() {
     at += 100;
     let details = open_gate(&mut game, &character, at);
     let mut far = character.clone();
-    far.position = [GATE_POSITION[0] + 50.0, GATE_POSITION[1], GATE_POSITION[2]];
+    far.position = chain::ring_gate_position();
+    far.position[0] += 50.0;
     at += 100;
     let out_of_reach = send(&mut game, &far, &go(&details), at);
     assert!(
@@ -708,7 +711,7 @@ fn the_brawling_ring_gate_starts_the_mongo_battle() {
 
     // The portal publishes the same battle: Play 167/1 starts battle 12400 once.
     character.zone_id = 0;
-    character.position = GATE_POSITION;
+    character.position = chain::ring_gate_position();
     at += 100;
     let started = send(&mut game, &character, &play(BATTLE), at);
     assert!(
@@ -964,7 +967,8 @@ fn refusals_and_replay_change_nothing() {
 
     // Out-of-range gate interaction: refused without consuming anything.
     let mut away = character.clone();
-    away.position = [GATE_POSITION[0] + 50.0, GATE_POSITION[1], GATE_POSITION[2]];
+    away.position = chain::ring_gate_position();
+    away.position[0] += 50.0;
     at += 100;
     assert_packet_changes_nothing(
         &mut game,
@@ -1124,9 +1128,25 @@ fn the_battle_and_quest_content_load_with_real_targets() {
     // that field, so the client nameplate has to come from NameStringId: the recovered battle
     // title ("King of the Ring!") is the marker's locale name.
     assert_eq!(gate.2, TITLE_ID);
-    assert_eq!(gate.3, GATE_MODEL);
-    assert_eq!(gate.4, GATE_POSITION);
+    assert_eq!(gate.4, chain::ring_gate_position());
+    let carlos = carlos_position();
+    let gap = (carlos[0] - gate.4[0]).hypot(carlos[2] - gate.4[2]).hypot(carlos[1] - gate.4[1]);
+    assert!((3.0..=8.0).contains(&gap), "gate and trainer must be distinct neighbours");
+    // Both retail markers are about 63 m away on the warpstone approach (JkZkigR15ZI, 0s).
+    for point in [carlos, gate.4] {
+        let range = (point[0] + 1908.88).hypot(point[2] - 413.86);
+        assert!((55.0..=70.0).contains(&range), "ring marker at the wrong village landmark");
+    }
     assert!(gate.5 > 0, "the crossed-swords nameplate is visible");
+
+    // Outside notice range a mobile starter would begin its patrol. The gate
+    // must still be at the corral when the player walks up from the waystone.
+    let home = gate.4;
+    let mut field = engine.take_shared_fields().unwrap();
+    let observer = engine.field_participant(CHARACTER, [home[0] + 20.0, home[1], home[2]], false);
+    let (motion, _) = engine.shared_motion(&mut field, &[observer], 1_000, 250).unwrap();
+    assert_eq!(field.position(GATE), Some(home));
+    assert!(!motion.replies.iter().any(|p| p.starts_with(&[125, 0]) && p[2..10] == GATE.to_le_bytes()));
 
     let inventory = RUNTIME_INVENTORY.get_or_init(|| {
         Inventory::load(gameplay_content(), None).expect("the runtime item catalogue loads")
@@ -1144,28 +1164,52 @@ fn the_battle_and_quest_content_load_with_real_targets() {
         );
     }
 
-    // The gate and Mongo model rows are real client assets.
+    // The housing gate had an ADR but no packed mesh. Check the actual dependency chain.
     let models = fs::read_to_string(
         manifest_dir().join("../../../lab/working/OSFR.Client/OSFR Client/Resources/Models.txt"),
     )
     .unwrap();
-    assert!(
-        models
-            .lines()
-            .any(|line| line.starts_with("3126^hsg_wooden_gate_01.adr^")),
-        "the gate model row exists"
-    );
+    let prefix = format!("{}^", gate.3);
+    let adr = models.lines()
+        .find_map(|line| line.strip_prefix(&prefix)?.split('^').next())
+        .expect("gate actor in Models.txt");
     assert!(
         models
             .lines()
             .any(|line| line.starts_with("168^troll_shaman.adr^")),
         "the troll model row exists"
     );
-    let catalog =
-        fs::read_to_string(manifest_dir().join("../../../lab/extracted/client-assets/catalog.tsv"))
-            .unwrap();
-    assert!(catalog.contains("\thsg_wooden_gate_01.adr\t"));
+    let root = manifest_dir().join("../../../lab/extracted/client-assets");
+    let catalog = fs::read_to_string(root.join("catalog.tsv")).unwrap();
     assert!(catalog.contains("\ttroll_shaman.adr\t"));
+    let asset = |name: &str| {
+        let path = catalog.lines().find_map(|line| {
+            let mut fields = line.split('\t');
+            if fields.nth(2)?.eq_ignore_ascii_case(name) { fields.next_back() } else { None }
+        }).unwrap_or_else(|| panic!("missing packed gate asset: {name}"));
+        fs::read(root.join(path)).unwrap()
+    };
+    let actor = assets::load_actor(&asset(adr)).unwrap();
+    let mesh = assets::load_model(&asset(actor.mesh_file.as_deref().unwrap())).unwrap();
+    assert!(mesh.chunks.iter().any(|chunk| chunk.indices.len() >= 3));
+    assert!(asset(actor.material_file.as_deref().unwrap()).starts_with(b"DMAT"));
+    assert!(asset(actor.collision_file.as_deref().unwrap()).starts_with(b"CDTA"));
+    assert!(mesh.textures.iter().any(|t| t.eq_ignore_ascii_case("bw_gate_spiderlair.dds")),
+        "use the corral's timber material");
+    for texture in &mesh.textures {
+        assert!(asset(texture).starts_with(b"DDS "));
+    }
+
+    // FabledRealms posts 1254768636 and 1254768640. The inner upright meets
+    // the first post; the far post (radius 0.34 m) leaves a walk-through.
+    let [x, _, z] = gate.4;
+    assert!((x - 1.25 + 1899.721).hypot(z - 473.923) < 0.35);
+    assert!(478.326 - 0.34 - (z + mesh.bounds_max[2]) > 3.5);
+    let dx = carlos[0] - x;
+    let dz = carlos[2] - z;
+    let clearance = (dx - dx.clamp(mesh.bounds_min[0], mesh.bounds_max[0]))
+        .hypot(dz - dz.clamp(mesh.bounds_min[2], mesh.bounds_max[2]));
+    assert!(clearance > 3.0, "gate obstructs Carlos's approach");
 
     // The wire text ids resolve through Global.Text in the shipped locale report.
     let locale: BTreeMap<u64, String> =
@@ -1500,8 +1544,8 @@ fn the_fight_survives_a_reconnect_mid_battle() {
 fn the_gate_spawner_is_visible_to_a_second_session() {
     let mut a = load_game(None);
     let mut b = load_game(None);
-    let first = character_at_for(CHARACTER, 0, GATE_POSITION);
-    let second = character_at_for(OTHER, 0, GATE_POSITION);
+    let first = character_at_for(CHARACTER, 0, chain::ring_gate_position());
+    let second = character_at_for(OTHER, 0, chain::ring_gate_position());
     let mut at = now();
     switch_to_brawler(&mut a, &first, at);
     switch_to_brawler(&mut b, &second, at);
@@ -1536,10 +1580,14 @@ fn the_gate_spawner_is_visible_to_a_second_session() {
         spawn.name_string_id, TITLE_ID,
         "the nameplate locale id is the recovered battle title"
     );
-    assert_eq!(spawn.model_id, GATE_MODEL);
-    assert_eq!(spawn.position[0], GATE_POSITION[0]);
-    assert_eq!(spawn.position[1], GATE_POSITION[1]);
-    assert_eq!(spawn.position[2], GATE_POSITION[2]);
+    let battles = read_json(&content_dir().join("field_battles.json"));
+    let ring = battles["battles"].as_array().unwrap().iter().find(|b| b["id"] == BATTLE).unwrap();
+    assert_eq!(spawn.model_id, ring["spawner"]["model_id"].as_i64().unwrap() as i32);
+    assert_eq!(spawn.rotation, [0., 0., 1., 0.], "gate must span the X axis");
+    assert_eq!(spawn.scale, 1., "keep the measured clearance between posts");
+    assert_eq!(spawn.position[0], chain::ring_gate_position()[0]);
+    assert_eq!(spawn.position[1], chain::ring_gate_position()[1]);
+    assert_eq!(spawn.position[2], chain::ring_gate_position()[2]);
     assert_eq!(spawn.nameplate_image_id, 11_970);
     for view in [&first_view, &second_view] {
         assert!(

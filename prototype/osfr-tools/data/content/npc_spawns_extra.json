@@ -29,6 +29,40 @@
       "tint_alias": "sanctuary_03_Red"
     },
     {
+      "spawn_guid": 9600000540,
+      "legacy_npc_id": null,
+      "content_key": 9600000540,
+      "model_id": 274,
+      "model_file_name": "sg_farming_node_common_01.adr",
+      "name": "Basket of Ingredients",
+      "name_string_id": 116871,
+      "position": [
+        -1458.59,
+        -59.54,
+        797.71
+      ],
+      "heading": 0.0,
+      "capture_match": null,
+      "position_w": null,
+      "quest_gate": {
+        "since_accepted": 3050017
+      },
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 116871, 116948 and 116950: click the Basket of Ingredients beside Gavin Greenpetal."
+        },
+        {
+          "kind": "video",
+          "evidence": "SwH-BxzeBWM 0:02: a single wooden crate of produce, matching the bundles in the course."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Model 274 from its mesh and produce texture. Retain the nearest clear quest site (former 604), 5.1 m from Gavin; local GUID and neutral heading. Fanbyte fr_minigame_harvest_hiccup_df1b34: unlock on acceptance."
+        }
+      ]
+    },
+    {
       "spawn_guid": 100000033430,
       "legacy_npc_id": null,
       "model_id": 41,
@@ -147,11 +181,11 @@
       "name": "Carlos Brazenfist",
       "name_string_id": 20671,
       "position": [
-        -1906.11908,
-        -39.79,
-        414.835853
+        -1892.0,
+        -44.38,
+        471.6
       ],
-      "heading": 0.596,
+      "heading": 2.2142974,
       "capture_match": null,
       "source": [
         {
@@ -164,7 +198,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) The position is the reconstructed Cobblestone Village POI 7 XZ offset recorded in notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md:46. The original actor GUID is unknown; the server reuses NPC key 9000000042 as the runtime GUID so ordinary NPC requests address the same stable content identity."
+          "evidence": "(R) Use the position and facing of Cobblestone Village record 9000000042 on the approach to the Brawling Ring. Use that same stable content key as the runtime GUID."
         }
       ],
       "position_w": null
@@ -12997,10 +13031,15 @@
         {
           "kind": "legacy-data",
           "evidence": "FreeRealms-Legacy@9e08202 src/Resources/Npcs.json Id=2088 TextureAlias=palomino"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "JrQj6bJmXhE 8:00 and 6I_I0vxJn7I 6:16, 6:50: pink saddled horse beside Bartle. (R) horse_f.adr bubblegum tint on the palomino coat."
         }
       ],
       "position_w": null,
-      "texture_alias": "palomino"
+      "texture_alias": "palomino",
+      "tint_alias": "bubblegum"
     },
     {
       "spawn_guid": 100000002089,
@@ -17042,8 +17081,7 @@
         }
       ],
       "position_w": null,
-      "texture_alias": "02",
-      "content_key": 9500001515
+      "texture_alias": "02"
     },
     {
       "spawn_guid": 100000002405,
@@ -22691,7 +22729,8 @@
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1453; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2710 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=18919)."
         }
       ],
-      "position_w": null
+      "position_w": null,
+      "content_key": 9500005991
     },
     {
       "spawn_guid": 100000002711,
@@ -26014,8 +26053,8 @@
     {
       "spawn_guid": 100000002941,
       "legacy_npc_id": 2941,
-      "model_id": 847,
-      "model_file_name": "sg_fireworks_01.adr",
+      "model_id": 946,
+      "model_file_name": "sg_firecracker_box_01.adr",
       "name": "Crate of Fireworks",
       "name_string_id": 115748,
       "position": [
@@ -26029,6 +26068,10 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1684; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2941 (ModelId=847, ModelFileName=sg_fireworks_01.adr, NameId=115748)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) reG3scjbZuY 0:02: the wood frame, crest and striped fireworks match sg_firecracker_box_01.adr (946), not the starburst pattern of the Legacy prop."
         }
       ],
       "position_w": null,
@@ -44780,7 +44823,10 @@
         }
       ],
       "position_w": null,
-      "content_key": 9500004075
+      "content_key": 9500004075,
+      "quest_gate": {
+        "since_accepted": 3050008
+      }
     },
     {
       "spawn_guid": 100000004097,
@@ -48104,7 +48150,8 @@
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2932; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4266 (ModelId=184, ModelFileName=human_m_freestyle_01.agr, NameId=37014)."
         }
       ],
-      "position_w": null
+      "position_w": null,
+      "content_key": 9500001515
     },
     {
       "spawn_guid": 100000004267,
@@ -48393,94 +48440,6 @@
       ],
       "position_w": null,
       "content_key": 9600000534
-    },
-    {
-      "spawn_guid": 100000004284,
-      "legacy_npc_id": 4284,
-      "model_id": 1085,
-      "model_file_name": "human_m_soccerred.agr",
-      "name": "Defenseman Dan",
-      "name_string_id": 410107,
-      "position": [
-        -155.5718,
-        11.03603,
-        449.6047
-      ],
-      "heading": -2.709994,
-      "capture_match": null,
-      "source": [
-        {
-          "kind": "legacy-data",
-          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
-        }
-      ],
-      "position_w": null
-    },
-    {
-      "spawn_guid": 100000004285,
-      "legacy_npc_id": 4285,
-      "model_id": 1084,
-      "model_file_name": "human_m_soccerblue.agr",
-      "name": "Ben Kickback",
-      "name_string_id": 410098,
-      "position": [
-        -164.1124,
-        11.03483,
-        428.2341
-      ],
-      "heading": 1.918966,
-      "capture_match": null,
-      "source": [
-        {
-          "kind": "legacy-data",
-          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
-        }
-      ],
-      "position_w": null
-    },
-    {
-      "spawn_guid": 100000004286,
-      "legacy_npc_id": 4286,
-      "model_id": 1085,
-      "model_file_name": "human_m_soccerred.agr",
-      "name": "Cobi Slide-by",
-      "name_string_id": 410065,
-      "position": [
-        -161.2231,
-        11.03606,
-        427.5063
-      ],
-      "heading": -1.174466,
-      "capture_match": null,
-      "source": [
-        {
-          "kind": "legacy-data",
-          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
-        }
-      ],
-      "position_w": null
-    },
-    {
-      "spawn_guid": 100000004287,
-      "legacy_npc_id": 4287,
-      "model_id": 1085,
-      "model_file_name": "human_m_soccerred.agr",
-      "name": "Tad Thrasher",
-      "name_string_id": 409951,
-      "position": [
-        -178.4731,
-        10.68299,
-        445.9513
-      ],
-      "heading": -2.753848,
-      "capture_match": null,
-      "source": [
-        {
-          "kind": "legacy-data",
-          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
-        }
-      ],
-      "position_w": null
     },
     {
       "spawn_guid": 100000004288,
@@ -53454,7 +53413,8 @@
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3265; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4631 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=429253)."
         }
       ],
-      "position_w": null
+      "position_w": null,
+      "content_key": 9500005992
     },
     {
       "spawn_guid": 100000004634,
@@ -60244,11 +60204,11 @@
       "name": "Elinor",
       "name_string_id": 5101996,
       "position": [
-        12.04,
-        40.589,
-        1122.05
+        12.8,
+        38.004,
+        1023.1
       ],
-      "heading": 0.0,
+      "heading": -2.86,
       "capture_match": null,
       "source": [
         {
@@ -60261,11 +60221,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) The position [7.040378, 41.038, 1118.045883] is the NPC row's reconstructed poi_anchor placement, not a captured transform. (R) Heading 0.0; no finite heading was recovered. (R) Model 4484/human_f_merchant_archer_caucasian.agr is a female human archer merchant client body chosen from Models.txt because the row has no model binding; exact appearance is unrecovered. (R) spawn_guid/content_key reuse the 9500000000-range NPC content key as the runtime actor GUID; the actor is not a captured server GUID."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 6.4 m north-east from [7.040378, 41.1406, 1118.045883] to [12.04, 40.589, 1122.05], world editor /api/probe: stand.y 40.589 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform."
+          "evidence": "(R) Position and heading follow Shrouded Glade record 9500000676; this is not a captured transform. (R) Model 4484/human_f_merchant_archer_caucasian.agr is a female human archer merchant client body chosen from Models.txt because the row has no model binding; exact appearance is unrecovered. (R) spawn_guid/content_key reuse the 9500000000-range NPC content key as the runtime actor GUID; the actor is not a captured server GUID."
         }
       ],
       "position_w": null
@@ -60454,11 +60410,11 @@
       "name": "Alusru",
       "name_string_id": 5102523,
       "position": [
-        -0.29,
-        40.997,
-        1117.53
+        137.0,
+        61.225,
+        1285.0
       ],
-      "heading": 0.0,
+      "heading": -1.06,
       "capture_match": null,
       "source": [
         {
@@ -60471,11 +60427,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) The position [0.206597, 41.038, 1118.531653] is the NPC row's reconstructed unanchored placement, not a captured transform. (R) Heading 0.0; no finite heading was recovered. (R) Model 4585/human_f_merchant_wizard_caucasian.agr is a female human wizard merchant client body chosen from Models.txt because the row has no model binding; exact appearance is unrecovered. (R) spawn_guid/content_key reuse the 9500000000-range NPC content key as the runtime actor GUID; the actor is not a captured server GUID."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 1.1 m south-west from [0.206597, 41.038, 1118.531653] to [-0.29, 40.997, 1117.53], world editor /api/probe: stand.y 40.997 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform."
+          "evidence": "(R) Position and heading follow Shrouded Glade record 9500000648; this is not a captured transform. (R) Model 4585/human_f_merchant_wizard_caucasian.agr is a female human wizard merchant client body chosen from Models.txt because the row has no model binding; exact appearance is unrecovered. (R) spawn_guid/content_key reuse the 9500000000-range NPC content key as the runtime actor GUID; the actor is not a captured server GUID."
         }
       ],
       "position_w": null
@@ -61300,7 +61252,7 @@
       "name_string_id": 10087,
       "position": [
         -1317.8207,
-        -38.8358,
+        -37.8107,
         309.27405
       ],
       "heading": -1.62969995,
@@ -61321,6 +61273,10 @@
         {
           "kind": "reference",
           "evidence": "Sanctuary-main-20261019@10f129e Npcs.json Id=33330 TintAlias=saphire Scale=1.5"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Stand on the upper cave path at the recovered XZ. Its collision surface is within 0.07 m of the Sanctuary-main Lua height (-37.87405)."
         }
       ],
       "position_w": null,
@@ -61337,7 +61293,7 @@
       "name_string_id": 23792,
       "position": [
         -1292.5607,
-        -15.0,
+        -14.2694,
         278.35022
       ],
       "heading": 0.557256955,
@@ -61354,6 +61310,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) another emulator placement with no stated source; ground offset +0.8 m"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Stand on the Sanctuary deck at the recovered XZ. Its surface is within 0.05 m of the Sanctuary-main Lua height (-14.222776)."
         }
       ],
       "position_w": null
@@ -61662,16 +61622,16 @@
       "name": "Felipe",
       "name_string_id": 21276,
       "position": [
-        -1270.1,
-        -15.0,
-        286.1
+        -1276.9783,
+        -14.7766,
+        303.08456
       ],
       "heading": -0.771869999,
       "capture_match": null,
       "source": [
         {
           "kind": "video",
-          "evidence": "Video archive placement index (2026-10-29): Felipe solved at x=-1270.1 z=286.1, error 2.5 m, 15 sightings in 6 videos (ring), confidence high; height sampled from the zone-0 terrain grid."
+          "evidence": "Felipe: 18 sightings in 9 videos (ring, high confidence) at X -1277.2, Z 305.0, error 2.3 m. _XtwZIEVqss 0:22 shows him beside the blue postboxes. Use the matching Sanctuary-main FabledRealms.lua:3614 position beside 33389, with height from zone_0.hgt."
         },
         {
           "kind": "reference",
@@ -61687,7 +61647,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) position replaced by the video archive index; the earlier Sanctuary-main position was [-1276.9783, -14.72255, 303.08456] and its heading is kept"
+          "evidence": "(R) Original 33390 horizontal position and heading, grounded on the current terrain alongside the Sanctuary Postboxes."
         }
       ],
       "position_w": null,
@@ -64877,7 +64837,7 @@
       "name_string_id": 76404,
       "position": [
         -1251.9866,
-        -15.0,
+        -14.2655,
         167.01625
       ],
       "heading": 2.61217499,
@@ -64894,6 +64854,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) T549: Sanctuary-main places this 2014 client NPC here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Use the deck at the recovered XZ, within 0.04 m of Lua Y -14.225539. The height grid here is below the deck."
         }
       ],
       "position_w": null
@@ -64907,7 +64871,7 @@
       "name_string_id": 76404,
       "position": [
         -1255.6029,
-        -15.0,
+        -14.2655,
         165.63243
       ],
       "heading": -2.01428484,
@@ -64924,6 +64888,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) T549: Sanctuary-main places this 2014 client NPC here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Use the deck at the recovered XZ, within 0.02 m of Lua Y -14.283214. The height grid here is below the deck."
         }
       ],
       "position_w": null
@@ -78718,11 +78686,11 @@
       "name": "Gus Geargrinder",
       "name_string_id": 437262,
       "position": [
-        -0.2,
-        40.868,
-        1122.4
+        30.0,
+        38.9,
+        1015.0
       ],
-      "heading": 2.52,
+      "heading": -1.48,
       "capture_match": null,
       "source": [
         {
@@ -78731,7 +78699,7 @@
         },
         {
           "kind": "video",
-          "evidence": "45 OCR frames with his name (live-era, e.g. 5ZQHyCvslXA t=34). reports/haiku-locate evidence: marker 22 m away in MUeqkWyQIOk t=42. No solved position in reports/placement/index.tsv."
+          "evidence": "MUeqkWyQIOk 28–54s: Trapped and Alone leads from Captain Sunspark to Gus at the dwarf tents. River registration at 36/38/40/42s gives about 92/68/50/23 m to this point. The 42/44/46/52s objective dots converge near X30 Z1015. The bridge fight in ct2JrtOiO4g 368/444s is a different phase."
         },
         {
           "kind": "client",
@@ -78739,7 +78707,15 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) dwarf_m_biker chosen against the Fandom picture and matches his brother Dorn's 1640 dwarf_m_bikerthug; no model carries his name. POSITION IS A JUDGMENT: no source gives his spot. Uses record 9500000687's unanchored position, 10 m from Captain Sunspark (9500000657), who sends the player to him in Trapped and Alone. Jail Break's giver Dorn stands about 785 m away in Sunstone Valley, so that quest's walk is long; moving Dorn is a separate decision. Has a record (npc 9500000687, placement unanchored) with no drawn body. quest_wire's spawned_people() ignores a spawn whose name is already a record, so applying this row also needs content_key 9500000687 (npc_spawns_extra.json)."
+          "evidence": "(R) dwarf_m_biker chosen against the Fandom picture and matches his brother Dorn's 1640 dwarf_m_bikerthug; no model carries his name. Uses the Pet Park quest position of regional record 9500000687."
+        },
+        {
+          "kind": "client",
+          "evidence": "3225077610 puts the dwarf camp across the safe zone. The later FabledRealms Pet Park has bench 1345842289 and light 1345842298 by the filmed camp."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Estimated quest contact on clear Pet Park ground beside the former tents, facing the approach past the bench. Not a captured transform or a combat position."
         }
       ],
       "position_w": null,
@@ -79739,10 +79715,15 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Generic snake 180 snake.adr, seen in model-view; a viper body was not found ('She'll have my scales'). name uses 'First' so the step text can match; the client plate reads 'Viper Agent'. POSITION IS A JUDGMENT, low confidence: 48 m south of Brienne and the camp at (480, 1745), which our data places in Sunstone Valley region, not the glade; the corrupted area is not known. Probe: no water, slope 3, open 8/8."
+          "evidence": "(R) Generic snake 180 snake.adr, seen in model-view; a viper body was not found ('She'll have my scales'). Name uses 'First' to match the step text; the client plate reads 'Viper Agent'. Position unresolved: the old Sunstone Valley estimate was based on Brienne's obsolete camp position. Retain this proxy for event access only."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 437242, 437249 and 437258: Slithering Agents concerns the three observers of the dwarf camp in corrupted Shrouded Glade during the invasion."
         }
       ],
-      "spawn_guid": 100000090059
+      "spawn_guid": 100000090059,
+      "live_event": "shrouded_gloam"
     },
     {
       "legacy_npc_id": null,
@@ -79765,10 +79746,15 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) See the First Viper Agent; low confidence position, 50 m from the camp. Probe: no water, slope 6, open 8/8."
+          "evidence": "(R) Position unresolved: the old Sunstone Valley estimate was based on Brienne's obsolete camp position. Retain this proxy for event access only."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_slithering_agents_f52d80.html and Global.Text 437242, 437249, 437258: one of the three agents observing the dwarf camp during the Shrouded Glade invasion."
         }
       ],
-      "spawn_guid": 100000090060
+      "spawn_guid": 100000090060,
+      "live_event": "shrouded_gloam"
     },
     {
       "legacy_npc_id": null,
@@ -79791,10 +79777,15 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) See the First Viper Agent; low confidence position, 75 m from the camp. Probe: no water, slope 6, open 8/8."
+          "evidence": "(R) Position unresolved: the old Sunstone Valley estimate was based on Brienne's obsolete camp position. Retain this proxy for event access only."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_slithering_agents_f52d80.html and Global.Text 437242, 437249, 437258: one of the three agents observing the dwarf camp during the Shrouded Glade invasion."
         }
       ],
-      "spawn_guid": 100000090061
+      "spawn_guid": 100000090061,
+      "live_event": "shrouded_gloam"
     },
     {
       "legacy_npc_id": null,
@@ -80234,16 +80225,16 @@
       "name": "Cragara",
       "name_string_id": 440941,
       "position": [
-        -631.06,
-        9.61,
-        -1037.52
+        -785.0,
+        15.75,
+        -1026.0
       ],
-      "heading": 2.06,
+      "heading": 1.675886,
       "capture_match": null,
       "source": [
         {
           "kind": "legacy-data",
-          "evidence": "../lab/working/OSFR.Client/OSFR Client/Resources/Models.txt row 4103 = sogg_f_vendor.adr (the 2014 client's model table). The data/content/npcs/seaside.json row 9500000569 (Cragara) has no model binding, so the client body comes from the client model table."
+          "evidence": "Models.txt 4103 = sogg_f_vendor.adr; the same body serves all six Cragara stops."
         },
         {
           "kind": "client",
@@ -80251,7 +80242,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) P-vendor-stock: this slice gives the vendor a body so its reconstructed stock is reachable (tests/priced_vendors_drawable.rs). (R) The position is the NPC row's reconstructed_poi_name_match placement, not a captured transform; the heading is the row's quaternion yaw. (R) Model 4103/sogg_f_vendor.adr is the snail vendor body Cragara's Snowhill spawn (9500000739) already uses; exact appearance is unrecovered. (R) spawn_guid/content_key reuse the NPC content key as the runtime GUID; the actor is not a captured server GUID."
+          "evidence": "(R) Position and heading follow Seaside record 9500000569 south of town, not a captured transform. See 6tprZb9SDgM 124–140s. The content key also serves as the runtime GUID."
         },
         {
           "kind": "reconstructed",
@@ -80370,11 +80361,11 @@
       "name": "Shiny Straightshot",
       "name_string_id": 115804,
       "position": [
-        -2159.317476,
-        -32.0,
-        370.276454
+        -2063.0,
+        -54.45,
+        213.3
       ],
-      "heading": -1.797,
+      "heading": -1.97,
       "capture_match": null,
       "source": [
         {
@@ -80387,7 +80378,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) P-vendor-stock: this slice gives the vendor a body so its reconstructed stock is reachable (tests/priced_vendors_drawable.rs). (R) The position is the NPC row's reconstructed_poi_name_match placement, not a captured transform; the heading is the row's quaternion yaw. (R) Model 1410/fairy_f_merchant_shiny_straightshot.agr is her own named client body; exact appearance is unrecovered. (R) spawn_guid/content_key reuse the NPC content key as the runtime GUID; the actor is not a captured server GUID."
+          "evidence": "(R) Position and heading follow Farnum Farmstead record 9500000279; this is not a captured transform. (R) Model 1410/fairy_f_merchant_shiny_straightshot.agr is her own named client body; exact appearance is unrecovered. (R) spawn_guid/content_key reuse the NPC content key as the runtime GUID; the actor is not a captured server GUID."
         }
       ],
       "position_w": null
@@ -80401,16 +80392,16 @@
       "name": "Jormajorm",
       "name_string_id": 5115,
       "position": [
-        -1582.906579,
-        -45.37643,
-        -550.485412
+        -1951.4,
+        -39.93,
+        -611.4
       ],
-      "heading": -0.21685,
+      "heading": 1.46,
       "capture_match": null,
       "source": [
         {
           "kind": "legacy-data",
-          "evidence": "../lab/working/OSFR.Client/OSFR Client/Resources/Models.txt row 214 = chugawug_m_greenwood_archer_01.adr (the 2014 client's model table). The data/content/npcs/greenwood_forest.json row 9000000122 (Jormajorm) has no model binding, so the client body comes from the client model table."
+          "evidence": "Resources/Models.txt 214: chugawug_m_greenwood_archer_01.adr, the Greenwood archer also used by the regional merchant row."
         },
         {
           "kind": "client",
@@ -80418,7 +80409,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) P-vendor-stock: this slice gives the vendor a body so its reconstructed stock is reachable (tests/priced_vendors_drawable.rs). (R) The position is the NPC row's reconstructed_zone_center placement, not a captured transform; the heading is the row's quaternion yaw. (R) Model 214/chugawug_m_greenwood_archer_01.adr is the male Greenwood Chugawug archer body (wiki: Chugawug man, Archer merchant); exact appearance is unrecovered. (R) spawn_guid/content_key reuse the NPC content key as the runtime GUID; the actor is not a captured server GUID."
+          "evidence": "(R) fr_mob_Jormajorm_bad4e644.html places the merchant in southern Archer Camp. The position outside the southern tent (FabledRealms terrain object 1254763744) and facing into the clearing are estimates, not a captured transform. vuhd_FeDKEs 158–164s shows the tents and fire pits, not a readable merchant label."
         }
       ],
       "position_w": null
@@ -80471,11 +80462,11 @@
       "name": "Lacy Trembletoes",
       "name_string_id": 46928,
       "position": [
-        -738.030694,
-        8.9426,
-        943.609314
+        -760.6,
+        0.0745,
+        836.3
       ],
-      "heading": -2.673,
+      "heading": 0.44,
       "capture_match": null,
       "source": [
         {
@@ -80488,7 +80479,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) P-vendor-stock: this slice gives the vendor a body so its reconstructed stock is reachable (tests/priced_vendors_drawable.rs). (R) The position is the NPC row's reconstructed_zone_center placement, not a captured transform; the heading is the row's quaternion yaw. (R) Model 4509/fairy_f_merchant_brawler_caucasian_skygoddess.agr is a female pixie Brawler merchant body; the wiki gives her job, not her look; exact appearance is unrecovered. (R) spawn_guid/content_key reuse the NPC content key as the runtime GUID; the actor is not a captured server GUID."
+          "evidence": "(R) Position and heading follow Lakeshore record 9500000350; this is not a captured transform. (R) Model 4509/fairy_f_merchant_brawler_caucasian_skygoddess.agr is a female pixie Brawler merchant body; the wiki gives her job, not her look; exact appearance is unrecovered. (R) spawn_guid/content_key reuse the NPC content key as the runtime GUID; the actor is not a captured server GUID."
         }
       ],
       "position_w": null
@@ -80551,37 +80542,6 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) P-vendor-stock: this slice gives the vendor a body so its reconstructed stock is reachable (tests/priced_vendors_drawable.rs). (R) The position is the NPC row's video_archive_index placement, not a captured transform; the heading is the row's quaternion yaw. (R) Model 48/fairy_m_01.adr is the generic male pixie body (wiki: a Merry Vale fairy); exact appearance is unrecovered. (R) spawn_guid/content_key reuse the NPC content key as the runtime GUID; the actor is not a captured server GUID."
-        }
-      ],
-      "position_w": null
-    },
-    {
-      "spawn_guid": 9500000455,
-      "legacy_npc_id": null,
-      "content_key": 9500000455,
-      "model_id": 20,
-      "model_file_name": "human_rockstar_m.adr",
-      "name": "Bruce",
-      "name_string_id": 201,
-      "position": [
-        -1487.312612,
-        -35.049,
-        407.31693
-      ],
-      "heading": 0.24,
-      "capture_match": null,
-      "source": [
-        {
-          "kind": "legacy-data",
-          "evidence": "../lab/working/OSFR.Client/OSFR Client/Resources/Models.txt row 20 = human_rockstar_m.adr (the 2014 client's model table). The data/content/npcs/sanctuary.json row 9500000455 (Bruce) has no model binding, so the client body comes from the client model table."
-        },
-        {
-          "kind": "client",
-          "evidence": "Global.Text.201 resolves to 'Bruce' in lab/reports/locale-id-to-text.json; the AddNpc name field is the Global.Text id."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) P-vendor-stock: this slice gives the vendor a body so its reconstructed stock is reachable (tests/priced_vendors_drawable.rs). (R) The position is the NPC row's reconstructed_poi_name_match placement, not a captured transform; the heading is the row's quaternion yaw. (R) Model 20/human_rockstar_m.adr is the male human rockstar body (wiki: a semi-retired rockstar); exact appearance is unrecovered. (R) spawn_guid/content_key reuse the NPC content key as the runtime GUID; the actor is not a captured server GUID."
         }
       ],
       "position_w": null
@@ -80778,11 +80738,11 @@
       "name": "Hackum",
       "name_string_id": 383267,
       "position": [
-        44.444829,
-        30.5691,
-        366.72066
+        236.3,
+        25.56,
+        432.8
       ],
-      "heading": 1.487,
+      "heading": -2.96,
       "capture_match": null,
       "source": [
         {
@@ -80795,7 +80755,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) P-vendor-stock: this slice gives the vendor a body so its reconstructed stock is reachable (tests/priced_vendors_drawable.rs). (R) The position is the NPC row's reconstructed_poi_name_match placement, not a captured transform; the heading is the row's quaternion yaw. (R) Model 4555/human_m_merchant_warrior_asian.agr is a male human Warrior merchant body; the wiki gives his trade, not his look; exact appearance is unrecovered. (R) spawn_guid/content_key reuse the NPC content key as the runtime GUID; the actor is not a captured server GUID."
+          "evidence": "(R) Position and heading follow Snowhill record 9500000750; this is not a captured transform. (R) Model 4555/human_m_merchant_warrior_asian.agr is a male human Warrior merchant body; the wiki gives his trade, not his look; exact appearance is unrecovered. (R) spawn_guid/content_key reuse the NPC content key as the runtime GUID; the actor is not a captured server GUID."
         }
       ],
       "position_w": null
@@ -80999,6 +80959,34 @@
         {
           "kind": "reconstructed",
           "evidence": "EV live_event halloween: (R) a ghost cat beside the Halloween boombox and dispenser, one Halloween group in the capture"
+        }
+      ]
+    },
+    {
+      "spawn_guid": 100000090118,
+      "live_event": "halloween",
+      "legacy_npc_id": null,
+      "model_id": 1692,
+      "model_file_name": "skeleton_m_01.adr",
+      "name": "Halloween Harry",
+      "name_string_id": 415047,
+      "position": [
+        -2125.884,
+        -32.17203,
+        1082.314
+      ],
+      "position_w": 1.0,
+      "heading": -2.77176008,
+      "capture_match": null,
+      "hide_nameplate": false,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "startup/snapshot.json world.npc_spawns[4], AddNpc 8570380893751159115: Halloween Harry (415047), model 1692 skeleton_m_01.adr, beside the Blackspore ghost cat. Position and facing from the capture."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Gate this Blackspore appearance with its Halloween group. The separate Sanctuary quest giver keeps his own location and quests."
         }
       ]
     },
@@ -81595,11 +81583,11 @@
       "name": "Cooking Table",
       "name_string_id": 2061,
       "position": [
-        -643.0,
-        9.047,
-        -1038.0
+        -451.8,
+        -3.03,
+        -1176.4
       ],
-      "heading": 1.570796,
+      "heading": -0.7437556,
       "capture_match": null,
       "source": [
         {
@@ -81607,8 +81595,16 @@
           "evidence": "Free Realms Wikibase, Cook-off Contest: click the cooking table for Teaspoon Tarisa during the Seaside Summer Splash. Original cooking footage w-9vtebjou4 at 0:00 shows palms and ocean."
         },
         {
+          "kind": "video",
+          "evidence": "grNFvdCouJQ 22–36s (2009 Summer Splash): pass the fireworks cart toward the green-roofed Seaspray Inn; the cooking station is on the lawn in front of the inn beside the palms. w-9vtebjou4 0s and 100s: ocean and palms, Sizzlebottom behind."
+        },
+        {
+          "kind": "client",
+          "evidence": "FabledRealms terrain object 1254783696 is the Seaspray Inn. Its south lawn lies between palms 1254783428 and 1254783623, north of cart 1254783447 and fireworks 1254783451, 1254783455 and 1254783462."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) one portable station on the grass overlooking the water beside Tarisa, off the Seaside warpstone path. The floor was measured in the client; it faces the trainer. The exact event transform is not recorded."
+          "evidence": "(R) Temporary cooking table facing Teaspoon Tarisa on the grass in front of the inn, about 24 m from Sizzlebottom. Estimated transform; distinct from the anniversary props on the beach."
         }
       ],
       "position_w": null
@@ -82432,9 +82428,9 @@
       "name": "Iggy",
       "name_string_id": 4560,
       "position": [
-        -1399.3955,
-        -29.458727,
-        278.93088
+        -1398.6,
+        -29.415,
+        281.7
       ],
       "heading": 1.69963265,
       "capture_match": null,
@@ -82443,15 +82439,15 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3540, src/Resources/Npcs.json 33308: geometry, name and palette; a reference transform, not captured."
+          "evidence": "Sanctuary-main-20261019@10f129e FabledRealms.lua:3540 and Npcs.json 33308: body, name, palette and facing. Original reference point was between Florina and Brent."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Starting point and facing, not a recovered motion path."
+          "evidence": "(R) Estimated start inside the fence at Sanctuary adoption center 1254769901, about 1.6 m to the right of Brent and 1.45 m toward the visitor when looking at the counter. Terrain height; neither exact feet, path nor final-edition transform recovered."
         },
         {
           "kind": "video",
-          "evidence": "AwQOGvColW4 0:24–28 four collars; kx-0D2CYmdg 1:18–36 Dot, Zax, Iggy in the pen. Fourth small pale pet is consistent with Rascal but its name is not readable."
+          "evidence": "kx-0D2CYmdg 82, 90, 92 and 96s (2013): Iggy with green collar marker ahead and to the right of Brent, not between him and Florina. Iggy and Brent interaction prompts alternate as the visitor moves."
         },
         {
           "kind": "client",
@@ -84657,6 +84653,49 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) Match the two films’ static minimap dots to Glugmort 3474 and the return ranges. Terrain from zone_0.hgt. Face the approach. Green archer 215 chugawug_f_greenwood_archer_01.adr matches the quiver and tunic; exact pose and XYZ unknown."
+        }
+      ]
+    },
+    {
+      "spawn_guid": 100000060041,
+      "legacy_npc_id": null,
+      "content_key": 100000060041,
+      "quest_gate": {
+        "quest": 3060034,
+        "objectives": [
+          1,
+          2,
+          3
+        ]
+      },
+      "model_id": 1307,
+      "model_file_name": "fairy_m_sir_horace_formal.agr",
+      "name": "Sir Horace",
+      "name_string_id": 394257,
+      "position": [
+        -1279.5,
+        -15.0,
+        264.0
+      ],
+      "heading": -1.61204138,
+      "capture_match": null,
+      "position_w": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 394044, 394114, 394113 and 394257: attend the premiere in Pixiewood and speak to Sir Horace. Resources/Models.txt 1307 fairy_m_sir_horace_formal.agr."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "FR_Quest_Demo_Derby_Pixiewood_Premiere_5e4b9266.html: enter Sanctuary over the bridge and turn left. Walk up to Sir Horace a few metres from Dani, then speak to him and Dani."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local key 100000060041 links the Pixiewood Premiere speaker to quest 3060034. The separate Wildwood contact 9500000944 remains on the film set."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Use the formal outfit for the premiere. Stand on level ground facing Dani (9500000467), 4.6 m away. Estimated transform; show during arrival and both local conversations, not on the return to Sydney."
         }
       ]
     },

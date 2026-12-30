@@ -259,6 +259,7 @@ impl WalkPose {
     }
 }
 
+const SHEILA: u64 = 100_000_002_088;
 const LITTLE_J: u64 = 9_500_000_699;
 const LIANA: u64 = 100_000_004_356;
 const LIANA_KEY: u64 = 9_500_000_390;
@@ -341,6 +342,7 @@ pub struct NpcVisibility {
     excluded: Arc<HashSet<u64>>,
     quest_gates: Arc<Vec<(u64, QuestGate)>>,
     quest_hidden: BTreeSet<u64>,
+    sheila_missing: bool,
     quest_poses: QuestPoses,
     // As with `visible`, the shared writer tracks its own delivered copy.
     drawn_quest_poses: QuestPoses,
@@ -1089,8 +1091,8 @@ impl NpcVisibility {
             if stocked.contains(&key) {
                 cursor = npc_presentation::vendor_marker(&spawn, &mut notifications, cursor);
             }
-            // Ambient bears have no dialogue or challenge. Quest pickups and
-            // camp combatants use their own actors, not the passive scenery row.
+            // Unbound ambient bears and toads have no action. Their prompt can
+            // displace a nearby starter's (e.g. the toad beside Tormented Spirit).
             let effect_anchor = npc.model_id == 271 && npc.composite_effect_id.is_some()
                 && npc.content_key.is_none();
             if npc.dungeon_preview || npc.scenery || effect_anchor {
@@ -1102,7 +1104,8 @@ impl NpcVisibility {
                 notifications.clear();
                 cursor = None;
             } else if npc.content_key.is_none()
-                && (npc.quest_gate.is_some() || (npc.model_id == 91 && npc.name_string_id.is_none()))
+                && (npc.quest_gate.is_some()
+                    || (matches!(npc.model_id, 91 | 141) && npc.name_string_id.is_none()))
             {
                 spawn.is_interactable = 0;
                 spawn.interact_range = 0;
@@ -1498,8 +1501,18 @@ impl NpcVisibility {
         true
     }
 
+    /// JrQj6bJmXhE 5:40 vs 8:00: Sheila is back at the wagon before Bartle pays.
+    /// The opening's `completed` flag waits for that payment, not the defeat of Mac.
+    pub(crate) fn sync_sheila(&mut self, opening: &crate::opening::OpeningEngine) {
+        let missing = opening.state().stages.get(&910011).is_some_and(|p| p.counts != [1]);
+        if self.sheila_missing != missing {
+            self.sheila_missing = missing;
+            self.revision = self.revision.wrapping_add(1);
+        }
+    }
+
     pub(crate) fn quest_hidden(&self, guid: u64) -> bool {
-        self.quest_hidden.contains(&guid)
+        (guid == SHEILA && self.sheila_missing) || self.quest_hidden.contains(&guid)
     }
 
     /// Add every battle spawner as a static actor, with its combat marker (T879).
@@ -2080,7 +2093,9 @@ impl NpcVisibility {
                 if self.visible.contains(&guid) {
                     packets.push(crate::encounter::SharedFieldState::removal(guid));
                 }
-                let pose = self.scene_pose(guid).or_else(|| self.walk_for(guid).map(|w| w.pose));
+                let pose = self.scene_pose(guid)
+                    .or_else(|| self.march.and_then(|m| m.pose(guid)))
+                    .or_else(|| self.walk_for(guid).map(|w| w.pose));
                 packets.extend(npc.draw_packets(pose, self.quest_poses)?);
             }
         }

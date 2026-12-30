@@ -26,6 +26,7 @@
   "source_tags": {
     "FARMCOIN": "Farming vending machine video.mp4 (wiki Vending Machine rev 46940, SHA1 860b848dd75d75a2ae49516792b4219fbefc9e8e, 0-12s): membership quotes and tintability. (R) Regular prices reverse the 10% discount; clothing palette 1, Freestyle resale 10%, no resale for reusable toys or the ride.",
     "FARM": "(R) Farming: Station Cash wiki rev 43382 lines 3-30, using the listed SC amounts where no separate regular price survives. Legacy StoreBundles.json gives the Fertilizer and Vaultberry quantities. PC locale 434858-434881 gives the twelve ordinary seed packs and their counts, superseding older Fanbyte Spiralmint and Rainleaf yields. Type 6 marketing rows deliver the listed units via station_cash.pack_contents, never the wrapper. Single Basic Topsoil: ljDRabG8Akk 76s, Coin Shop 100/90.",
+    "C165": "(R) Consumables enabled in startup/snapshot.json 165/1 static stock (first two words: item and category, no tint). Legacy ClientItemDefinitions Cost and MemberDiscount agree with data/release/item-table.json. No retail checkout evidence. Member price and resale follow R2 and T633.",
     "L1": "Legacy CoinStoreItems.Id, CategoryId, TintGroupId",
     "L2": "Legacy ClientItemDefinitions.Cost",
     "L3": "Legacy ClientItemDefinitions.NoSale",
@@ -4050,13 +4051,13 @@
         "FARM"
       ],
       "price_provenance": {
-        "kind": "reconstructed",
-        "basis": "(R) Crop Duster: wiki rev 43382 line 4.",
+        "kind": "documented",
+        "basis": "K9o1agTLmuo/46 and QPhBoJrHSDI/160: farming advertisement lists Cropduster at 900 SC. Wiki rev 43382 line 4 lists 810, not the advertised base.",
         "store_bundle_id": 4952,
-        "sc_price": 810,
-        "sc_basis": "W"
+        "sc_price": 900,
+        "sc_basis": "V"
       },
-      "sc_price": 810
+      "sc_price": 900
     },
     {
       "item_id": 15971,
@@ -4076,13 +4077,13 @@
         "FARM"
       ],
       "price_provenance": {
-        "kind": "reconstructed",
-        "basis": "(R) Scarecrow: wiki rev 43382 line 5.",
+        "kind": "documented",
+        "basis": "K9o1agTLmuo/46 and QPhBoJrHSDI/160: farming advertisement lists Scarecrow at 200 SC. Wiki rev 43382 line 5 lists 180, not the advertised base.",
         "store_bundle_id": 4947,
-        "sc_price": 180,
-        "sc_basis": "W"
+        "sc_price": 200,
+        "sc_basis": "V"
       },
-      "sc_price": 180
+      "sc_price": 200
     },
     {
       "item_id": 910247,
@@ -366068,6 +366069,94 @@
         "kind": "reconstructed",
         "basis": "(R) RVS: the client item table Cost of 120 coins (data/release/item-table.json NameId 395524); no retail NPC quote survives."
       }
+    },
+    {
+      "item_id": 3021,
+      "category_id": 9,
+      "tint_group_id": null,
+      "purchase_price_coins": 25,
+      "member_discount_percent": 10,
+      "member_price_coins": 22,
+      "sell_price_coins": 2,
+      "no_sale": false,
+      "source_tags": ["C165", "L2", "L4", "R2", "T633", "L3"]
+    },
+    {
+      "item_id": 3023,
+      "category_id": 9,
+      "tint_group_id": null,
+      "purchase_price_coins": 25,
+      "member_discount_percent": 10,
+      "member_price_coins": 22,
+      "sell_price_coins": 2,
+      "no_sale": false,
+      "source_tags": ["C165", "L2", "L4", "R2", "T633", "L3"]
+    },
+    {
+      "item_id": 3084,
+      "category_id": 9,
+      "tint_group_id": null,
+      "purchase_price_coins": 50,
+      "member_discount_percent": 10,
+      "member_price_coins": 45,
+      "sell_price_coins": 5,
+      "no_sale": false,
+      "source_tags": ["C165", "L2", "L4", "R2", "T633", "L3"]
+    },
+    {
+      "item_id": 31231,
+      "category_id": 10,
+      "tint_group_id": null,
+      "purchase_price_coins": 184,
+      "member_discount_percent": 10,
+      "member_price_coins": 165,
+      "sell_price_coins": 18,
+      "no_sale": false,
+      "source_tags": ["C165", "L2", "L4", "R2", "T633", "L3"]
+    },
+    {
+      "item_id": 31232,
+      "category_id": 10,
+      "tint_group_id": null,
+      "purchase_price_coins": 184,
+      "member_discount_percent": 10,
+      "member_price_coins": 165,
+      "sell_price_coins": 18,
+      "no_sale": false,
+      "source_tags": ["C165", "L2", "L4", "R2", "T633", "L3"]
+    },
+    {
+      "item_id": 31240,
+      "category_id": 10,
+      "tint_group_id": null,
+      "purchase_price_coins": 300,
+      "member_discount_percent": 10,
+      "member_price_coins": 270,
+      "sell_price_coins": 30,
+      "no_sale": false,
+      "source_tags": ["C165", "L2", "L4", "R2", "T633", "L3"]
+    },
+    {
+      "item_id": 31244,
+      "category_id": 10,
+      "tint_group_id": null,
+      "purchase_price_coins": 300,
+      "member_discount_percent": 10,
+      "member_price_coins": 270,
+      "sell_price_coins": 30,
+      "no_sale": false,
+      "source_tags": ["C165", "L2", "L4", "R2", "T633", "L3"]
+    },
+    {
+      "item_id": 76713,
+      "category_id": 10,
+      "tint_group_id": null,
+      "purchase_price_coins": 142,
+      "member_discount_percent": 10,
+      "member_price_coins": 127,
+      "sell_price_coins": 14,
+      "no_sale": false,
+      "source_tags": ["C165", "L2", "L4", "R2", "T633", "L3"]
     },
     {
       "item_id": 2173,

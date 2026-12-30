@@ -10,27 +10,17 @@
     "min_combat_level": 13,
     "starter": {
       "definition": "w58_chugawump_l13_boss",
-      "at": [
-        -817.88,
-        -51.96,
-        1911.78
-      ],
-      "roam": 5
+      "at": [-22.48956, -49.27973, 2714.985],
+      "roam": 0
     }
   },
   "place": {
-    "zone": 1245,
-    "arena": "bw_random_encounter_01",
-    "arrive": [
-      139.48,
-      1.64,
-      136.93
-    ],
-    "exit_door": [
-      138.65,
-      1.07,
-      148.42
-    ]
+    "zone": 1250,
+    "arena": "bw_random_encounter_bristlewood_01",
+    "arrive": [134, -0.769, 201.5],
+    "heading": [0, 0, -1],
+    "exit_door": [144, 1.807, 157.5],
+    "exit_requires_use": true
   },
   "rules": {
     "knockouts": 5,
@@ -54,13 +44,17 @@
       "rank": "boss",
       "boss": true,
       "max_health": 195000,
+      "overhead_effect_id": 5486,
+      "boss_bar_hit_to_results": true,
       "behaviour": {
+        "notice": 30,
         "rules": [
+          {"id": "duel", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 140274, "how": "bubble"}}]},
           {
             "id": "shield_up",
             "when": {"every": {"ms": 40000, "first_ms": 4000}},
             "do": [
-              {"status": {"id": "damage_reduction", "to": "self", "ms": 18000}},
+              {"status": {"id": "chugawug_shield", "to": "self", "ms": 18000}},
               {"say": {"text_id": 423162, "how": "notice_red"}}
             ]
           },
@@ -68,7 +62,7 @@
             "id": "shield_down",
             "when": {"every": {"ms": 40000, "first_ms": 22000}},
             "do": [
-              {"status": {"id": "damage_up", "to": "self", "ms": 22000}},
+              {"status": {"id": "chugawug_anger", "to": "self", "ms": 22000}},
               {"say": {"text_id": 423163, "how": "notice_red"}}
             ]
           },
@@ -84,12 +78,8 @@
   "actors": {
     "boss": {
       "definition": "w58_chugawump_l13_boss",
-      "at": [
-        143.0,
-        -1.14,
-        178.22
-      ],
-      "heading": -3.056,
+      "at": [134, 1.1, 141],
+      "heading": 0.0,
       "boss": true
     }
   },
@@ -298,7 +288,7 @@
     "wheel_coins": 10
   },
   "source": [
-    {"kind": "capture", "evidence": "client-baseline-20261226T141111Z: fight 14081 loaded bw_random_encounter_01. Active run and world_ready at zone 1245 (server-stdout.log:14,15); client requested bw_random_encounter_01 resources. Arrival only, not a roster or clear check."},
+    {"kind": "video", "evidence": "ZfhVffEPF38 6–14s and 136–142s: Bristlewood crossroads on radar, fallen trunk left, lamp right, approach along the road. Empty boss strip and blue door marker after the kill."},
     {"kind": "video", "evidence": "ZfhVffEPF38 (2011) 0:02 level 13, tier 5; the five on the badge at 1:24 drops to four at the 1:26 knockout. Supersedes the 2010 guide's ten."},
     {
       "kind": "client",
@@ -306,11 +296,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "Starter at [-817.88, -52.3, 1911.78]: BJX fork Battles.lua:73 (BJX fork Npcs.json Id 46246, chugawug_m_sergeantcargug.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 75: scene bw_random_encounter_01, entry, exit and boss position only. Global.Text 72873 and 72923 specify single combat, contradicting that fork's soldier and guard waves."
+      "evidence": "The starter is the Briarheart NPC in npcs/briarwood.json. Global.Text 72873 and 72923 specify single combat, not the soldier and guard waves in the fork."
     },
     {
       "kind": "video",
@@ -318,7 +304,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Retain fork arena 1245 and spots pending placement evidence. The 40 s cycle, first 4 s delay after engagement and 18 s shield approximate the footage; damage_reduction and damage_up use local 20% modifiers, not recovered magnitudes or visuals. Health tuned for one level-13 opponent instead of wave gaps. Local score, coins and XP."
+      "evidence": "(R) Arrival and exit from radar and terrain; boss spot and 30 m notice estimated. ZfhVffEPF38 8–14s: beam before first hit; 12–14s and Huk5snVvXMI 4–8s: one challenge bubble (140274). First shield after 4 s of engagement, then 18 s defending and 22 s attacking. Local solo health, score, coins and XP."
     },
     {
       "kind": "wiki",

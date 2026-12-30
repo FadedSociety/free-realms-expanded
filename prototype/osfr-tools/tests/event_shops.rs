@@ -495,6 +495,36 @@ fn wheel_treasure_can_be_sold_but_neither_store_sells_it() {
 }
 
 #[test]
+fn captured_consumables_sell_for_the_displayed_regular_and_member_prices() {
+    let mut shop = shop_from(&stores(), 10_000, 0);
+    let captured = osfr_tools::startup_snapshot::StartupSnapshot::load(
+        &stores().with_file_name("startup").join("snapshot.json"),
+    ).unwrap().catalogues.coin_store;
+    shop.set_store_lists(coin_shop::StoreLists {
+        static_ids: captured.static_items.iter()
+            .filter(|r| r.unknown_flags == [0; 3]).map(|r| r.id).collect(),
+        dynamic: Vec::new(),
+    });
+    for member in [false, true] {
+        shop.set_member_status(osfr_tools::game_rules::MembershipState::new(member, None));
+        for (id, cost) in [
+            (3021, 25), (3023, 25), (3084, 50), (31231, 184),
+            (31232, 184), (31240, 300), (31244, 300), (76713, 142),
+        ] {
+            assert!(shop.window_lists(id));
+            let count = |shop: &CoinShop| shop.inventory().state().items.iter()
+                .filter(|item| item.definition_id == id).map(|item| item.spendable()).sum::<u32>();
+            let before = (shop.inventory().state().coins, count(&shop));
+            let order = shop.handle(&coin_buy(id, 2)).unwrap();
+            assert_eq!(order.result_code, coin_shop::RESULT_SUCCESS, "item {id}");
+            let unit = if member { cost * 9 / 10 } else { cost };
+            assert_eq!(shop.inventory().state().coins, before.0 - unit * 2);
+            assert_eq!(count(&shop), before.1 + 2);
+        }
+    }
+}
+
+#[test]
 fn housing_window_quotes_match_both_wallet_debits_and_grants() {
     let mut shop = shop_from(&stores(), 50_000_000, 777);
     let captured = osfr_tools::startup_snapshot::StartupSnapshot::load(

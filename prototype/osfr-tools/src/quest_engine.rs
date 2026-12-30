@@ -11,7 +11,9 @@ use crate::{
     rewards::{
         self, GrantFailure, ItemGrant, RewardBundleRow, RewardDisplay, RewardGrant, RewardState,
     },
-    startup_messages, startup_world,
+    startup_messages,
+    startup_selfdata::{QuestFirstRecord, QuestObjectiveRecord, QuestRecords, RewardBundle, write_quest_record},
+    startup_world,
 };
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
@@ -46,6 +48,7 @@ pub(crate) fn party_errand(id: u32) -> bool {
 pub use repeat::{QuestRepeat, Repeats};
 
 pub(crate) const TRUFFLE_SHUFFLE: u32 = 3_958_181;
+pub(crate) const CALL_THE_CREW: u32 = 3_000_059;
 const SMITHY_MERCHANDISE: u32 = 3_020_003;
 pub(crate) const FARMER_CHUG: u64 = 9_500_004_355;
 pub(crate) const FARM_REGINALD: u64 = 9_500_004_356;
@@ -704,6 +707,9 @@ impl QuestDefinition {
                 while matches!(goals.get(end).map(|g| &g.kind), Some(ObjectiveKind::InteractNpc { .. })) {
                     end += 1;
                 }
+            } else if self.id == CALL_THE_CREW && first == 1 && goals.len() == 4 {
+                // CRhgVPzBnCg 2436–2446s: Shakey opens both trainer visits together.
+                end = 3;
             } else if matches!(self.id, 3_000_067 | 3_000_071 | 3_000_360) && first == 0 && goals.len() == 3 {
                 // Both goals appear together: Wx-zNMz1UTE 32–114s (surveys),
                 // 0Xb2hC8365Y 376s (spray), U64bIZ85IKI 392s (scouts).
@@ -725,6 +731,12 @@ impl QuestDefinition {
                 while matches!(goals.get(end).map(|g| &g.kind), Some(ObjectiveKind::Kill { .. } | ObjectiveKind::KillActorKind { .. })) {
                     end += 1;
                 }
+            } else if self.id == 3_954_177 && first == 0
+                && matches!(goals[first].kind, ObjectiveKind::FinishMinigame { minigame_id: 209 })
+                && matches!(goals.get(end).map(|g| &g.kind), Some(ObjectiveKind::InteractNpc { .. }))
+            {
+                // Noglash saves the win before the barrel. Opening its menu comes first in play.
+                end += 1;
             } else if matches!(self.id, 3_010_009 | 3_010_017 | 3_010_024 | 3_010_030 | 3_030_021 | 3_030_035 | 3_030_041) && first == 0
                 && matches!(goals[first].kind, ObjectiveKind::JobLevel { .. })
                 && matches!(goals.get(end).map(|g| &g.kind), Some(ObjectiveKind::TalkToNpc { .. }))
@@ -978,7 +990,7 @@ impl QuestDenial {
     /// they were before T382.
     pub fn message(&self) -> Option<&'static str> {
         match self {
-            Self::NeedSpace => Some("Your bag is full. Make room and turn the quest in again."),
+            Self::NeedSpace => Some("Your bag is full. Bank whole stacks, then turn the quest in again."),
             Self::RewardData => {
                 Some("This quest's reward cannot be paid. You can abandon it from your journal.")
             }
@@ -1224,6 +1236,8 @@ pub enum QuestEvent {
     /// Never reported as a server-measured MinigameResult.
     MovieWin { minigame_id: u32, reported_score: u32 },
     PerfectFruitSmash,
+    /// The server placed the cars and started Booby Trapped! (658), not an offer or a win.
+    CarInspectionStarted,
     /// (R) T787: the facts of one settled server minigame. Both this and
     /// [`Self::FinishMinigame`] are emitted for the same settle; an objective matches
     /// only one of them, so a result never counts twice.
@@ -1799,12 +1813,15 @@ impl QuestEngine {
             }
         }
         engine.index_location_quests();
-        if let Some(id) = engine
-            .state
-            .pending_offer
-            .filter(|id| !engine.is_enabled(*id))
-        {
-            engine.decline(id);
+        if let Some(id) = engine.state.pending_offer {
+            // An old Gavin card opened before the steak lesson can no longer
+            // be accepted and would block every other offer on reconnect.
+            let early_gavin = id == 3_050_016
+                && engine.definitions[&id].prerequisite_quest_ids.contains(&3_050_015)
+                && !engine.state.is_done(3_050_015);
+            if !engine.is_enabled(id) || early_gavin {
+                engine.decline(id);
+            }
         }
         engine.job_profile_ids = Arc::new(job_profile_ids);
         engine.split_locale_fields = Arc::new(split_locale_fields);
@@ -2388,6 +2405,9 @@ impl QuestEngine {
                 let Some(step) = self.conversations.get(&(quest_id, objective.id, npc_id)) else {
                     continue;
                 };
+                if step.learn_profile.is_some() {
+                    continue;
+                }
                 if let Some(text_id) = step.refusal(&self.state) {
                     blocked.get_or_insert((quest_id, objective.id, text_id));
                     continue;
@@ -2471,148 +2491,70 @@ impl QuestEngine {
     /// Locale fields absent from this content set and reward display rows use
     /// zero/empty placeholders (R); authoritative reward grants remain typed.
     pub fn quest_add_packet(&self, quest_id: u32) -> io::Result<Vec<u8>> {
-        self.quest_record(quest_id, false)
-    }
-
-    /// `suppress_banner` is the record's SuppressStartBanner byte (+36; Sanctuary's
-    /// `ClientQuest`): the 49/3 handler (`00c7cd40` case 3) shows "Quest Started!" through
-    /// `NotifyQuestStarted` (`00a92680`) only while it is 0, so a quest the player already holds
-    /// is restored at login with it set.
-    fn quest_record(&self, quest_id: u32, suppress_banner: bool) -> io::Result<Vec<u8>> {
-        let definition = self
-            .definitions
-            .get(&quest_id)
-            .ok_or_else(|| invalid("unknown quest add definition"))?;
-        let progress = self
-            .state
-            .quests
-            .get(&quest_id)
-            .ok_or_else(|| invalid("quest add has no saved progress"))?;
         let mut bytes = header49(3);
-        put_i32(
-            &mut bytes,
-            quest_id
-                .try_into()
-                .map_err(|_| invalid("quest id exceeds i32"))?,
-        );
-        put_i32(&mut bytes, definition.reward.display.name_id);
-        let summary = self.split_locale_fields.get(&quest_id)
-            .and_then(|fields| fields.journal_description_string_id)
-            .unwrap_or(0)
-            .try_into()
-            .map_err(|_| invalid("journal description exceeds i32"))?;
-        // 00baf490 localizes record +8 and +12 separately. 00cf7cd0 exposes them
-        // as QuestDescription (journal, column 2) and HelperText (tracker, column 10).
-        put_i32(&mut bytes, summary);
-        put_i32(&mut bytes, summary);
-        bytes.push(0);
-        bytes.extend(0i64.to_le_bytes());
-        put_i32(&mut bytes, 0);
-        bytes.push(u8::from(suppress_banner));
-        bytes.extend(0.0f32.to_le_bytes());
-        bytes.extend([0; 69]);
-        let indices = definition.journal_indices();
-        put_i32(&mut bytes, indices.len() as i32);
-        // (R) A goal without authored text shows the quest description, else its title.
-        let fallback_text = self
-            .description_string_id(quest_id)
-            .or(self.title_string_id(quest_id))
-            .unwrap_or(0);
-        for index in indices {
-            let (id, current, required) = definition.journal_goal(index, &progress.counts);
-            let text = self
-                .objective_text
-                .get(&(quest_id, id))
-                .copied()
-                .unwrap_or(fallback_text);
-            // Key, definition id, name and description locale ids (`008fd770`). The client
-            // rekeys objectives by definition id (`00baf380` -> `00bab950`) and 49/8/9/10 find
-            // them by it (`00c7a910`), so it is the objective id. The helper's goal line is
-            // the name (`00cf7fd0` column 0; id 0 prints "<STRING 0 NOT FOUND>"); description
-            // repeats it (R), as the opening journal's goal labels do.
-            for value in [id, id, text, text] {
-                put_i32(
-                    &mut bytes,
-                    value
-                        .try_into()
-                        .map_err(|_| invalid("objective id exceeds i32"))?,
-                );
-            }
-            bytes.push(0);
-            bytes.extend([0; 69]);
-            for value in [0, current, required, 0] {
-                put_i32(
-                    &mut bytes,
-                    value
-                        .try_into()
-                        .map_err(|_| invalid("objective count exceeds i32"))?,
-                );
-            }
-            bytes.push(0);
-            put_i32(&mut bytes, 0);
-        }
-        put_i32(&mut bytes, 0);
-        bytes.push(0);
-        bytes.push(0);
+        write_quest_record(&mut bytes, &self.quest_record(quest_id, false)?)?;
         bytes.push(u8::from(self.state.selected_quest_id == Some(quest_id)));
         Ok(bytes)
     }
 
-    /// Rehydrate every active regional record using the accept-path QuestAdd and objective wire
-    /// sequence. `excluded` contains opening IDs, whose journal owns their login synchronization.
-    pub fn active_login_packets(&self, excluded: &BTreeSet<u32>) -> io::Result<Vec<Vec<u8>>> {
-        let active: Vec<u32> = self
-            .state
-            .quests
-            .iter()
-            .filter_map(|(&id, progress)| {
-                (progress.status == QuestStatus::Active && !excluded.contains(&id)).then_some(id)
-            })
-            .collect();
-        let mut packets = Vec::new();
-        for quest_id in active {
-            let (Some(definition), Some(progress)) = (
-                self.definitions.get(&quest_id),
-                self.state.quests.get(&quest_id),
-            ) else {
-                return Err(invalid("unknown quest add definition"));
-            };
-            packets.push(self.quest_record(quest_id, true)?);
-
-            for activation in definition.activations(&progress.counts, 0) {
-                packets.push(activation.encode_exact()
-                    .ok_or_else(|| invalid("quest objective activation cannot be encoded"))?);
+    fn quest_record(&self, quest_id: u32, restoring: bool) -> io::Result<QuestFirstRecord> {
+        let definition = self.definitions.get(&quest_id).ok_or_else(|| invalid("unknown quest definition"))?;
+        let counts = &self.state.quests.get(&quest_id).ok_or_else(|| invalid("quest has no saved progress"))?.counts;
+        let word = |value: u32| i32::try_from(value).map(i32::to_le_bytes)
+            .map_err(|_| invalid("quest field exceeds i32"));
+        let empty_reward = || RewardBundle {
+            success: 0, fixed_fields: [0; 60], entries: Vec::new(), trailing_value: 0,
+        };
+        let mut prefix = [0; 34];
+        prefix[..4].copy_from_slice(&word(quest_id)?);
+        prefix[4..8].copy_from_slice(&definition.reward.display.name_id.to_le_bytes());
+        // 00cf7cd0: journal description and tracker helper text.
+        let summary = word(self.split_locale_fields.get(&quest_id)
+            .and_then(|fields| fields.journal_description_string_id).unwrap_or(0))?;
+        prefix[8..12].copy_from_slice(&summary);
+        prefix[12..16].copy_from_slice(&summary);
+        if restoring {
+            prefix[30..34].copy_from_slice(&overall_progress(definition, counts).to_le_bytes());
+        }
+        let indices = definition.journal_indices();
+        let stage = if restoring { definition.stage(counts) } else { 0..0 };
+        let mut objectives = Vec::with_capacity(indices.len());
+        let fallback_text = self.description_string_id(quest_id).or(self.title_string_id(quest_id)).unwrap_or(0);
+        for index in indices {
+            let (id, current, required) = definition.journal_goal(index, counts);
+            let text = word(self.objective_text.get(&(quest_id, id)).copied().unwrap_or(fallback_text))?;
+            // The client rekeys by definition id (00baf380); the helper uses the name (00cf7fd0).
+            let mut prefix = [0; 13];
+            prefix[..4].copy_from_slice(&word(id)?);
+            prefix[4..8].copy_from_slice(&text);
+            prefix[8..12].copy_from_slice(&text);
+            let mut tail = [0; 21];
+            // A new accept activates goals with 49/8. A snapshot carries their current state.
+            if restoring {
+                tail[0] = if current == required { 2 } else { u8::from(stage.contains(&index)) };
             }
-            for index in definition.journal_indices() {
-                let (objective_id, current, required) = definition.journal_goal(index, &progress.counts);
-                if current == 0 {
-                    continue;
-                }
-                let percent = overall_progress(definition, &progress.counts);
-                packets.push(
-                    QuestMessage::ObjectiveUpdate {
-                        quest_id,
-                        objective_id,
-                        current,
-                        progress: percent,
-                    }
-                    .encode_exact()
-                    .ok_or_else(|| invalid("quest objective progress cannot be encoded"))?,
-                );
-                if current == required {
-                    packets.push(
-                        QuestMessage::ObjectiveComplete {
-                            quest_id,
-                            objective_id,
-                            progress: percent,
-                        }
-                        .encode_exact()
-                        .ok_or_else(|| invalid("quest objective completion cannot be encoded"))?,
-                    );
-                }
+            tail[4..8].copy_from_slice(&word(current)?);
+            tail[8..12].copy_from_slice(&word(required)?);
+            objectives.push(QuestObjectiveRecord { key: id, prefix, reward: empty_reward(), tail });
+        }
+        Ok(QuestFirstRecord { prefix, reward: empty_reward(), objectives, tail: [0; 6] })
+    }
+
+    /// Restore held quests in self-data, never as new 49/3 accepts. The client's
+    /// quest +36 flag (wire prefix[29]) mutes later updates and completions too
+    /// (00c7cd40 cases 9/10), so setting it just to hide a start banner loses progress notices.
+    pub fn restore_journal(&self, journal: &mut QuestRecords, excluded: &BTreeSet<u32>) -> io::Result<()> {
+        for (&id, progress) in &self.state.quests {
+            if progress.status != QuestStatus::Active || excluded.contains(&id) {
+                continue;
+            }
+            journal.first.push(self.quest_record(id, true)?);
+            if self.state.selected_quest_id == Some(id) {
+                journal.first_tail[4..8].copy_from_slice(&id.to_le_bytes());
+                journal.first_tail[8] = u8::from(self.state.auto_switch_selected);
             }
         }
-        Ok(packets)
+        Ok(())
     }
 
     /// The actor that must be visible before the pending 49/13 can open, if one is pending.
@@ -3079,16 +3021,30 @@ impl QuestEngine {
         self.apply_event(QuestEvent::TalkToNpc { npc_id }, Some(id))
     }
 
-    /// (R) Learning from the referral's named trainer counts as speaking to that
-    /// trainer. It is not a general Talk: unrelated quests at the same NPC stay put.
-    pub(crate) fn trainer_lesson(&mut self, profile: i32, npc_id: u64) -> io::Result<QuestOutcome> {
-        let Some(id) = self.job_referral(profile) else {
-            return Ok(QuestOutcome::default());
-        };
-        if !self.progress(id).is_some_and(|p| p.status == QuestStatus::Active) {
-            return Ok(QuestOutcome::default());
+    /// Learn can advance the Jobs referral and explicit lessons, never other Talks.
+    /// A pending Jobs card takes priority over the lesson's closing line.
+    pub(crate) fn trainer_lesson(
+        &mut self,
+        profile: i32,
+        npc_id: u64,
+    ) -> io::Result<(QuestOutcome, Option<(u32, u32)>)> {
+        let referral = self.job_referral(profile);
+        let contact = self.apply_event_to(QuestEvent::TalkToNpc { npc_id }, referral, Some(profile))?;
+        let mut lesson = None;
+        if self.state.pending_turnin.is_none() {
+            lesson = contact.outbound.iter().find_map(|message| {
+                let OutboundMessage::Quest(QuestMessage::ObjectiveComplete {
+                    quest_id, objective_id, ..
+                }) = message else { return None };
+                let step = self.conversations.get(&(*quest_id, *objective_id, npc_id))?;
+                if step.learn_profile != Some(profile) {
+                    return None;
+                }
+                let line = &step.lines[0];
+                Some((line.text_id, line.response_text_id?))
+            });
         }
-        self.talk_for_quest(id, npc_id)
+        Ok((contact, lesson))
     }
 
     pub(crate) fn personal_objectives(&self, id: u32) -> Option<&[QuestObjective]> {
@@ -3101,6 +3057,15 @@ impl QuestEngine {
     }
 
     fn apply_event(&mut self, event: QuestEvent, only: Option<u32>) -> io::Result<QuestOutcome> {
+        self.apply_event_to(event, only, None)
+    }
+
+    fn apply_event_to(
+        &mut self,
+        event: QuestEvent,
+        only: Option<u32>,
+        learn_profile: Option<i32>,
+    ) -> io::Result<QuestOutcome> {
         validate_event(&event)?;
         let mut outcome = QuestOutcome::default();
         if let QuestEvent::DialogueFinished { quest_id, objective_id, npc_id } = &event
@@ -3114,7 +3079,8 @@ impl QuestEngine {
             .quests
             .iter()
             .filter(|(id, progress)| {
-                progress.status == QuestStatus::Active && only.is_none_or(|quest| quest == **id)
+                progress.status == QuestStatus::Active
+                    && (learn_profile.is_some() || only.is_none_or(|quest| quest == **id))
                     && (self.party_run(**id).is_none() || self.current_party(**id))
             })
             .filter(|(id, _)| match &event {
@@ -3170,6 +3136,21 @@ impl QuestEngine {
                     continue;
                 }
                 let increment = match (&objective.kind, &event) {
+                    // Outside the referral, only a lesson for this exact job and
+                    // speaker can count. The stage and unfinished count were checked above.
+                    (_, QuestEvent::TalkToNpc { npc_id })
+                        if learn_profile.is_some() && only != Some(quest_id) =>
+                    {
+                        u32::from(self.conversations.get(&(quest_id, objective.id, *npc_id))
+                            .is_some_and(|step| step.learn_profile == learn_profile))
+                    }
+                    // The first 658 step is the start (394122). Only the next one
+                    // asks for a win (394123). Retain the existing three saved counters.
+                    (ObjectiveKind::FinishMinigame { minigame_id: crate::world_challenge::BOOBY_TRAPPED }, event)
+                        if quest_id == 3_060_041 && objective.id == 1 =>
+                    {
+                        u32::from(matches!(event, QuestEvent::CarInspectionStarted))
+                    }
                     (
                         ObjectiveKind::Artifact(counter),
                         QuestEvent::ArtifactProgress { started, cleared, bowls },
@@ -3253,6 +3234,10 @@ impl QuestEngine {
                     completed = true;
                 }
             }
+            // A lesson must not reopen an unrelated ready card at the same actor.
+            if learn_profile.is_some() && only != Some(quest_id) && !completed {
+                continue;
+            }
             if completed && definition.ordered {
                 outcome.outbound.extend(
                     definition.activations(&progress.counts, next).map(OutboundMessage::Quest),
@@ -3325,7 +3310,8 @@ impl QuestEngine {
         preceding.iter().zip(&p.counts).all(|(goal, &n)| n == goal.required)
             && (p.counts.last() == Some(&last.required)
                 || (matches!(last.kind, ObjectiveKind::TalkToNpc { npc_id } if npc_id == npc)
-                    && last.required == 1 && !self.conversations.contains_key(&(id, last.id, npc))))
+                    && last.required == 1 && self.conversations.get(&(id, last.id, npc))
+                        .is_none_or(|step| step.learn_profile.is_some())))
     }
 
     pub(crate) fn select_turnin(&mut self, id: u32, npc: u64) -> io::Result<QuestOutcome> {
@@ -3593,6 +3579,7 @@ type Conversations = BTreeMap<(u32, u32, u64), StepConversation>;
 #[derive(Clone, Debug)]
 struct StepConversation {
     lines: Vec<crate::quest_dialogue::DialogueLine>,
+    learn_profile: Option<i32>,
     complete_after_dialogue: bool,
     requires_completion: Option<crate::content::TalkRequirement>,
 }
@@ -3621,7 +3608,7 @@ fn objective_bindings(
                     field_locations.insert((quest.id, *id), *location);
                 }
                 ContentGoal::TalkToNpc {
-                    id, npc_id, lines, complete_after_dialogue, requires_completion, ..
+                    id, npc_id, lines, learn_profile, complete_after_dialogue, requires_completion, ..
                 } => {
                     if let Some(gate) = requires_completion
                         && (!complete_after_dialogue || gate.refusal_text_id == 0
@@ -3632,6 +3619,7 @@ fn objective_bindings(
                     if !lines.is_empty() {
                         conversations.insert((quest.id, *id, *npc_id), StepConversation {
                             lines: lines.clone(),
+                            learn_profile: *learn_profile,
                             complete_after_dialogue: *complete_after_dialogue,
                             requires_completion: *requires_completion,
                         });
@@ -3644,6 +3632,7 @@ fn objective_bindings(
                         {
                             conversations.insert((quest.id, *id, *npc_id), StepConversation {
                                 lines: lines.clone(),
+                                learn_profile: None,
                                 complete_after_dialogue: true,
                                 requires_completion: None,
                             });
@@ -3681,6 +3670,8 @@ fn definition_from_content(
         .transpose()?;
     for goal in &quest.objectives {
         goal.validate_field_location().map_err(invalid)?;
+        goal.validate_lesson(|profile| job_profile_ids.values().any(|id| *id == profile))
+            .map_err(invalid)?;
         match goal {
             // T543: both content paths share these bounds; `content::validate_goal` checks
             // the same rules for the unsplit `ContentDb` loader.
@@ -4239,9 +4230,7 @@ fn definition_from_content(
             job,
             members_only: quest.members_only,
         },
-        // Steps run in order, one active at a time, as the quest helper shows them.
-        // Unordered, "report back to the giver" steps (Call the Crew!: Shakey, then
-        // Ricky) would complete on the accepting conversation.
+        // Open one stage at a time so a report to the giver cannot complete at acceptance.
         ordered: true,
         objectives,
         reward,
@@ -4340,6 +4329,17 @@ fn repair_counters(
             // interview, and project the real arena win onto both entry and victory.
             if progress.counts.len() == 2 {
                 match (*id, definition.objectives.len()) {
+                    (CALL_THE_CREW, 4) => {
+                        // A legacy Ricky report earned its card. Shakey alone opens
+                        // the two visits, without implying either trainer was met.
+                        let reported = progress.status == QuestStatus::Completed
+                            || state.pending_turnin == Some(*id) || progress.counts[1] == 1;
+                        progress.counts = if reported {
+                            vec![1; 4]
+                        } else {
+                            vec![progress.counts[0], 0, 0, 0]
+                        };
+                    }
                     (3_000_033, 7) => {
                         // A completed scout already unlocked Geoffrey's report. Preserve that
                         // milestone (including unpaid cards) without claiming a new reward.
@@ -4390,6 +4390,18 @@ fn repair_counters(
             {
                 state.pending_turnin_actor = Some(definition.turnin_npc_id);
             }
+            if *id == 3_110_002
+                && progress.counts.len() == 1 && definition.objectives.len() == 3
+            {
+                // Preserve the original kill. Only paid history and
+                // already-issued cards are entitled to the old ending.
+                let pending = state.pending_turnin == Some(*id);
+                let reported = pending || progress.status == QuestStatus::Completed;
+                progress.counts.resize(3, u32::from(reported));
+                if pending {
+                    state.pending_turnin_actor = Some(definition.turnin_npc_id);
+                }
+            }
             if *id == 3_090_003 && progress.counts.len() == 1 && definition.objectives.len() == 3 {
                 // Legacy House Call ended at Greyli. Preserve his open reward and paid history.
                 let done = progress.status == QuestStatus::Completed || state.pending_turnin == Some(*id);
@@ -4403,6 +4415,14 @@ fn repair_counters(
                 // Crash without making the player earn it again or paying on load.
                 if *id == 3_060_004 && state.pending_turnin == Some(*id) {
                     state.pending_turnin_actor = Some(definition.turnin_npc_id);
+                }
+            }
+            if *id == 3_010_012 && progress.counts.len() == 2 && definition.objectives.len() == 1 {
+                // Archer Departure: a farm map visit was never a meeting with Vicki.
+                // Retain the actual Talk and any held or paid card, not the old POI.
+                progress.counts.remove(0);
+                if progress.status == QuestStatus::Completed || state.pending_turnin == Some(*id) {
+                    progress.counts[0] = 1;
                 }
             }
             if *id == 3_955_821 && progress.counts.len() == 4 && definition.objectives.len() == 2 {
@@ -4477,6 +4497,16 @@ fn repair_counters(
             if *id == SMITHY_MERCHANDISE && progress.counts.len() == 2 && definition.objectives.len() == 3 {
                 let earned = progress.status == QuestStatus::Completed || state.pending_turnin == Some(*id);
                 progress.counts = definition.objectives.iter().map(|g| if earned { g.required } else { 0 }).collect();
+            }
+            // The old single Steele report earned a hand-in only if its reward was open.
+            // Paid history and unfinished reports follow the normal resize rule below.
+            if *id == 3_150_004 && definition.objectives.len() == 3
+                && progress.status == QuestStatus::Active && progress.counts == [1]
+                && state.pending_turnin == Some(*id)
+                && matches!(state.pending_turnin_actor, None | Some(9_000_000_208))
+            {
+                progress.counts.resize(3, 1);
+                state.pending_turnin_actor = Some(9_000_000_208);
             }
             // Old Warrior saves had Terrence and Tumbolina with no crate counter.
             // Preserve an earned hand-in, not three kills for just speaking to Terrence.
@@ -4783,7 +4813,7 @@ fn validate_event(event: &QuestEvent) -> io::Result<()> {
         QuestEvent::EnterArea { .. } => true,
         QuestEvent::ReachPoi { poi_id } => *poi_id != 0,
         QuestEvent::FinishMinigame { minigame_id } => *minigame_id != 0,
-        QuestEvent::PerfectFruitSmash => true,
+        QuestEvent::PerfectFruitSmash | QuestEvent::CarInspectionStarted => true,
         QuestEvent::TreatClaim { actor } => *actor != 0,
         QuestEvent::MovieWin { minigame_id, reported_score } => crate::content::reports_movie_score(*minigame_id)
             && *reported_score <= crate::content::MAX_MINIGAME_SCORE,

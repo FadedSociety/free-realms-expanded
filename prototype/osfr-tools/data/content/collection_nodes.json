@@ -19384,6 +19384,40 @@
       }
     },
     {
+      "key": "highroad-leaves-rare",
+      "zone_definition_id": 1,
+      "node_type": "rare-leaves",
+      "max_active_nodes": 1,
+      "respawn_seconds": 300,
+      "drop_table": [
+        {"item_definition_id": 23119, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:139", "weight": "community_policy_R"}},
+        {"item_definition_id": 23121, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:139", "weight": "community_policy_R"}},
+        {"item_definition_id": 23122, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:139", "weight": "community_policy_R"}},
+        {"item_definition_id": 23123, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:139", "weight": "community_policy_R"}},
+        {"item_definition_id": 23124, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:139", "weight": "community_policy_R"}},
+        {"item_definition_id": 23125, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:139", "weight": "community_policy_R"}},
+        {"item_definition_id": 23126, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:139", "weight": "community_policy_R"}},
+        {"item_definition_id": 23251, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:156", "weight": "community_policy_R"}},
+        {"item_definition_id": 23252, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:156", "weight": "community_policy_R"}},
+        {"item_definition_id": 23253, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:156", "weight": "community_policy_R"}},
+        {"item_definition_id": 23254, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:156", "weight": "community_policy_R"}},
+        {"item_definition_id": 23255, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:156", "weight": "community_policy_R"}},
+        {"item_definition_id": 23256, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:156", "weight": "community_policy_R"}},
+        {"item_definition_id": 23257, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:156", "weight": "community_policy_R"}},
+        {"item_definition_id": 23258, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:156", "weight": "community_policy_R"}},
+        {"item_definition_id": 23259, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:157", "weight": "community_policy_R"}},
+        {"item_definition_id": 23260, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:157", "weight": "community_policy_R"}},
+        {"item_definition_id": 23261, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:157", "weight": "community_policy_R"}},
+        {"item_definition_id": 23262, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:157", "weight": "community_policy_R"}},
+        {"item_definition_id": 23263, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:157", "weight": "community_policy_R"}},
+        {"item_definition_id": 23264, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:157", "weight": "community_policy_R"}},
+        {"item_definition_id": 23265, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:157", "weight": "community_policy_R"}},
+        {"item_definition_id": 23266, "weight": 100, "source_tags": {"item_definition_id": "collection_catalogue:157", "weight": "community_policy_R"}}
+      ],
+      "source_tag": "video:reG3scjbZuY 32-46 Green Apples, Golden Delicious Apple. ZAM Leaf Pile (Rare Spawn): Wilds sets Mission Accomplished, Green Apples and Red Apples. Exclude Going Home (Objective Complete reward). (R) One independent site, equal weights, existing rare cooldown.",
+      "source_tags": {"max_active_nodes": "community_policy_R", "respawn_seconds": "community_policy_R"}
+    },
+    {
       "key": "snowy-canyon-materials",
       "zone_definition_id": 1231,
       "game_id": 14034,
@@ -34112,6 +34146,15 @@
         "position": "community_policy_R",
         "heading": "community_policy_R"
       }
+    },
+    {
+      "id": 53901,
+      "pool_key": "highroad-leaves-rare",
+      "zone_definition_id": 1,
+      "position": [-443.8234, 1.967355, 262.8295],
+      "heading": 0,
+      "source_tag": "video:reG3scjbZuY 32-38",
+      "source_tags": {"position": "(R) Gold sparkle between the path and the tulips, separate from the loose fireworks.", "heading": "(R) Default facing."}
     },
     {
       "id": 1403401,

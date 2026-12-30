@@ -100,7 +100,9 @@ impl Gameplay {
                     }
                     // A fresh clear per participant, not the first-ever trophy or the
                     // exit wheel. A returning player's completed HUD emits no clear.
-                    let coins = self.achievement_bindings.member_coins_for_fight(fight);
+                    let coins = self.encounter.as_ref()
+                        .and_then(|engine| engine.battle_member_coins(fight))
+                        .unwrap_or_else(|| self.achievement_bindings.member_coins_for_fight(fight));
                     if coins > 0 && self.game_rules.membership.is_active_at(current_unix_seconds()) {
                         let bonus = crate::encounter::EncounterReward { coins, ..Default::default() };
                         if let Some(paid) = self.apply_encounter_reward(bonus, out)?
@@ -492,6 +494,7 @@ mod tests {
         use crate::game_rules::MembershipState;
 
         let mut game = game();
+        game.encounter = Some(EncounterEngine::load(crate::content::bundled_content(), None).unwrap());
         let mut deliver = |membership, fact, expected| {
             game.game_rules.membership = membership;
             let before = game.inventory.state().coins;
@@ -510,6 +513,13 @@ mod tests {
             }
         };
         let member = MembershipState::new(true, None);
+        // tgiJzqGr7LI 472–480s: 60 at the Alpha, before the separate wheel.
+        let growler = FightFact::Cleared { fight: 12365 };
+        deliver(MembershipState::new(false, None), growler.clone(), 0);
+        deliver(MembershipState::new(true, Some(1)), growler.clone(), 0);
+        deliver(member, growler.clone(), 60);
+        deliver(member, growler, 60);
+        deliver(member, FightFact::Won { fight: 12365 }, 0);
         let clear = FightFact::Cleared { fight: 14044 };
         deliver(MembershipState::new(false, None), clear.clone(), 0);
         deliver(MembershipState::new(true, Some(1)), clear.clone(), 0);

@@ -11,6 +11,7 @@ import importlib.util
 import json
 import os
 import shutil
+import struct
 import subprocess
 import tempfile
 import threading
@@ -425,6 +426,478 @@ class DemoTests(unittest.TestCase):
 
 class ProbeCompositionTests(unittest.TestCase):
     """The disposable copy includes the startup chat repair and the repository bridge."""
+
+    def _paired_source(self):
+        if not (LUA and (LAB / "content/lua-probe/lua-probe.json").is_file()
+                and (LAB / "working/OSFR.Client/OSFR Client/UI/ScriptsBase.bin").is_file()):
+            self.skipTest("requires Lua 5.1 and the private client probe")
+        client = LAB / "working/OSFR.Client/OSFR Client"
+        with tempfile.TemporaryDirectory() as folder:
+            built = Path(folder) / lua_probe_overlay.BASE
+            built.parent.mkdir()
+            load_script("lobby_ui.py").build(client / lua_probe_overlay.BASE, built)
+            return lua_probe_overlay.validate_lua_probe(
+                LAB / "content/lua-probe", folder, LAB)["run_source"]
+
+    def _run_minigame_ui(self, tables, fixture):
+        source = LAB / "content/lua-probe/ScriptsBase.bin"
+        if not (LUA and source.is_file()):
+            self.skipTest("requires Lua 5.1 and the private client probe")
+        patched = load_script("minigame_ui.py").patch(source.read_bytes())
+        parts = []
+        for name in tables:
+            start = patched.rindex(b"  " + name + b" = {")
+            parts.append(patched[start:patched.index(b"\n  }", start) + 4])
+        harness = (b"function loadUI()\n" + b"\n".join(parts) + b"\nend\n"
+                   + (ROOT / "tests/fixtures" / fixture).read_bytes())
+        result = subprocess.run([LUA, "-"], input=harness, capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_garage_keeps_available_vehicle_tabs_after_resize_and_reveal(self):
+        self._run_minigame_ui((b"NavigationHandler", b"VehicleGarage", b"VehicleBrowser"),
+                              "garage_navigation.lua")
+
+    def test_zone_animation_finishes_independently_of_the_minigame_offer(self):
+        self._run_minigame_ui((b"NotificationHandler", b"Lobby", b"MinigameDetail",
+                               b"RacingTutorial", b"MinigameStartScreen"), "arrival_priority.lua")
+
+    def test_race_go_requires_an_explicit_tutorial_close(self):
+        self._run_minigame_ui((b"Delegate", b"TutorialDialog", b"RacingTutorial", b"MiniGameHandler",
+                               b"MinigameStartScreen", b"NotificationHandler"), "racing_lesson.lua")
+
+    def test_early_offer_guards_recover_the_exact_windows_callbacks(self):
+        original = LAB / "working/OSFR.Client/OSFR Client" / lua_probe_overlay.BASE
+        if not original.is_file():
+            self.skipTest("requires original Windows Lua 5.1 client")
+        with original.open("rb") as client:
+            client.seek(1767779)
+            stock = client.read(4562)
+        guard = load_script("lobby_ui.py")._guard_racing_handlers
+        patched = guard(stock)
+        for unexpected in (patched, stock[:-1], stock[:-1] + b"\x01"):
+            with self.assertRaises(ValueError):
+                guard(unexpected)
+
+        # Invert only the added instructions, their debug lines and two constants.
+        # Compare the whole result, including branch offsets and all original scopes.
+        restored = bytearray()
+        for pc, added, original_count, original_keys, method in (
+            (11, 5, 84, 38, b"CancelLesson"),
+            (18, 5, 68, 33, b"CancelLesson"),
+            (11, 6, 15, 10, b"StartPending"),
+            (0, 5, 110, 47, b"NewOffer"),
+        ):
+            count = struct.unpack_from("<I", patched, 16)[0]
+            self.assertEqual(count, original_count + added)
+            pool = 20 + 4 * count
+            self.assertEqual(struct.unpack_from("<I", patched, pool)[0], original_keys + 2)
+            extra = patched.index(b"\x04\x0f\0\0\0RacingTutorial\0", pool)
+            children = patched.index(method + b"\0", extra) + len(method) + 1
+            self.assertEqual(struct.unpack_from("<II", patched, children), (0, count))
+            lines = children + 8
+            end = lines + 4 * count + 25
+            self.assertEqual(struct.unpack_from("<II", patched, end - 8), (count - 1, 0))
+            restored.extend(patched[:16] + struct.pack("<I", original_count))
+            restored.extend(patched[20:20 + pc * 4] + patched[20 + (pc + added) * 4:pool])
+            restored.extend(struct.pack("<I", original_keys) + patched[pool + 4:extra])
+            restored.extend(struct.pack("<II", 0, original_count))
+            restored.extend(patched[lines:lines + pc * 4] + patched[lines + (pc + added) * 4:end - 8])
+            restored.extend(struct.pack("<II", original_count - 1, 0))
+            patched = patched[end:]
+        self.assertFalse(patched)
+        self.assertEqual(restored, stock)
+
+    def test_helpers_are_ready_at_publication_without_replacing_events(self):
+        original = LAB / "working/OSFR.Client/OSFR Client" / lua_probe_overlay.BASE
+        if not original.is_file():
+            self.skipTest("requires original Windows Lua 5.1 client")
+        try:
+            from lupa.lua51 import LuaRuntime
+        except ImportError:
+            self.skipTest("requires Lua 5.1 compiler binding")
+        self._check_publication(original.read_bytes(), LuaRuntime(encoding=None),
+                                load_script("lobby_ui.py"), load_script("minigame_ui.py"))
+
+    def _check_publication(self, stock, lua, lobby, ui):
+        self.assertEqual(hashlib.sha256(stock).hexdigest(), lobby.SOURCE)
+        width = lua.eval(b"string.dump(function() end)")[8]
+        compare = lua.eval(b"""function(original, patched, owner)
+          local function install(chunk, expected)
+            local published, names = nil, {}
+            local env = {Client={}, Ui={GetName=function(name)
+              names[#names+1] = name
+              return name
+            end}}
+            setmetatable(env, {__newindex=function(t, key, value)
+              if key == owner then
+                assert(not published)
+                published = value
+                if owner == 'RacingTutorial' then
+                  assert((value.lessonModes ~= nil) == expected)
+                  if expected then
+                    for i=277,282 do assert(value.lessonModes[i] == (i%2==1 and 1 or 2)) end
+                    for _, field in ipairs({'PendingRow','NewOffer','CancelLesson','StartPending'}) do
+                      assert(type(value[field]) == 'function')
+                    end
+                  end
+                else
+                  assert((type(value.PrioritizeOffer) == 'function') == expected)
+                end
+              end
+              rawset(t, key, value)
+            end})
+            setfenv(chunk, env)()
+            assert(published and published == env[owner])
+            return env, table.concat(names, '|')
+          end
+          local before, oldNames = install(original, false)
+          local after, newNames = install(patched, true)
+          assert(oldNames == newNames)
+          local function same(left, right)
+            assert(type(left) == type(right))
+            if type(left) == 'function' then
+              assert(string.dump(left) == string.dump(right))
+            elseif type(left) == 'table' then
+              for k, v in pairs(left) do same(v, right[k]) end
+            else
+              assert(left == right)
+            end
+          end
+          for k, v in pairs(before) do
+            if k ~= 'Ui' then same(v, after[k]) end
+          end
+          for k in pairs(after) do assert(before[k] ~= nil) end
+          return after[owner]
+        end""")
+        for start, stop, owner, pc, kids_at, kids, n in (
+            (515265, 545005, b"NotificationHandler", 147, 2620, 51, 157),
+            (2043678, 2055014, b"RacingTutorial", 96, 1566, 20, 98),
+        ):
+            old = stock[start:stop]
+            new = lobby._publish_helpers(old, ui, lua)
+            for stale in (new, old[:-1], old[:-1] + b"\x01"):
+                with self.assertRaises(ValueError):
+                    lobby._publish_helpers(stale, ui, lua)
+
+            # Remove only the call, appended child and its three debug lines.
+            code = 20 + struct.unpack_from("<I", old)[0]
+            at = code + pc * 4
+            self.assertEqual(struct.unpack_from("<I", new, code - 4)[0], n + 3)
+            self.assertEqual(struct.unpack_from("<I", new, kids_at + 12)[0], kids + 1)
+            lines = len(new) - 8 - 4 * (n + 3)
+            self.assertEqual(struct.unpack_from("<I", new, lines - 4)[0], n + 3)
+            restored = b"".join((
+                new[:code - 4], struct.pack("<I", n), new[code:at], new[at + 12:kids_at + 12],
+                struct.pack("<I", kids), new[kids_at + 16:len(old) - 4 * n],
+                struct.pack("<I", n), new[lines:lines + pc * 4], new[lines + (pc + 3) * 4:],
+            ))
+            self.assertEqual(restored, old)
+
+            def load(module):
+                chunk = stock[:12] + module
+                converted = lobby._lua51_width(chunk, width)
+                self.assertEqual(lobby._lua51_width(converted, 4), chunk)
+                return lua.compile(converted)
+
+            compare(load(old), load(new), owner)
+
+    def test_private_windows_methods_preserve_deferred_zone_and_unowned_siblings(self):
+        original = LAB / "working/OSFR.Client/OSFR Client" / lua_probe_overlay.BASE
+        probe = LAB / "content/lua-probe/ScriptsBase.bin"
+        if not original.is_file() or not probe.is_file():
+            self.skipTest("requires original Windows client and probe")
+        try:
+            from lupa.lua51 import LuaRuntime
+        except ImportError:
+            self.skipTest("requires Lua 5.1 compiler binding")
+        fixtures = {name: (ROOT / "tests/fixtures" / name).read_bytes() for name in
+                    ("racing_lesson.lua", "garage_navigation.lua", "arrival_priority.lua")}
+        self._check_methods(original.read_bytes(), probe.read_bytes(), LuaRuntime,
+                            load_script("lobby_ui.py"), load_script("minigame_ui.py"), fixtures)
+
+    def _check_methods(self, stock, source, runtime, lobby, ui, fixtures):
+        lua = runtime(encoding=None)
+        changes, text = lobby._minigame_methods(stock, source, ui, lua)
+        for bad_stock, bad_probe in ((stock[:-1], source), (stock, text)):
+            with self.assertRaises(ValueError):
+                lobby._minigame_methods(bad_stock, bad_probe, ui, lua)
+        width = lua.eval(b"string.dump(function() end)")[8]
+
+        # Apply only inside the six approved parent spans. Include the initializer
+        # where needed and prove the inverse recovers every unrelated child and export.
+        for owner, start, stop, count in (
+            (b"NotificationHandler", 515265, 545005, 3),
+            (b"MinigameDetail", 1787325, 1796589, 1),
+            (b"Lobby", 1902441, 1979287, 1),
+            (b"RacingTutorial", 2043678, 2055014, 3),
+            (b"VehicleGarage", 2145565, 2162659, 4),
+            (b"TutorialDialog", 2609818, 2616860, 2),
+        ):
+            original = stock[start:stop]
+            if owner in (b"NotificationHandler", b"RacingTutorial"):
+                original = lobby._publish_helpers(original, ui, lua)
+            methods = [(old, new) for table, _, old, new in changes if table == owner]
+            self.assertEqual(len(methods), count)
+            module = original
+            for old, new in methods:
+                self.assertEqual(module.count(old), 1)
+                self.assertNotEqual(old, new)
+                module = module.replace(old, new, 1)
+                self.assertNotIn(old, module)
+            chunk = stock[:12] + module
+            host = lobby._lua51_width(chunk, width)
+            self.assertEqual(lobby._lua51_width(host, 4), chunk)
+            for old, new in reversed(methods):
+                self.assertEqual(module.count(new), 1)
+                module = module.replace(new, old, 1)
+            self.assertEqual(module, original)
+
+        # Run the isolated callbacks, not the parent modules. The surrounding
+        # tables come from the probe, including the still-separate roster screen.
+        for name, tables in (
+            ("racing_lesson.lua", b"Delegate TutorialDialog RacingTutorial MiniGameHandler MinigameStartScreen NotificationHandler"),
+            ("garage_navigation.lua", b"NavigationHandler VehicleGarage VehicleBrowser"),
+            ("arrival_priority.lua", b"NotificationHandler Lobby MinigameDetail RacingTutorial MinigameStartScreen"),
+        ):
+            vm = runtime(encoding=None)
+            parts = [b"local methods = ...\nfunction loadUI()"]
+            bindings = vm.table()
+            for owner in tables.split():
+                pos = text.rindex(b"  " + owner + b" = {")
+                parts.append(text[pos:text.index(b"\n  }", pos) + 4])
+                for table, field, _, body in changes:
+                    if table == owner:
+                        key = table + b"." + field
+                        bindings[key] = vm.compile(lobby._lua51_width(stock[:12] + body, width))
+                        parts.append(key + b" = methods['" + key + b"']")
+            parts.extend((b"end", fixtures[name]))
+            vm.execute(b"\n".join(parts), bindings)
+            if name == "arrival_priority.lua":
+                vm.execute(b"""
+                  local pending
+                  FunctionStack = {Push=function(_, _, _, callback) pending=callback end}
+                  NotificationHandler.m_suppressNotifications = true
+                  NotificationHandler:LoadingZone(9)
+                  local key, value = debug.getupvalue(pending, 1)
+                  assert(key == 'zoneId' and value == 9)
+                """)
+
+    def test_invite_roster_reads_current_queue_on_entry_and_update(self):
+        source = self._paired_source()
+        lobby = source.index(b"  Lobby = {")
+
+        def method(name, following):
+            start = source.index(b"    " + name + b" = function(", lobby)
+            return source[start:source.index(b"    " + following + b" = function(", start)]
+
+        harness = (b"Lobby = {\n" + method(b"QueuesUpdated", b"QueuesPopulate")
+                   + method(b"JoinQueueMulti", b"EnterQueue") + b"}\n"
+                   + (ROOT / "tests/fixtures/queue_roster.lua").read_bytes())
+        result = subprocess.run([LUA, "-"], input=harness, capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def _dock_methods(self, source):
+        card = source.index(b"  MinigameStartScreen = {")
+
+        def methods(first, following, owner=card):
+            start = source.index(b"    " + first + b" = function(", owner)
+            return source[start:source.index(b"    " + following + b" = function(", start)]
+
+        return b"MinigameStartScreen = {\n" + b"".join((
+            methods(b"Show", b"OnResize"), methods(b"Hide", b"OnMarketClosed"),
+            methods(b"GetMinigameId", b"GetLeaderboardId"), methods(b"GetMinigameType", b"GetMinigameName"),
+            methods(b"GetRewardsData", b"GetCurrentJobIcon"), methods(b"OnRewardsData", b"PopulateRewards"),
+        )) + b"}\nToolTipHandler = {\n" + methods(
+            b"InvokeShowToolTip", b"getDataArray", source.index(b"  ToolTipHandler = {")
+        ) + b"}\nTooltipMethods = {\n" + methods(
+            b"Hide", b"split", source.index(b"  TooltipMethods = {")
+        ) + b"}\n"
+
+    def test_only_a_lost_foreground_pirate_offer_releases_the_dock(self):
+        harness = self._dock_methods(self._paired_source()) + (ROOT / "tests/fixtures/dock_offer.lua").read_bytes()
+        result = subprocess.run([LUA, "-"], input=harness, capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_lesson_and_arrival_keep_the_existing_dock_packet_sequence(self):
+        original = LAB / "working/OSFR.Client/OSFR Client" / lua_probe_overlay.BASE
+        probe = LAB / "content/lua-probe/ScriptsBase.bin"
+        if not original.is_file() or not probe.is_file():
+            self.skipTest("requires original Windows client and probe")
+        try:
+            from lupa.lua51 import LuaRuntime
+        except ImportError:
+            self.skipTest("requires Lua 5.1 compiler binding")
+        fixtures = {name: (ROOT / "tests/fixtures" / name).read_bytes() for name in
+                    ("racing_lesson.lua", "dock_offer.lua")}
+        self._check_card(original.read_bytes(), probe.read_bytes(), LuaRuntime, load_script("lobby_ui.py"),
+                         load_script("minigame_ui.py"), lua_probe_overlay, fixtures)
+
+    def _check_card(self, stock, source, runtime, lobby, ui, overlay, fixtures):
+        dock = overlay._dock_card_source(source)
+        combined = overlay._dock_card_source(ui.patch(source))
+        with self.assertRaises(ValueError):
+            overlay._dock_card_source(combined)
+        with self.assertRaises(ValueError):
+            lobby._start_screen_methods(stock[:-1])
+        changes = lobby._start_screen_methods(stock)
+        self.assertEqual([key for key, _, _ in changes], [b"Show", b"Hide"])
+        # Both variants must still contain the original calendar children.
+        for (_, old, new), child in zip(changes, (stock[2326971:2327088], stock[2330230:2330330])):
+            self.assertEqual(old.count(child), 1)
+            self.assertEqual(new.count(child), 1)
+        group = lobby._queue_and_dock_ui(b"".join(stock[a:b] for a, b in (
+            (1920202, 1920453), (1926041, 1927206), (2324873, 2327959),
+            (2328276, 2331215), (2346590, 2346900),
+        )))
+        current = group
+        for _, old, new in changes:
+            self.assertEqual(current.count(old), 1)
+            current = current.replace(old, new, 1)
+            self.assertNotIn(old, current)
+        for _, old, new in reversed(changes):
+            self.assertEqual(current.count(new), 1)
+            current = current.replace(new, old, 1)
+        self.assertEqual(current, group)
+
+        for updated in (False, True):
+            text = combined if updated else dock
+            for windows in (False, True):
+                for name in (("dock_offer.lua", "racing_lesson.lua") if updated else ("dock_offer.lua",)):
+                    vm = runtime(encoding=None)
+                    methods = vm.table()
+                    parts = [b"local methods = ...\nfunction loadUI()"]
+                    if updated:
+                        tables = b"Delegate TutorialDialog RacingTutorial MiniGameHandler NotificationHandler"
+                        if name == "racing_lesson.lua":
+                            tables += b" MinigameStartScreen"
+                        for owner in tables.split():
+                            at = text.rindex(b"  " + owner + b" = {")
+                            parts.append(text[at:text.index(b"\n  }", at) + 4])
+                    if name == "dock_offer.lua":
+                        parts.append(self._dock_methods(text))
+                    if windows:
+                        width = vm.eval(b"string.dump(function() end)")[8]
+                        for key, old, new in changes:
+                            body = new if updated else old
+                            chunk = stock[:12] + body
+                            host = lobby._lua51_width(chunk, width)
+                            self.assertEqual(lobby._lua51_width(host, 4), chunk)
+                            methods[key] = vm.compile(host)
+                            parts.append(b"MinigameStartScreen." + key + b" = methods." + key)
+                    parts.append(b"end")
+                    if name == "dock_offer.lua":
+                        parts.append(b"Ui={GetName=tostring}; Client={}; loadUI()")
+                        if updated:
+                            parts.append(b"Delegate:AddSupportToClassObject(TutorialDialog, 'TutorialDialog')")
+                    parts.append(fixtures[name])
+                    vm.execute(b"\n".join(parts), methods)
+
+    def test_private_pair_is_reversible_and_not_a_roster_input(self):
+        original = LAB / "working/OSFR.Client/OSFR Client" / lua_probe_overlay.BASE
+        probe = LAB / "content/lua-probe/ScriptsBase.bin"
+        if not original.is_file() or not probe.is_file():
+            self.skipTest("requires original Windows client and probe")
+        try:
+            from lupa.lua51 import LuaRuntime
+        except ImportError:
+            self.skipTest("requires Lua 5.1 compiler binding")
+        scratch = Path(tempfile.mkdtemp(prefix="osfr-pair-check-")).resolve()
+        self._check_pair(original.read_bytes(), probe.read_bytes(), BRIDGE_LUA.read_bytes(),
+                         LuaRuntime(encoding=None), load_script("lobby_ui.py"),
+                         load_script("minigame_ui.py"), lua_probe_overlay, scratch)
+        scratch.rmdir()
+
+    def _check_pair(self, stock, source, bridge, lua, lobby, ui, overlay, scratch):
+        roster = lobby._lobby_bytes(stock)
+        previous = overlay.compose_probe_source(overlay._client_fixes(source, True), bridge)
+        lobby._require_roster_pair(roster, previous)
+        self.assertEqual(overlay.LOBBY_PAIR, (lobby.SOURCE.upper(), hashlib.sha256(roster).hexdigest().upper()))
+        normal, probe, edits = lobby._private_pair(stock, source, bridge, ui, overlay, lua)
+        self.assertEqual(lobby._splice_once(normal, ((new, old) for old, new in edits)), roster)
+        for old, new in edits:
+            self.assertNotIn(old, normal)
+            self.assertEqual(normal.count(new), 1)
+        for wrong in ((normal, previous), (roster, probe), (normal, probe), (stock, previous)):
+            with self.assertRaises(ValueError):
+                lobby._require_roster_pair(*wrong)
+        for bad in ((normal, source, bridge), (stock, probe, bridge), (stock, source, bridge[:-8])):
+            with self.assertRaises(ValueError):
+                lobby._private_pair(*bad, ui, overlay, lua)
+        with self.assertRaises(ValueError):
+            lobby._splice_once(normal, edits)
+        with self.assertRaises(ValueError):
+            lobby._splice_once(roster, edits + edits[:1])
+
+        # Validate the actual aggregate structure. Load both, never call either.
+        width = lua.eval(b"string.dump(function() end)")[8]
+        host = lobby._lua51_width(normal, width)
+        self.assertEqual(lobby._lua51_width(host, 4), normal)
+        lua.compile(host)
+        lua.compile(probe)
+        self.assertEqual(probe.count(bridge.rstrip()), 1)
+        again, paired, _ = lobby._private_pair(stock, source, bridge, ui, overlay, lua)
+        self.assertEqual(again, normal)
+        self.assertEqual(paired, probe)
+        self._round_trip(scratch, normal, probe, roster, previous, lobby)
+        return hashlib.sha256(normal).hexdigest(), hashlib.sha256(probe).hexdigest()
+
+    def _round_trip(self, scratch, normal, probe, roster, previous, lobby):
+        # Test-only, nonruntime names. Claim a new directory before opening
+        # either member: even one existing file or a dangling link must refuse.
+        target = scratch / "pair-check"
+        files = (target / "normal.bin", target / "probe.lua")
+
+        def identity(path):
+            info = path.lstat()
+            if path.is_symlink() or getattr(info, "st_file_attributes", 0) & 0x400:
+                raise ValueError("Linked or redirected private test path")
+            return info.st_dev, info.st_ino
+
+        root = identity(scratch)
+
+        def write_pair(directory, binary, text):
+            lobby._require_candidate_pair(binary, text)
+            if (str(directory) != str(target) or not scratch.is_absolute()
+                    or str(scratch.resolve(strict=True)) != str(scratch) or identity(scratch) != root):
+                raise ValueError("Expected exact private scratch directory")
+            directory.mkdir()
+            owned = identity(directory)
+            members = []
+            for path, body in zip(files, (binary, text)):
+                if identity(directory) != owned:
+                    raise ValueError("Private directory changed")
+                with path.open("xb") as handle:
+                    self.assertEqual(handle.write(body), len(body))
+                members.append(identity(path))
+            return owned, members
+
+        for wrong in ((roster, previous), (normal, previous), (roster, probe),
+                      (normal[:-1], probe), (normal, probe[:-1])):
+            with self.assertRaises(ValueError):
+                write_pair(target, *wrong)
+        for alias in (scratch / "pair-check.", target / ".." / "pair-check", Path("pair-check")):
+            with self.assertRaises(ValueError):
+                write_pair(alias, normal, probe)
+        owned, members = write_pair(target, normal, probe)
+        with self.assertRaises(FileExistsError):
+            write_pair(target, normal, probe)
+        self.assertEqual(set(target.iterdir()), set(files))
+        for path, key, body in zip(files, members, (normal, probe)):
+            self.assertEqual(identity(target), owned)
+            self.assertEqual(identity(path), key)
+            self.assertEqual(path.lstat().st_nlink, 1)
+            self.assertEqual(path.read_bytes(), body)
+        for path, key in zip(files, members):
+            self.assertEqual(identity(target), owned)
+            self.assertEqual(identity(path), key)
+            self.assertEqual(path.lstat().st_nlink, 1)
+            path.unlink()
+            if path == files[0]:
+                # A partial residue must not be completed or overwritten either.
+                with self.assertRaises(FileExistsError):
+                    write_pair(target, normal, probe)
+        self.assertEqual(identity(target), owned)
+        target.rmdir()
 
     def test_the_bridge_is_appended_after_the_probe(self):
         base = b"-- probe\nprobe.loaded\n"

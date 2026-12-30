@@ -31,6 +31,13 @@ const BURT_CREWE: u64 = 9_500_000_731;
 const SAMANTHA: u64 = 9_000_000_189;
 const RICKY_DANGER: u64 = 9_500_000_254;
 const SHAKEY: u64 = 9_500_000_941;
+const JOHNNY_THUNDER: u64 = 9_500_000_911;
+const MAD_JACK: u64 = 9_000_000_391;
+const VALERIE: u64 = 9_000_000_227;
+const FRANCIS: u64 = 9_500_000_786;
+const HIGHROAD_RETURN: u32 = 3_000_099;
+const STILLWATER_RETURN: u32 = 3_000_100;
+const POWER_PROBLEMS: u32 = 3_950_324;
 const KART_TUTORIAL_ROW: u32 = 277;
 const MUSTANG_POSITION: [f32; 3] = [-237.1163, 1.1, -46.70612];
 const TALK_MENU_STRING_ID: u32 = 3300;
@@ -463,6 +470,16 @@ fn interaction_options(gateway: &mut Gateway) -> Vec<(i32, u32)> {
     options
 }
 
+fn assert_town_referrals(engine: &mut QuestEngine, highroad: bool, stillwater: bool) {
+    let mut eligible = eligibility();
+    eligible.job_levels.insert("brawler".into(), 1);
+    eligible.job_levels.insert("chef".into(), 1);
+    engine.set_eligibility(eligible);
+    assert_eq!(engine.can_offer(3_958_500, MERIGOLD), highroad);
+    assert_eq!(engine.can_offer(3_958_501, MERIGOLD), highroad);
+    assert_eq!(engine.can_offer(3_951_547, VALERIE), stillwater);
+}
+
 #[test]
 fn highroad_entry_chain_finishes_through_the_real_quest_engine() {
     let content = content_root();
@@ -503,6 +520,9 @@ fn highroad_entry_chain_finishes_through_the_real_quest_engine() {
     engine =
         QuestEngine::from_split_content(&content, CHARACTER, eligibility(), Some(loaded)).unwrap();
 
+    assert!(!engine.can_offer(POWER_PROBLEMS, FRANCIS));
+    assert!(!engine.can_offer(HIGHROAD_RETURN, RAINA_RUSH));
+
     rewards = finish_quest(
         &mut engine,
         &rewards,
@@ -524,6 +544,20 @@ fn highroad_entry_chain_finishes_through_the_real_quest_engine() {
     engine =
         QuestEngine::from_split_content(&content, CHARACTER, eligibility(), Some(loaded)).unwrap();
 
+    assert_town_referrals(&mut engine, false, false);
+    assert_eq!(engine.end_text_string_id(HIGHROAD_RETURN), Some(104116));
+    let returned = finish_quest(
+        &mut engine,
+        &rewards,
+        HIGHROAD_RETURN,
+        RAINA_RUSH,
+        &[QuestEvent::TalkToNpc { npc_id: MERIGOLD }],
+        2,
+    );
+    assert_town_referrals(&mut engine, true, false);
+    assert!(!engine.can_offer(STILLWATER_RETURN, FRANCIS));
+    rewards = returned;
+
     rewards = finish_quest(
         &mut engine,
         &rewards,
@@ -540,8 +574,8 @@ fn highroad_entry_chain_finishes_through_the_real_quest_engine() {
         5,
     );
 
-    // 5 (3000020) + 7 (3080001) + 5 (3080002).
-    assert_eq!(rewards.inventory.state().coins, starting_coins + 17);
+    // The optional tutorial is independent of the handback to Merigold.
+    assert_eq!(rewards.inventory.state().coins, starting_coins + 19);
     assert_eq!(
         engine.progress(3_000_020).unwrap().status,
         QuestStatus::Completed
@@ -557,10 +591,50 @@ fn highroad_entry_chain_finishes_through_the_real_quest_engine() {
 }
 
 #[test]
+fn stillwater_power_problems_returns_to_francis_then_valerie() {
+    let mut engine =
+        QuestEngine::from_split_content(&content_root(), CHARACTER, eligibility(), None).unwrap();
+    assert!(!engine.can_offer(POWER_PROBLEMS, FRANCIS));
+    let rewards = finish_quest(
+        &mut engine,
+        &reward_state(),
+        3_000_022,
+        VALERIE,
+        &[QuestEvent::TalkToNpc { npc_id: FRANCIS }],
+        5,
+    );
+    assert!(!engine.can_offer(STILLWATER_RETURN, FRANCIS));
+    assert!(engine.offer(POWER_PROBLEMS, FRANCIS).changed);
+    assert!(engine.accept(POWER_PROBLEMS).changed);
+    let laurin = engine.on_event(QuestEvent::TalkToNpc { npc_id: 9_500_000_914 }).unwrap();
+    assert_eq!(engine.step_dialogue_for(&laurin, None), Some(116769));
+    for npc_id in [9_500_000_891, 9_000_000_289, FRANCIS] {
+        assert!(engine.on_event(QuestEvent::TalkToNpc { npc_id }).unwrap().changed);
+    }
+    assert_eq!(engine.state().pending_turnin, Some(POWER_PROBLEMS));
+    assert_eq!(engine.end_text_string_id(POWER_PROBLEMS), Some(116471));
+    let (paid, rewards) = engine.finish_turnin(POWER_PROBLEMS, &rewards).unwrap();
+    assert_eq!(paid.rewards[0].coins, 7);
+    assert_town_referrals(&mut engine, false, false);
+    assert!(!engine.can_offer(HIGHROAD_RETURN, RAINA_RUSH));
+    assert_eq!(engine.end_text_string_id(STILLWATER_RETURN), Some(104116));
+    let rewards = finish_quest(
+        &mut engine,
+        &rewards,
+        STILLWATER_RETURN,
+        FRANCIS,
+        &[QuestEvent::TalkToNpc { npc_id: VALERIE }],
+        2,
+    );
+    assert_eq!(rewards.inventory.state().coins, 14);
+    assert_town_referrals(&mut engine, false, true);
+}
+
+#[test]
 fn cobblestone_post_opening_chain_finishes_and_is_not_rewarded_twice() {
     let content = content_root();
     assert_chain_record_is_sourced(&content.join("quests/adventurer.json"), 3_000_021, 1);
-    assert_chain_record_is_sourced(&content.join("quests/adventurer.json"), 3_000_059, 2);
+    assert_chain_record_is_sourced(&content.join("quests/adventurer.json"), 3_000_059, 4);
     assert_chain_record_is_sourced(&content.join("quests/adventurer.json"), 3_000_060, 1);
 
     let mut engine =
@@ -592,6 +666,8 @@ fn cobblestone_post_opening_chain_finishes_and_is_not_rewarded_twice() {
         RICKY_DANGER,
         &[
             QuestEvent::TalkToNpc { npc_id: SHAKEY },
+            QuestEvent::TalkToNpc { npc_id: JOHNNY_THUNDER },
+            QuestEvent::TalkToNpc { npc_id: MAD_JACK },
             QuestEvent::TalkToNpc {
                 npc_id: RICKY_DANGER,
             },
@@ -607,6 +683,8 @@ fn cobblestone_post_opening_chain_finishes_and_is_not_rewarded_twice() {
         2,
     );
 
+    // A completed Cobblestone handback retains its legacy referral access.
+    assert_town_referrals(&mut engine, true, true);
     // 5 (3000021) + 7 (3000059) + 2 (3000060).
     assert_eq!(rewards.inventory.state().coins, starting_coins + 14);
     for quest_id in [3_000_021, 3_000_059, 3_000_060] {
@@ -615,6 +693,61 @@ fn cobblestone_post_opening_chain_finishes_and_is_not_rewarded_twice() {
             QuestStatus::Completed
         );
     }
+}
+
+#[test]
+fn call_the_crew_legacy_visits_and_reward_cards_survive_relog_once() {
+    const CREW: u32 = 3_000_059;
+    let content = content_root();
+    let reload = |state: &QuestState| {
+        let bytes = serde_json::to_vec(state).unwrap();
+        let loaded = serde_json::from_slice(&bytes).unwrap();
+        QuestEngine::from_split_content(&content, CHARACTER, eligibility(), Some(loaded)).unwrap()
+    };
+    let mut engine =
+        QuestEngine::from_split_content(&content, CHARACTER, eligibility(), None).unwrap();
+    let rewards = finish_quest(
+        &mut engine,
+        &reward_state(),
+        3_000_021,
+        SAMANTHA,
+        &[QuestEvent::TalkToNpc { npc_id: RICKY_DANGER }],
+        5,
+    );
+    assert!(engine.offer(CREW, RICKY_DANGER).changed);
+    assert!(engine.accept(CREW).changed);
+    let mut legacy = engine.state().clone();
+    legacy.quests.get_mut(&CREW).unwrap().counts = vec![1, 0];
+    let mut game = reload(&legacy);
+    assert_eq!(game.progress(CREW).unwrap().counts, [1, 0, 0, 0]);
+    assert!(!game.on_event(QuestEvent::TalkToNpc { npc_id: RICKY_DANGER }).unwrap().changed);
+    assert!(game.on_event(QuestEvent::TalkToNpc { npc_id: MAD_JACK }).unwrap().changed);
+    let mut game = reload(game.state());
+    assert_eq!(game.progress(CREW).unwrap().counts, [1, 0, 1, 0]);
+    assert!(!game.on_event(QuestEvent::TalkToNpc { npc_id: MAD_JACK }).unwrap().changed);
+    for npc_id in [JOHNNY_THUNDER, RICKY_DANGER] {
+        assert!(game.on_event(QuestEvent::TalkToNpc { npc_id }).unwrap().changed);
+    }
+
+    let mut held = game.state().clone();
+    held.quests.get_mut(&CREW).unwrap().counts = vec![1, 1];
+    let mut game = reload(&held);
+    assert_eq!(game.state().pending_turnin, Some(CREW));
+    assert_eq!(game.state().pending_turnin_actor, Some(RICKY_DANGER));
+    assert_eq!(game.progress(CREW).unwrap().counts, [1; 4]);
+    let (paid, settled) = game.finish_turnin(CREW, &rewards).unwrap();
+    assert_eq!(paid.rewards[0].coins, 7);
+    assert_eq!(settled.inventory.state().coins, rewards.inventory.state().coins + 7);
+
+    let mut paid_save = game.state().clone();
+    paid_save.quests.get_mut(&CREW).unwrap().counts = vec![1, 1];
+    let mut game = reload(&paid_save);
+    assert_eq!(game.progress(CREW).unwrap().status, QuestStatus::Completed);
+    assert!(game.can_offer(3_000_060, RICKY_DANGER));
+    let (duplicate, unchanged) = game.finish_turnin(CREW, &settled).unwrap();
+    assert_eq!(duplicate.denial, Some(QuestDenial::NoPendingTurnin));
+    assert_eq!(unchanged.inventory.state(), settled.inventory.state());
+    assert_eq!(unchanged.applied_grant_keys, settled.applied_grant_keys);
 }
 
 #[test]

@@ -4396,13 +4396,13 @@
       ],
       "rewards": [
         {
-          "coins": 5,
+          "coins": 30,
           "items": [],
           "job_xp": {},
           "source": [
             {
               "kind": "wiki",
-              "evidence": "Finishing the Job (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_finishing_the_job_25652a)."
+              "evidence": "Fanbyte fr_quest_Finishing_the_Job_86c17cf1.html:8-13: Coins 30 in the original reward cell."
             }
           ]
         }
@@ -4413,14 +4413,15 @@
           "evidence": "Finishing the Job (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_finishing_the_job_25652a)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 71553 journal. Ambrose answers the report at 71559 (quest_dialog after the 71557-71558 delivery): no ruins, only flora, fauna and wildlife; he agrees to pay."
         }
       ],
       "description_string_id": 71553,
       "intro_text_string_id": 71551,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 71559,
+      "journal_description_string_id": 71553
     },
     {
       "id": 3950162,
@@ -5521,7 +5522,17 @@
           "kind": "talk_to_npc",
           "id": 1,
           "text_string_id": 429047,
+          "lines": [
+            {
+              "text_id": 429033
+            }
+          ],
+          "complete_after_dialogue": true,
           "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 429033: Kaela's reply in Fanbyte fr_quest_meet_and_greet_aa36f4.html:201–209."
+            },
             {
               "kind": "wiki",
               "evidence": "Speak to Counselor Kaela (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_meet_and_greet_aa36f4)."
@@ -5533,7 +5544,17 @@
           "kind": "talk_to_npc",
           "id": 2,
           "text_string_id": 429049,
+          "lines": [
+            {
+              "text_id": 429035
+            }
+          ],
+          "complete_after_dialogue": true,
           "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 429035: Tyra's reply in Fanbyte fr_quest_meet_and_greet_aa36f4.html:201–209."
+            },
             {
               "kind": "wiki",
               "evidence": "Speak to Counselor Tyra (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_meet_and_greet_aa36f4)."
@@ -5545,7 +5566,17 @@
           "kind": "talk_to_npc",
           "id": 3,
           "text_string_id": 429051,
+          "lines": [
+            {
+              "text_id": 429037
+            }
+          ],
+          "complete_after_dialogue": true,
           "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 429037: Jake's reply in Fanbyte fr_quest_meet_and_greet_aa36f4.html:201–209."
+            },
             {
               "kind": "wiki",
               "evidence": "Speak to Counselor Jake (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_meet_and_greet_aa36f4)."
@@ -5936,17 +5967,18 @@
       "title_string_id": 116469,
       "giver_npc_id": 9500000786,
       "prerequisite_quest_ids": [
-        3000020
+        3000022
       ],
       "objectives": [
         {
           "kind": "talk_to_npc",
           "id": 1,
           "text_string_id": 116889,
+          "dialogue_string_id": 116769,
           "source": [
             {
               "kind": "wiki",
-              "evidence": "Talk to Laurin (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_power_problems_b1b613)."
+              "evidence": "Fanbyte fr_quest_power_problems_b1b613.html:188,202: Global.Text 116769 is Laurin's instruction, not Francis's closing reply."
             }
           ],
           "npc_id": 9500000914
@@ -6008,13 +6040,13 @@
         },
         {
           "kind": "wiki",
-          "evidence": "end_text_string_id 116769: the page's closing line, a client locale id (lab/references/quest-table-20261102/quests.json wiki:fr_quest_power_problems_b1b613)."
+          "evidence": "Fanbyte fr_quest_introduce_yourself_422b12.html:206–208,239: the Stillwater Crossing introduction to Francis Panic leads to Power Problems. Francis closes it with Global.Text 116471 (fr_quest_power_problems_b1b613.html:188,202)."
         }
       ],
       "description_string_id": 116470,
       "intro_text_string_id": 116468,
       "enabled": true,
-      "end_text_string_id": 116769
+      "end_text_string_id": 116471
     },
     {
       "id": 3950333,
@@ -6026,7 +6058,17 @@
           "kind": "talk_to_npc",
           "id": 1,
           "text_string_id": 429111,
+          "lines": [
+            {
+              "text_id": 429099
+            }
+          ],
+          "complete_after_dialogue": true,
           "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 429099: Cammy's reply in Fanbyte fr_quest_rags_to_riches_4e4683.html:201–209."
+            },
             {
               "kind": "wiki",
               "evidence": "Speak to Counselor Cammy (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_rags_to_riches_4e4683)."
@@ -6038,7 +6080,17 @@
           "kind": "talk_to_npc",
           "id": 2,
           "text_string_id": 429113,
+          "lines": [
+            {
+              "text_id": 429101
+            }
+          ],
+          "complete_after_dialogue": true,
           "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 429101: Jenny's reply in Fanbyte fr_quest_rags_to_riches_4e4683.html:201–209."
+            },
             {
               "kind": "wiki",
               "evidence": "Speak to Counselor Jenny (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_rags_to_riches_4e4683)."
@@ -6050,7 +6102,17 @@
           "kind": "talk_to_npc",
           "id": 3,
           "text_string_id": 429115,
+          "lines": [
+            {
+              "text_id": 429103
+            }
+          ],
+          "complete_after_dialogue": true,
           "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 429103: Wes's reply in Fanbyte fr_quest_rags_to_riches_4e4683.html:201–209."
+            },
             {
               "kind": "wiki",
               "evidence": "Speak to Counselor Wes (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_rags_to_riches_4e4683)."
@@ -6062,7 +6124,17 @@
           "kind": "talk_to_npc",
           "id": 4,
           "text_string_id": 429117,
+          "lines": [
+            {
+              "text_id": 429105
+            }
+          ],
+          "complete_after_dialogue": true,
           "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 429105: Jacen's reply in Fanbyte fr_quest_rags_to_riches_4e4683.html:201–209."
+            },
             {
               "kind": "wiki",
               "evidence": "Speak to Counselor Jacen (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_rags_to_riches_4e4683)."
@@ -9849,7 +9921,9 @@
       "id": 3951547,
       "title_string_id": 140311,
       "giver_npc_id": 9000000227,
-      "prerequisite_quest_ids": [
+      "prerequisite_quest_ids": [],
+      "prerequisite_any_quest_ids": [
+        3000100,
         3000060
       ],
       "objectives": [
@@ -10040,10 +10114,24 @@
           "kind": "talk_to_npc",
           "id": 1,
           "text_string_id": 20200,
+          "lines": [
+            {
+              "text_id": 20198
+            }
+          ],
+          "complete_after_dialogue": true,
           "source": [
             {
               "kind": "wiki",
               "evidence": "Get some nectar from Peacepetal (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_beautiful_butterflies_1a0f0a)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Peacepetal hands over the nectar for Ginger in 20198, quoted by the Beautiful Butterflies walkthrough (fr_quest_beautiful_butterflies_1a0f0a.html:201)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Finish the handoff on Continue, not when opening Peacepetal's other quests."
             }
           ],
           "npc_id": 9500000928
@@ -10754,13 +10842,13 @@
       ],
       "rewards": [
         {
-          "coins": 5,
+          "coins": 45,
           "items": [],
           "job_xp": {},
           "source": [
             {
               "kind": "wiki",
-              "evidence": "The Golden Bear of Greenwood (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_the_golden_bear_of_greenwood_4a95d2)."
+              "evidence": "Fanbyte fr_quest_The_Golden_Bear_of_Greenwood_100bf03d.html:8-14: Coins 45 in the original reward cell."
             }
           ]
         }
@@ -10777,11 +10865,17 @@
         {
           "kind": "client",
           "evidence": "Closing line from the client's own quest block: title 71596 + 2 = 71598, a quest_dialog line that reads as the turn-in reply (lead read, A23)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_The_Golden_Bear_of_Greenwood_100bf03d.html:8-14: membership required to begin; find the Golden Bear and return to Isabella. Journal matches Global.Text 71597."
         }
       ],
       "description_string_id": 71597,
       "enabled": true,
-      "end_text_string_id": 71598
+      "end_text_string_id": 71598,
+      "journal_description_string_id": 71597,
+      "members_only": true
     },
     {
       "id": 3952471,
@@ -13624,8 +13718,9 @@
       ],
       "objectives": [
         {
-          "kind": "collect_node",
+          "kind": "interact_actor",
           "id": 1,
+          "actor_guid": 100000033647,
           "text_string_id": 36855,
           "source": [
             {
@@ -13633,20 +13728,22 @@
               "evidence": "Collect the present (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_getting_the_girl_368679)."
             },
             {
-              "kind": "wiki",
-              "evidence": "client: model evnt_presents_01.adr is in Models.txt, seen by eye below"
+              "kind": "client",
+              "evidence": "Global.Text 36849, 36856, 36866 and 103108: take the present from Willie’s Crate beside his home at 3 Icecrest Ct."
             },
             {
-              "kind": "wiki",
-              "evidence": "seen: stack of wrapped gifts (sheets/l_existing.png r0c2, tile of evnt_presents_01.adr)"
+              "kind": "legacy-data",
+              "evidence": "FabledRealms.lua:3866, Npcs.json 33647: sh_crate_01.adr, model 84, name 36866."
             },
             {
-              "kind": "wiki",
-              "evidence": "wiki: step text in quests.merged.json (wiki:fr_quest_getting_the_girl_368679)."
+              "kind": "video",
+              "evidence": "IUzENIsdzq8 at 48/72s shows one wooden box by the porch."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Click the existing crate to take the skates and socks. The interaction itself is not on film."
             }
-          ],
-          "node_type": "quest-present-3",
-          "quantity": 1
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -17633,16 +17730,20 @@
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "talk_to_npc",
+          "kind": "interact_actor",
           "id": 1,
           "text_string_id": 130477,
           "source": [
             {
               "kind": "wiki",
               "evidence": "Click on the barrel (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_lazi_s_pigs_fb5d44)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 36672 and 130478: the barrel to Lazi’s right."
             }
           ],
-          "npc_id": 9500002385
+          "actor_guid": 100000002710
         },
         {
           "kind": "finish_minigame",
@@ -17805,16 +17906,20 @@
           "count": 1
         },
         {
-          "kind": "talk_to_npc",
+          "kind": "interact_actor",
           "id": 2,
           "text_string_id": 139329,
           "source": [
             {
               "kind": "wiki",
               "evidence": "Click the barrel (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_noglash_delivery_39e1dc)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 70603 and 431023: use the barrel near Nog to start."
             }
           ],
-          "npc_id": 9500002385
+          "actor_guid": 100000003110
         },
         {
           "kind": "talk_to_npc",
@@ -18162,16 +18267,20 @@
       ],
       "objectives": [
         {
-          "kind": "talk_to_npc",
+          "kind": "interact_actor",
           "id": 1,
           "text_string_id": 429258,
           "source": [
             {
               "kind": "wiki",
               "evidence": "Click on the barrel to start the race (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_the_great_treeble_race_112705)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 429258: start at the barrel; spawn 4631 has the race name 429253 beside Counselor Jake."
             }
           ],
-          "npc_id": 9500002385
+          "actor_guid": 100000004631
         },
         {
           "kind": "finish_minigame",
@@ -20995,7 +21104,7 @@
           "evidence": "Closing line from the client's own quest block: title 384232 + 2 = 384234, a quest_dialog line that reads as the turn-in reply (lead read, A23)."
         }
       ],
-      "description_string_id": 384231,
+      "description_string_id": 384233,
       "intro_text_string_id": 384231,
       "enabled": true,
       "end_text_string_id": 384234
@@ -28756,10 +28865,23 @@
           "kind": "talk_to_npc",
           "id": 1,
           "text_string_id": 21783,
+          "lines": [
+            { "text_id": 21804 },
+            { "text_id": 21805 }
+          ],
+          "complete_after_dialogue": true,
           "source": [
             {
               "kind": "wiki",
               "evidence": "Find Marty (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_missing_marty_da7fdc)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 21804 introduces Marty and the invisible bauble he dropped; 21805 asks the player to find Zobs."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Finish the exchange before advancing; exact response timing is not filmed."
             }
           ],
           "npc_id": 9500004525
@@ -28768,10 +28890,23 @@
           "kind": "talk_to_npc",
           "id": 2,
           "text_string_id": 21789,
+          "lines": [
+            { "text_id": 21787 },
+            { "text_id": 21788 }
+          ],
+          "complete_after_dialogue": true,
           "source": [
             {
               "kind": "wiki",
               "evidence": "Talk to Zobs in Memorial Caverns (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_missing_marty_da7fdc)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 21787 offers goggles in exchange for a favor; 21788 specifies the whirlygig remote in the junkpile."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Finish the exchange before advancing; exact response timing is not filmed."
             }
           ],
           "npc_id": 9500000545
@@ -28805,10 +28940,22 @@
           "kind": "talk_to_npc",
           "id": 4,
           "text_string_id": 21794,
+          "lines": [
+            { "text_id": 21796 }
+          ],
+          "complete_after_dialogue": true,
           "source": [
             {
               "kind": "wiki",
               "evidence": "Return to Zobs (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_missing_marty_da7fdc)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 21796 acknowledges the recovered remote and gives the goggles for finding the bauble."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Finish the exchange before advancing; exact response timing is not filmed."
             }
           ],
           "npc_id": 9500000545
@@ -28883,14 +29030,14 @@
           "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Missing Marty quest dialogue 21801: Marty sees the bauble with the goggles and thanks the player before going home. Follows Zobs giving the goggles in 21796 and the final return to Marty (21799)."
         }
       ],
       "description_string_id": 21780,
       "intro_text_string_id": 24971,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 21801
     },
     {
       "id": 3955888,
@@ -29374,18 +29521,22 @@
           "kind": "talk_to_npc",
           "id": 3,
           "text_string_id": 36733,
+          "lines": [
+            { "text_id": 36739 }
+          ],
+          "complete_after_dialogue": true,
           "source": [
             {
               "kind": "wiki",
               "evidence": "Collect a Snowberry Souffle (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_rider_request_f863aa)."
             },
             {
-              "kind": "wiki",
-              "evidence": "client 36734: 'Lucca De'Flor in Snowhill probably has some Snowberry Souffle.'"
+              "kind": "client",
+              "evidence": "Global.Text 36734 names Lucca De'Flor; 36739 gives the last Snowberry Souffle for Bruce and asks for his autograph."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) handing over the souffle is reduced to a talk; row 9000000133 is drawn"
+              "evidence": "(R) Finish Lucca's exchange at actor 9000000133 before advancing; exact response timing is not filmed."
             },
             {
               "kind": "reconstructed",
@@ -29417,11 +29568,11 @@
               "source": [
                 {
                   "kind": "wiki",
-                  "evidence": "Rockstar Doll Glasses (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_rider_request_f863aa)."
+                  "evidence": "Rider Request links Rockstar Doll Glasses - Pixie (lab/references/fanbyte-wiki-20261102/raw/fr_quest_rider_request_f863aa.html)."
                 },
                 {
-                  "kind": "reconstructed",
-                  "evidence": "(R) This name has 2 rows (colours); the lowest id is used."
+                  "kind": "client",
+                  "evidence": "3402: Rockstar Pixie Doll description 132311 and icon 2735 match entry 334. The same-name Human glasses 3450 have description 132317 and icon 1848."
                 }
               ]
             }
@@ -31659,10 +31810,24 @@
           "kind": "talk_to_npc",
           "id": 2,
           "text_string_id": 38613,
+          "lines": [
+            {
+              "text_id": 38673
+            }
+          ],
+          "complete_after_dialogue": true,
           "source": [
             {
               "kind": "wiki",
               "evidence": "Deliver Sunflowers to Boss Biggins (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_keep_your_friends_close_742156)."
+            },
+            {
+              "kind": "client",
+              "evidence": "38613-38614 send the flowers to Boss Biggins. In 38673 he accepts the flowers and agrees to leave the trolls alone; 38764 confirms the delivery."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Return to Grosh opens on Continue after Biggins' response."
             }
           ],
           "npc_id": 9500000879
@@ -31683,7 +31848,22 @@
       "rewards": [
         {
           "coins": 15,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 23039,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "The walkthrough names Kudzu for Exotic Flowers after the 15-coin reward row (fr_quest_keep_your_friends_close_742156.html:201); fr_item_kudzu_7b5a52.html:172 links both this quest and Exotic Flowers."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "23039 has name 66652 Kudzu and description 132382 Exotic Flowers (123/914). Snowhill Kudzu 9203 shares its icon but belongs to Exotic Snowhill Flowers."
+                }
+              ]
+            }
+          ],
           "job_xp": {},
           "source": [
             {
@@ -31707,13 +31887,13 @@
           "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the quest table matched the wiki offer line to client id 38581 (lab/reports/locale-id-to-text.json)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "38762-38763 return to Grosh, then 38764 asks whether Biggins liked the flowers and thanks the player for keeping the Robgoblins away (also 9841)."
         }
       ],
       "description_string_id": 38583,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 38764
     },
     {
       "id": 3956073,
@@ -37821,9 +38001,13 @@
         {
           "kind": "client",
           "evidence": "Closing line from the client's own quest block: title 389427 + 2 = 389429, a quest_dialog line that reads as the turn-in reply (lead read, A23)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Supplied journal 1617 (notes/Research/original-quest-coverage.json) pairs title 389427 with description 389428. Keep 389426 for Jonathon's speech. The journal's older 20-kill version is not the 12-kill wiki route."
         }
       ],
-      "description_string_id": 389426,
+      "description_string_id": 389428,
       "intro_text_string_id": 389426,
       "enabled": true,
       "end_text_string_id": 389429
@@ -43396,7 +43580,9 @@
       "id": 3958500,
       "title_string_id": 140501,
       "giver_npc_id": 9000000402,
-      "prerequisite_quest_ids": [
+      "prerequisite_quest_ids": [],
+      "prerequisite_any_quest_ids": [
+        3000099,
         3000060
       ],
       "objectives": [
@@ -43452,7 +43638,9 @@
       "id": 3958501,
       "title_string_id": 140456,
       "giver_npc_id": 9000000402,
-      "prerequisite_quest_ids": [
+      "prerequisite_quest_ids": [],
+      "prerequisite_any_quest_ids": [
+        3000099,
         3000060
       ],
       "objectives": [
@@ -47446,6 +47634,342 @@
       "intro_text_string_id": 117251,
       "description_string_id": 117253,
       "end_text_string_id": 117254
+    },
+    {
+      "id": 3958678,
+      "title_string_id": 389431,
+      "giver_npc_id": 9500000753,
+      "prerequisite_quest_ids": [
+        3957410
+      ],
+      "objectives": [
+        {
+          "kind": "enter_fight",
+          "id": 1,
+          "text_string_id": 389462,
+          "fight_id": 14096,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) fr_quest_shifty_snowmen_ef4360 links investigating a toppled snowman to Ambushed! Count loading the arena, not opening or declining its card."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "text_string_id": 389464,
+          "model_id": 1409611,
+          "in_fight": 14096,
+          "count": 14,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "m94-gJYJYnA 86s: It's a trap! Defeat the snowmen 12/14; 98-106s complete and return, before the 128s win. Count Snowmen, not the Yeti or clears."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 93365,
+          "npc_id": 9500000753,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "m94-gJYJYnA 106s: Return to Jonathon Forkpath."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 49,
+          "items": [
+            {
+              "definition_id": 1844,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_shifty_snowmen_ef4360: Snowmen Melted, Snowhill Protector entry 2008."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Shifty Snowmen, fr_quest_shifty_snowmen_ef4360: 49 coins and one medal."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_shifty_snowmen_ef4360: members, Jonathon Forkpath after Harassing the Harassers."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local quest key. Global.Text 389430-389433: offer, title, journal and reply."
+        }
+      ],
+      "enabled": true,
+      "members_only": true,
+      "intro_text_string_id": 389430,
+      "description_string_id": 389432,
+      "end_text_string_id": 389433
+    },
+    {
+      "id": 3958679,
+      "title_string_id": 93377,
+      "giver_npc_id": 9500000753,
+      "prerequisite_quest_ids": [
+        3958678
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 389471,
+          "in_fight": 14013,
+          "kinds": [
+            930073,
+            950032,
+            950031
+          ],
+          "count": 25,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U5-XxFO0ghI 6s: The Yeti Menace, Hot Spring Haven, Defeat yetis 0/25. Global.Text 389470-389471."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) fr_mob_yeti_lounger_2679a1, fr_mob_yeti_chucker_1606ad and fr_mob_yeti_bouncer_e05736 each list The Yeti Menace. Use their Haven kinds from Bad Neighbors 3958492. No evidence for the Dancers or Umari."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 93365,
+          "npc_id": 9500000753,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_the_yeti_menace_6932f7:198 Return to Jonathon Forkpath."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 49,
+          "items": [
+            {
+              "definition_id": 1845,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_the_yeti_menace_6932f7:192,203 Yetis Thwarted, Snowhill Protector entry 2009."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "The Yeti Menace, fr_quest_the_yeti_menace_6932f7:192 49 coins and one medal."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_the_yeti_menace_6932f7: members, Jonathon Forkpath after Shifty Snowmen."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local quest key. Live title 93377, not 93374 NOT LIVE. Global.Text 389434, 389436-389437 continue the two attacks with the Haven errand and reply."
+        }
+      ],
+      "enabled": true,
+      "members_only": true,
+      "intro_text_string_id": 389434,
+      "description_string_id": 389436,
+      "end_text_string_id": 389437
+    },
+    {
+      "id": 3958680,
+      "title_string_id": 389439,
+      "giver_npc_id": 9500000753,
+      "prerequisite_quest_ids": [
+        3958679
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 389478,
+          "model_id": 3593,
+          "in_fight": 14033,
+          "count": 1,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_protectors_never_rest_32325b:197-198 and fr_mob_ice_troll_scout_f1b9a8:172: defeat the Ice Troll Scout, not its escorts."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Both Ice Troll Scout entrances credit fight 14033, including the 14111 hut. Kind 3593 is the Scout in both rosters."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 93365,
+          "npc_id": 9500000753,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_protectors_never_rest_32325b:198 Return to Jonathon Forkpath."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 49,
+          "items": [
+            {
+              "definition_id": 1846,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_protectors_never_rest_32325b:192,201 Troll Scouts Hunted, Snowhill Protector entry 2010."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Protectors Never Rest, fr_quest_protectors_never_rest_32325b:192 49 coins and one medal."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_protectors_never_rest_32325b: members, Jonathon Forkpath after The Yeti Menace."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local quest key. Global.Text 389438-389441: offer, title, journal and reply."
+        }
+      ],
+      "enabled": true,
+      "members_only": true,
+      "intro_text_string_id": 389438,
+      "description_string_id": 389440,
+      "end_text_string_id": 389441
+    },
+    {
+      "id": 3958681,
+      "title_string_id": 389443,
+      "giver_npc_id": 9500000753,
+      "prerequisite_quest_ids": [
+        3958680
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 388605,
+          "in_fight": 14016,
+          "kinds": [
+            930061,
+            950036,
+            950037
+          ],
+          "count": 30,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "5-IM2pBh2yY 192s shows the short Defeat Ice Trolls 2/30 (388605), not the long Howling Hills instruction 389484. Return to Jonathon at 324-326s before the boss falls."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_trolling_for_trolls_b7ed2e:184-188 explicitly counts all ice trolls in Howling Hills regardless of name. fr_mob_snognosh_5b6c0f:172,214 lists this quest and Ice Troll race."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The troll bodies in 14016 are the ordinary and Big Mean Ice Trolls, Ice Wolf Trainers and Snognosh. Exclude wolves, houses, cubs and Ice Trolls in other encounters."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 93365,
+          "npc_id": 9500000753,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "5-IM2pBh2yY 324-326s: Return to Jonathon Forkpath."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 49,
+          "items": [
+            {
+              "definition_id": 1847,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_trolling_for_trolls_b7ed2e:179,188 Ice Trolls Evaporated, Snowhill Protector entry 2011. The album, not the quest, awards the badge."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Trolling for Trolls, fr_quest_trolling_for_trolls_b7ed2e:179 49 coins and one medal."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_trolling_for_trolls_b7ed2e: members, Jonathon Forkpath after Protectors Never Rest."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local quest key. Global.Text 389442-389445: offer, title, journal and final medal reply."
+        }
+      ],
+      "enabled": true,
+      "members_only": true,
+      "intro_text_string_id": 389442,
+      "description_string_id": 389444,
+      "end_text_string_id": 389445
     }
   ]
 }

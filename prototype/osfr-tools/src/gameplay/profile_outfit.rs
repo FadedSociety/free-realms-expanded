@@ -8,7 +8,7 @@ impl Gameplay {
     /// (R) 35/7 EquippedItemsChange for a job switch: the new active outfit,
     /// which the client applies as a profile-swap attachment group. Client
     /// reader 0x0091af50 (ctor 0x0091d3b0).
-    fn profile_switch_packet(&self, guid: u64, attachments: &[u8]) -> Vec<u8> {
+    pub(super) fn profile_switch_packet(&self, guid: u64, attachments: &[u8]) -> Vec<u8> {
         let mut packet = vec![35, 0, 7, 0];
         packet.extend(guid.to_le_bytes());
         packet.extend_from_slice(attachments);

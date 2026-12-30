@@ -35,6 +35,7 @@ const JONELLE: u64 = 9_000_000_120;
 const HELENA: u64 = 9_000_000_103;
 const GAVIN: u64 = 9_000_000_096;
 const DELIVERY_DERAILED: u32 = 3_050_007;
+const STILLWATER_INN: u32 = 3_050_015;
 const GAVIN_GONE_MISSING: u32 = 3_050_016;
 /// "Become a Chef", the enabled Simone quest that stands in for her disabled first quest.
 const BECOME_A_CHEF: u32 = 3_050_034;
@@ -183,7 +184,7 @@ fn helena_offers_gavin_gone_missing_and_gavin_pays_it_once() {
     assert!(quest.profile_xp > 0, "the reward is authored, not empty");
 
     let fixture = Fixture::new();
-    let mut game = chef(&fixture, CHEF, &[]);
+    let mut game = chef(&fixture, CHEF, &[(STILLWATER_INN, &[1, 2, 1])]);
     let mut now = 1_000;
     let xp_before = profile_xp(&game, CHEF);
     STILLWATER.run(&mut game, CHARACTER, &quest, CHEF, &mut now);
@@ -261,7 +262,7 @@ fn every_refusal_changes_nothing() {
         (&COBBLESTONE, &derailed, JONELLE, "Jonelle"),
         (&STILLWATER, &missing, GAVIN, "Gavin"),
     ] {
-        let mut game = chef(&fixture, CHEF, &[(BECOME_A_CHEF, &[1])]);
+        let mut game = chef(&fixture, CHEF, &[(BECOME_A_CHEF, &[1]), (STILLWATER_INN, &[1, 2, 1])]);
         let before = saved(&game);
         let talked = talk(&mut game, &zone.at(CHARACTER, target), target, now);
         assert!(!talked.changed, "{label}'s Talk without the quest is inert");
@@ -285,7 +286,7 @@ fn every_refusal_changes_nothing() {
 fn progress_survives_a_reconnect_and_players_are_independent() {
     let fixture = Fixture::new();
     let quest = gavin_gone_missing();
-    let mut a = chef(&fixture, CHEF, &[]);
+    let mut a = chef(&fixture, CHEF, &[(STILLWATER_INN, &[1, 2, 1])]);
     let mut now = 1_000;
     STILLWATER.accept(&mut a, CHARACTER, &quest, &mut now);
 
@@ -302,6 +303,47 @@ fn progress_survives_a_reconnect_and_players_are_independent() {
 
     let a = fixture.reload_serialized(&a);
     assert_eq!(quest_status(&a, GAVIN_GONE_MISSING), QuestStatus::Completed);
+}
+
+#[test]
+fn legacy_gavin_cards_expire_but_accepted_and_paid_journals_survive() {
+    use npc_quest_chain::{accept, offer, pending_offer};
+
+    // Reproduce the original offer and acceptance in the old, non-bulk catalogue.
+    let old = Fixture::new();
+    old.patch_quest("chef.json", GAVIN_GONE_MISSING, |row| {
+        row["prerequisite_quest_ids"] = serde_json::json!([]);
+    });
+    let helena = STILLWATER.at(CHARACTER, HELENA);
+    let mut game = chef(&old, CHEF, &[]);
+    offer(&mut game, &helena, HELENA, GAVIN_GONE_MISSING, 1000);
+    let offered = game.clone();
+    accept(&mut game, &helena, GAVIN_GONE_MISSING, 1010);
+
+    let current = Fixture::new().with_bulk_quests();
+    current.copy_content("recipes.json");
+    let mut stale = current.reload_serialized(&offered);
+    assert_eq!(pending_offer(&stale), None);
+    assert!(!has_quest(&stale, GAVIN_GONE_MISSING));
+    assert!(!has_quest(&stale, STILLWATER_INN));
+    assert_packet_changes_nothing(
+        &mut stale, &helena, &quest_reply(GAVIN_GONE_MISSING, true), 1020, "stale Gavin offer",
+    );
+    offer(&mut stale, &helena, HELENA, STILLWATER_INN, 1030);
+
+    let mut active = current.reload_serialized(&game);
+    assert_eq!(quest_status(&active, GAVIN_GONE_MISSING), QuestStatus::Active);
+    assert!(!has_quest(&active, STILLWATER_INN));
+    let mut now = 1040;
+    STILLWATER.turn_in(&mut active, CHARACTER, &gavin_gone_missing(), CHEF, &mut now);
+    let mut paid = current.reload_serialized(&active);
+    assert_eq!(quest_status(&paid, GAVIN_GONE_MISSING), QuestStatus::Completed);
+    assert!(!has_quest(&paid, STILLWATER_INN));
+    assert_eq!(profile_xp(&paid, CHEF), profile_xp(&active, CHEF));
+    assert_packet_changes_nothing(
+        &mut paid, &STILLWATER.at(CHARACTER, GAVIN), &quest_end_reply(GAVIN_GONE_MISSING),
+        now, "legacy paid Gavin hand-in",
+    );
 }
 
 /// The remaining round-two blockers. Highroad's Restless Rumors now follows Hewey's Escape.

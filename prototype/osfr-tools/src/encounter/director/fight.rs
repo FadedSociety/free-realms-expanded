@@ -428,6 +428,8 @@ pub struct ActorRow {
     pub heading: f32,
     pub boss: bool,
     pub dormant: bool,
+    /// Draw this dormant enemy at its post before the script wakes it.
+    pub staged: bool,
     pub tags: Vec<String>,
     pub behaviour: Option<Value>,
     pub scale: Option<f32>,
@@ -1091,6 +1093,8 @@ pub struct Rewards {
     pub wheel: Vec<Value>,
     /// The wheel's coin slot (the wiki's "N Coins").
     pub wheel_coins: u32,
+    /// Standalone battles without a dungeon guide can pay a member purse at clear.
+    pub member_coins: Option<u32>,
     pub drops: Vec<Value>,
     /// Additional purse for completing every bonus goal.
     pub bonus: Purse,
@@ -1574,6 +1578,9 @@ impl Fight {
             }
         }
         let bonuses = self.objectives.iter().filter(|o| o.bonus).count();
+        if self.rewards.member_coins.is_some_and(|coins| !(1..=1_000_000).contains(&coins)) {
+            return Err("/rewards/member_coins: expected 1 to 1000000 coins".into());
+        }
         self.rewards.check_bonus_currency(bonuses)
             .map_err(|e| format!("/rewards/bonus_currency_on_completion: {e}"))?;
         if self.rewards.bonus_item_on_completion
@@ -1666,6 +1673,9 @@ impl Fight {
             }
             let side = row.side.unwrap_or(kind.side);
             let wave = entering.get(key).copied();
+            if row.staged && (!row.dormant || side != Side::Enemy || wave.is_some()) {
+                return Err(format!("{at}/staged: needs a dormant enemy outside a wave"));
+            }
             let spawn = if let Some((w, s)) = wave {
                 let p = match &self.waves[w].spawn[s].at {
                     Spot::At(p) => *p,
@@ -1967,6 +1977,8 @@ impl Fight {
             }
             assists.push((i, j));
         }
+        // One protection tag per owner. Preserve roster order among its suppliers.
+        links.sort_by_key(|&(owner, _, _)| owner);
         self.links = links;
         self.assists = assists;
         self.flights = flights;

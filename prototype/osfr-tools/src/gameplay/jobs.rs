@@ -422,7 +422,10 @@ impl Gameplay {
         }
         let selectable = self.teach_job(trainer.profile, &mut out)?;
         if let Some(engine) = &mut self.npc_quests {
-            let contact = engine.trainer_lesson(trainer.profile, trainer.npc)?;
+            let (contact, lesson) = engine.trainer_lesson(trainer.profile, trainer.npc)?;
+            if let Some((text, reply)) = lesson {
+                out.replies.push(self.closing_dialogue(trainer.npc, text, reply)?);
+            }
             self.append_npc_quest_outcome(contact, &mut out)?;
         }
         let message = if selectable {

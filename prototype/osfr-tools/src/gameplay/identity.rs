@@ -2,6 +2,10 @@
 use super::*;
 
 impl Gameplay {
+    /// The name in self-data, including the startup avatar in a solo session.
+    pub fn session_avatar_name(&self) -> &str {
+        &self.character_name
+    }
     // The identity-free gateway sends the startup avatar, not an unknown wearer.
     // Match build_self_message without granting creation clothing or changing the save.
     pub(crate) fn use_session_avatar(

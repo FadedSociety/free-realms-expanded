@@ -269,10 +269,10 @@ impl Session {
         // Resolve once: a nonzero target GUID takes precedence over any accompanying name.
         // Responses contain a guild ID, not the identity to check against the ignore lists.
         let peer = match &request {
-            GuildRequest::Invite { second_guid: 0, player_name, .. } => {
+            GuildRequest::Invite { player_guid: 0, player_name, .. } => {
                 resolve_target(&world.identities, player_name)
             }
-            GuildRequest::Invite { second_guid, .. } => Some(*second_guid),
+            GuildRequest::Invite { player_guid, .. } => Some(*player_guid),
             GuildRequest::InviteAccept { guild_guid }
             | GuildRequest::InviteDecline { guild_guid }
             | GuildRequest::InviteTimeout { guild_guid } => {

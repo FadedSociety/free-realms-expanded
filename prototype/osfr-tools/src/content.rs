@@ -548,6 +548,10 @@ pub enum ContentGoal {
         /// "Tell Ricky I'll come fix his car", 94258).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         dialogue_string_id: Option<u32>,
+        /// With a profile, the line is only for a successful lesson at this speaker.
+        /// An ordinary Talk still counts, without granting the job or playing its lesson.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        learn_profile: Option<i32>,
         /// T543: the step's multi-line conversation. A step without lines keeps the
         /// single `dialogue_string_id` behavior.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -750,6 +754,25 @@ pub enum ContentGoal {
 }
 
 impl ContentGoal {
+    pub(crate) fn validate_lesson(
+        &self,
+        known_profile: impl FnOnce(i32) -> bool,
+    ) -> Result<(), &'static str> {
+        if let Self::TalkToNpc {
+            learn_profile: Some(profile), lines, complete_after_dialogue, ..
+        } = self {
+            if *profile <= 0 || !known_profile(*profile) {
+                return Err("learn_profile must name a known positive job profile");
+            }
+            if *complete_after_dialogue || !matches!(lines.as_slice(), [line]
+                if line.choices.is_empty() && line.response_text_id.is_some())
+            {
+                return Err("learn_profile needs one closing line with a response, not a conversation");
+            }
+        }
+        Ok(())
+    }
+
     pub(crate) fn validate_field_location(&self) -> Result<(), &'static str> {
         if let Self::VisitPosition { zone_id, marker_name_id: Some(name_id), .. } = self
             && (*name_id == 0 || *zone_id != crate::world::OPEN_WORLD_ZONE)
@@ -1590,6 +1613,7 @@ fn validate_goal(
         detail: detail.to_owned(),
     };
     goal.validate_field_location().map_err(shape)?;
+    goal.validate_lesson(|profile| job_profiles.contains(&profile.to_string())).map_err(shape)?;
     match goal {
         // The reachability gate resolves the kinds and the fight; this pass has no enemy table.
         ContentGoal::Defeat { .. } => validate_defeat(goal).map_err(shape),

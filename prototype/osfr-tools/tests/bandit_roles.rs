@@ -27,7 +27,7 @@ fn hideout_guard_variants_share_credit_but_the_patrolman_does_not() {
         let npc = parse_add_npc(packet).unwrap();
         match npc.name_string_id {
             22247 | 440716 => {
-                assert_eq!((npc.hide_nameplate, npc.unknown_flag_41), (1, 0));
+                assert_eq!((npc.hide_nameplate, npc.unknown_flag_41), (0, 1));
                 small += 1;
             }
             139345 => big += 1,

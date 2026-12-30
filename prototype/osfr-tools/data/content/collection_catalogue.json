@@ -4,7 +4,7 @@
     "client_readers": "collection 009099d0, entry row 008dacc0, reward bundle 008e7930, reward kinds 0103c070",
     "female_item_rule": "Lxzxrus RewardItemIdsGirls first. (R) Otherwise pair release/item-table.json GenderUsage 1/2 by identical NameId, tint and non-visual fields. For equivalent duplicate rows use the matching colour sequence or adjacent counterpart.",
     "generator": "tests/collection_catalogue.rs regenerate_or_check_collection_catalogue",
-    "item_link_rule": "Sanctuary Entries[].ItemDefinitionId when non-zero, else the single Legacy item with the entry NameId, else null",
+    "item_link_rule": "Sanctuary Entries[].ItemDefinitionId when non-zero, else the single Legacy item with the entry NameId; for shared names require a unique NameId + Icon.Id + Icon.TintId on both sides and an unclaimed item, globally first, then within verified Seaside doll album:DescriptionId pairs 47:132306, 53:132312, 64:132323, else null",
     "legacy_items": "lab/references/FreeRealms-Legacy/src/Resources/ClientItemDefinitions.json @ 9e082025391177d5a33ee18c714ddd06b457a695",
     "legacy_items_sha256": "40a3cc79cfd8adfd50dc689e58de18dc14e21bedd73993b6eab0a43d3d95f025",
     "license": "AGPL data rows only, no code copied",
@@ -2525,9 +2525,8 @@
           "name_id": 40578,
           "icon_id": 2743,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3362,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 295,
@@ -2535,9 +2534,8 @@
           "name_id": 40579,
           "icon_id": 2745,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3363,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 296,
@@ -2545,9 +2543,8 @@
           "name_id": 40580,
           "icon_id": 341,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3364,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 297,
@@ -2565,9 +2562,8 @@
           "name_id": 40582,
           "icon_id": 2746,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3366,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 299,
@@ -2575,9 +2571,8 @@
           "name_id": 40583,
           "icon_id": 568,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3367,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 300,
@@ -2585,9 +2580,8 @@
           "name_id": 40584,
           "icon_id": 2072,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3368,
+          "item_link": "legacy-album-name-icon"
         },
         {
           "id": 301,
@@ -2595,9 +2589,8 @@
           "name_id": 40585,
           "icon_id": 2074,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3369,
+          "item_link": "legacy-album-name-icon"
         }
       ],
       "reward": {
@@ -2636,9 +2629,8 @@
           "name_id": 40586,
           "icon_id": 2748,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3370,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 303,
@@ -2646,9 +2638,8 @@
           "name_id": 40587,
           "icon_id": 2751,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3371,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 304,
@@ -2656,9 +2647,8 @@
           "name_id": 40588,
           "icon_id": 2753,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3372,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 305,
@@ -2666,9 +2656,8 @@
           "name_id": 40589,
           "icon_id": 2752,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3373,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 306,
@@ -2676,9 +2665,8 @@
           "name_id": 40590,
           "icon_id": 2749,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3374,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 307,
@@ -2686,9 +2674,8 @@
           "name_id": 40591,
           "icon_id": 2750,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3375,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 308,
@@ -2696,9 +2683,8 @@
           "name_id": 40592,
           "icon_id": 2754,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3376,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 309,
@@ -2706,9 +2692,8 @@
           "name_id": 40593,
           "icon_id": 2747,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3377,
+          "item_link": "legacy-unique-name-icon"
         }
       ],
       "reward": {
@@ -2850,9 +2835,8 @@
           "name_id": 40602,
           "icon_id": 2717,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3386,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 319,
@@ -2860,9 +2844,8 @@
           "name_id": 40603,
           "icon_id": 2720,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3387,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 320,
@@ -2870,9 +2853,8 @@
           "name_id": 40604,
           "icon_id": 2722,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3388,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 321,
@@ -2889,9 +2871,8 @@
           "name_id": 40606,
           "icon_id": 2715,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3390,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 323,
@@ -2899,9 +2880,8 @@
           "name_id": 40607,
           "icon_id": 2719,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3391,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 324,
@@ -2909,9 +2889,8 @@
           "name_id": 40608,
           "icon_id": 2723,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3392,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 325,
@@ -2919,9 +2898,8 @@
           "name_id": 40609,
           "icon_id": 2716,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3393,
+          "item_link": "legacy-unique-name-icon"
         }
       ],
       "reward": {
@@ -2960,9 +2938,8 @@
           "name_id": 40610,
           "icon_id": 2709,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3394,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 327,
@@ -2970,9 +2947,8 @@
           "name_id": 40611,
           "icon_id": 2711,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3395,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 328,
@@ -2980,9 +2956,8 @@
           "name_id": 40612,
           "icon_id": 2713,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3396,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 329,
@@ -2990,9 +2965,8 @@
           "name_id": 40613,
           "icon_id": 2712,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3397,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 330,
@@ -3000,9 +2974,8 @@
           "name_id": 40614,
           "icon_id": 2707,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3398,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 331,
@@ -3010,9 +2983,8 @@
           "name_id": 40615,
           "icon_id": 570,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3399,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 332,
@@ -3020,9 +2992,8 @@
           "name_id": 40616,
           "icon_id": 2714,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3400,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 333,
@@ -3070,9 +3041,8 @@
           "name_id": 40618,
           "icon_id": 2735,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3402,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 335,
@@ -3080,9 +3050,8 @@
           "name_id": 40619,
           "icon_id": 2738,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3403,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 336,
@@ -3090,9 +3059,8 @@
           "name_id": 40620,
           "icon_id": 2740,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3404,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 337,
@@ -3100,9 +3068,8 @@
           "name_id": 40621,
           "icon_id": 2739,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3405,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 338,
@@ -3110,9 +3077,8 @@
           "name_id": 40622,
           "icon_id": 2734,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3406,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 339,
@@ -3120,9 +3086,8 @@
           "name_id": 40623,
           "icon_id": 2736,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3407,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 340,
@@ -3130,9 +3095,8 @@
           "name_id": 40624,
           "icon_id": 2741,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3408,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 341,
@@ -3180,9 +3144,8 @@
           "name_id": 40578,
           "icon_id": 2695,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3410,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 343,
@@ -3190,9 +3153,8 @@
           "name_id": 40579,
           "icon_id": 2696,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3411,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 344,
@@ -3200,9 +3162,8 @@
           "name_id": 40580,
           "icon_id": 2698,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3412,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 345,
@@ -3210,9 +3171,8 @@
           "name_id": 40581,
           "icon_id": 2694,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3413,
+          "item_link": "legacy-album-name-icon"
         },
         {
           "id": 346,
@@ -3220,9 +3180,8 @@
           "name_id": 40582,
           "icon_id": 2697,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3414,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 347,
@@ -3239,9 +3198,8 @@
           "name_id": 40584,
           "icon_id": 2072,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3416,
+          "item_link": "legacy-album-name-icon"
         },
         {
           "id": 349,
@@ -3249,9 +3207,8 @@
           "name_id": 40585,
           "icon_id": 2074,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3417,
+          "item_link": "legacy-album-name-icon"
         }
       ],
       "reward": {
@@ -3290,9 +3247,8 @@
           "name_id": 40586,
           "icon_id": 2699,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3418,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 351,
@@ -3300,9 +3256,8 @@
           "name_id": 40587,
           "icon_id": 2702,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3419,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 352,
@@ -3310,9 +3265,8 @@
           "name_id": 40588,
           "icon_id": 2704,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3420,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 353,
@@ -3320,9 +3274,8 @@
           "name_id": 40589,
           "icon_id": 2703,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3421,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 354,
@@ -3330,9 +3283,8 @@
           "name_id": 40590,
           "icon_id": 2700,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3422,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 355,
@@ -3340,9 +3292,8 @@
           "name_id": 40591,
           "icon_id": 2701,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3423,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 356,
@@ -3350,9 +3301,8 @@
           "name_id": 40592,
           "icon_id": 2705,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3424,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 357,
@@ -3606,9 +3556,8 @@
           "name_id": 40610,
           "icon_id": 2674,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3442,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 375,
@@ -3616,9 +3565,8 @@
           "name_id": 40611,
           "icon_id": 2675,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3443,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 376,
@@ -3626,9 +3574,8 @@
           "name_id": 40612,
           "icon_id": 2677,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3444,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 377,
@@ -3636,9 +3583,8 @@
           "name_id": 40613,
           "icon_id": 2676,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3445,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 378,
@@ -3646,9 +3592,8 @@
           "name_id": 40614,
           "icon_id": 2673,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3446,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 379,
@@ -3656,9 +3601,8 @@
           "name_id": 40615,
           "icon_id": 564,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3447,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 380,
@@ -3666,9 +3610,8 @@
           "name_id": 40616,
           "icon_id": 2678,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3448,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 381,
@@ -3716,9 +3659,8 @@
           "name_id": 40618,
           "icon_id": 1848,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3450,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 383,
@@ -3726,9 +3668,8 @@
           "name_id": 40619,
           "icon_id": 2689,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3451,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 384,
@@ -3736,9 +3677,8 @@
           "name_id": 40620,
           "icon_id": 2691,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3452,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 385,
@@ -3746,9 +3686,8 @@
           "name_id": 40621,
           "icon_id": 2690,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3453,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 386,
@@ -3756,9 +3695,8 @@
           "name_id": 40622,
           "icon_id": 2687,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3454,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 387,
@@ -3766,9 +3704,8 @@
           "name_id": 40623,
           "icon_id": 2688,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3455,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 388,
@@ -3776,9 +3713,8 @@
           "name_id": 40624,
           "icon_id": 2692,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3456,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 389,
@@ -4341,9 +4277,8 @@
           "name_id": 40578,
           "icon_id": 1987,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3498,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 431,
@@ -4351,9 +4286,8 @@
           "name_id": 40579,
           "icon_id": 1988,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3499,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 432,
@@ -4361,9 +4295,8 @@
           "name_id": 40580,
           "icon_id": 1990,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3500,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 433,
@@ -4381,9 +4314,8 @@
           "name_id": 40582,
           "icon_id": 1989,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3502,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 435,
@@ -4391,9 +4323,8 @@
           "name_id": 40583,
           "icon_id": 577,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3503,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 436,
@@ -4401,9 +4332,8 @@
           "name_id": 40584,
           "icon_id": 2072,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3504,
+          "item_link": "legacy-album-name-icon"
         },
         {
           "id": 437,
@@ -4411,9 +4341,8 @@
           "name_id": 40585,
           "icon_id": 2074,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3505,
+          "item_link": "legacy-album-name-icon"
         }
       ],
       "reward": {
@@ -4452,9 +4381,8 @@
           "name_id": 40586,
           "icon_id": 1992,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3506,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 439,
@@ -4462,9 +4390,8 @@
           "name_id": 40587,
           "icon_id": 1995,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3507,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 440,
@@ -4472,9 +4399,8 @@
           "name_id": 40588,
           "icon_id": 1997,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3508,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 441,
@@ -4482,9 +4408,8 @@
           "name_id": 40589,
           "icon_id": 1996,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3509,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 442,
@@ -4492,9 +4417,8 @@
           "name_id": 40590,
           "icon_id": 1993,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3510,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 443,
@@ -4502,9 +4426,8 @@
           "name_id": 40591,
           "icon_id": 1994,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3511,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 444,
@@ -4512,9 +4435,8 @@
           "name_id": 40592,
           "icon_id": 1998,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3512,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 445,
@@ -4522,9 +4444,8 @@
           "name_id": 40593,
           "icon_id": 1991,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3513,
+          "item_link": "legacy-unique-name-icon"
         }
       ],
       "reward": {
@@ -4666,9 +4587,8 @@
           "name_id": 40602,
           "icon_id": 1973,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3522,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 455,
@@ -4676,9 +4596,8 @@
           "name_id": 40603,
           "icon_id": 1976,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3523,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 456,
@@ -4686,9 +4605,8 @@
           "name_id": 40604,
           "icon_id": 1978,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3524,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 457,
@@ -4705,9 +4623,8 @@
           "name_id": 40606,
           "icon_id": 2030,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3526,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 459,
@@ -4715,9 +4632,8 @@
           "name_id": 40607,
           "icon_id": 1975,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3527,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 460,
@@ -4725,9 +4641,8 @@
           "name_id": 40608,
           "icon_id": 1979,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3528,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 461,
@@ -4735,9 +4650,8 @@
           "name_id": 40609,
           "icon_id": 1972,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3529,
+          "item_link": "legacy-unique-name-icon"
         }
       ],
       "reward": {
@@ -7535,9 +7449,8 @@
           "name_id": 1472,
           "icon_id": 599,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3747,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 680,
@@ -7545,9 +7458,8 @@
           "name_id": 1476,
           "icon_id": 600,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3748,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 681,
@@ -7555,9 +7467,8 @@
           "name_id": 1475,
           "icon_id": 601,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3749,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 682,
@@ -7574,9 +7485,8 @@
           "name_id": 1477,
           "icon_id": 603,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3751,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 684,
@@ -7584,9 +7494,8 @@
           "name_id": 1474,
           "icon_id": 604,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3752,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 685,
@@ -7594,9 +7503,8 @@
           "name_id": 1470,
           "icon_id": 605,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3753,
+          "item_link": "legacy-unique-name-icon"
         }
       ],
       "reward": {
@@ -7638,9 +7546,8 @@
           "name_id": 1488,
           "icon_id": 539,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3755,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 688,
@@ -7648,9 +7555,8 @@
           "name_id": 1489,
           "icon_id": 540,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3756,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 689,
@@ -7658,9 +7564,8 @@
           "name_id": 1486,
           "icon_id": 541,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 3757,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 690,
@@ -10283,9 +10188,8 @@
           "name_id": 18855,
           "icon_id": 2253,
           "icon_tint_id": 0,
-          "item_definition_id": null,
-          "item_link": null,
-          "item_link_note": "ambiguous name"
+          "item_definition_id": 23068,
+          "item_link": "legacy-unique-name-icon"
         },
         {
           "id": 944,
@@ -23718,7 +23622,7 @@
     ],
     "null_item_links": {
       "no item with this name": 299,
-      "ambiguous name": 100
+      "ambiguous name": 4
     },
     "collection_add_not_captured": [
       122,

@@ -15,6 +15,7 @@ use std::{
 };
 
 const TY: u64 = 9_000_000_223;
+const GROSH: u64 = 9_000_000_335;
 const BRENDAN: u64 = 9_500_000_561;
 const KOSHA: u64 = 9_500_000_697;
 const CHLOE: u64 = 9_000_000_047;
@@ -112,8 +113,12 @@ impl Session {
     }
 
     fn at_chapter(npc_id: u64, super_star: bool, stealth: Option<QuestProgress>) -> Self {
+        Self::with_quests(npc_id, completed_chapter(700_107, super_star, stealth))
+    }
+
+    fn with_quests(npc_id: u64, quests: QuestState) -> Self {
         let mut character = CharacterState {
-            guid: 700_107,
+            guid: quests.character_id,
             zone_id: 0,
             position: [0.0; 3],
             rotation: [1.0, 0.0, 0.0],
@@ -131,7 +136,7 @@ impl Session {
             unlocked: BTreeSet::from([1, 2, 43]),
             experience: BTreeMap::new(),
         });
-        state.npc_quests = Some(completed_chapter(character.guid, super_star, stealth));
+        state.npc_quests = Some(quests);
         let mut game = Gameplay::load(&gameplay_content(), Some(state)).unwrap();
         game.bind_npc_quest_catalogue(&content_root(), character.guid)
             .unwrap();
@@ -264,6 +269,59 @@ fn super_star_is_enabled() -> bool {
         .iter()
         .find(|record| record["id"] == SUPER_STAR)
         .is_some_and(|record| record["enabled"] != false)
+}
+
+#[test]
+fn stolen_away_kill_survives_reload_but_only_ty_pays_after_groshs_thanks() {
+    let mut quests = completed_chapter(700_107, false, None);
+    quests.quests.get_mut(&STOLEN_AWAY).unwrap().status = QuestStatus::Active;
+    let mut session = Session::with_quests(TY, quests);
+    let before = session.game.state().inventory.coins;
+    session.talk(TY);
+    assert_eq!(session.saved_quests().quests[&STOLEN_AWAY].counts, [1, 0, 0]);
+    assert_eq!(session.saved_quests().pending_turnin, None);
+
+    session = session.reconnect_at(GROSH);
+    let page = session.talk(GROSH);
+    assert_eq!(dialogue_line(&page.replies).0, 37673);
+    assert_eq!(session.saved_quests().quests[&STOLEN_AWAY].counts, [1, 0, 0]);
+    session.send(&dialogue_choice(1));
+    assert_eq!(session.saved_quests().quests[&STOLEN_AWAY].counts, [1, 1, 0]);
+    assert_eq!(session.saved_quests().pending_turnin, None);
+    assert!(!session.send(&quest_end_reply(STOLEN_AWAY)).changed);
+
+    session = session.reconnect_at(TY);
+    session.talk(TY);
+    assert_eq!(session.saved_quests().pending_turnin_actor, Some(TY));
+    let end = session.send(&quest_choice());
+    assert!(end.replies.iter().any(|p| {
+        p.starts_with(&[49, 0, 13, 0])
+            && p[6..14] == TY.to_le_bytes()
+            && p[14..18] == STOLEN_AWAY.to_le_bytes()
+    }));
+    assert_eq!(session.game.state().inventory.coins, before);
+    assert!(session.send(&quest_end_reply(STOLEN_AWAY)).changed);
+    assert!(!session.send(&quest_end_reply(STOLEN_AWAY)).changed);
+    assert_eq!(session.game.state().inventory.coins, before + 6);
+    assert_eq!(session.game.state().profiles.unwrap().experience[&2], 25);
+}
+
+#[test]
+fn stolen_away_moves_an_unpaid_grosh_card_to_ty_without_paying_on_load() {
+    let mut quests = completed_chapter(700_107, false, None);
+    quests.quests.get_mut(&STOLEN_AWAY).unwrap().status = QuestStatus::Active;
+    quests.pending_turnin = Some(STOLEN_AWAY);
+    quests.pending_turnin_actor = Some(GROSH);
+    let mut session = Session::with_quests(TY, quests);
+    let saved = session.saved_quests();
+    assert_eq!(saved.quests[&STOLEN_AWAY].counts, [1; 3]);
+    assert_eq!(saved.pending_turnin_actor, Some(TY));
+    let coins = session.game.state().inventory.coins;
+    assert!(session.send(&quest_end_reply(STOLEN_AWAY)).changed);
+    let mut session = session.reconnect_at(TY);
+    assert!(!session.send(&quest_end_reply(STOLEN_AWAY)).changed);
+    assert_eq!(session.game.state().inventory.coins, coins + 6);
+    assert_eq!(session.game.state().profiles.unwrap().experience[&2], 25);
 }
 
 #[test]

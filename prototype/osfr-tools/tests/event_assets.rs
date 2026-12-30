@@ -232,15 +232,16 @@ fn event_dressing_leaves_a_nearby_viewer_at_the_event_edge() {
     assert_eq!(removed, gone, "each leaving row gets its 35/3");
 }
 
-/// The captured 2014 login stream sends a "Happy Halloween!" boombox, a Halloween dispenser and a
-/// ghost cat at the Blackspore warpstone. Rows of the same models at the same spot, tagged
+/// The captured 2014 login stream sends a boombox, dispenser, Halloween Harry and a ghost cat
+/// at the Blackspore warpstone. Rows of the same models at the same spot, tagged
 /// halloween, make the world table draw them instead (`Gameplay::draws_startup_npc`) all year,
 /// and the table shows them only while Halloween runs: no captured copy stands after it.
 #[test]
 fn the_login_streams_halloween_actors_leave_with_the_event() {
     let snapshot = json::read(&content_dir().join("startup/snapshot.json"));
+    let models = [1062, 4579, 1692, 1013];
     let captured: Vec<osfr_tools::startup_world::NpcSpawn> = (snapshot["world"]["npc_spawns"].as_array().unwrap().iter())
-        .filter(|npc| [1062, 4579, 1013].contains(&npc["model_id"].as_i64().unwrap()))
+        .filter(|npc| models.contains(&npc["model_id"].as_i64().unwrap()))
         .map(|npc| {
             let p: Vec<f32> = (npc["position"].as_array().unwrap().iter()).map(|v| v.as_f64().unwrap() as f32).collect();
             osfr_tools::startup_world::NpcSpawn {
@@ -250,12 +251,19 @@ fn the_login_streams_halloween_actors_leave_with_the_event() {
             }
         })
         .collect();
-    assert_eq!(captured.len(), 3, "the three captured Halloween actors");
+    for model in models {
+        assert!(captured.iter().any(|npc| i64::from(npc.model_id) == model), "missing captured model {model}");
+    }
+    let harry = captured.iter().find(|npc| npc.model_id == 1692).unwrap();
     let game = osfr_tools::gameplay::Gameplay::load(&content_dir(), None).unwrap();
     assert!(captured.iter().all(|npc| game.draws_startup_npc(npc)), "the table replaces every captured copy");
-    let rows = [100_000_090_110_u64, 100_000_090_111, 100_000_090_112];
+    const BLACKSPORE_HARRY: u64 = 100_000_090_118;
+    let rows = [100_000_090_110_u64, 100_000_090_111, 100_000_090_112, BLACKSPORE_HARRY];
     let inside = NpcVisibility::load_in_season_at(&content_dir(), HALLOWEEN_MS).unwrap();
     let outside = NpcVisibility::load_in_season_at(&content_dir(), NO_EVENT_MS).unwrap();
+    let [x, y, z, _] = harry.position;
+    assert_eq!(inside.actor_position(BLACKSPORE_HARRY), Some([x, y, z]));
+    assert_ne!(inside.content_key(BLACKSPORE_HARRY), Some(HARRY));
     assert!(rows.iter().all(|guid| inside.actor_position(*guid).is_some()));
     assert!(rows.iter().all(|guid| outside.actor_position(*guid).is_none()));
 }
@@ -314,7 +322,7 @@ fn event_pickups_stand_only_while_their_event_runs() {
     let any = *candy.iter().next().unwrap();
     let actor = nodes.actors().find(|node| node.guid == any).unwrap();
     let (zone, position) = (actor.zone_id, actor.position);
-    let click = |nodes: &GatheringNodes| nodes.admit_pickup(any, zone, position, false, true);
+    let click = |nodes: &GatheringNodes| nodes.admit_pickup(any, zone, position, false, true, None);
     assert_eq!(click(&nodes), Err(Denied::NotNeeded));
     let halloween = ["halloween".to_owned()].into();
     nodes.set_running_events(&halloween);

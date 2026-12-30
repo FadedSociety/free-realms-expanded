@@ -13,6 +13,64 @@ pub(crate) struct Chart<'a> {
     pub(super) avoid: &'a [Whirlpool],
 }
 
+/// Split the leg at grid lines. A fixed sampling interval can miss a narrow crest on
+/// the plotted leg, then find it on every shorter sailing tick, even after replanning.
+fn crosses_land(grid: &HeightGrid, a: [f32; 3], b: [f32; 3], water: f32) -> bool {
+    let dx = b[0] - a[0];
+    let dz = b[2] - a[2];
+    let crossings = |start: f32, origin: f32, delta: f32| {
+        if delta == 0.0 {
+            return (f32::INFINITY, f32::INFINITY);
+        }
+        let cell = (start - origin) / grid.cell;
+        let first = if delta > 0.0 { cell.floor() + 1.0 - cell } else { cell - cell.ceil() + 1.0 };
+        let stride = grid.cell / delta.abs();
+        (first * stride, stride)
+    };
+    let (mut tx, sx) = crossings(a[0], grid.min_x, dx);
+    let (mut tz, sz) = crossings(a[2], grid.min_z, dz);
+    let height = |t: f32| grid.height_at(a[0] + dx * t, a[2] + dz * t);
+    let mut start = 0.0;
+    let mut left = height(start);
+    for _ in 0..4096 {
+        let end = tx.min(tz).min(1.0);
+        let right = height(end);
+        if right.is_some_and(|h| h >= water) {
+            return true;
+        }
+        // Within one cell bilinear height along a diagonal is quadratic. The
+        // maximum can lie between two submerged edges, not at either crossing.
+        if dx != 0.0 && dz != 0.0 {
+            let mid = height((start + end) * 0.5);
+            if mid.is_some_and(|h| h >= water) {
+                return true;
+            }
+            if let (Some(l), Some(m), Some(r)) = (left, mid, right) {
+                let bend = 4.0 * (m - (l + r) * 0.5);
+                let rise = r - l;
+                if rise.abs() < bend {
+                    let peak = (start + end + (end - start) * (rise / bend)) * 0.5;
+                    if height(peak).is_some_and(|h| h >= water) {
+                        return true;
+                    }
+                }
+            }
+        }
+        if end == 1.0 {
+            return false;
+        }
+        if tx == end {
+            tx += sx;
+        }
+        if tz == end {
+            tz += sz;
+        }
+        start = end;
+        left = right;
+    }
+    true
+}
+
 impl<'a> Chart<'a> {
     pub(crate) fn new(terrain: Option<&'a Terrain>, place: &Arena, content: &Content) -> Self {
         let zone = place.zone_id;
@@ -30,16 +88,8 @@ impl<'a> Chart<'a> {
         if self.avoid.iter().any(|pool| battle::contact(a, b, pool.vortex, pool.radius).is_some()) {
             return false;
         }
-        if let Some(grid) = self.grid {
-            let steps = (distance(a, b) / (grid.cell * 0.5)).ceil().clamp(1.0, 4096.0) as u32;
-            for i in 1..=steps {
-                let t = i as f32 / steps as f32;
-                let x = a[0] + (b[0] - a[0]) * t;
-                let z = a[2] + (b[2] - a[2]) * t;
-                if grid.height_at(x, z).is_some_and(|y| y >= self.water) {
-                    return false;
-                }
-            }
+        if self.grid.is_some_and(|grid| crosses_land(grid, a, b, self.water)) {
+            return false;
         }
         // The placed-object mesh can include the horizontal water plane itself.
         a[1] = self.water.next_up();

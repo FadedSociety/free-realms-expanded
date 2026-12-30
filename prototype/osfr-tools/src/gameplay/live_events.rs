@@ -741,9 +741,10 @@ impl Gameplay {
             let stop = stops[((run + shift) % stops.len() as u64) as usize];
             // Actor zero matches no spawn. None is reserved for offline catalogue inspection.
             let (id, stone, town) = if left > 0 { stop } else { (0, 0, "") };
-            if let Some(view) = self.npc_visibility.as_mut() {
+            let stall = self.npc_visibility.as_mut().and_then(|view| {
                 view.merchant_visit(id);
-            }
+                if id == 0 { None } else { view.actor_position(id) }
+            });
             if let Some(menu) = self.npc_interaction.as_mut() {
                 menu.merchant_visit(id);
             }
@@ -752,7 +753,7 @@ impl Gameplay {
             {
                 out.replies.push(vec![66, 0, 46, 0]);
             }
-            atlas_changed = self.warp.merchant_visit(stone);
+            atlas_changed = self.warp.merchant_visit(stone, stall);
             if left > 0 && previous.is_some() && let Some(out) = out.as_deref_mut() {
                 out.replies.push(chat::broadcast(&format!(
                     "The Mysterious Merchant has appeared in {town}!"

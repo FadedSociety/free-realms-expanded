@@ -125,11 +125,17 @@ fn synthetic_vectors_round_trip_and_keep_the_flag_byte() {
 #[test]
 fn goal_requires_the_match_ball_a_valid_end_and_a_scoring_team() {
     let mut game = running_match();
-    for fields in [[1, 0, 0], [0, 2, 0], [0, 1, 2]] {
+    for fields in [[1, 0, 0], [0, 2, 0], [0, 1, 2], [0, 1, 3]] {
         assert!(game.handle(Direction::ServerToClient, &goal(fields)).is_err());
         assert_eq!(game.score(), [0, 0]);
+        assert_eq!(game.phase(), Phase::Running);
         assert!(game.goals().is_empty());
     }
+}
+
+#[test]
+fn the_goal_banner_counts_the_scoring_team_not_the_end_or_the_running_total() {
+    let mut game = running_match();
     game.handle(Direction::ServerToClient, &goal([0, 1, 1]))
         .unwrap();
     assert_eq!(game.score(), [0, 1]);
@@ -142,6 +148,13 @@ fn goal_requires_the_match_ball_a_valid_end_and_a_scoring_team() {
         "replayed goal rejected"
     );
     assert_eq!(game.score(), [0, 1]);
+    // The visiting team scores at the opposite end after the sides switch.
+    assert_eq!(game.restart().len(), 1);
+    game.handle(Direction::ServerToClient, &goal([0, 0, 1])).unwrap();
+    assert_eq!(game.score(), [0, 2]);
+    assert_eq!(game.restart().len(), 1);
+    game.handle(Direction::ServerToClient, &goal([0, 1, 0])).unwrap();
+    assert_eq!(game.goals()[2].score_after, [1, 2]);
 }
 
 #[test]

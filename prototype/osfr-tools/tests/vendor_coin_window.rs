@@ -24,10 +24,10 @@ use std::collections::BTreeMap;
 const RING: i32 = 75_260;
 const RING_PRICE: u32 = 75;
 const MEMBER_RING_PRICE: u32 = 67;
-const STOCK: [i32; 6] = [75_030, 75_250, 75_260, 75_278, 75_294, 75_297];
+const BELL_SET: std::ops::RangeInclusive<i32> = 75_853..=75_858;
 
 /// Roosey's `stores.json` purchase prices.
-fn stock_prices() -> BTreeMap<i32, (u32, u32)> {
+fn stock_prices(ids: &[i32]) -> BTreeMap<i32, (u32, u32, u32)> {
     let stores = read_json(&data().join("stores.json"));
     stores["items"]
         .as_array()
@@ -36,10 +36,14 @@ fn stock_prices() -> BTreeMap<i32, (u32, u32)> {
         .filter_map(|row| {
             Some((
                 row["item_id"].as_i64()? as i32,
-                (row["purchase_price_coins"].as_u64()? as u32, row["sell_price_coins"].as_u64()? as u32),
+                (
+                    row["purchase_price_coins"].as_u64()? as u32,
+                    row["sell_price_coins"].as_u64()? as u32,
+                    row["tint_group_id"].as_u64().unwrap_or(0) as u32,
+                ),
             ))
         })
-        .filter(|(id, _)| STOCK.contains(id))
+        .filter(|(id, _)| ids.contains(id))
         .collect()
 }
 
@@ -67,7 +71,6 @@ fn word(packet: &[u8], at: usize) -> u32 {
 #[test]
 fn roosey_coin_window_lists_her_stock_at_server_prices() {
     let fixture = Fixture::new(&[]);
-    let prices = stock_prices();
     let inventory = Inventory::load(&fixture.content, None).expect("fixture inventory loads");
     let mut gateway = fixture.connect(fixture.state());
     let replies = fixture.open_shop(&mut gateway);
@@ -92,13 +95,14 @@ fn roosey_coin_window_lists_her_stock_at_server_prices() {
         ROOSEY,
         "the record merchant GUID is Roosey"
     );
-    assert_eq!(group.entries.len(), STOCK.len(), "Roosey's six stock rows");
     let ids: Vec<i32> = group
         .entries
         .iter()
         .map(|entry| entry.item_id as i32)
         .collect();
-    for id in STOCK {
+    let prices = stock_prices(&ids);
+    assert_eq!(prices.len(), ids.len(), "unpriced or duplicate Roosey stock");
+    for id in [75_030, 75_250, RING, 75_278, 75_294, 75_297].into_iter().chain(BELL_SET) {
         assert!(ids.contains(&id), "row {id} is missing: {ids:?}");
     }
 
@@ -114,15 +118,14 @@ fn roosey_coin_window_lists_her_stock_at_server_prices() {
         assert_eq!(entry.quantity_available, 0, "unlimited server stock");
         assert!(!entry.members_only);
         assert!(entry.can_buy);
-        assert_eq!(entry.available_tint_group_id, u32::from(entry.item_id == 75_030));
+        assert_eq!(entry.available_tint_group_id, prices[&(entry.item_id as i32)].2);
     }
 
     // The displayed coin price is the definition's coin purchase price. A row the login
     // catalogue did not carry, or whose loaded definition price differs from stores.json, is
     // pushed through the paired 35/37 batch.
     let mut updates = 0;
-    for id in STOCK {
-        let (price, worth) = prices[&id];
+    for (id, (price, worth, _)) in prices {
         let loaded = inventory
             .definition_coin_price(id)
             .expect("the definition carries a coin price");

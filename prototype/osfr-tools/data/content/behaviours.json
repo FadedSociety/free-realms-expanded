@@ -205,6 +205,14 @@
       ],
       "note": "(R) Starting-region field population: idle roam, chase and melee. The 12 m leash is the same local boundary as W105/W102; no original overworld AI parameters were recovered. Noticing, the leash, the run home and the respawn are the field's own rules; each row's aggro range decides when it gets a target."
     },
+    "skirmish_roamer": {
+      "use": "field_roamer",
+      "chase_limit": 40.0,
+      "rules": [
+        {"id": "defend", "when": {"hit": {"count": 1}}, "once": true, "do": [{"stance": {"move": "chase", "attack": "melee"}}]}
+      ],
+      "note": "Keep the field notice radius in the clearing, but pursue a ranged attacker up to the ordinary melee chase limit."
+    },
     "melee": {
       "mode": "melee",
       "move_speed": 3.0,

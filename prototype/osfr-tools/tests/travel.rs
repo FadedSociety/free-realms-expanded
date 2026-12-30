@@ -209,14 +209,13 @@ fn moving_merchant_updates_the_pin_and_announces_the_same_town_once() {
             && p.windows(notice.len()).any(|s| s == notice.as_bytes())));
         let rows = atlas(&arrival);
         let pin = rows.iter().find(|r| r.id == 155).unwrap();
-        // Snowhill is the captured arrival by the stall, not its town stone.
-        let site = if stone == 3 {
-            sites.iter().find(|p| p["id"] == 155).unwrap()
-        } else {
-            town
+        let expected = match stone {
+            13 => game.npc_table().unwrap().actor_position(9_500_000_569).unwrap(),
+            3 => vec3(&sites.iter().find(|p| p["id"] == 155).unwrap()["position"]),
+            _ => vec3(&town["position"]),
         };
-        assert_eq!([pin.x, pin.y, pin.z], vec3(&site["position"]));
-        assert_eq!(pin.atlas_name, site["atlas"].as_str().unwrap());
+        assert_eq!([pin.x, pin.y, pin.z], expected);
+        assert_eq!(pin.atlas_name, town["atlas"].as_str().unwrap());
         let quiet = game.tick(&here, now + 2_000).unwrap();
         assert!(!text(&quiet).contains(&notice));
         // A discovered stone would otherwise permit the old marker's teleport.
@@ -230,6 +229,23 @@ fn moving_merchant_updates_the_pin_and_announces_the_same_town_once() {
     }
 }
 
+#[test]
+fn seaside_merchant_arrival_faces_the_shop_without_moving_the_town() {
+    let mut game = game();
+    game.set_event_clock(Some(0));
+    game.set_world_dir(None).unwrap();
+    let town = vec3(&points().iter().find(|p| p["id"] == 13).unwrap()["position"]);
+    game.on_location(&at(town), 1_000).unwrap();
+    let out = game.handle_in_world(&op90(155), &at(START), 7_000).unwrap();
+    let arrival = out.relocation.unwrap();
+    let shop = game.npc_table().unwrap().actor_position(9_500_000_569).unwrap();
+    let dx = shop[0] - arrival.position[0];
+    let dz = shop[2] - arrival.position[2];
+    assert!((dx.hypot(dz) - 5.0).abs() < 0.01);
+    assert!(dx * arrival.rotation[0] + dz * arrival.rotation[2] > 4.99);
+    let ordinary = game.handle_in_world(&op90(13), &at(arrival.position), 13_000).unwrap();
+    assert_eq!(ordinary.relocation.unwrap().position, town);
+}
 /// The stranding audit for arrivals: every point, reached by the real request, puts the
 /// character on the terrain or, for cave mouths, at the point's own floor.
 #[test]
@@ -592,7 +608,7 @@ fn a_save_in_a_zone_nothing_claims_still_logs_in() {
 }
 
 /// A88: a table teleport must not drop the player inside the chess / Spot-the-Difference /
-/// cooking table, and dungeon arrivals must clear the gate itself.
+/// cooking table, and a dungeon landing must be outside the gate but close enough to open its card.
 #[test]
 fn no_table_or_gate_teleport_lands_inside() {
     let points = points();
@@ -618,7 +634,7 @@ fn no_table_or_gate_teleport_lands_inside() {
         );
     }
 
-    for id in [60i64, 62, 64, 71, 78, 84, 90, 121] {
+    for id in [60i64, 61, 62, 64, 71, 78, 82, 84, 86, 90, 119, 121] {
         let point = points
             .iter()
             .find(|p| p["id"].as_i64().unwrap() == id)
@@ -628,6 +644,10 @@ fn no_table_or_gate_teleport_lands_inside() {
         let pos = vec3(&point["position"]);
         let d = ((spawn[0] - pos[0]).powi(2) + (spawn[2] - pos[2]).powi(2)).sqrt();
         assert!(d >= 2.0, "{id} {name}: lands {d:.2} m from its own gate");
+        assert!(
+            d.hypot(spawn[1] - pos[1]) <= 8.0,
+            "{id} {name}: too far to open the gate"
+        );
         if id == 64 {
             // The guard stands on the south side. A landing behind the fence can
             // pass the server's range test but traps the player on the wrong side.

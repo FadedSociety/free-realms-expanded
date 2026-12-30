@@ -5904,6 +5904,56 @@
         {
           "kind": "talk_to_npc",
           "id": 2,
+          "npc_id": 9500000911,
+          "text_string_id": 384128,
+          "learn_profile": 48,
+          "lines": [
+            {
+              "text_id": 100870,
+              "response_text_id": 1911
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 384128: Talk to Johnny Thunder. Shakey (384144) sends the player to both Wildwood trainers."
+            },
+            {
+              "kind": "video",
+              "evidence": "CRhgVPzBnCg 2436–2446s: Johnny and Mad Jack are open together. Johnny's lesson (100870, Thanks 1911) at 2448–2452s unlocks Kart Driver and credits Johnny at 2458s."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9000000391,
+          "text_string_id": 384136,
+          "learn_profile": 49,
+          "lines": [
+            {
+              "text_id": 20125,
+              "response_text_id": 8075
+            }
+          ],
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 384136: Talk to Mad Jack. His Demo Derby Driver lesson is 20125; the practice offer is separate."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use the standard Goodbye response 8075 for the profile 49 lesson; Jack's exact reply button is unconfirmed."
+            },
+            {
+              "kind": "video",
+              "evidence": "CRhgVPzBnCg 2436–2446s: Talk to Mad Jack and Talk to Johnny Thunder are both active after Shakey."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
           "npc_id": 9500000254,
           "text_string_id": 384143,
           "source": [
@@ -5928,11 +5978,7 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "(R) W110: five-coin fallback for an unknown quest payout, in the existing small final-era coin-reward style; no inferred XP, membership bonus or random loot. Existing evidenced coin amounts are retained."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T202: Call the Crew! is a two-step ordered chapter referral (Shakey, then Ricky). Adventurer.md gives no XP figure; 30 Adventurer (profile 1) job XP is the T202 (R) chapter-finale rung and the existing five-coin amount is unchanged."
+              "evidence": "(R) T202: Adventurer.md gives no XP figure; retain the chapter-finale reward of 30 Adventurer (profile 1) job XP."
             },
             {
               "kind": "wiki",
@@ -5956,7 +6002,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3000059 is a stable batch key; the five-coin fallback is recorded on the reward because the exact payout is unknown."
+          "evidence": "(R) quest id 3000059 is a stable batch key."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_call_the_crew_b2bb2d.html: Shakey, Johnny Thunder and Mad Jack, then return to Ricky Danger. The practice offers at line 202 are optional."
         }
       ]
     },
@@ -9284,6 +9334,116 @@
         }
       ],
       "enabled": true
+    },
+    {
+      "id": 3000099,
+      "title_string_id": 104114,
+      "intro_text_string_id": 104113,
+      "description_string_id": 104115,
+      "journal_description_string_id": 115531,
+      "end_text_string_id": 104116,
+      "giver_npc_id": 9000000177,
+      "prerequisite_quest_ids": [
+        3080001
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9000000402,
+          "text_string_id": 115530,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115530–115531: return to Merigold in Highroad Junction."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 2,
+          "items": [],
+          "job_xp": {
+            "1": 25
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) T202: apply the one-talk Back for More convention from Cobblestone 3000060: 2 coins and 25 Adventurer XP."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_the_burden_of_fame_431f91.html footer: Introduce Yourself, The Burden of Fame, Back for More. Bear Safety follows Back for More (fr_quest_brawler_bear_safety_b6bbea)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 104113–104116: Raina Rush sends the player back to Merigold."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Quest id 3000099 is the Highroad batch key, distinct from the other towns' returns."
+        }
+      ]
+    },
+    {
+      "id": 3000100,
+      "title_string_id": 104114,
+      "intro_text_string_id": 116472,
+      "description_string_id": 116474,
+      "journal_description_string_id": 116985,
+      "end_text_string_id": 104116,
+      "giver_npc_id": 9500000786,
+      "prerequisite_quest_ids": [
+        3950324
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9000000227,
+          "text_string_id": 116912,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 116912 and 116985: return to Valerie in Stillwater Crossing."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 2,
+          "items": [],
+          "job_xp": {
+            "1": 25
+          },
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) T202: apply the one-talk Back for More convention from Cobblestone 3000060: 2 coins and 25 Adventurer XP."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_back_for_more_ee1bef.html footer: Power Problems, Back for More, Brawler: Grave Danger. Valerie's closing reply matches Global.Text 104116."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 116472 and 116474: Francis Panic sends the player back to Valerie; title 104114."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Quest id 3000100 is the Stillwater batch key, distinct from the other towns' returns."
+        }
+      ]
     }
   ]
 }

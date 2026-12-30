@@ -320,6 +320,64 @@ fn goto_bixie_hive_lands_outside_the_hive_whichever_way_the_player_faces() {
 }
 
 #[test]
+fn tormented_spirit_opens_from_the_body_seen_on_the_shared_field() {
+    let row = entrance("tormented_spirits");
+    let guid = row["guid"].as_u64().unwrap();
+    let [x, y, z] = at(&row["at"]);
+    let mut player = Player::enter([x + 20., y, z], [-1., 0., 0.]);
+    let me = player.gateway.field_participant().unwrap();
+    for _ in 0..35 {
+        player.now += 100;
+        player.gateway.tick_shared_motion(
+            &mut player.field, std::slice::from_ref(&me), player.now, 100,
+        ).unwrap();
+    }
+    let spirit = player.shared_add(guid).unwrap();
+    assert!(spirit.is_interactable == 1 && spirit.interact_range > 0);
+    let [sx, sy, sz, _] = spirit.position;
+    let edge = [sx + 7.9, sy, sz];
+    assert!(flat(edge, [x, z]) > 8., "near the Spirit but not its home");
+    player.walk(edge);
+    let fields = player.field.interest_candidates(false);
+    let (seen, view) = player.gateway.gameplay().unwrap()
+        .shared_npc_view(player.gateway.state(), &fields, &BTreeSet::new()).unwrap();
+    assert!(seen.contains(&guid));
+    let toad = view.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]))
+        .filter_map(|p| parse_add_npc(p).ok())
+        .find(|npc| npc.actor_id == 100_000_001_589).expect("nearby toad");
+    assert_eq!((toad.is_interactable, toad.interact_range), (0, 0));
+
+    player.send(&field_battle_fixture::switch_job(BRAWLER));
+    player.chat("realm level 5");
+    let open = |player: &mut Player| {
+        let replies = player.send(&interact(guid));
+        let card = replies.iter().find(|p| p.starts_with(&[41, 0, 114, 0])).expect("Spirit card");
+        field_battle_fixture::go(card)
+    };
+    let old = open(&mut player);
+    // Inside home's radius, but outside the starter's: Go must still be refused.
+    player.walk([sx - 8.1, sy, sz]);
+    assert!(system_text(&player.send(&old)).contains("Move closer"));
+    player.walk(edge);
+    player.send(&old);
+    assert_eq!(player.gateway.state().zone_id, 0);
+    let fresh = open(&mut player);
+    player.send(&fresh);
+    assert_eq!(player.gateway.state().zone_id, 1249);
+    player.send(&[13, 0]);
+    let arena = player.send(&[10, 0]);
+    let spirits = |packets: &[Vec<u8>]| packets.iter().map(|p| body(p))
+        .filter(|p| p.starts_with(&[35, 0, 2, 0]))
+        .map(|p| parse_add_npc(p).unwrap())
+        .filter(|npc| npc.disposition == 0 && npc.name_string_id == 76_190)
+        .map(|npc| npc.actor_id).collect::<BTreeSet<_>>();
+    // Fight 14025 delays its first three spirits until 1.5 seconds after zone ready.
+    assert!(spirits(&arena).is_empty());
+    assert!(spirits(&player.gateway.tick_at(player.now + 1_499).unwrap().replies).is_empty());
+    assert_eq!(spirits(&player.gateway.tick_at(player.now + 1_500).unwrap().replies).len(), 3);
+}
+
+#[test]
 fn the_snarler_den_and_the_spawner_huts_stand_still() {
     let table = read(&manifest().join("data/content/entrances.json"));
     let dens: Vec<(u64, [f32; 3])> = (table["entrances"].as_array().unwrap().iter())

@@ -44,15 +44,18 @@ impl Track {
         }
     }
 
-    /// The next step due by `now_ms`, if any.
-    fn step(&mut self, now_ms: u64) -> Option<u32> {
+    /// Round the cumulative amount, not each step. A delayed tick pays the same
+    /// total as one tick per second, including on bars not divisible by 100.
+    fn due(&mut self, now_ms: u64, max: u32) -> u32 {
         if now_ms < self.next_ms || self.left == 0 {
-            return None;
+            return 0;
         }
-        let step = self.per_second.min(self.left);
-        self.left -= step;
-        self.next_ms = self.next_ms.saturating_add(1000);
-        Some(step)
+        let steps = (1 + (now_ms - self.next_ms) / 1000).min(u64::from(self.left));
+        let before = self.total - self.left;
+        self.left = self.left.saturating_sub(steps as u32 * self.per_second);
+        self.next_ms = self.next_ms.saturating_add(steps * 1000);
+        let points = |done: u32| (u64::from(max) * u64::from(done) / 10_000) as u32;
+        points(self.total - self.left) - points(before)
     }
 }
 
@@ -146,25 +149,15 @@ impl EncounterEngine {
             return;
         }
         let before = self.state.player_health;
-        while let Some(step) = restore.health.step(now_ms) {
-            let gain = u64::from(self.max_health) * u64::from(step) / 10_000;
-            let health = u64::from(self.state.player_health) + gain;
-            self.state.player_health = health.min(u64::from(self.max_health)) as u32;
-        }
+        let gain = restore.health.due(now_ms, self.max_health);
+        self.state.player_health = before.saturating_add(gain).min(self.max_health);
         if self.state.player_health != before {
             out.replies
                 .push(player_hp(self.state.player_health, self.max_health));
         }
-        // Energy is whole points of a 100-point bar: give what the done part rounds down to, so
-        // the steps add up to the potion's whole amount.
-        let given = |track: Track| track.total - track.left;
-        let before = given(restore.energy);
-        while restore.energy.step(now_ms).is_some() {}
-        let max = i64::from(self.energy_max());
-        let points = |hundredths: u32| max * i64::from(hundredths) / 10_000;
-        let gain = points(given(restore.energy)) - points(before);
+        let gain = restore.energy.due(now_ms, self.energy_max() as u32);
         if gain > 0 {
-            out.replies.extend(self.add_energy_points(gain));
+            out.replies.extend(self.add_energy_points(i64::from(gain)));
         }
         self.heal_over_time = restore.running();
     }
@@ -211,6 +204,27 @@ mod tests {
         engine.tick_heal_over_time(6_000, &mut out);
         assert!(engine.heal_over_time.is_none());
         assert!(engine.restore_player_energy_percent(50).is_empty());
+    }
+
+    #[test]
+    fn large_potion_pays_the_full_fraction_and_stops_at_knockout() {
+        let (_dir, mut engine) = super::super::shared::tests::engine();
+        engine.max_health = 837;
+        engine.state.player_health = 100;
+        engine.heal_player_over_time(75, 5_000, 0);
+        let mut out = EncounterOutcome::default();
+        for second in 1..=5 {
+            engine.tick_heal_over_time(1_000 * second, &mut out);
+            assert_eq!(engine.state.player_health, 100 + 837 * 15 * second as u32 / 100);
+        }
+        engine.heal_player_over_time(75, 5_000, 6_000);
+        engine.restore_player_energy_over_time(50, 5_000, 6_000);
+        engine.receive_field_damage(900, 6_100, true);
+        engine.revive_at_safe_location(6_200);
+        engine.receive_field_damage(200, 6_300, true);
+        engine.energy = 0;
+        engine.tick_heal_over_time(11_000, &mut out);
+        assert_eq!((engine.state.player_health, engine.energy), (637, 0));
     }
 
     /// C3: a consumable's combat buff is one caster buff under its own key, and 0/0 ends it.

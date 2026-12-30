@@ -44,7 +44,7 @@ const BECOME_A_NINJA: u32 = 3_110_026;
 /// Chloe's training and the travelers lead back to Ty. Neither of Ree's
 /// optional bounty contracts gates the next lesson.
 const ENTRY_LINE: [(u32, usize); 11] = [
-    (3_110_001, 1), (3_110_002, 1), (3_110_003, 4), (STEALTH, 5),
+    (3_110_001, 1), (3_110_002, 3), (3_110_003, 4), (STEALTH, 5),
     (3_110_005, 4), (3_110_006, 2), (3_110_007, 2), (3_110_009, 2),
     (3_110_010, 2), (3_110_011, 4), (MENTOR, 2),
 ];

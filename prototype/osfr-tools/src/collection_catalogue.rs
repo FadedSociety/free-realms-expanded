@@ -87,6 +87,10 @@ pub enum ItemLink {
     Sanctuary,
     /// The single Legacy item whose `NameId` is the entry's `name_id`.
     LegacyUniqueName,
+    /// Shared name, but the name and icon pair identify exactly one item and one entry.
+    LegacyUniqueNameIcon,
+    /// The Legacy description names the album; name and icon are unique within it.
+    LegacyAlbumNameIcon,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord)]

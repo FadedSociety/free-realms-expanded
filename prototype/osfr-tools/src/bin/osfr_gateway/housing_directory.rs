@@ -7,8 +7,10 @@ use osfr_tools::housing_rating::{
     Browse, CandidateInfoReply, CandidateRatingInfo, DirectoryEntry, DirectoryRequest as Request,
     MAX_STRING, Page, encode_page, vote_reply,
 };
+use osfr_tools::character_store::replace_bytes;
 use serde::{Deserialize, Serialize};
-use std::{cell::LazyCell, io::Read};
+use sha2::{Digest, Sha256};
+use std::{cell::LazyCell, io::Read, sync::Arc};
 
 const DIRECTORY_BYTES: u64 = 8 * 1024 * 1024; // Local JSON ceiling, not a client limit.
 const PAGE_SIZE: usize = 50;
@@ -57,8 +59,9 @@ impl Listing {
         (sum as f64 / count as f64) as f32
     }
 
-    fn eligible(&self, viewer: Viewer) -> bool {
-        viewer.account != self.account && viewer.character != self.owner
+    fn eligible(&self, house: u64, viewer: Viewer) -> bool {
+        viewer.visiting == Some(house) && viewer.account != 0
+            && viewer.account != self.account && viewer.character != self.owner
             && !self.votes.contains_key(&viewer.account)
     }
 
@@ -70,7 +73,7 @@ impl Listing {
             rating: self.rating(),
             votes: self.votes.len() as i32,
             has_rating: true,
-            can_vote: self.eligible(viewer),
+            can_vote: self.eligible(house, viewer),
         }
     }
 }
@@ -79,30 +82,161 @@ fn path(state: &Path) -> PathBuf {
     state.with_extension("housing-directory.json")
 }
 
-fn load(state: &Path) -> io::Result<Directory> {
-    let file = match fs::File::open(path(state)) {
+fn journal(state: &Path) -> PathBuf {
+    state.with_extension("housing-directory.undo")
+}
+
+fn read_bounded(file: &Path, limit: u64) -> io::Result<Option<Vec<u8>>> {
+    let file = match fs::File::open(file) {
         Ok(file) => file,
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Directory::new()),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(e),
     };
     let mut bytes = Vec::new();
-    file.take(DIRECTORY_BYTES + 1).read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > DIRECTORY_BYTES {
-        return Err(invalid_io("housing directory exceeds local storage limit"));
+    file.take(limit + 1).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > limit {
+        return Err(invalid_io("housing transaction exceeds local storage limit"));
     }
-    let listings: Directory = serde_json::from_slice(&bytes).map_err(invalid_io)?;
+    Ok(Some(bytes))
+}
+
+fn load(state: &Path) -> io::Result<Directory> {
+    if journal(state).try_exists()? {
+        return Err(invalid_io("housing directory needs recovery"));
+    }
+    let Some(bytes) = read_bounded(&path(state), DIRECTORY_BYTES)? else {
+        return Ok(Directory::new());
+    };
+    decode(&bytes)
+}
+
+fn decode(bytes: &[u8]) -> io::Result<Directory> {
+    let listings: Directory = serde_json::from_slice(bytes).map_err(invalid_io)?;
     if listings.iter().any(|(&id, row)| id == 0 || !row.valid()) {
         return Err(invalid_io("invalid housing directory"));
     }
     Ok(listings)
 }
 
-fn persist(state: &Path, listings: &Directory) -> io::Result<()> {
+fn encode(listings: &Directory) -> io::Result<Vec<u8>> {
     let bytes = serde_json::to_vec(listings).map_err(invalid_io)?;
     if bytes.len() as u64 > DIRECTORY_BYTES {
         return Err(invalid_io("housing directory exceeds local storage limit"));
     }
-    osfr_tools::character_store::replace_bytes(&path(state), &bytes)
+    Ok(bytes)
+}
+
+#[cfg(test)]
+fn persist(state: &Path, listings: &Directory) -> io::Result<()> {
+    replace_bytes(&path(state), &encode(listings)?)
+}
+
+// As for gift settlements, the character's atomic replacement is the commit point.
+// The event loop is the sole writer. Never accept a path or character data from a receipt.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Undo {
+    guid: u64,
+    prior: Option<[u8; 32]>,
+    before: Option<String>,
+    after: [u8; 32],
+}
+
+fn digest(bytes: &[u8]) -> [u8; 32] {
+    Sha256::digest(bytes).into()
+}
+
+fn fingerprint(character: &Path) -> io::Result<Option<[u8; 32]>> {
+    Ok(read_bounded(character, osfr_tools::game_store::MAX_SNAPSHOT_BYTES as u64)?
+        .as_deref().map(digest))
+}
+
+impl Undo {
+    fn rollback(&self, state: &Path) -> io::Result<()> {
+        let current = read_bounded(&path(state), DIRECTORY_BYTES)?;
+        let before = self.before.as_deref().map(str::as_bytes);
+        if current.as_deref() == before {
+            return Ok(());
+        }
+        if current.as_deref().map(digest) != Some(self.after) {
+            return Err(invalid_io("housing directory changed during recovery"));
+        }
+        if let Some(bytes) = before {
+            decode(bytes)?;
+            replace_bytes(&path(state), bytes)
+        } else {
+            fs::remove_file(path(state))
+        }
+    }
+}
+
+pub(super) fn recover(options: &Options) -> io::Result<()> {
+    let file = journal(&options.state);
+    // Quoting the original JSON string can double its size.
+    let Some(bytes) = read_bounded(&file, 2 * DIRECTORY_BYTES + 1024)? else { return Ok(()) };
+    let undo: Undo = serde_json::from_slice(&bytes).map_err(invalid_io)?;
+    let character = if options.account_store.is_some() {
+        character_state_path(&options.state, undo.guid)
+    } else {
+        options.state.clone()
+    };
+    if fingerprint(&character)? == undo.prior {
+        undo.rollback(&options.state)?;
+    }
+    fs::remove_file(file)
+}
+
+pub(super) struct Write {
+    state: PathBuf,
+    listings: Directory,
+}
+
+impl Write {
+    fn begin(&self, guid: u64, character: &Path, coupled: bool) -> io::Result<Option<Undo>> {
+        let state = &self.state;
+        let bytes = encode(&self.listings)?;
+        if !coupled {
+            replace_bytes(&path(state), &bytes)?;
+            return Ok(None);
+        }
+        let undo = Undo {
+            guid,
+            prior: fingerprint(character)?,
+            before: read_bounded(&path(state), DIRECTORY_BYTES)?
+                .map(String::from_utf8).transpose().map_err(invalid_io)?,
+            after: digest(&bytes),
+        };
+        replace_bytes(&journal(state), &serde_json::to_vec(&undo).map_err(invalid_io)?)?;
+        if let Err(error) = replace_bytes(&path(state), &bytes) {
+            fs::remove_file(journal(state))?;
+            return Err(error);
+        }
+        Ok(Some(undo))
+    }
+
+    pub(super) fn commit(
+        self, guid: u64, character: &Path, coupled: bool,
+        save_character: impl FnOnce() -> io::Result<()>,
+    ) -> io::Result<bool> {
+        let undo = match self.begin(guid, character, coupled) {
+            Ok(Some(undo)) => undo,
+            Ok(None) => return Ok(true),
+            Err(error) => {
+                event(json!({"event": "housing_directory_write_failed", "reason": error.to_string()}));
+                return Ok(false);
+            }
+        };
+        let result = save_character();
+        if result.is_err() {
+            undo.rollback(&self.state)?;
+        }
+        // A cleanup failure cannot undo an already committed save. Block further directory
+        // access until startup can resolve the receipt under the save lease.
+        if let Err(error) = fs::remove_file(journal(&self.state)) {
+            event(json!({"event": "housing_directory_cleanup_failed", "reason": error.to_string()}));
+        }
+        result.map(|()| true)
+    }
 }
 
 /// Only an owner lookup hint for a legacy lot id. Admission rechecks the actual lot below.
@@ -110,11 +244,17 @@ pub(super) fn owner(state: &Path, house: u64) -> Option<u64> {
     Some(load(state).ok()?.get(&house)?.owner)
 }
 
+// 00ac5250 refuses a FactoryPlot (009d9c10). The owner's first entry initializes
+// its farm before any publication can be requested.
+fn publishable(lot: &LotSnapshot) -> bool {
+    !lot.locked && lot.farm.is_none()
+}
+
 /// A 127/14 can describe many lots; consult the ledger at most once per admission.
 pub(super) fn publications(state: &Path) -> impl Fn(&LotSnapshot, u64) -> bool + '_ {
     let directory = LazyCell::new(move || load(state).ok());
     move |lot: &LotSnapshot, account| {
-        !lot.locked && directory.as_ref()
+        publishable(lot) && directory.as_ref()
             .and_then(|rows| rows.get(&lot.lot_guid))
             .is_some_and(|row| {
                 row.owner == lot.owner_guid && row.account == account && row.property == lot.property_id
@@ -130,11 +270,11 @@ struct Viewer {
 }
 
 impl Viewer {
-    fn from_session(me: &Session) -> Self {
+    fn from_session(me: &Session, game: &Gameplay) -> Self {
         Self {
             character: me.character_guid,
             account: me.account_guid,
-            visiting: me.gateway.visiting_house(),
+            visiting: game.visiting_house(),
         }
     }
 }
@@ -150,6 +290,7 @@ struct Owner {
 // Never serve a disk copy while the owner has a selected session (including while zoning).
 fn resolve<'a>(
     me: &'a Session,
+    game: &'a Gameplay,
     options: &'a Options,
     world: &'a SharedWorld,
     sessions: &'a SessionMap,
@@ -162,11 +303,20 @@ fn resolve<'a>(
         let live = std::iter::once(me).chain(sessions.values())
             .find(|s| s.selected_character && s.character_guid == guid);
         let (account, name) = if let Some(session) = live {
-            let id = world.identities.get(&guid).or(session.social_identity.as_ref())?;
-            if id.account_id != session.account_guid || id.character_guid != guid {
+            if let Some(id) = world.identities.get(&guid).or(session.social_identity.as_ref()) {
+                if id.account_id != session.account_guid || id.character_guid != guid {
+                    return None;
+                }
+                (session.account_guid, id.name.display())
+            } else if options.account_store.is_none() && options.identity.is_none()
+                && guid == me.character_guid && session.account_guid == guid
+            {
+                // Direct solo login has self-data but no social profile. Never infer
+                // another owner's identity or repair a missing account-store record.
+                (guid, game.session_avatar_name().to_owned())
+            } else {
                 return None;
             }
-            (session.account_guid, id.name.display())
         } else {
             if world.active_sessions.contains_key(&guid) {
                 return None;
@@ -181,10 +331,11 @@ fn resolve<'a>(
             world, &options.state, guid, account, me.character_guid,
         )?;
         let lots = match live {
+            Some(_) if guid == me.character_guid => game.own_house_lots(),
             Some(session) => session.gateway.gameplay()?.own_house_lots(),
-            None => house_visits::offline_lots(me.gateway.gameplay()?, &options.state, guid, None)?,
+            None => house_visits::offline_lots(game, &options.state, guid, None)?.0,
         };
-        let open = lots.into_iter().filter(|lot| lot.owner_guid == guid && !lot.locked)
+        let open = lots.into_iter().filter(|lot| lot.owner_guid == guid && publishable(lot))
             .map(|lot| (lot.lot_guid, lot.property_id)).collect();
         Some(Owner { account, name, friend, open })
     }
@@ -259,26 +410,27 @@ fn handle(
             }
         }
         Request::Vote { house, voter, stars } => {
-            replies.push(vote_reply().to_vec());
-            if voter == who && viewer.visiting == Some(house)
+            if voter == who
                 && let Some(row) = directory.get_mut(&house)
-                && row.eligible(viewer)
+                && row.eligible(house, viewer)
                 && let Some(owner) = resolve(row.owner)
                 && owner.shows(house, row)
             {
                 row.votes.insert(viewer.account, stars);
+                replies.push(vote_reply(who, true));
                 replies.push(info(who, vec![row.candidate(house, &owner.name, viewer)])?);
                 changed = true;
+            } else {
+                replies.push(vote_reply(who, false));
             }
         }
         Request::Info { correlation, owner, house } => {
-            // A blank id is sent for the owner's list. On entry the caller may instead be
-            // looking at the currently visited house, not their own set of properties.
-            let target = house.or_else(|| viewer.visiting.filter(|_| owner == who || owner == 0));
+            // 00ac2a10 asks for My Houses even while visiting someone. 00ac36c0
+            // supplies the specific house id for the in-zone panel.
             let mut candidates = Vec::new();
             let mut owners = BTreeMap::new();
             for (&id, row) in directory.iter() {
-                if target.map_or(owner != row.owner, |target| target != id) {
+                if house.map_or(owner != row.owner, |target| target != id) {
                     continue;
                 }
                 owners.entry(row.owner).or_insert_with(|| resolve(row.owner));
@@ -289,10 +441,14 @@ fn handle(
             replies.push(info(correlation, candidates)?);
         }
         request => {
-            let (page, correlation, mode, search) = match request {
-                Request::Browse(mode) => (Page::Browse, who, mode, None),
-                Request::Search { correlation, query } => (Page::Search, correlation, Browse::Popular, Some(query.to_lowercase())),
-                Request::Featured { correlation } => (Page::Featured, correlation, Browse::Popular, None),
+            let (page, correlation, mode, search, mut previous) = match request {
+                Request::Browse { mode, previous } => (Page::Browse, who, mode, None, previous),
+                Request::Search { correlation, query } => (
+                    Page::Search, correlation, Browse::Popular, Some(query.to_lowercase()), Vec::new(),
+                ),
+                Request::Featured { correlation } => (
+                    Page::Featured, correlation, Browse::Popular, None, Vec::new(),
+                ),
                 _ => unreachable!(),
             };
             let mut owners = BTreeMap::new();
@@ -312,7 +468,7 @@ fn handle(
                     continue;
                 }
                 rows.push(DirectoryEntry {
-                    house, owner: row.owner, owner_name: &owner.name, name: &row.name,
+                    house, property: row.property, owner: row.owner, owner_name: &owner.name, name: &row.name,
                     keywords: &row.keywords, description: &row.description,
                     rating: row.rating(), votes: row.votes.len() as i32,
                 });
@@ -327,73 +483,192 @@ fn handle(
                 }.then(a.house.cmp(&b.house))
             });
             let total = rows.len();
-            rows.truncate(PAGE_SIZE);
-            replies.push(encode_page(page, correlation, &rows, total)?);
+            // More replaces the client's rows (00c869e0), not an append. Advance
+            // only from a complete page in this viewer's current ranking (R).
+            // Stale hints, a different ranking or the last page restart at the top.
+            let entries = match page {
+                Page::Browse => {
+                    let mut pages = rows.chunks(PAGE_SIZE);
+                    if previous.len() == PAGE_SIZE {
+                        previous.sort_unstable();
+                        let _ = pages.find(|page| page.len() == PAGE_SIZE
+                            && page.iter().all(|row| previous.binary_search(&row.house).is_ok()));
+                    }
+                    pages.next().unwrap_or(&rows[..total.min(PAGE_SIZE)])
+                }
+                // 00abc0d0 replaces the search list. There is no continuation field.
+                Page::Search => &rows[..total.min(osfr_tools::housing_native::MAX_COUNT)],
+                Page::Featured => &rows[..total.min(1)],
+            };
+            replies.push(encode_page(page, correlation, entries, total)?);
         }
     }
     Ok((replies, changed))
 }
 
-/// Called for a single gateway-validated tunnel after the account action budget. Mixed
-/// gameplay bundles never commit an independent directory mutation ahead of their character.
-pub(super) fn route(
-    me: &mut Session,
-    child: &[u8],
-    options: &Options,
-    world: &SharedWorld,
-    sessions: &SessionMap,
-    now_ms: u64,
-) -> Result<bool, Box<dyn std::error::Error>> {
-    if !matches!(child.get(..2), Some([5 | 6, 0])) || child.get(7..9) != Some(&[174, 0])
-        || !me.selected_character || !me.gateway.is_world_loaded()
-        || me.gateway.gameplay().and_then(Gameplay::visit_catalog).is_none()
-    {
-        return Ok(false);
-    }
-    let Some(request) = Request::decode(&child[7..]) else { return Ok(false) };
-    if matches!(request, Request::Search { .. }) {
-        if me.last_housing_search_ms.is_some_and(|previous| now_ms.saturating_sub(previous) < SEARCH_MS) {
-            return Ok(true);
+// 00ac5250 sends Publish before Unlock; 00ac8680 sends Remove after PickupAll.
+// Match only the next corresponding command for this visit, not the next datagram.
+const FOLLOW_UP_MS: u64 = 2_000;
+
+#[derive(Clone, Default)]
+pub(super) struct Pending {
+    publish: Option<(u64, u64, Arc<[u8]>)>,
+    pickup: Option<(u64, u64)>,
+}
+
+impl Pending {
+    fn retain(&mut self, visiting: Option<u64>, now_ms: u64) {
+        let expired = |id, at| visiting != Some(id) || now_ms.saturating_sub(at) > FOLLOW_UP_MS;
+        if self.publish.as_ref().is_some_and(|&(id, at, _)| expired(id, at)) {
+            self.publish = None;
         }
-        me.last_housing_search_ms = Some(now_ms);
+        if self.pickup.is_some_and(|(id, at)| expired(id, at)) {
+            self.pickup = None;
+        }
     }
-    if let Request::Publish { name, description, keywords, .. } = &request
-        && [*name, *description, *keywords].iter().any(|text| {
-            !text.is_empty() && me.chat_permissions.authorize_free_text(text).is_err()
-        })
-    {
-        return Ok(true);
-    }
-    let mut directory = match load(&options.state) {
-        Ok(directory) => directory,
-        Err(error) => {
-            event(json!({"event": "housing_directory_unavailable", "reason": error.to_string()}));
-            // Don't disconnect a player entering a house or overwrite an unreadable ledger.
-            // The ordinary 174/16 handler can still answer with an empty list.
+}
+
+struct Stage {
+    pending: Pending,
+    last_search_ms: Option<u64>,
+    directory: Option<Directory>,
+    changed: bool,
+}
+
+impl Stage {
+    fn route(
+        &mut self, me: &Session, options: &Options, world: &SharedWorld, sessions: &SessionMap,
+        now_ms: u64, game: &Gameplay, inner: &[u8], replies: &mut Vec<Vec<u8>>, start: usize,
+    ) -> io::Result<bool> {
+        let Some(catalog) = game.visit_catalog().filter(|_| me.selected_character) else {
             return Ok(false);
+        };
+        let viewer = Viewer::from_session(me, game);
+        self.pending.retain(viewer.visiting, now_ms);
+        let mut paired = false;
+        let publish;
+        let request = match inner {
+            [127, 0, 4, 0] => {
+                let Some(house) = viewer.visiting.filter(|&id| catalog.has_own_lot(id)) else {
+                    return Ok(false);
+                };
+                self.pending.publish = None;
+                self.pending.pickup = Some((house, now_ms));
+                // Only this pickup's actual fixture removals count. A denial (including
+                // inventory exhaustion) and an empty lot both keep their listing and votes.
+                if !replies[start..].iter().any(|r| r.get(7..11) == Some(&[127, 0, 41, 0])) {
+                    return Ok(false);
+                }
+                paired = true;
+                Request::Remove { house }
+            }
+            [127, 0, 11, 0] => {
+                self.pending.pickup = None;
+                let Some((house, _, packet)) = self.pending.publish.take() else { return Ok(false) };
+                if !game.own_house_lot(house).is_some_and(|lot| publishable(&lot)) {
+                    return Ok(false);
+                }
+                publish = packet;
+                paired = true;
+                Request::decode(&publish).ok_or_else(|| invalid_io("invalid pending publication"))?
+            }
+            [174, 0, ..] => {
+                let Some(request) = Request::decode(inner) else { return Ok(false) };
+                if let Request::Remove { house } = request {
+                    if self.pending.pickup.is_some_and(|(id, _)| id == house) {
+                        self.pending.pickup = None;
+                        return Ok(true);
+                    }
+                    if viewer.visiting == Some(house) {
+                        self.pending.publish = None;
+                    }
+                }
+                request
+            }
+            _ => return Ok(false),
+        };
+        if matches!(request, Request::Search { .. }) {
+            if self.last_search_ms.is_some_and(|last| now_ms.saturating_sub(last) < SEARCH_MS) {
+                return Ok(true);
+            }
+            self.last_search_ms = Some(now_ms);
         }
+        if let Request::Publish { house, owner, name, description, keywords } = &request {
+            if viewer.visiting != Some(*house) || *owner != viewer.character
+                || !valid_name(name) || !valid_text(description) || !valid_text(keywords)
+                || [*name, *description, *keywords].iter().any(|text| {
+                    !text.is_empty() && me.chat_permissions.authorize_free_text(text).is_err()
+                })
+            {
+                return Ok(true);
+            }
+            self.pending.pickup = None;
+            if !paired && game.own_house_lot(*house).is_some_and(|lot| lot.locked) {
+                self.pending.publish = Some((*house, now_ms, Arc::from(inner)));
+                return Ok(true);
+            }
+        }
+        if self.directory.is_none() {
+            match load(&options.state) {
+                Ok(rows) => self.directory = Some(rows),
+                Err(error) if paired => return Err(error),
+                Err(error) => {
+                    event(json!({"event": "housing_directory_unavailable", "reason": error.to_string()}));
+                    return Ok(false); // Preserve the standalone empty Info fallback.
+                }
+            }
+        }
+        let directory = self.directory.as_mut().expect("directory loaded");
+        let (packets, changed) = handle(directory, viewer, request,
+            resolve(me, game, options, world, sessions))?;
+        self.changed |= changed;
+        replies.extend(packets.iter().map(|packet| wrap_application(packet)));
+        Ok(true)
+    }
+}
+
+pub(super) fn stage(
+    me: &mut Session, gateway: &mut Gateway, message: &[u8], now_ms: u64,
+    raven_lift: Option<[f32; 3]>, options: &Options, world: &SharedWorld, sessions: &SessionMap,
+) -> io::Result<(GatewayOutcome, Pending, Option<Write>)> {
+    let mut stage = Stage {
+        pending: me.pending_housing.clone(),
+        last_search_ms: me.last_housing_search_ms,
+        directory: None,
+        changed: false,
     };
-    let (replies, changed) = handle(&mut directory, Viewer::from_session(me), request,
-        resolve(me, options, world, sessions))?;
-    let replies: Vec<_> = replies.iter().map(|packet| wrap_application(packet)).collect();
-    me.bundle_budget.stage(&replies)?;
-    if changed && let Err(error) = persist(&options.state, &directory) {
-        event(json!({"event": "housing_directory_write_failed", "reason": error.to_string()}));
-        return Ok(true);
+    stage.pending.retain(me.gateway.visiting_house(), now_ms);
+    let result = gateway.handle_at_with_housing(message, now_ms, raven_lift,
+        &mut |game, inner, replies, start| {
+            stage.route(me, options, world, sessions, now_ms, game, inner, replies, start)
+        });
+    // Throttling and shielding a follow-up after a failed pickup survive a refused save.
+    me.last_housing_search_ms = stage.last_search_ms;
+    if stage.pending.pickup.is_some()
+        && (result.is_ok() || message.get(7..) == Some(&[127, 0, 4, 0]))
+    {
+        me.pending_housing.pickup = stage.pending.pickup;
     }
-    for reply in replies {
-        me.queue_shared_message(&reply)?;
+    let mut outcome = result?;
+    stage.pending.retain(gateway.visiting_house(), now_ms);
+    if let Some(game) = gateway.gameplay() {
+        project(me, game, options, world, sessions, stage.directory.as_ref(), &mut outcome.replies)?;
     }
-    Ok(true)
+    let write = stage.directory.filter(|_| stage.changed).map(|listings| Write {
+        state: options.state.clone(), listings,
+    });
+    Ok((outcome, stage.pending, write))
 }
 
 /// The same rating and eligibility are needed before a visitor's first 174/16, in the
 /// 127/45 zone record and the owner's 127/39 list. Don't expose an unlocked visitor copy.
-pub(super) fn project(
+fn project(
     me: &Session,
+    game: &Gameplay,
     options: &Options,
     world: &SharedWorld,
     sessions: &SessionMap,
+    staged: Option<&Directory>,
     replies: &mut [Vec<u8>],
 ) -> io::Result<()> {
     let mut packets = replies.iter_mut().filter(|p| {
@@ -402,12 +677,19 @@ pub(super) fn project(
     if packets.peek().is_none() {
         return Ok(());
     }
-    let Ok(directory) = load(&options.state) else { return Ok(()) };
+    let disk;
+    let directory = if let Some(directory) = staged {
+        directory
+    } else {
+        let Ok(rows) = load(&options.state) else { return Ok(()) };
+        disk = rows;
+        &disk
+    };
     if directory.is_empty() {
         return Ok(());
     }
-    let resolve = resolve(me, options, world, sessions);
-    let viewer = Viewer::from_session(me);
+    let resolve = resolve(me, game, options, world, sessions);
+    let viewer = Viewer::from_session(me, game);
     let mut owners = BTreeMap::new();
     for packet in packets {
         if let Some(updated) = osfr_tools::housing_native::project_directory(&packet[7..], |record| {
@@ -424,7 +706,7 @@ pub(super) fn project(
             record.rating = listing.rating();
             record.votes = listing.votes.len() as i32;
             record.has_rating = true;
-            record.can_vote = listing.eligible(viewer);
+            record.can_vote = listing.eligible(record.instance_guid, viewer);
             true
         })? {
             *packet = wrap_application(&updated);

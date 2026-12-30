@@ -84,6 +84,33 @@ pub(crate) fn bundle(success: bool, coins: u32, stars: u32) -> Vec<u8> {
     bytes
 }
 
+/// 38/25 updates the minigame bar (3), not the job or item bar. ScriptsBase.lua
+/// PopulateAltActionBar reads zero-based rows; key 1 activates slot 0.
+pub(super) fn mail_toss_slot(active: bool) -> Vec<u8> {
+    use crate::item_bar::bar_wire::{self, ActionBarSlot};
+
+    let mut slot = ActionBarSlot::empty();
+    if active {
+        slot.is_empty = false;
+        slot.enabled = true;
+        slot.name_id = 103_920; // Mail Toss
+        // (R) DeliverLetter's stamped envelope (image 1237) is image SET 724.
+        // The original ability art and targeting selectors are not captured.
+        slot.icon_id = 724;
+        // (R) Use the known self trigger; the earlier 26/8 owns mailbox selection.
+        slot.selector_a = 1;
+        slot.target_selector = 2;
+        slot.cast_age = bar_wire::NEVER_CAST_AGE;
+    }
+    let mut packet = Vec::with_capacity(bar_wire::SLOT_UPDATE_BYTES);
+    packet.extend(bar_wire::SLOT_UPDATE_MAIN.to_le_bytes());
+    packet.extend(bar_wire::SLOT_UPDATE_SUB.to_le_bytes());
+    packet.extend(3_i32.to_le_bytes());
+    packet.extend(0_i32.to_le_bytes());
+    packet.extend(slot.to_bytes());
+    packet
+}
+
 /// A private challenge prop needs both AddNpc and its native Use cursor. Without
 /// 35/12 a nameplate can render but the client never sends the 26/8 pickup.
 pub(super) fn spawn(

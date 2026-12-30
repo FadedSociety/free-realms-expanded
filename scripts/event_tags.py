@@ -174,8 +174,6 @@ NODE_YEAR_ROUND = {
     "quest-small-spider-egg": "small spider eggs for Breaking a Few Eggs (3958529) in the Haunted Mines, not Easter eggs",
     "quest-blossom": "picked up for the year-round Grave Blossoms (3955608)",
     "quest-treats": "picked up for the year-round Pookie's Treats (3951364)",
-    "quest-present-3": "picked up for the year-round Getting the Girl (3953175)",
-    "quest-ingredient": "picked up for the year-round Chef: Harvest Hiccup! (3050017)",
 }
 ENTRANCE_YEAR_ROUND = {
     "bergram_stumpfinger_s_ghost": "the ghost of a dwarven miner by the Haunted Mines, a year-round Blackspore battle (fight 14073); its ghost dwarves roam there all year (WmtMMRzvIOc, April 2014)",

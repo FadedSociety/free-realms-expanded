@@ -184,7 +184,7 @@ fn split_save() -> OpeningState {
     save.discoveries.insert(2);
     save.stages.get_mut(&JOB_CENTER).unwrap().counts.truncate(4);
     save.stages.insert(910017, OpeningProgress {
-        accepted: false, counts: vec![0; 5], completed: false, rewarded: false,
+        accepted: false, counts: vec![0; 5], completed: false, rewarded: false, mae_stock: None,
     });
     save
 }
@@ -269,6 +269,11 @@ fn split_migration_refuses_unknown_releases_and_impossible_old_prefixes() {
     edited.push(b' ');
     fs::write(other.directory.join("opening.json"), edited).unwrap();
     assert!(OpeningEngine::load(&other.directory, Some(old)).is_err());
+    let mut prior = through(910010);
+    prior.content_sha256 = "c658e1658d98ef49568a54276a52aef6f03c1a58a956337ccec54175faa33110".into();
+    assert!(OpeningEngine::load(&other.directory, Some(prior.clone())).is_err());
+    prior.stages.get_mut(&910011).unwrap().counts[0] = 1;
+    assert!(OpeningEngine::load(&release(), Some(prior)).is_err(), "unaccepted rescue");
 }
 
 fn speak(opening: &mut OpeningEngine, guid: u64) -> osfr_tools::opening::OpeningOutcome {

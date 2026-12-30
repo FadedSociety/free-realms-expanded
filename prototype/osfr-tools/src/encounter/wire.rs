@@ -484,16 +484,19 @@ fn finish_actor(
     // at 0092f94a. ProxiedCharacter__Process tests MSB-first bit 15 at
     // 00974682 to show the model-anchored HP bar even without selection.
     // Scenery can hide its label without ever requesting a combat bar.
+    // Field and instance enemies (including staged waves) get the validated
+    // positive combat scale. Allies and exits can request native sizing with
+    // Some(0.) without opting into the always-visible enemy HUD.
+    let combatant = enemy_name_scale.is_some_and(|scale| scale > 0.);
     if plate.is_some() || enemy_name_scale.is_some() {
-        b[110] = u8::from(plate == Some(EnemyPlate::Hidden));
+        b[110] = u8::from(!combatant && plate == Some(EnemyPlate::Hidden));
     }
     b[173] = 0;
     if let Some(scale) = enemy_name_scale {
-        // p12 Frostfang: ordinary wolves hide their names, only the Alpha forces its bar.
-        // An explicit native plate leaves the client to size the text (0097414B).
-        b[173] = u8::from(matches!(plate, None | Some(EnemyPlate::Prominent)));
-        let name_scale = if plate.is_none() { scale } else { 0.0 };
-        b[326..330].copy_from_slice(&name_scale.to_le_bytes());
+        // Zero selects native world sizing (0097414B), which crowds melee
+        // packs. An authored plate must not override the combat scale.
+        b[173] = u8::from(combatant || matches!(plate, None | Some(EnemyPlate::Prominent)));
+        b[326..330].copy_from_slice(&scale.to_le_bytes());
     }
     replace_string(&mut b, 106, &a.name);
     if !a.tint_alias.is_empty() {
@@ -877,6 +880,10 @@ pub fn tag_remove(id: i32) -> Vec<u8> {
     b.extend(id.to_le_bytes());
     b
 }
+
+/// Guardian links and attack windups have independent lifetimes on the same actor.
+pub const PROTECTION_TAG: i32 = 6;
+pub const WINDUP_TAG: i32 = 7;
 
 /// 35/41 AddEffectTagCompositeEffect, 36 bytes (reader `0x008d7ad0`; the parse is strict, a
 /// shorter body is dropped): the actor, the tag, the effect, the source and eight bytes all

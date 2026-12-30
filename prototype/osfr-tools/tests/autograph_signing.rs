@@ -342,6 +342,10 @@ fn roxys_menu_offers_the_signing_and_walking_to_every_fan_wins_it() {
         (AUTOGRAPH as i32).to_le_bytes(),
         "the offer names 592"
     );
+    // The third RewardBundleBase on the start card previews the unboosted win.
+    let preview = 40 + 2 * 69;
+    let advertised = u32::from_le_bytes(offer[preview + 1..preview + 5].try_into().unwrap());
+    assert!(advertised > 0);
 
     // Go lays the first stop out: the first goal line is Cole's, the timer and the arrow follow.
     let started = bodies(
@@ -385,8 +389,8 @@ fn roxys_menu_offers_the_signing_and_walking_to_every_fan_wins_it() {
     let after = gateway.snapshot().gameplay.unwrap();
     assert_eq!(
         after.inventory.coins,
-        coins_before + 45,
-        "the win pays the row's coins"
+        coins_before + advertised,
+        "the win pays the advertised coins"
     );
     assert_eq!(
         after

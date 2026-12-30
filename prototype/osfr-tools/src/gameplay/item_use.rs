@@ -68,11 +68,14 @@ impl Gameplay {
         spec: Spec,
         now_ms: u64,
     ) -> Result<Outcome, Refusal> {
+        let previous = self.consumable_effects.combat_buff();
         let (_, emit) = self
             .consumable_effects
             .apply(guid, position, spec, now_ms)?;
+        let mut out = outcome_of(emit);
+        self.sync_consumable_buff(previous, &mut out);
         self.sync_ninja_concealment();
-        Ok(outcome_of(emit))
+        Ok(out)
     }
 
     /// Called only for a live, in-range shared prop. Refusal leaves both the player and the
@@ -132,8 +135,10 @@ impl Gameplay {
 
     /// Expires due effects. With an empty stack this allocates nothing and touches nothing.
     pub(super) fn tick_consumable_effects(&mut self, guid: u64, now_ms: u64, out: &mut Outcome) {
+        let previous = self.consumable_effects.combat_buff();
         let emit = self.consumable_effects.tick(guid, now_ms);
         if !emit.is_empty() {
+            self.sync_consumable_buff(previous, out);
             self.sync_lure(guid);
             self.sync_ninja_concealment();
             out.absorb(outcome_of(emit));
@@ -147,10 +152,9 @@ impl Gameplay {
         }
     }
 
-    /// C3: a lure item pressed, checked or used while the player is not fishing is refused with a
-    /// reason, before the bar spends it: the lure goes on a fishing session's line.
-    fn lure_refusal(&self, definition: i32, pressed: bool) -> Option<Outcome> {
-        if !self.fishing.is_empty() {
+    /// A lure needs this character's own line before the bar can spend it or start a cooldown.
+    fn lure_refusal(&self, guid: u64, definition: i32, pressed: bool) -> Option<Outcome> {
+        if self.fishing.instance_id(guid).is_some() {
             return None;
         }
         crate::fishing_service::FishingService::lure_key_for_item(definition)?;
@@ -181,11 +185,13 @@ impl Gameplay {
             self.end_snowballs(&mut out)?;
             return Ok(Some(out));
         }
+        let previous = self.consumable_effects.combat_buff();
         let emit = self.consumable_effects.strip(guid, id).unwrap_or_default();
-        self.sync_consumable_buff();
+        let mut out = outcome_of(emit);
+        self.sync_consumable_buff(previous, &mut out);
         self.sync_ninja_concealment();
         self.sync_lure(guid);
-        Ok(Some(outcome_of(emit)))
+        Ok(Some(out))
     }
 
     /// C3: a restore row gives health and energy at once or over time through the encounter
@@ -241,22 +247,38 @@ impl Gameplay {
         }
     }
 
-    /// C3: the encounter engine's share of the live combat buff: Attack (stat 14) deals its value
-    /// in percent more damage and Defense (stat 18) takes its value in percent less, until the
-    /// buff ends (the engine drops it on time). MaxHealth and MaxMana have no engine hook, so only
-    /// their buff row shows. Run after every apply, cancel and scene load (the engine clears its
-    /// buffs on a knock-out, a job change and a session reset).
-    fn sync_consumable_buff(&mut self) {
-        let Some(engine) = self.encounter.as_mut() else {
-            return;
-        };
-        let percent = |value: i32| u32::try_from(value).unwrap_or(0);
-        let (damage, taken, until) = match self.consumable_effects.combat_buff() {
-            Some((14, value, until)) => (percent(value), 0, until),
-            Some((18, value, until)) => (0, percent(value), until),
-            _ => (0, 0, 0),
-        };
-        engine.set_consumable_buff(damage, taken, until);
+    /// Capacity changes follow the same clamp, packet and job rules as worn gear.
+    fn sync_consumable_buff(&mut self, previous: Option<(i32, i32, u64)>, out: &mut Outcome) {
+        if previous != self.consumable_effects.combat_buff() {
+            let before = self.startup_health();
+            self.sync_player_level(out);
+            out.changed |= before.map(|p| p.0) != self.startup_health().map(|p| p.0);
+        }
+    }
+
+    /// Apply a due combat-food deadline before a shared hit or restore. The
+    /// returned packets are private to the affected player.
+    pub fn expire_combat_food(&mut self, guid: u64, now_ms: u64) -> Option<Outcome> {
+        let previous = self.consumable_effects.combat_buff();
+        let mut out = outcome_of(self.consumable_effects.expire_food(guid, now_ms)?);
+        self.sync_consumable_buff(previous, &mut out);
+        Some(out)
+    }
+
+    /// An ability or a regeneration step can beat the expiry tick. Send any
+    /// lowered caps before the action's updates, never after them.
+    pub(super) fn with_current_food(
+        &mut self,
+        guid: u64,
+        now_ms: u64,
+        action: impl FnOnce(&mut Self) -> io::Result<Outcome>,
+    ) -> io::Result<Outcome> {
+        if let Some(mut out) = self.expire_combat_food(guid, now_ms) {
+            out.absorb(action(self)?);
+            Ok(out)
+        } else {
+            action(self)
+        }
     }
 
     /// W146: the four item-bar slots (38/25 at world entry), then the live effects again (R):
@@ -277,7 +299,12 @@ impl Gameplay {
             .extend(self.item_bar.refresh(&self.inventory, now_ms)?);
         out.replies
             .extend(self.consumable_effects.resend_to_self(guid, now_ms));
-        self.sync_consumable_buff();
+        if matches!(self.consumable_effects.combat_buff(), Some((5, _, _)))
+            && let Some(engine) = &self.encounter
+        {
+            let (energy, max) = engine.player_energy();
+            out.replies.push(crate::abilities::build_energy(energy, max));
+        }
         self.sync_ninja_concealment();
         Ok(())
     }
@@ -328,7 +355,9 @@ impl Gameplay {
                 ..Outcome::default()
             }));
         }
-        if let Some(refused) = definition.and_then(|id| self.lure_refusal(id, press.is_some())) {
+        if let Some(refused) = definition
+            .and_then(|id| self.lure_refusal(character.guid, id, press.is_some()))
+        {
             return Ok(Some(refused));
         }
         let aimed = press.and_then(|request| match request.target {
@@ -339,18 +368,26 @@ impl Gameplay {
         let row = definition.and_then(|id| self.item_bar.effect(id));
         let strike = row.and_then(crate::item_bar::Effect::strike);
         let decoy = row.is_some_and(|row| matches!(row.effect, EffectKind::ThugawugDecoy {}));
+        let unavailable = match row.map(|row| row.effect) {
+            Some(EffectKind::Boost { raises: consumable_effects::Boosted::Speed, .. })
+                if self.mounts.is_none() => Some("Movement boosts are unavailable here."),
+            Some(EffectKind::Stat { stat_id, .. })
+                if self.encounter.is_none() && consumable_effects::COMBAT_STATS.contains(&stat_id) =>
+            {
+                Some("Combat boosts are unavailable here.")
+            }
+            _ => None,
+        };
+        if let Some(reason) = unavailable {
+            let denial = if press.is_some() {
+                crate::abilities::unsupported_cast_failure()
+            } else {
+                crate::chat::system(reason)
+            };
+            return Ok(Some(Outcome { replies: vec![denial], ..Outcome::default() }));
+        }
         let animation = match row.map(|row| row.effect) {
             Some(EffectKind::Burst { animation_id, .. }) => animation_id,
-            Some(EffectKind::Boost { raises: consumable_effects::Boosted::Speed, .. })
-                if self.mounts.is_none() =>
-            {
-                let denial = if press.is_some() {
-                    crate::abilities::unsupported_cast_failure()
-                } else {
-                    crate::chat::system("Movement boosts are unavailable here.")
-                };
-                return Ok(Some(Outcome { replies: vec![denial], ..Outcome::default() }));
-            }
             _ => None,
         };
         let target = match (self.encounter.as_mut(), field.as_deref_mut(), strike) {
@@ -468,7 +505,6 @@ impl Gameplay {
             {
                 out.absorb(applied);
             }
-            self.sync_consumable_buff();
         }
         // C3: a lure goes on the fishing session's line (`lure_refusal` saw one open).
         let lure = reply
@@ -850,6 +886,13 @@ mod tests {
             ability_count: 0,
             activate_enabled: false,
         });
+        let magnet = InventoryItem {
+            definition_id: 68164,
+            id: id + 1,
+            ..saved.inventory.items.last().unwrap().clone()
+        };
+        let magnet_id = magnet.id;
+        saved.inventory.items.push(magnet);
         let mut game = Gameplay::load(&dir, Some(saved)).unwrap();
         game.initialize_world(&who(), 0).unwrap();
         let check = encode_immediate_activation(ImmediateActivation::Check, id);
@@ -861,11 +904,11 @@ mod tests {
                 .any(|p| String::from_utf8_lossy(p).contains("Use a lure while you are fishing."))
         };
         assert!(said(&refused), "not fishing: the reason");
-        let held = |game: &Gameplay| {
-            let items = &game.state().inventory.items;
-            items.iter().find(|i| i.id == id).map(|i| i.count - i.consumed_count)
+        let held = |game: &Gameplay, id| {
+            game.inventory.state().items.iter().find(|i| i.id == id)
+                .map(|i| i.count - i.consumed_count)
         };
-        assert_eq!(held(&game), Some(2), "kept");
+        assert_eq!(held(&game, id), Some(2), "kept");
 
         let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
         let spots = crate::fishing_service::FishingSpots::load(&directory)
@@ -875,10 +918,18 @@ mod tests {
         game.fishing
             .enter(&spots, REED, 1, 0, who().position, false, 1, rewards)
             .unwrap();
+        let other = CharacterState { guid: 2, ..who() };
+        for mode in [ImmediateActivation::Check, ImmediateActivation::Use] {
+            let packet = encode_immediate_activation(mode, magnet_id);
+            let reply = game.handle_item_bar(&packet, &other, 1_500, None).unwrap().unwrap();
+            assert!(said(&reply), "another angler's line does not count");
+            assert_eq!(held(&game, magnet_id), Some(2));
+            assert_eq!(game.fishing.lure_key(1), None);
+        }
         game.handle_in_world(&check, &who(), 2_000).unwrap();
         game.handle_in_world(&use_it, &who(), 2_001).unwrap();
         assert_eq!(game.fishing.lure_key(1), Some("16oz_steak"), "on the line");
-        assert_eq!(held(&game), Some(1), "one lure spent");
+        assert_eq!(held(&game, id), Some(1), "one lure spent");
         let length = match game.item_bar.effect(LURE).map(|row| row.effect) {
             Some(crate::item_bar::EffectKind::Stat { duration_ms, .. }) => duration_ms,
             other => panic!("{other:?}"),
@@ -886,6 +937,12 @@ mod tests {
         let mut out = Outcome::default();
         game.tick_consumable_effects(1, 2_001 + length, &mut out);
         assert_eq!(game.fishing.lure_key(1), None, "off the line when the buff ends");
+        let check = encode_immediate_activation(ImmediateActivation::Check, magnet_id);
+        let use_it = encode_immediate_activation(ImmediateActivation::Use, magnet_id);
+        game.handle_in_world(&check, &who(), 2_002 + length).unwrap();
+        game.handle_in_world(&use_it, &who(), 2_003 + length).unwrap();
+        assert_eq!(game.fishing.lure_key(1), Some("treasure_magnet"));
+        assert_eq!(held(&game, magnet_id), Some(1), "one magnet spent");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

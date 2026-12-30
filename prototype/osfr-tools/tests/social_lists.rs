@@ -1,5 +1,8 @@
 #[path = "common/group_invite_wire.rs"]
 mod group_invite_wire;
+#[path = "../src/restoration/piece_087.rs"]
+#[allow(dead_code)]
+mod piece_087;
 
 use group_invite_wire::invitation_id;
 use osfr_tools::social_lists;
@@ -129,11 +132,18 @@ fn friend_request_accept_remove_and_all_client_result_codes() {
     let accepted = social.respond_friend(202, 101, true).unwrap();
     assert!(social.profile(101).unwrap().friends.contains_key(&202));
     assert!(social.profile(202).unwrap().friends.contains_key(&101));
-    assert!(
-        accepted
+    for (recipient, peer, first) in [(101, 202, "FixtureB"), (202, 101, "FixtureA")] {
+        let add = accepted
             .iter()
-            .any(|packet| family(packet) == 74 && sub(packet) == 6)
-    );
+            .find(|m| m.recipient_guid == recipient && m.bytes.starts_with(&[74, 0, 6]))
+            .unwrap();
+        // 74/6 is a single 74/1 row without the list count.
+        let body = [&1i32.to_le_bytes()[..], &add.bytes[3..]].concat();
+        let rows = piece_087::decode_friend_list(&body).unwrap();
+        assert_eq!(rows[0].guid, peer);
+        assert_eq!(rows[0].name.first_name, first);
+        assert!(rows[0].online && rows[0].is_in_static_zone);
+    }
     assert!(accepted.iter().any(|packet| {
         packet.recipient_guid == 101
             && family(packet) == 74
@@ -252,6 +262,20 @@ fn friend_decline_timeout_duplicate_and_login_logout_presence() {
     assert_eq!(logged_out[0].recipient_guid, 101);
     assert_eq!(family(&logged_out[0]), 74);
     assert_eq!(sub(&logged_out[0]), 3);
+
+    social.login(303).unwrap();
+    let name_c = identity(30, 303, "FixtureC").name;
+    social.request_friend(101, &name_c, &directory).unwrap();
+    social.respond_friend(303, 101, true).unwrap();
+    social.logout(101).unwrap();
+    let messages = social.login(101).unwrap();
+    let list = messages.iter().find(|m| m.bytes.starts_with(&[74, 0, 1])).unwrap();
+    let rows = piece_087::decode_friend_list(&list.bytes[3..]).unwrap();
+    assert_eq!(rows.len(), 2);
+    for (row, guid, name, online) in [(&rows[0], 202, "FixtureB", false), (&rows[1], 303, "FixtureC", true)] {
+        assert_eq!((row.guid, row.name.first_name.as_str()), (guid, name));
+        assert_eq!((row.online, row.is_in_static_zone), (online, online));
+    }
 }
 
 #[test]
@@ -427,21 +451,17 @@ fn group_invite_accept_capacity_kick_leader_leave_and_disband() {
     assert_eq!(social.group_invitee(202), Some((group_id, 101)));
     let accepted_b = social.respond_group_invite(202, b_invite, true, 0).unwrap();
     assert_eq!(social.group_members(group_id).unwrap(), &[101, 202]);
-    assert!(
-        accepted_b
-            .iter()
-            .any(|packet| family(packet) == 40 && sub(packet) == 4)
-    );
-    assert!(
-        accepted_b
-            .iter()
-            .any(|packet| family(packet) == 40 && sub(packet) == 8)
-    );
-    assert!(
-        accepted_b
-            .iter()
-            .any(|packet| family(packet) == 40 && sub(packet) == 9)
-    );
+    for recipient in [101, 202] {
+        let mut packets = accepted_b.iter().filter(|m| m.recipient_guid == recipient);
+        assert_eq!(sub(packets.next().unwrap()), 4);
+        let roster = &packets.next().unwrap().bytes;
+        assert_eq!(&roster[..8], &[40, 0, 8, 0, 2, 0, 0, 0]);
+        assert_eq!(&roster[8..16], &101u64.to_le_bytes());
+        let update = &packets.next().unwrap().bytes;
+        assert_eq!(&update[..4], &[40, 0, 9, 0]);
+        assert_eq!(&update[4..12], &202u64.to_le_bytes());
+        assert!(roster.ends_with(&update[4..update.len() - 1]));
+    }
 
     let invite_c = social.invite_to_group(101, &c_name, &directory, 0).unwrap();
     social
@@ -604,15 +624,13 @@ fn group_reader_builders_match_recovered_headers_and_member_order() {
 
     let member_update = encode_group_member_update(&row).unwrap();
     assert_eq!(&member_update[..4], &[40, 0, 9, 0]);
-    assert_eq!(&member_update[8..8 + encoded_member.len()], encoded_member);
+    assert_eq!(&member_update[4..member_update.len() - 1], encoded_member);
     assert_eq!(member_update.last(), Some(&0));
 
     let group_update = encode_group_update(&[row]).unwrap();
     assert_eq!(&group_update[..4], &[40, 0, 8, 0]);
-    assert_eq!(
-        i32::from_le_bytes(group_update[8..12].try_into().unwrap()),
-        1
-    );
+    assert_eq!(&group_update[4..8], &1i32.to_le_bytes());
+    assert_eq!(&group_update[8..], encoded_member);
     assert_eq!(encode_group_result(5, 2), [40, 0, 5, 0, 2, 0, 0, 0]);
 }
 

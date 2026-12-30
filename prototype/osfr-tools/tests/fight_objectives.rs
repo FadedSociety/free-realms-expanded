@@ -1103,6 +1103,48 @@ fn a_run_remembers_its_party_size() {
     assert_eq!(small.group_max(), 2);
 }
 
+#[test]
+fn cold_rejoins_keep_the_fight_clock_and_do_not_repeat_a_pulse() {
+    use osfr_tools::encounter::director::Run;
+    let battle = parse(&fight(
+        652,
+        json!({
+            "rules": {"time_limit_s": 60},
+            "points": {"ring": [[9, 0, 9]]},
+            "actors": {"boss": {"definition": "chief", "at": [0, 0, 10]}},
+            "objectives": [{"id": "boss", "kind": "defeat", "target": {"actor": "boss"}}],
+            "waves": [{"id": "late", "when": {"fight_started": {"after_ms": 60000}},
+                       "or_after_ms": 59500, "spawn": [{"definition": "grunt", "count": 1, "at": "ring"}]}],
+            "script": [
+                {"id": "warn", "when": {"clock": {"ms": 58000}}, "once": true,
+                 "do": [{"signal": {"name": "warning"}, "wait_ms": 1000}]},
+                {"id": "pulse", "when": {"every": {"ms": 1500, "first_ms": 58000}},
+                 "do": [{"signal": {"name": "pulse"}}]}
+            ]
+        }),
+    ));
+    let mut replay = Replay::start(&battle, 1);
+    replay.step(58_000);
+    let pulse = DirectorAct::Signal("pulse".into());
+    let warning = DirectorAct::Signal("warning".into());
+    assert_eq!(replay.count(&pulse), 1);
+    for clock in [0, 58_000, 900_000, 7] {
+        replay.run = Run::restore(&battle, &replay.run.save(), clock).unwrap();
+        replay.now = clock;
+        assert!(replay.step(0).is_empty());
+        assert_eq!(replay.run.score(clock).seconds, 58);
+    }
+    assert!(replay.step(999).is_empty());
+    assert_eq!(replay.step(1), [warning]);
+    assert!(replay.step(499).is_empty());
+    replay.step(1);
+    assert_eq!(replay.waves(), ["late"]);
+    assert_eq!(replay.count(&pulse), 2);
+    assert!(replay.step(499).is_empty());
+    assert_eq!(replay.step(1), [DirectorAct::Lose]);
+    assert_eq!(replay.run.score(replay.now + 10_000).seconds, 60);
+}
+
 /// A relog resumes the run: what was done stays done, and nothing already answered fires again.
 #[test]
 fn a_saved_run_resumes_where_it_stopped() {

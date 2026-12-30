@@ -124,8 +124,8 @@ pub enum SoccerPacket {
         position: [f32; 3],
         tail: [u8; 45],
     },
-    /// 76/2: ball index, goal end, scoring team. The client looks up the ball
-    /// (00b73d40) and compares word 2 to the local team for the goal banner (00b82bf4).
+    /// 76/2: ball index, goal end (0 for -x, 1 for +x), scoring team. The client looks up
+    /// the ball (00b73d40) and compares word 2 to the local team for the goal banner (00b82bf4).
     GoalMade { fields: [u32; 3] },
     /// Candidate registration relay layout: u64 player then two marker bytes.
     RegisterPlayer { player: u64, marker: [u8; 2] },

@@ -342,6 +342,11 @@ impl Fleet {
         moved.into_iter().filter(|state| *state != EXITING).collect()
     }
 
+    /// Only Playing can end here. Readiness and the results hold still belong to reports/ticks.
+    pub(crate) fn finish_if_due(&mut self, now_ms: u64) -> bool {
+        self.game.state() == super::PLAYING && self.game.advance(now_ms).contains(&GAME_OVER)
+    }
+
     /// `guid` leaves the match now (the X, a quit, or its client gone): its ship leaves the others'
     /// sea unless the match is over. The ship's guid, when it went.
     pub fn quit(&mut self, guid: u64, now_ms: u64) -> Option<u64> {
@@ -418,7 +423,11 @@ impl HostedPirates {
 
     /// `guid` left the world: its ship leaves the others' sea. What they are owed.
     pub fn forfeit(&mut self, guid: u64, now_ms: u64) -> Vec<(u64, Vec<u8>)> {
+        let over = self.fleet.finish_if_due(now_ms);
         let Some(ship) = self.fleet.quit(guid, now_ms) else {
+            if over {
+                return self.fleet.listeners().map(|other| (other, super::game_state(GAME_OVER))).collect();
+            }
             return Vec::new();
         };
         let gone = super::destroy_ship(ship);
@@ -557,6 +566,28 @@ mod tests {
         assert_eq!(fleet.quit(1, 302), Some(1));
         assert_eq!(fleet.game.state(), EXITING);
         assert!(fleet.plunder.helms().is_empty());
+    }
+
+    #[test]
+    fn a_disconnect_at_the_whistle_keeps_the_leader_in_the_standings() {
+        let content = content();
+        let mut fleet = Fleet::new(&content, 0, &players(2)).unwrap();
+        for guid in [1, 2] {
+            assert!(fleet.aboard(guid, 0));
+            fleet.report(guid, GATES, 10);
+        }
+        let start = 10 + u64::from(content.countdown_seconds) * 1000;
+        assert_eq!(fleet.advance(start), [PLAYING]);
+        fleet.plunder.helm_mut(2).unwrap().gold = 1;
+        let over = start + (content.zone_config["PlayTime"] * 1000.0) as u64;
+        let mut early = HostedPirates::new(8, fleet.clone());
+        early.forfeit(2, over - 1);
+        assert_eq!(early.fleet.plunder.placement(1), 1);
+        let mut table = HostedPirates::new(9, fleet);
+        assert_eq!(table.forfeit(2, over), [(1, super::super::game_state(GAME_OVER))]);
+        assert_eq!(table.fleet.plunder.placement(1), 2);
+        assert!(table.fleet.advance(over + 1).is_empty());
+        assert!(table.forfeit(2, over + 1).is_empty());
     }
 
     #[test]

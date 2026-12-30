@@ -334,33 +334,41 @@ impl Bot {
         Mark { at: self.at, velocity: [x * self.speed, 0.0, z * self.speed] }
     }
 
-    pub(super) fn in_arc(&self, target: [f32; 3], content: &Content) -> bool {
-        let (x, z) = self.heading.sin_cos();
-        let (dx, dz) = (target[0] - self.at[0], target[2] - self.at[2]);
-        let range = dx.hypot(dz);
-        let reach = content.gunnery.speed * content.gunnery.flight_seconds;
-        self.down.is_none() && (1.0..=reach).contains(&range) && (dx * x + dz * z).abs() <= 0.8 * range
-    }
-
-    /// Fires the side that has `target` in its guns' arc and reach. (R) Captains do not turn to
-    /// fight, and they aim where the player is, not where it is going, so a moving ship can dodge.
+    /// Aim one broadside at the nearest rival it can engage. A reloading side must not
+    /// screen the other one. Keep aiming at the current position so players can dodge.
     pub(super) fn engage(
         &mut self,
-        target: [f32; 3],
+        targets: impl Iterator<Item = [f32; 3]>,
         now_ms: u64,
         content: &Content,
         air: (&mut VecDeque<Shot>, &mut u32),
     ) -> Vec<Vec<u8>> {
-        if !self.in_arc(target, content) {
+        if self.down.is_some() {
+            return Vec::new();
+        }
+        let (left, right) = self.battery.loaded(&self.ship, now_ms);
+        if left == 0 && right == 0 {
             return Vec::new();
         }
         let (x, z) = self.heading.sin_cos();
-        let side = battle::side_of(self.at, [x, 0.0, z], target);
+        let forward = [x, 0.0, z];
+        let reach = content.gunnery.speed * content.gunnery.flight_seconds;
+        let nearest = targets.filter_map(|at| {
+            let (dx, dz) = (at[0] - self.at[0], at[2] - self.at[2]);
+            let range = dx.hypot(dz);
+            if !(1.0..=reach).contains(&range) || (dx * x + dz * z).abs() > 0.8 * range {
+                return None;
+            }
+            let side = battle::side_of(self.at, forward, at);
+            let ready = if side == 1 { left } else { right };
+            (ready != 0).then_some((range, side, at))
+        }).min_by(|a, b| a.0.total_cmp(&b.0));
+        let Some((_, side, target)) = nearest else { return Vec::new() };
         let aim = Aim {
             owner: self.guid,
             slot: self.slot,
             at: self.at,
-            forward: [x, 0.0, z],
+            forward,
             velocity: [x * self.speed, 0.0, z * self.speed],
             reload: self.powers.reload(now_ms),
         };
@@ -575,6 +583,52 @@ mod tests {
         assert_eq!(bot.hold, 0);
     }
 
+    #[test]
+    fn a_loaded_captain_sails_around_a_crest_between_route_samples() {
+        use crate::terrain::HeightGrid;
+
+        // Shipwreck Cove's row at z=888, with open sea on either side. A 15 m
+        // leg misses the crest at x=1016 while a 250 ms Cutlass step clips it.
+        let mut grid = HeightGrid::new([1012.0, 884.0], [1018.0, 892.0], 2.0).unwrap();
+        for (i, h) in [53.0, 53.4, 53.7, 52.2].into_iter().enumerate() {
+            let x = 1012.0 + i as f32 * 2.0;
+            grid.add_triangle([[x, h, 884.0], [x, h, 892.0], [x + 1.0, h, 888.0]]);
+        }
+        let content = content();
+        let mut place = content.arenas[0].clone();
+        place.pickups.clear();
+        place.whirlpools.clear();
+        let start = [1013.26996, 53.0, 888.0775];
+        place.docks[2].bank = [start[0] + 45.0, start[1], start[2]];
+        let mut bot = content.crew(&place).remove(1);
+        bot.moor(start);
+        bot.hold = 1;
+        bot.heading = std::f32::consts::FRAC_PI_2;
+        let chart = Chart { grid: Some(&grid), water: 53.6, ..Default::default() };
+        let mut sea = Sea { chart, ..Default::default() };
+        for tick in 0..80 {
+            bot.sail(tick * 250, &place, &content.treasure, &mut [], 0, &mut sea);
+            if bot.gold > 0 {
+                break;
+            }
+        }
+        assert_eq!(bot.gold, content.treasure.value, "still at {:?}", bot.at);
+        assert_eq!(bot.hold, 0);
+    }
+
+    #[test]
+    fn a_diagonal_avoids_the_peak_between_submerged_cell_edges() {
+        let mut grid = crate::terrain::HeightGrid::new([0.0, 0.0], [2.0, 2.0], 2.0).unwrap();
+        let a = [0.0, 0.0, 0.0];
+        let b = [2.0, 20.0, 2.0];
+        grid.add_triangle([a, b, [2.0, 100.0, 0.0]]);
+        grid.add_triangle([a, b, [0.0, 100.0, 2.0]]);
+        let chart = Chart { grid: Some(&grid), water: 55.5, ..Default::default() };
+        assert!(!chart.clear(a, b, 5.0));
+        assert!(!chart.clear(b, a, 5.0));
+        assert!(Chart { water: 56.0, ..chart }.clear(a, b, 5.0));
+    }
+
     /// It fires only with the player in its guns' arc and reach, from the side that faces them.
     #[test]
     fn a_captain_fires_on_the_beam() {
@@ -584,7 +638,7 @@ mod tests {
         bot.at = [0.0, 53.6, 0.0];
         let (mut shots, mut next) = (VecDeque::new(), 1);
         let mut fire = |bot: &mut Bot, target: [f32; 3], now: u64| {
-            bot.engage(target, now, &content, (&mut shots, &mut next)).len()
+            bot.engage(std::iter::once(target), now, &content, (&mut shots, &mut next)).len()
         };
         assert_eq!(fire(&mut bot, [0.0, 53.6, 40.0], 0), 0, "dead ahead");
         assert_eq!(fire(&mut bot, [500.0, 53.6, 0.0], 0), 0, "out of reach");
@@ -616,10 +670,10 @@ mod tests {
         assert_eq!(bot.launch(), ship_state(bot.guid, SPEEDING | RAPID_FIRE, bot.ship.health, 0));
         let target = [40.0, start[1], 0.0];
         let (mut shots, mut id) = (VecDeque::new(), 1);
-        let side = bot.engage(target, 100, &content, (&mut shots, &mut id)).len();
+        let side = bot.engage(std::iter::once(target), 100, &content, (&mut shots, &mut id)).len();
         let half = (bot.ship.cannons[0].reload_seconds * 500.0) as u64;
         assert!(side > 0);
-        assert_eq!(bot.engage(target, 100 + half, &content, (&mut shots, &mut id)).len(), side);
+        assert_eq!(bot.engage(std::iter::once(target), 100 + half, &content, (&mut shots, &mut id)).len(), side);
         // The power remains gone at its own X. Sail for a different, open spot.
         place.pickups.push([0.0, start[1], 100.0]);
         let now = 100 + half + 500;
@@ -645,6 +699,25 @@ mod tests {
             }
         }
         panic!("orbiting the bend at {:?}", bot.at);
+    }
+
+    #[test]
+    fn a_near_ship_cannot_screen_an_opponent_on_the_loaded_side() {
+        let content = content();
+        let mut bot = content.crew(&content.arenas[0]).remove(0);
+        bot.at = [0.0, 53.6, 0.0];
+        let (mut shots, mut next) = (VecDeque::new(), 1);
+        let near = [20.0, 53.6, 0.0];
+        let far = [-40.0, 53.6, 0.0];
+        let side = bot.ship.cannons.len() / 2;
+        let mut salvo = |targets: [[f32; 3]; 2], now| {
+            bot.engage(targets.into_iter(), now, &content, (&mut shots, &mut next)).len()
+        };
+        assert_eq!(salvo([far, near], 0), side);
+        assert_eq!(salvo([near, far], 10), side);
+        assert_eq!(salvo([near, far], 20), 0);
+        assert!(shots.iter().take(side).all(|shot| shot.at[0] > 0.0));
+        assert!(shots.iter().skip(side).all(|shot| shot.at[0] < 0.0));
     }
 
     /// A chest just inside the turning circle is still reached: the ship slows to come round.

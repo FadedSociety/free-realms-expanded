@@ -2,7 +2,9 @@
   "schema_version": 1,
   "minigame_type_id": 21,
   "source_tags": {
-    "minigame_type_id": "client MiniGameTypeData.txt; native fishing is non-Flash TYPE 21"
+    "minigame_type_id": "client MiniGameTypeData.txt; native fishing is non-Flash TYPE 21",
+    "collection_id": "R: match the six pond/stream sets in collection_catalogue.json to the admitted hole by region, scene and roster. First paid catch credit is reconstructed; no original trigger packet recovered.",
+    "collection_overrides": "R: ZAM FR_Item:Bitter_Betta names the Bayou; FR_Item:Frostgill_Smelt and FR_Item:Spineless_Stickleback name both Snowhill holes. Only their respective pond sets have those entries."
   },
   "timing": {
     "bite_delay_ms": 3500,
@@ -108,6 +110,7 @@
   "areas": [
     {
       "key": "sacred_grove_shallows",
+      "collection_id": 302,
       "name": "Sacred Grove Shallows",
       "fish": [
         "flutterfish",
@@ -165,6 +168,8 @@
     },
     {
       "key": "bramblebacks_bayou",
+      "collection_id": 304,
+      "collection_overrides": { "bitter_betta": 303 },
       "name": "Brambleback's Bayou",
       "fish": [
         "creeping_cod",
@@ -219,6 +224,7 @@
     },
     {
       "key": "darklit_lagoon",
+      "collection_id": 303,
       "name": "Darklit Lagoon",
       "fish": [
         "creeping_cod",
@@ -272,6 +278,7 @@
     },
     {
       "key": "rainbow_lake",
+      "collection_id": 301,
       "name": "Rainbow Lake",
       "fish": [
         "flutterfish",
@@ -327,6 +334,7 @@
     },
     {
       "key": "wintery_basin",
+      "collection_id": 299,
       "name": "Wintery Basin",
       "fish": [
         "winter_piranha",
@@ -381,6 +389,8 @@
     },
     {
       "key": "frostbitten_banks",
+      "collection_id": 300,
+      "collection_overrides": { "frostgill_smelt": 299, "spineless_stickleback": 299 },
       "name": "Frostbitten Banks",
       "fish": [
         "winter_piranha",
@@ -478,7 +488,7 @@
       "selection_weight": 100,
       "weight_kg": [
         0.1,
-        1.8
+        4.11
       ],
       "size_weights": [
         60,
@@ -487,6 +497,7 @@
         2
       ],
       "source_tags": {
+        "weight_kg": "R range includes Small 2.56 and 4.11 (lM7Pzhp9h6k 286s, 314s; catch card shows no unit)",
         "name_id": "client locale en_us_data.dat: numeric Global.Text.<id> for the plain species name (row set recovered in Lxzxrus FishTables.cs, data only)",
         "area": "client Fish Finder table",
         "minimum_level": "wiki",
@@ -540,7 +551,7 @@
       "selection_weight": 100,
       "weight_kg": [
         0.3,
-        3.0
+        19.90
       ],
       "size_weights": [
         50,
@@ -549,6 +560,7 @@
         3
       ],
       "source_tags": {
+        "weight_kg": "R range includes Medium 19.90 (lM7Pzhp9h6k 186s; catch card shows no unit)",
         "name_id": "client locale en_us_data.dat: numeric Global.Text.<id> for the plain species name (row set recovered in Lxzxrus FishTables.cs, data only)",
         "area": "client Fish Finder table",
         "minimum_level": "wiki",
@@ -571,7 +583,7 @@
       "selection_weight": 12,
       "weight_kg": [
         4.0,
-        24.0
+        157.34
       ],
       "size_weights": [
         15,
@@ -580,6 +592,7 @@
         25
       ],
       "source_tags": {
+        "weight_kg": "R range includes Large 157.34 (0LCKMQz3zMs 118s; catch card shows no unit)",
         "name_id": "client locale en_us_data.dat: numeric Global.Text.<id> for the plain species name (row set recovered in Lxzxrus FishTables.cs, data only)",
         "area": "client Fish Finder table",
         "minimum_level": "wiki",
@@ -602,7 +615,7 @@
       "selection_weight": 22,
       "weight_kg": [
         2.0,
-        21.0
+        28.64
       ],
       "size_weights": [
         20,
@@ -611,6 +624,7 @@
         20
       ],
       "source_tags": {
+        "weight_kg": "R range includes Extra Large 28.64 and 27.90 (0LCKMQz3zMs 228s, 242s; catch card shows no unit)",
         "name_id": "client locale en_us_data.dat: numeric Global.Text.<id> for the plain species name (row set recovered in Lxzxrus FishTables.cs, data only)",
         "area": "client Fish Finder table",
         "minimum_level": "wiki",
@@ -1221,7 +1235,7 @@
       "difficulty": 3,
       "selection_weight": 24,
       "weight_kg": [
-        0.8,
+        0.01,
         11.0
       ],
       "size_weights": [
@@ -1231,6 +1245,7 @@
         16
       ],
       "source_tags": {
+        "weight_kg": "R range includes Medium 0.22 and Small 0.01 and 0.03 (MH5pCObqT_4 30s, 52s, 98s; catch card shows no unit)",
         "name_id": "client locale en_us_data.dat: numeric Global.Text.<id> for the plain species name (row set recovered in Lxzxrus FishTables.cs, data only)",
         "area": "client Fish Finder table",
         "minimum_level": "wiki",
@@ -1314,7 +1329,7 @@
       "difficulty": 2,
       "selection_weight": 72,
       "weight_kg": [
-        0.4,
+        0.22,
         4.0
       ],
       "size_weights": [
@@ -1324,6 +1339,7 @@
         5
       ],
       "source_tags": {
+        "weight_kg": "R range includes Small 0.22 (_2XWsYd9BaM 180s; catch card shows no unit)",
         "name_id": "client locale en_us_data.dat: numeric Global.Text.<id> for the plain species name (row set recovered in Lxzxrus FishTables.cs, data only)",
         "area": "client Fish Finder table",
         "minimum_level": "wiki",
@@ -1501,7 +1517,7 @@
       "selection_weight": 92,
       "weight_kg": [
         0.4,
-        5.0
+        168.05
       ],
       "size_weights": [
         49,
@@ -1510,6 +1526,7 @@
         3
       ],
       "source_tags": {
+        "weight_kg": "R range includes Small 168.05 (G9OuFzNDfCw 32s; catch card shows no unit)",
         "name_id": "client locale en_us_data.dat: numeric Global.Text.<id> for the plain species name (row set recovered in Lxzxrus FishTables.cs, data only)",
         "area": "client Fish Finder table",
         "minimum_level": "wiki",

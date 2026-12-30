@@ -2,6 +2,7 @@
 //! 114 s shows the stun, flying fish and two buttons. No retail 587 packets.
 use crate::{
     encounter::wire,
+    npc_notifications::{self, Notification},
     opening_abilities::{ability_entry, bar_header, definition},
     power_ups::DEFINITION_BASE,
     snowfight::{Projectile, projectile},
@@ -14,6 +15,23 @@ pub(super) const FISH_RANGE: f32 = 18.0;
 pub(super) const LIGHT_RANGE: f32 = 6.0;
 pub(super) const FISH_MS: u64 = 3000;
 pub(super) const SPEED: f32 = 4.5;
+
+// 6LcwfMc16UY 0:08: six green dots, one selected. (R) NotificationImages
+// key 6 resolves to minimap icon 19. No overhead badge or combat symbol.
+const ROCKET_DOT: Notification = Notification {
+    kind: 2, image_id: 6, state: 0, name_id: 7616, subtext_id: 0,
+    hide_overhead: true, enabled: true,
+};
+
+pub(super) fn mark_rockets<const N: usize>(actors: [u64; N]) -> Vec<u8> {
+    npc_notifications::encode_add(&actors.map(|id| (id, ROCKET_DOT)))
+        .expect("at most six rocket markers")
+}
+
+pub(super) fn unmark_rocket(actor: u64) -> Vec<u8> {
+    crate::quest_markers::encode_remove_notifications(&[(actor, ROCKET_DOT.image_id)])
+        .expect("one rocket marker")
+}
 
 // (R) Local definition keys, not server IDs. 2011 locale 399493 Fish Toss
 // is gone; 73503 supplies just the matching label. Reuse the game and setup

@@ -732,7 +732,7 @@ fn a_full_bag_refuses_the_item_reward_without_paying_coins_or_xp() {
     assert!(!refused.changed, "a full-bag refusal is not a change");
     assert_eq!(
         system_lines(&refused.replies),
-        [QuestDenial::NeedSpace.message().unwrap()],
+        [format!("100/100 stacks. {}", QuestDenial::NeedSpace.message().unwrap())],
         "the refusal is the production bag check's one line"
     );
     assert_eq!(

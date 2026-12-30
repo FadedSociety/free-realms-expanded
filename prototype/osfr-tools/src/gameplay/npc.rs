@@ -9,8 +9,10 @@ mod dressing;
 mod mailbox;
 mod sc_display;
 
+const BARTLE: u64 = 9_000_000_021;
 const TAD: u64 = 9_500_000_773;
 const TO_SUMMIT: i32 = 304;
+pub(super) const WILLIES_CRATE: u64 = 100_000_033_647;
 
 fn summit_row() -> [u32; 5] {
     npc_interaction::dialogue_choice_row(TO_SUMMIT, 8073)
@@ -413,7 +415,7 @@ impl Gameplay {
             self.quest_conversation = None;
             return Ok(None);
         }
-        // The gateway answers the mail rows; gameplay owns sorting and the job referral.
+        // The gateway answers letters; gameplay owns the postbox's activity and job rows.
         if let Some(out) = self.mailbox_choice_26_6(inner, character, now_ms)? {
             return Ok(Some(out));
         }
@@ -492,7 +494,7 @@ impl Gameplay {
         self.pending_quest_choice = None;
         self.pending_choice_packets.clear();
         self.quest_conversation = None;
-        let row = if self.encounter()?.briefing_open() {
+        let row = if self.encounter.as_ref().is_some_and(|encounter| encounter.briefing_open()) {
             let mut more = npc_interaction::dialogue_choice_row(text as i32, 40);
             more[3] = 303; // Images.txt: ui_dialog_plus.dds on the beige More... button
             more
@@ -969,6 +971,10 @@ impl Gameplay {
             if accepted && self.direct_quests {
                 out.replies.push(DISMISS_QUEST_26_29.to_vec());
             }
+            // Snowberry Harvest: Chug gives the shade hint after the player accepts.
+            if accepted && quest_id == 3_960_010 && !self.needs_own_farm(crate::quest_engine::FARMER_CHUG) {
+                out.replies.push(chat::string_say(crate::quest_engine::FARMER_CHUG, 434783));
+            }
             return Ok(Some(out));
         }
         Ok(None)
@@ -1001,23 +1007,7 @@ impl Gameplay {
             if recipient.is_some_and(|actor| self.needs_own_farm(actor)) {
                 return Ok(Some(Outcome::default()));
             }
-            let profile_state = self
-                .profiles
-                .as_ref()
-                .map(|profiles| profiles.state().clone())
-                .unwrap_or_else(|| ProfileState {
-                    version: 1,
-                    active: 1,
-                    unlocked: BTreeSet::from([1]),
-                    experience: Default::default(),
-                });
-            // (R) Preserve pre-existing stack counts even if the reconstructed 100-slot
-            // limit is lower; any new slot still has to fit within that existing floor.
-            let bag_capacity = self.inventory.state().bag_capacity();
-            let mut reward_state =
-                RewardState::new(self.inventory.clone(), profile_state.clone(), bag_capacity)
-                    .with_boost(self.consumable_effects.boost())
-                    .with_gender(self.gender);
+            let mut reward_state = self.reward_snapshot().with_gender(self.gender);
             let mut staged_engine = engine.clone();
             let Ok(bow) = self.present_turnin(quest_id) else {
                 return Ok(Some(Outcome::default()));
@@ -1039,7 +1029,7 @@ impl Gameplay {
                     (line.quest_id == quest_id).then_some((key, line.text_id, line.response_text_id))
                 });
             let next_profiles = if self.profiles.is_some() {
-                if next_state.profiles == profile_state {
+                if next_state.profiles == reward_state.profiles {
                     None
                 } else {
                     let directory = self
@@ -1052,7 +1042,7 @@ impl Gameplay {
                         next_state.profiles.clone(),
                     )?)
                 }
-            } else if next_state.profiles != profile_state {
+            } else if next_state.profiles != reward_state.profiles {
                 return Err(invalid("quest XP needs character profile state"));
             } else {
                 None
@@ -1084,7 +1074,7 @@ impl Gameplay {
                 out.replies.clear();
             }
             if let Some(profiles) = next_profiles {
-                game.profiles = Some(profiles);
+                game.adopt_reward_profiles(profiles, &mut out)?;
             }
             game.refresh_npc_quest_eligibility(current_unix_seconds());
             game.append_npc_quest_outcome(quest, &mut out)?;
@@ -1393,9 +1383,8 @@ impl Gameplay {
             out.replies.push(packet);
             return Ok(Some(out));
         }
-        // The training penguins are already drawn, but have no permanent Talk menu.
-        // Only an outstanding feed step owns this click; never create a second bird.
-        if (100_000_090_046..=100_000_090_050).contains(&target) {
+        // These placed actors have no Talk menu. Only the open objective owns the click.
+        if matches!(target, WILLIES_CRATE | 100_000_090_046..=100_000_090_050) {
             let mut out = Outcome::default();
             if !self.blocks(|gates| gates.location)
                 && self.overworld_actor_distance_sq(character, target).is_some()
@@ -1525,15 +1514,11 @@ impl Gameplay {
                     // fills its stock rows. The row carries the display fields from the item
                     // definition; the displayed price is the definition's coin purchase price,
                     // so a stale definition is updated from stores.json first.
-                    let (packets, stock) = coin_merchant_packets(&window, self, now_ms)
+                    let (packets, count) = coin_merchant_packets(&window, self, now_ms)
                         .map_err(|_| invalid("NPC merchant list could not be encoded"))?;
-                    out.replies.extend(packets);
+                    out.replies = packets;
                     npc_event(select_event(runtime_guid, Some(key), option_id, "shop"));
-                    npc_event(shop_open_event(runtime_guid, key, stock.len()));
-                    // F3: the window's 165/8 asks for these to be buyable (`dynamic_list_update`).
-                    if let Some(shop) = self.npc_coin_shop.as_mut() {
-                        shop.open_merchant(stock);
-                    }
+                    npc_event(shop_open_event(runtime_guid, key, count));
                 }
                 Ok(NpcSelection::TryPet(item)) => {
                     npc_event(select_event(runtime_guid, Some(key), option_id, "try_pet"));
@@ -1685,7 +1670,7 @@ impl Gameplay {
                     // option was offered; `learn_job` decides the rest.
                     out = self.commit_if_changed(|staged| staged.learn_job(&trainer))?;
                     for packet in &mut out.replies {
-                        if packet.starts_with(&[49, 0, 13, 0]) {
+                        if packet.starts_with(&[49, 0, 13, 0]) || packet.starts_with(&[26, 0, 3, 0]) {
                             patch_npc_actor(packet, runtime_guid);
                         }
                     }
@@ -1883,19 +1868,25 @@ impl Gameplay {
         Ok(None)
     }
 
-    // FarmingBrowser opens Seeds (236), Supplies (238) or the Farming tree
-    // (235) on the lot. Exempt only purchases from that tree, not the store.
-    fn buys_on_farm(&self, inner: &[u8], character: &CharacterState) -> bool {
-        if !inner.starts_with(&[66, 0, 3, 0]) || !self.idle_farm_owner(character) {
-            return false;
-        }
+    // A lot exempts only its own shelf, never an unrelated activity or the whole store.
+    fn buys_on_lot(&self, bundle: u32, character: &CharacterState) -> bool {
+        let Some(house) = self.housing.as_ref().filter(|h| h.in_house()) else { return false };
         let Some(shop) = &self.npc_coin_shop else { return false };
-        let Ok(order) = crate::station_cash::decode_order(inner, false) else { return false };
-        let [detail] = order.details.as_slice() else { return false };
         let catalogue = shop.sc_catalogue();
-        let Some(listing) = catalogue.listing(detail.bundle_id) else { return false };
-        listing.group == 235 || catalogue.config().item_shelves.iter()
-            .any(|s| s.parent_id == 235 && s.category_id == listing.group)
+        let Some(listing) = catalogue.listing(bundle) else { return false };
+        let config = catalogue.config();
+        let under = |parent| listing.group == parent || config.item_shelves.iter()
+            .any(|s| s.parent_id == parent && s.category_id == listing.group);
+        if under(235) {
+            return self.idle_farm_owner(character);
+        }
+        // Housing includes deeds and packs. Only the actual fixture (including
+        // a stack of that same item) can be ordered from an idle home.
+        under(116) && !listing.deed && !self.busy_outside_housing()
+            && house.accepts_furnishing(character, listing.item_id)
+            && config.pack_contents.get(&listing.item_id).is_none_or(|pack| {
+                matches!(pack.as_slice(), [(id, _)] if *id == listing.item_id)
+            })
     }
 
     /// Marketplace siblings (W172): wallet, status, SKU and code lists, account info, and the
@@ -1937,6 +1928,7 @@ impl Gameplay {
             // T230: the shared busy table gates a Station Cash order exactly like an activity.
             // P-games-window: an open offer's own advertised bundles may be bought before Go.
             let mut vehicle = None;
+            let mut order_bundle = None;
             if matches!(inner[2], 1 | 3)
                 && let Ok(order) = crate::station_cash::decode_order(inner, inner[2] == 1)
             {
@@ -1953,10 +1945,14 @@ impl Gameplay {
                         return Ok(Some(Outcome { replies: vec![reply], ..Outcome::default() }));
                     };
                     vehicle = purchase;
+                    if !preview {
+                        order_bundle = Some(detail.bundle_id);
+                    }
                 }
             }
             let at_offer = self.buys_at_offer(inner, character, now_ms);
-            let busy = self.activity_busy() && !at_offer && !self.buys_on_farm(inner, character);
+            let busy = self.activity_busy() && !at_offer
+                && !order_bundle.is_some_and(|bundle| self.buys_on_lot(bundle, character));
             let Some(shop) = &mut self.npc_coin_shop else {
                 return Ok(None);
             };
@@ -2463,7 +2459,6 @@ impl Gameplay {
                     // A pending request is also a topic. Keep its line visible and
                     // the other offer selectable, even in a direct-click session.
                     if delivery.is_none() && context.body_string_id == greeting
-                        && context.explainer_topics.is_empty()
                         && let Some((menu, quests)) = self.npc_interaction.as_ref().zip(self.npc_quests.as_ref())
                         && let Some(line) = menu.follow_up(key, quests)
                         && !line.objective_ids.is_empty() && line.duel_game.is_none()
@@ -2548,24 +2543,39 @@ impl Gameplay {
             if let Some(label) = second_label {
                 rows.insert(1, npc_interaction::dialogue_choice_row(SECOND_RESPONSE, label));
             }
-            if let Some(label) = reminder_exit {
-                // No explainer topics: the first row is the independent quest.
-                rows[1] = npc_interaction::dialogue_choice_row(npc_interaction::GOODBYE_CHOICE_RESPONSE, label);
+            // The close row follows the quest and any town greeter tips.
+            if let Some(label) = reminder_exit && let Some(exit) = rows.last_mut() {
+                *exit = npc_interaction::dialogue_choice_row(npc_interaction::GOODBYE_CHOICE_RESPONSE, label);
             }
             // Delivery and completed Talk lines outrank a reminder, which outranks a greeting.
-            let follow_up = if offer_outcome == "dialogue" && context.explainer_topics.is_empty() {
+            let follow_up = if offer_outcome == "dialogue" {
                 self.npc_interaction.as_ref().zip(self.npc_quests.as_ref())
                     .and_then(|(menu, quests)| menu.follow_up(key, quests))
+                    .filter(|line| context.explainer_topics.is_empty()
+                        || (!line.objective_ids.is_empty() && line.duel_game.is_none()))
             } else {
                 None
             };
             let body = context.body_string_id.filter(|id| *id != 0 && Some(*id) != greeting)
                 .or_else(|| follow_up.filter(|line| !line.objective_ids.is_empty()).map(|line| line.text_id))
-                .or_else(|| greeting.filter(|id| *id != 0))
+                // (R) Bartle's Pappy referral says Sheila is still missing. After the report,
+                // reuse his recovered thanks as a greeting, never another payable card.
+                .or_else(|| {
+                    if key == BARTLE && greeting == Some(4420092)
+                        && self.opening.as_ref().and_then(|o| o.state().stages.get(&910011))
+                            .is_some_and(|stage| stage.rewarded)
+                    {
+                        Some(4420108)
+                    } else {
+                        greeting.filter(|id| *id != 0)
+                    }
+                })
                 .or_else(|| self.npc_quests.as_ref()?.talk_line(key, follow_up.map(|line| line.text_id)))
                 .unwrap_or(NO_OFFER_LINE);
-            if let Some(line) = follow_up.filter(|line| line.text_id == body) {
-                rows[0] = npc_interaction::dialogue_choice_row(
+            if let Some(line) = follow_up.filter(|line| line.text_id == body)
+                && let Some(exit) = rows.last_mut()
+            {
+                *exit = npc_interaction::dialogue_choice_row(
                     npc_interaction::GOODBYE_CHOICE_RESPONSE,
                     line.response_text_id,
                 );
@@ -2817,9 +2827,9 @@ pub(super) fn dialogue_packet_rows(
 /// owns a copy. Send one combined Cost/Worth record per shelf or bag item.
 pub(super) fn coin_merchant_packets(
     window: &MerchantWindow,
-    game: &Gameplay,
+    game: &mut Gameplay,
     now_ms: u64,
-) -> Result<(Vec<Vec<u8>>, Vec<i32>), npc_interaction::NpcInteractionError> {
+) -> Result<(Vec<Vec<u8>>, usize), npc_interaction::NpcInteractionError> {
     let inventory = &game.inventory;
     let shop = game.npc_coin_shop.as_ref();
     let mut definitions = BTreeMap::new();
@@ -2897,14 +2907,21 @@ pub(super) fn coin_merchant_packets(
         );
     }
     let npc = window.npc_id;
-    packets.push(npc_interaction::encode_coin_merchant_list_165_10(
+    let window_packet = npc_interaction::encode_coin_merchant_list_165_10(
         &npc_interaction::MerchantGroupV2 {
             // [record scalar, pair 1, merchant GUID low/high, scalar 2, unused].
             fields: [now_ms as u32, 0, 0, npc as u32, (npc >> 32) as u32, 0, 0],
             entries,
         },
-    )?);
-    Ok((packets, stock))
+    )?;
+    // MerchantSell_DS reads CanBuy while 165/10 builds the rows. Waiting for
+    // the subsequent 165/8 leaves vendor-only goods grey on the first visit.
+    let count = stock.len();
+    if let Some(update) = game.open_coin_stock(stock) {
+        packets.push(update);
+    }
+    packets.push(window_packet);
+    Ok((packets, count))
 }
 
 pub(super) fn quest_offer_packet(

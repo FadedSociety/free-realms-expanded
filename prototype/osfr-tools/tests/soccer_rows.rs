@@ -455,7 +455,7 @@ fn a_win_that_concedes_more_than_the_row_allows_does_not_credit() {
     now = shot_along(&mut game, &character, now + 3_500, 1.0, 2);
     now = shot_along(&mut game, &character, now + 3_500, 1.0, 3);
     assert_eq!(game.soccer_score(), Some([2, 1]));
-    let (replies, _) = tick_to_full_time(&mut game, &character, now + 250);
+    let (replies, settled) = tick_to_full_time(&mut game, &character, now + 250);
 
     let game_over = replies
         .iter()
@@ -464,4 +464,11 @@ fn a_win_that_concedes_more_than_the_row_allows_does_not_credit() {
     assert_eq!(game_over[15], 1, "the team won 2-1");
     assert_eq!(game_id(&replies, &[39, 0, 18]), GOAL_STOPPER as i32);
     assert_eq!(counts(&game), [0], "one goal against fails the row's limit");
+    let wins = |game: &Gameplay| {
+        game.pets_document().unwrap()["earn"]["counts"]["minigame"].as_u64().unwrap()
+    };
+    assert_eq!(wins(&game), 1, "the quest limit must not erase a match win");
+    game.tick(&character, settled + 250).unwrap();
+    assert_eq!(wins(&game), 1, "full time cannot count twice");
+    assert_eq!(counts(&game), [0]);
 }

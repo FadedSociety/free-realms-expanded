@@ -50,23 +50,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1.65908,
-        0.0,
-        1.519853
+        -577.4,
+        -2.678,
+        607.6
       ],
       "position_w": null,
       "rotation": [
         0.0,
+        0.531186198,
         0.0,
-        0.0,
-        1.0
+        0.847255111
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_unanchored_default",
-      "placement_confidence": "low",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No regional POI, zone spawn, or area center is available in supplied content/startup data; offset from world-origin default [0, 0, 0] only to keep this NPC placeable. Placement is explicitly unanchored.",
+      "position_reason": "(R) Use the dry frog overlook between the rail sections 1254791726–27, looking toward the toad. The old short dock is not present on this 2014 bank. The zoo pool is visible in t7P1Ifo6RSg 110–164s; no Glenn label is visible. Estimated feet and facing, not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -269,17 +269,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json has no Durango Zoo POI or matching regional AddNpc identity; zones.json has no zone geometry/spawn, and the reviewed FabledRealmsAreas.xml has no Durango/Zoo area."
+            "evidence": "FabledRealms terrain object 1254791853 is the lily pad beneath toad 100000001318, east of Nugglewug. Global.Text 116066, 116073 and 116078: the missing classmate is at the zoo watching frogs."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Glenn_17901cfc.html: East of Nugglewug, at the end of a short dock."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Use the dry frog overlook between the rail sections 1254791726–27, looking toward the toad. The old short dock is not present on this 2014 bank. The zoo pool is visible in t7P1Ifo6RSg 110–164s; no Glenn label is visible. Estimated feet and facing, not a captured transform."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Use the dry frog overlook between the rail sections 1254791726–27, looking toward the toad. The old short dock is not present on this 2014 bank. The zoo pool is visible in t7P1Ifo6RSg 110–164s; no Glenn label is visible. Estimated feet and facing, not a captured transform."
           }
         ],
         "position_w": [
@@ -291,31 +295,31 @@
         "rotation": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Use the dry frog overlook between the rail sections 1254791726–27, looking toward the toad. The old short dock is not present on this 2014 bank. The zoo pool is visible in t7P1Ifo6RSg 110–164s; no Glenn label is visible. Estimated feet and facing, not a captured transform."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1254791853 is the lily pad beneath toad 100000001318, east of Nugglewug. Global.Text 116066, 116073 and 116078: the missing classmate is at the zoo watching frogs."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_unanchored_default records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "FabledRealms terrain object 1254791853 is the lily pad beneath toad 100000001318, east of Nugglewug. Global.Text 116066, 116073 and 116078: the missing classmate is at the zoo watching frogs."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -336,20 +340,35 @@
         ],
         "model_id": [
           {
+            "kind": "client",
+            "evidence": "Resources/Models.txt 8: humanchild_m_tshirtwithbaggypants.adr."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AGlenn"
+            "evidence": "(R) Global.Text 116066 and 116073 identify a missing schoolboy. Match the child model already at the zoo (100000001277); exact clothing unknown."
           }
         ],
         "model_file_name": [
           {
+            "kind": "client",
+            "evidence": "Resources/Models.txt 8: humanchild_m_tshirtwithbaggypants.adr."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AGlenn"
+            "evidence": "(R) Global.Text 116066 and 116073 identify a missing schoolboy. Match the child model already at the zoo (100000001277); exact clothing unknown."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the dry frog overlook between the rail sections 1254791726–27, looking toward the toad. The old short dock is not present on this 2014 bank. The zoo pool is visible in t7P1Ifo6RSg 110–164s; no Glenn label is visible. Estimated feet and facing, not a captured transform."
           }
         ]
       },
       "greeting_string_id": 116073,
-      "model_id": 312,
-      "model_file_name": "human_m_freestyle_03.agr"
+      "model_id": 8,
+      "model_file_name": "humanchild_m_tshirtwithbaggypants.adr",
+      "heading": 1.12
     },
     {
       "npc_id": 9500000258,

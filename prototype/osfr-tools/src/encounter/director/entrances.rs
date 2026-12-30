@@ -522,6 +522,7 @@ impl EncounterEngine {
                 doors.counts_as.insert(id, base.id);
                 FieldBattle {
                     id,
+                    roam: None,
                     spawner,
                     marker,
                     zone,
@@ -543,6 +544,7 @@ impl EncounterEngine {
                     completion_only: false,
                     difficulty: fight.map_or(1, |f| f.difficulty),
                     required_combat_level: fight.map_or(0, |f| f.entry.min_combat_level),
+                    roam: None,
                     spawner,
                     combat_marker: MarkerSetting::default(),
                     marker,
@@ -697,10 +699,8 @@ impl EncounterEngine {
         let doors = self.fight_state.doors.clone();
         let (door, table) = (doors.rows.get(&guid)?, doors.table.as_ref()?);
         let instance = self.next_battle_instance();
-        // A new click supersedes the previous linked actor's reach. 41/4 also
-        // closes the previous offer on the client, so its Go must expire here.
-        self.fight_state.card_from = None;
         let reply = if !door.open {
+            // 41/4 closes the previous offer on the client, so its Go must expire here.
             self.cancel_battle_card();
             launch_failed(door.encounter, instance, table.closed_text_id)
         } else if table.launch == Launch::Direct {

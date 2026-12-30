@@ -19,9 +19,9 @@
 mod npc_greetings;
 
 use npc_greetings::{
-    GREETING_HEADER, character_at, content_dir, gameplay_dir, gameplay_talk_body, interact,
-    lab_report, locale_id_to_text, locale_rows, npc_position, npc_record, npc_records, read_json,
-    select, service, service_talk_body,
+    GREETING_HEADER, character_at, content_dir, gameplay_dir, gameplay_talk_body, gameplay_talk_packet,
+    interact, lab_report, locale_id_to_text, locale_rows, npc_position, npc_record, npc_records,
+    read_json, select, service, service_talk_body,
 };
 use osfr_tools::{
     gameplay::Gameplay,
@@ -238,6 +238,15 @@ const LATER_GREETINGS: [(u64, u32); 4] = [
     (9500000502, 385689),
 ];
 
+const PRESTON: u64 = 9_500_000_514;
+const SANCTUARY_SPEAKERS: [(u64, &str, u32); 5] = [
+    (9_600_000_015, "Ari Dresswell", 432593),
+    (9_600_000_016, "Manager Shin", 429987),
+    (9_500_000_475, "Farmer Wug", 434642),
+    (9_500_000_492, "Gulsh", 435364),
+    (PRESTON, "Preston Daly", 422717),
+];
+
 /// A legacy-data Sanctuary trainer, merchant and non-quest greeter in the edited set.
 const TRAINER: u64 = 9000000097; // General Glowlight
 const MERCHANT: u64 = 9500000515; // Pucca De'Flor
@@ -399,6 +408,12 @@ fn a_bound_npc_sends_its_greeting_in_26_3() {
         );
     }
 
+    // Preston's public party greeting, not a capacity refusal or the zoo tour.
+    assert_eq!(service_talk_body(&mut service, PRESTON), Some(422_717));
+    let page = gameplay_talk_packet(&mut game, "sanctuary.json", PRESTON);
+    let [body, _, lo, hi] = page.initial_dwords;
+    assert_eq!(body, 422_717);
+    assert_eq!(u64::from(lo) | (u64::from(hi) << 32), PRESTON);
     // The edited set covers a trainer, a merchant and a non-quest greeter.
     let trainer = npc_record("sanctuary.json", TRAINER);
     assert!(
@@ -614,9 +629,21 @@ fn every_edited_row_is_drawable_and_no_other_row_changed() {
         );
     }
 
-    // Only the target rows gained a greeting: every other row keeps its pre-T280 state.
+    // Later named speakers have separate client evidence and are not T280 rows.
     let edited: BTreeSet<u64> = NEW_GREETINGS.iter().map(|row| row.npc_id).collect();
-    let existing: BTreeMap<u64, u32> = PRE_EXISTING.into_iter().collect();
+    let mut existing: BTreeMap<u64, u32> = PRE_EXISTING.into_iter().collect();
+    for (id, name, greeting) in SANCTUARY_SPEAKERS {
+        let row = by_id[&id];
+        assert_eq!(row["name"], name);
+        assert_eq!(row["greeting_string_id"], greeting, "{name}");
+        assert_ne!(row["name_string_id"], greeting, "{name}");
+        assert_eq!(records.iter().filter(|r| r["greeting_string_id"] == greeting).count(), 1, "{name}");
+        let evidence = row["field_sources"]["greeting_string_id"].as_array().expect(name);
+        let body = greeting.to_string();
+        assert!(evidence.iter().any(|tag| tag["kind"] == "client"
+            && tag["evidence"].as_str().is_some_and(|s| s.contains(&body))), "{name}");
+        assert!(existing.insert(id, greeting).is_none(), "{name} replaced an existing greeting");
+    }
     for record in &records {
         let npc_id = record["npc_id"].as_u64().expect("npc id");
         if edited.contains(&npc_id) {

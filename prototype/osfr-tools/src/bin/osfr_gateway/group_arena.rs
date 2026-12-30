@@ -4,7 +4,7 @@
 //! member keeps their own health, knockout, results and payout; the win fans out on the next tick.
 //! The party's Accept (T440) opens or joins the arena; nothing a client sends names one.
 use super::*;
-use osfr_tools::encounter::{EncounterPhase, FieldParticipant, SharedArena, is_pickup_guid};
+use osfr_tools::encounter::{EncounterPhase, EnemyState, FieldParticipant, SharedArena, is_pickup_guid, wire};
 
 /// PB2 group play (shared credit, field parties, member jobs), ticked with the arenas.
 #[path = "group_play.rs"]
@@ -38,12 +38,9 @@ impl Held {
             return;
         };
         gateway.leave_arena(arena);
-        self.public = outcome
-            .replies
-            .iter()
-            .filter(|reply| combat && reply.get(7..).is_some_and(public_reply))
-            .cloned()
-            .collect();
+        if combat {
+            self.public = peer_replies(&outcome.replies, arena.enemies(), arena.protection_links());
+        }
     }
 
     /// The commit went through: keep the arena, drop members who left it, tell the others.
@@ -62,12 +59,7 @@ impl Held {
             membership.remove_arena(instance);
             return;
         }
-        let others = arena
-            .members
-            .iter()
-            .copied()
-            .filter(|guid| *guid != me.character_guid)
-            .collect::<Vec<_>>();
+        let others = action_peers(&arena.members, me.character_guid);
         membership.install_arena(instance, arena);
         for guid in others {
             if let Some(member) = encounter_invites::session_of(world, sessions, guid) {
@@ -77,12 +69,44 @@ impl Held {
     }
 }
 
+// The acting client already gets the complete wrapped outcome via the normal commit.
+fn action_peers(members: &std::collections::BTreeSet<u64>, sender: u64) -> Vec<u64> {
+    members.iter().copied().filter(|&guid| guid != sender).collect()
+}
+
+fn peer_replies(replies: &[Vec<u8>], enemies: &[EnemyState], links: &[(u64, u64, i32)]) -> Vec<Vec<u8>> {
+    replies.iter()
+        .filter(|reply| reply.get(7..).is_some_and(|inner| public_reply(inner, enemies, links)))
+        .cloned()
+        .collect()
+}
+
 /// An enemy-side packet every member's client needs, and no packet about the acting player
 /// (the arena names the player's own actor 1, which is a different character on each client):
 /// enemy health, spawn, removal, effects, motion, animation and the boss bar, and the objective
 /// count. Window dressing for one member (damage popups, results, wheel) is not.
-fn public_reply(inner: &[u8]) -> bool {
+fn public_reply(inner: &[u8], enemies: &[EnemyState], links: &[(u64, u64, i32)]) -> bool {
+    let roster_actor = |id: &[u8]| enemies.iter().any(|enemy| id == enemy.guid.to_le_bytes());
     let (offset, listed) = match inner.get(..4) {
+        // A captain kill can wake both ends of a guardian link in the same action.
+        // An actor-bound ward names the recipient twice. Never relay personal tags.
+        Some([35, 0, 41, 0]) if inner.len() == 36 => {
+            return inner[12..16] == wire::PROTECTION_TAG.to_le_bytes()
+                && roster_actor(&inner[4..12])
+                // An allied artifact is not an enemy. Only the director's exact visible
+                // owner, endpoint and effect may cross that boundary.
+                && (roster_actor(&inner[20..28]) || links.iter().any(|&(owner, source, fx)| {
+                    inner[4..12] == owner.to_le_bytes() && inner[20..28] == source.to_le_bytes()
+                        && inner[16..20] == fx.to_le_bytes()
+                }));
+        }
+        // A kill or knockout can also cancel a driver-started windup before its next tick.
+        // The defeated caster remains in the roster through the stop and removal.
+        Some([35, 0, 42, 0]) if inner.len() == 16 => {
+            let tag = &inner[12..16];
+            return (tag == wire::PROTECTION_TAG.to_le_bytes() || tag == wire::WINDUP_TAG.to_le_bytes())
+                && roster_actor(&inner[4..12]);
+        }
         Some([125, 0, ..]) => (2, true),
         Some([35, 0, 3, 0]) => (6, true),
         Some([35, 0, 12, 0]) => (8, true), // after the i32 count
@@ -107,12 +131,14 @@ fn private_hit(inner: &[u8], member: u64) -> bool {
 // A counterattack can change shared enemies. The public queue already includes the defender.
 fn route_damage_replies(
     replies: &[Vec<u8>],
+    enemies: &[EnemyState],
+    links: &[(u64, u64, i32)],
     private: &mut Vec<Vec<u8>>,
     public: &mut Vec<Vec<u8>>,
 ) {
     for reply in replies {
         let packet = wrap_application(reply);
-        if public_reply(reply) {
+        if public_reply(reply, enemies, links) {
             public.push(packet);
         } else {
             private.push(packet);
@@ -322,6 +348,8 @@ fn tick_arena(
                     if done.is_some() {
                         route_damage_replies(
                             &received,
+                            arena.enemies(),
+                            arena.protection_links(),
                             private.entry(*key).or_default(),
                             &mut public,
                         );
@@ -428,6 +456,92 @@ mod public_reply_tests {
         assert!(private_hit(&packet([32, 0, 7, 0], 16, 77), 77));
     }
 
+    fn caster(health: u32) -> EnemyState {
+        EnemyState { guid: 0x4647_0000_0036_dc01, health, position: [0.; 3], dormant: false }
+    }
+
+    #[test]
+    fn captain_kill_shares_both_guardian_links_once_without_echoing_the_killer() {
+        let boss = caster(900);
+        let left = EnemyState { guid: boss.guid + 1, ..boss.clone() };
+        let right = EnemyState { guid: boss.guid + 2, ..boss.clone() };
+        let link = |owner| wrap_application(&wire::attach(owner, wire::PROTECTION_TAG, 5574, boss.guid));
+        let wake = [link(left.guid), link(right.guid)];
+        let stop = wrap_application(&wire::detach(left.guid, wire::PROTECTION_TAG));
+        let gone = wrap_application(&packet([35, 0, 3, 0], 2, left.guid));
+        let roster = [boss, left, right];
+        let members = [77, 88].into_iter().collect();
+        assert_eq!(action_peers(&members, 77), [88]);
+        assert_eq!(peer_replies(&wake, &roster, &[]), wake);
+        let death = [stop, gone];
+        assert_eq!(peer_replies(&death, &roster, &[]), death);
+    }
+
+    #[test]
+    fn an_event_artifact_only_sustains_its_declared_live_beam() {
+        let queen = caster(900);
+        let id = queen.guid;
+        let relic = id + 2;
+        let other = EnemyState { guid: id + 1, ..queen.clone() };
+        let roster = [queen, other];
+        let links = [(id, relic, 15853)];
+        let beam = |owner, tag, fx, source| wrap_application(&wire::attach(owner, tag, fx, source));
+        let tag = wire::PROTECTION_TAG;
+        let packets = [
+            beam(id, tag, 15853, relic),
+            beam(id + 1, tag, 15853, relic),
+            beam(id, tag, 15860, relic),
+            beam(id, tag, 15853, relic + 1),
+            beam(id, tag + 1, 15853, relic),
+            beam(relic, tag, 15853, id),
+        ];
+        assert_eq!(peer_replies(&packets, &roster, &links), packets[..1]);
+        assert!(peer_replies(&packets, &roster, &[]).is_empty());
+    }
+
+    #[test]
+    fn protection_requires_both_endpoints_in_this_arena_and_only_its_own_tag() {
+        let enemy = caster(900);
+        let id = enemy.guid;
+        let roster = [enemy];
+        let ward = |owner, source| wire::attach(owner, wire::PROTECTION_TAG, 15068, source);
+        assert!(public_reply(&ward(id, id), &roster, &[]));
+        assert!(public_reply(&wire::detach(id, wire::PROTECTION_TAG), &roster, &[]));
+        for other in [1, 77, id + 1, 0x5057_5550_0000_0003] {
+            assert!(!public_reply(&ward(other, id), &roster, &[]));
+            assert!(!public_reply(&ward(id, other), &roster, &[]));
+            assert!(!public_reply(&wire::detach(other, wire::PROTECTION_TAG), &roster, &[]));
+        }
+        assert!(!public_reply(&ward(id, id)[..28], &roster, &[]));
+        assert!(!public_reply(&wire::attach(id, 9001, 15068, id), &roster, &[]));
+        assert!(!public_reply(&wire::detach(id, 9001), &roster, &[]));
+    }
+
+    #[test]
+    fn knockout_stops_the_living_casters_channel_once_for_the_whole_party() {
+        let enemy = caster(900);
+        let stop = wire::detach(enemy.guid, wire::WINDUP_TAG);
+        let personal = wire::detach(77, wire::WINDUP_TAG);
+        let status = wire::detach(enemy.guid, 9001);
+        let (mut private, mut public) = (Vec::new(), Vec::new());
+        let expected_private = [wrap_application(&personal), wrap_application(&status)];
+        let expected_public = [wrap_application(&stop)];
+        route_damage_replies(&[personal, stop, status], &[enemy], &[], &mut private, &mut public);
+        assert_eq!(private, expected_private);
+        assert_eq!(public, expected_public);
+    }
+
+    #[test]
+    fn lethal_hit_sends_peers_one_channel_stop_before_removal_without_private_effects() {
+        let enemy = caster(0);
+        let stop = wrap_application(&wire::detach(enemy.guid, wire::WINDUP_TAG));
+        let gone = wrap_application(&packet([35, 0, 3, 0], 2, enemy.guid));
+        let personal = wrap_application(&wire::detach(1, wire::WINDUP_TAG));
+        let pickup = wrap_application(&wire::detach(0x5057_5550_0000_0003, wire::WINDUP_TAG));
+        let outcome = [personal, pickup, stop, gone];
+        assert_eq!(peer_replies(&outcome, &[enemy], &[]), &outcome[2..]);
+    }
+
     #[test]
     fn counterattack_shares_enemy_updates_once_but_not_defender_feedback() {
         let enemy = 0x4f50_454e_0000_0007;
@@ -437,7 +551,7 @@ mod public_reply_tests {
         let expected_private = [wrap_application(&hit)];
         let expected_public = [wrap_application(&health), wrap_application(&remove)];
         let (mut private, mut public) = (Vec::new(), Vec::new());
-        route_damage_replies(&[hit, health, remove], &mut private, &mut public);
+        route_damage_replies(&[hit, health, remove], &[], &[], &mut private, &mut public);
         assert_eq!(private, expected_private);
         assert_eq!(public, expected_public);
     }
@@ -447,8 +561,8 @@ mod public_reply_tests {
         let pickup = 0x5057_5550_0000_0003;
         let enemy = 0x4f50_454e_0000_0007;
         for (head, pad) in [([35, 0, 2, 0], 0), ([35, 0, 3, 0], 2)] {
-            assert!(public_reply(&packet(head, pad, enemy)), "enemy {head:?}");
-            assert!(!public_reply(&packet(head, pad, pickup)), "pickup {head:?}");
+            assert!(public_reply(&packet(head, pad, enemy), &[], &[]), "enemy {head:?}");
+            assert!(!public_reply(&packet(head, pad, pickup), &[], &[]), "pickup {head:?}");
         }
     }
 
@@ -459,24 +573,24 @@ mod public_reply_tests {
         let remove = packet([35, 0, 3, 0], 2, acade);
         let mut public = Vec::new();
         let mut private = Vec::new();
-        route_damage_replies(&[remove], &mut private, &mut public);
+        route_damage_replies(&[remove], &[], &[], &mut private, &mut public);
         assert_eq!(private.len(), 1, "only the knocked-out Medic loses the escort");
         assert!(public.is_empty());
-        assert!(!public_reply(&packet([35, 0, 3, 0], 2, egg)));
-        assert!(!public_reply(&packet([35, 0, 8, 0], 0, acade)));
+        assert!(!public_reply(&packet([35, 0, 3, 0], 2, egg), &[], &[]));
+        assert!(!public_reply(&packet([35, 0, 8, 0], 0, acade), &[], &[]));
         let step = osfr_tools::world_events::piece_052::movement_packet;
-        assert!(!public_reply(&step(acade, [0.; 3], [0., 0., 1.])));
-        assert!(public_reply(&step(0x4f50_454e_0000_0007, [0.; 3], [0., 0., 1.])));
+        assert!(!public_reply(&step(acade, [0.; 3], [0., 0., 1.]), &[], &[]));
+        assert!(public_reply(&step(0x4f50_454e_0000_0007, [0.; 3], [0., 0., 1.]), &[], &[]));
     }
 
     #[test]
     fn relevance_is_judged_by_its_first_guid_not_its_count() {
-        assert!(public_reply(&packet([35, 0, 28, 0], 0, 0x4f50_454e_0000_0007)));
-        assert!(!public_reply(&packet([35, 0, 28, 0], 0, 1)));
+        assert!(public_reply(&packet([35, 0, 28, 0], 0, 0x4f50_454e_0000_0007), &[], &[]));
+        assert!(!public_reply(&packet([35, 0, 28, 0], 0, 1), &[], &[]));
         let mut relevance = vec![35, 0, 12, 0, 1, 0, 0, 0];
         relevance.extend(0x4f50_454e_0000_0007_u64.to_le_bytes());
-        assert!(public_reply(&relevance));
+        assert!(public_reply(&relevance, &[], &[]));
         relevance[8..16].copy_from_slice(&1_u64.to_le_bytes());
-        assert!(!public_reply(&relevance));
+        assert!(!public_reply(&relevance, &[], &[]));
     }
 }

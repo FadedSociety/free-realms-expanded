@@ -25,6 +25,8 @@ pub(in crate::gameplay) struct Ledger {
     receiving: bool,
     /// One private roll per dead actor in this run, even after collection.
     bag_rolls: BTreeSet<u64>,
+    /// An arena can respawn the same actor in another round.
+    paid_kills: BTreeMap<u64, u64>,
 }
 
 /// `Some(true)`: shared whenever earned; `Some(false)`: only when it moved this player's step.
@@ -49,6 +51,7 @@ pub(in crate::gameplay) fn credit(
     // Retry reuses the instance id and actor GUIDs but starts a fresh fight.
     if matches!(event, QuestEvent::EnterFight { .. }) && let Some(ledger) = ledger {
         ledger.bag_rolls.clear();
+        ledger.paid_kills.clear();
     }
     let receiving = ledger.as_ref().is_some_and(|l| l.receiving);
     let copy = (!receiving)
@@ -99,6 +102,12 @@ impl Gameplay {
                     ledger.bag_rolls.insert(fact.guid);
                     out.replies = replies;
                     out.changed = true;
+                }
+                if let Some((death, xp)) = arena.and_then(|a| a.kill_xp(fact.guid))
+                    && let Some(ledger) = &mut self.group_credit
+                    && ledger.paid_kills.insert(fact.guid, death) != Some(death)
+                {
+                    self.apply_encounter_reward(crate::encounter::EncounterReward::kill(xp), &mut out)?;
                 }
                 // The host discards an unchanged staged member before the next pet tick.
                 let before = self.pets.earn_count("kill");

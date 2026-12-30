@@ -37,6 +37,7 @@ const CONTACT_TTL_MS: u64 = 600;
 // Not the older seaside_platform_jumping scene. 4093 is disabled and has
 // no mat. GlobalClientAreas.xml:11–22 are housing floors, not static mats:
 // Sanctuary FabledRealms.lua:4778–5088's raised playground isn't spawned here.
+#[derive(Debug)]
 struct Mat {
     center: [f32; 3],
     u: [f32; 3],
@@ -120,7 +121,7 @@ fn pop_up(guid: u64, height: f32) -> Vec<u8> {
     packet
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 enum Pad {
     Noggle(usize),
     Spring { center: [f32; 3], left_ms: Option<u64> },
@@ -134,7 +135,7 @@ enum Pad {
 /// Session-only launch receipt. Remains latched while standing on the pad,
 /// but the movement allowance expires even if no movement reports arrive.
 /// A pending Raven jump grants no movement allowance.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub(super) struct PadFlight {
     pad: Pad,
     from: [f32; 3],
@@ -146,6 +147,33 @@ pub(super) struct PadFlight {
 impl PadFlight {
     fn launch(pad: Pad, from: [f32; 3], started_ms: u64, height: f32) -> Self {
         Self { pad, from, started_ms, velocity: (2. * GRAVITY * height).sqrt() }
+    }
+
+    // GlobalClientAreas.xml 4224-4226: auto-jump and an effect at the floor.
+    // Keep this receipt in the visit, never in the continent's pad state.
+    pub(super) fn house_spring(
+        c: &CharacterState, now_ms: u64, scalar: f32, out: &mut Outcome,
+    ) -> Self {
+        let height = 1.5 * scalar; // (R) Same unscaled jump as the Seaside mats.
+        out.replies.push(pop_up(c.guid, height));
+        let burst = crate::abilities::effect_packets::encode_play_composite_effect(
+            c.guid, 16339, c.position,
+        );
+        out.nearby.push(burst.clone());
+        out.replies.push(burst);
+        let pad = Pad::Spring { center: c.position, left_ms: None };
+        Self::launch(pad, c.position, now_ms, height)
+    }
+
+    /// A queued pair of off/on reports or jitter on the rim isn't a new landing.
+    pub(super) fn left_house_spring(&mut self, position: [f32; 3], now_ms: u64) -> bool {
+        let Pad::Spring { center, left_ms } = &mut self.pad else { return false };
+        if now_ms > self.started_ms
+            && ((position[1] - center[1]).abs() > 1. || flat_distance(*center, position) > 3.)
+        {
+            left_ms.get_or_insert(now_ms);
+        }
+        left_ms.is_some_and(|left| now_ms > left)
     }
 
     // (R) Tolerate a delayed start and discrete physics steps, not arbitrary
@@ -497,8 +525,9 @@ impl Gameplay {
         // Even the native slow bit permits 60 m in this window. The arc
         // gate independently bounds both time and reach from the takeoff.
         const BATCH: Duration = Duration::from_millis(600);
-        if let Some(flight) = self.pad_flight
-            && elapsed < BATCH && c.zone_id == 0 && flight.on_arc(c.guid, to, now_ms)
+        let receipt = if c.zone_id == 0 { self.pad_flight } else { self.house_pad_flight(c) };
+        if let Some(flight) = receipt
+            && elapsed < BATCH && flight.on_arc(c.guid, to, now_ms)
             && flat_distance(c.position, to) <= 60.
         {
             return BATCH;

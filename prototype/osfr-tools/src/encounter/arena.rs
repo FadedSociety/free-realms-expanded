@@ -69,6 +69,13 @@ impl SharedArena {
     pub fn enemies(&self) -> &[EnemyState] {
         &self.enemies
     }
+    pub(crate) fn kill_xp(&self, guid: u64) -> Option<(u64, u32)> {
+        self.sim.kill_xp.get(&guid).copied()
+    }
+    /// Exact visible director links, including beams sustained by a scripted ally.
+    pub fn protection_links(&self) -> &[(u64, u64, i32)] {
+        self.run.run.as_ref().map_or(&[], |run| run.bind.links.as_slice())
+    }
     pub fn attack_clock(&self, guid: u64) -> Option<u64> {
         self.sim.attacks.get(&guid).copied()
     }
@@ -399,18 +406,23 @@ impl EncounterEngine {
             out.replies
                 .push(player_hp(self.state.player_health, self.max_health));
             if self.state.player_health == 0 {
+                self.heal_over_time = None;
                 let victim = self.arena.acting.unwrap_or_else(|| self.solo_guid());
                 self.arena.forget_targets(|guid| guid == victim, out);
                 self.release_player_statuses(&mut out.replies);
+                let recovering = self.state.active.is_some() && self.player_down(now_ms, out);
                 if self.arena.acting.is_some() {
                     self.skills.dots.clear();
                     self.skills.caster_buffs.clear();
+                } else if recovering {
+                    // The same actors survive a solo revive. Their timers still own the
+                    // client's effect tags until expiry, even while the player is down.
+                    self.skills.clear_player();
                 } else {
                     self.skills.clear();
                 }
                 if self.state.active.is_some() {
-                    // A fight file's run lets the group be knocked out a number of times.
-                    if !self.player_down(now_ms, out) {
+                    if !recovering {
                         self.lose_run(now_ms, out);
                     }
                 } else if self.world_stage_fighting() {
@@ -899,6 +911,7 @@ mod tests {
     #[test]
     fn a_win_pays_each_member_once_and_a_close_leaves_the_arena_alone() {
         let (dir, mut a, mut b, mut arena) = run_of_two();
+        a.field_rewards = Arc::new(field_rewards::FieldKillRewards::load(crate::content::bundled_content()).unwrap());
         for e in &mut arena.enemies {
             e.health = if e.guid == SUMMONER { 100 } else { 0 };
             e.dormant = false;
@@ -907,7 +920,10 @@ mod tests {
             e.attack(SUMMONER, NEAR, 43, 0, 2_000).unwrap()
         });
         assert!(arena.won());
-        assert_eq!((win.rewards.len(), win.win_completed), (1, Some(BATTLE)));
+        assert_eq!((win.rewards.len(), win.win_completed), (2, Some(BATTLE)));
+        assert_eq!((win.rewards[0].coins, win.rewards[0].job_xp), (0, 8));
+        assert_eq!(arena.kill_xp(SUMMONER), Some((2_000, 8)));
+        assert_eq!(win.rewards[1].kill_xp, 0, "the clear does not repeat the final kill");
         // B never acted: its own results, wheel and payout come from the finishing step.
         let paid = act(&mut b, &mut arena, 2, |e| e.finish_shared_win(2_100));
         assert_eq!((paid.rewards.len(), paid.win_completed), (1, Some(BATTLE)));
@@ -940,8 +956,14 @@ mod tests {
     /// other member keeps fighting.
     #[test]
     fn a_knockout_is_personal_and_keeps_the_arena_effects() {
-        let (dir, mut a, b, mut arena) = run_of_two();
+        let (dir, mut a, mut b, mut arena) = run_of_two();
         arena.stuns.insert(SUMMONER, u64::MAX);
+        b.skills.kit.statuses = std::sync::Arc::new(kits::StatusTable::builtin().clone());
+        act(&mut b, &mut arena, 2, |e| {
+            let mut out = EncounterOutcome::default();
+            assert!(e.apply_status(SUMMONER, "chugawug_anger", 6000, 2000, &mut out));
+            assert!(e.apply_status(2, "damage_up", 9000, 2000, &mut out));
+        });
         let out = act(&mut a, &mut arena, 1, |e| {
             e.receive_arena_damage(u32::MAX, 5_000)
         });
@@ -956,6 +978,12 @@ mod tests {
             Some(&u64::MAX),
             "a member's knockout keeps the stun"
         );
+        act(&mut b, &mut arena, 2, |e| {
+            assert!(e.has_status(SUMMONER, "chugawug_anger", 7999));
+            assert!(!e.has_status(SUMMONER, "chugawug_anger", 8000));
+            assert!(e.has_status(2, "damage_up", 10999));
+            assert!(!e.has_status(2, "damage_up", 11000));
+        });
         assert!(!arena.won() && !arena.lost());
         let _ = fs::remove_dir_all(dir);
     }

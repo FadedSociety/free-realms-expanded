@@ -58,6 +58,51 @@ impl Gameplay {
         })
     }
 
+    /// (R) Credit at the paid reel, not on a later animation, inventory diff or login.
+    /// Three names belong to two different holes. XL sets instead name the exact item.
+    #[inline(never)]
+    pub(super) fn record_fishing_catch(
+        &mut self,
+        character: &CharacterState,
+        fish: crate::fishing_service::CaughtFish,
+        out: &mut Outcome,
+    ) -> io::Result<()> {
+        if !self.in_loaded_hole(character) {
+            return Ok(());
+        }
+        let Some(world) = self.collections.clone() else { return Ok(()) };
+        let catalogue = world.catalogue();
+        let regional = catalogue.collection(fish.collection_id)
+            .and_then(|set| set.entries.iter().find(|entry| entry.name_id == fish.name_id))
+            .map(|entry| entry.id);
+        let xl = fish.xl_item
+            .and_then(|item| catalogue.entry_for_item(item))
+            .filter(|&id| catalogue.entry(id).is_some_and(|(_, set)| matches!(set.id, 307 | 308)));
+        for entry in [regional, xl].into_iter().flatten() {
+            if self.progression_extras.collections().is_collected(entry) {
+                continue;
+            }
+            // A refused trophy leaves this set retryable, without rolling back the
+            // paid fish, a different set, or committing a partial Expert chain.
+            let mut staged = Box::new(self.clone());
+            let mut update = Outcome::default();
+            match staged.record_collection_entry(&world, entry, character.guid, &mut update) {
+                Ok(()) => {
+                    staged.fishing.queue_catch_updates(character.guid, update.replies);
+                    *self = *staged;
+                    out.changed = true;
+                }
+                Err(error) if error.get_ref().is_some_and(|e| e.is::<crate::rewards::GrantFailure>()) => {
+                    out.replies.push(chat::system(
+                        "Your fish was kept, but its collection reward couldn't be added. Make room and catch it again.",
+                    ));
+                }
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(())
+    }
+
     /// Only the first matching Loaded consumes the offer, credits arrival and
     /// starts the visit clock. A duplicate load must not rewind a visible actor.
     pub(super) fn fishing_scene_loaded(

@@ -35,6 +35,10 @@ const ROUTES: &[(u32, &[u32])] = &[
     (3957612, &[14061]), (3957750, &[14059]),
 ];
 
+const FORKPATH: &[(u32, &[u32])] = &[
+    (3958678, &[14096]), (3958679, &[14013]), (3958680, &[14033]), (3958681, &[14016]),
+];
+
 const BOSS_ROUTES: &[(u32, &[u32])] = &[
     (3000074, &[13002]), (3000079, &[14001]),
     (3030015, &[14018]), (3150012, &[14076, 14077, 14030]),
@@ -208,7 +212,7 @@ pub(super) fn route(id: u32) -> Option<&'static [u32]> {
         _ => {}
     }
     [ROUTES, BOSS_ROUTES, CLEARS, CAVE, SAMPLES, HUNTS, FIELD_RUNS, DROPS,
-        NINJA_BOUNTIES, CAMP_BATTLES, world_hunts::ROUTES]
+        NINJA_BOUNTIES, CAMP_BATTLES, FORKPATH, world_hunts::ROUTES]
         .into_iter().flatten().find(|r| r.0 == id).map(|r| r.1)
 }
 
@@ -383,6 +387,83 @@ fn battle_quests_reach_their_own_end_screen_and_pay_once() {
 }
 
 #[test]
+fn forkpath_six_battles_pay_each_medal_once_and_finish_snowhill_protector() {
+    use npc_quest_chain::{end_screen_reward, finish_quest, pending_turnin, release_end_screen, talk};
+    use osfr_tools::game_rules::{GameRuleSet, MembershipState, RulePolicy};
+
+    let fixture = battle_fixture().with_bulk_quests();
+    add_battles(&fixture);
+    let mut state = fixture.game(None).state();
+    seed_active_profile(&mut state, 43, &[]);
+    quest_loadout::equip_weapon(&mut state, 43);
+    let curves = osfr_tools::profiles::load_curves(fixture.path()).unwrap();
+    state.profiles.as_mut().unwrap().experience.insert(43, curves[&43].xp_for(20));
+    let book = shipped();
+    let (at, giver) = book.giver(CHARACTER, 9_500_000_753).unwrap();
+    let mut client = Client::new(fixture.game(Some(state)), at.clone());
+    let owned = |game: &Gameplay, item| gateway_vendor::count_definition(game.inventory_state(), item);
+
+    // One character earns the chain, including both pre-existing medals.
+    for (id, intro, summary, closing, item, kills) in [
+        (3957586, 392134, 93359, 93360, 1842, 5),
+        (3957410, 389426, 389428, 389429, 1843, 12),
+        (3958678, 389430, 389432, 389433, 1844, 14),
+        (3958679, 389434, 389436, 389437, 1845, 25),
+        (3958680, 389438, 389440, 389441, 1846, 1),
+        (3958681, 389442, 389444, 389445, 1847, 30),
+    ] {
+        client.game.initialize_world(&at, client.now).unwrap();
+        client.approach(at.clone());
+        let member = item >= 1844;
+        if member {
+            let mut visitor = client.game.clone();
+            visitor.set_game_rules(GameRuleSet::new(MembershipState::new(false, None), RulePolicy::default()));
+            npc_quest_chain::assert_no_offer(&mut visitor, &at, giver, &mut client.now, "member chapter");
+        }
+        let Step::Offer(offer) = client.step(giver).unwrap() else { panic!("missing Forkpath quest {id}") };
+        book.check_offer(9_500_000_753, &offer).unwrap();
+        let card = offer.1;
+        assert_eq!((card.quest_id, card.members_only), (id, member));
+        assert_eq!((card.intro_text_string_id, card.description_string_id), (intro, summary));
+        assert!(client.send(quest_reply(id, true)).unwrap().changed);
+        let quest = &book.records[&id];
+        let step = usize::from(id == 3958678);
+        if id == 3958680 {
+            let mut hut = Client::new(client.game.clone(), at.clone());
+            hut.now = client.now;
+            hut.fight_waves(quest, step, 14111);
+            assert_eq!(counts(&hut.game, id), [1, 0], "the alternate Scout hut also counts");
+        }
+        client.fight_waves(quest, step, route(id).unwrap()[0]);
+        let progress = counts(&client.game, id);
+        assert_eq!(&progress[step..], &[kills, 0], "no turn-in at the exit");
+        if step == 1 {
+            assert_eq!(progress[0], 1, "investigated the toppled snowman");
+        }
+        client.approach(at.clone());
+        client.now += 100;
+        talk(&mut client.game, &at, giver, client.now);
+        assert_eq!(pending_turnin(&client.game), Some(id));
+        let end = release_end_screen(&mut client.game, &at, id, giver, closing, client.now + 2);
+        let coins = if member { 49 } else { 15 };
+        assert_eq!(end_screen_reward(&end), (coins, 0));
+        assert_eq!(owned(&client.game, item), 0);
+        assert_eq!(owned(&client.game, 68849), 0);
+        client.now += 10;
+        finish_quest(&mut client.game, &at, id, 43, coins, 0, client.now);
+        client.reload_paid(&fixture, id);
+        assert_packet_changes_nothing(&mut client.game, &at, &quest_end_reply(id), client.now + 1, "paid medal");
+        let album = client.game.state().progression_extras.unwrap().collections;
+        for medal in 1842..=1847 {
+            assert_eq!(owned(&client.game, medal), u32::from(medal <= item));
+            assert_eq!(album.is_collected(medal + 164), medal <= item);
+        }
+        assert_eq!(album.is_completed(283), item == 1847);
+        assert_eq!(owned(&client.game, 68849), u32::from(item == 1847));
+    }
+}
+
+#[test]
 fn cook_off_catastrophe_returns_before_the_prince_falls_and_pays_only_at_tarisa() {
     use npc_quest_chain::{end_screen_reward, finish_quest, pending_turnin, release_end_screen, talk};
     use osfr_tools::event_calendar::{Mode, write_override};
@@ -495,7 +576,8 @@ fn cook_off_tarisa_reward_wells_on_preaccepted_and_offer_reload_paths() {
                 client.game.set_event_clock(Some(gates::OPEN_MS));
                 client.game.set_world_dir(Some(fixture.path().join("live"))).unwrap();
                 let loaded = login(client);
-                assert!(loaded.replies.iter().any(|p| has_family(p, 49, 3, Some(CATASTROPHE))));
+                assert!(!loaded.replies.iter().any(|p| has_family(p, 49, 3, Some(CATASTROPHE))),
+                    "a restored quest must not restart");
                 assert!(!loaded.replies.iter().any(|p| has_family(p, 49, 13, Some(CATASTROPHE))));
             };
             login(&mut client);
@@ -636,6 +718,7 @@ fn sampson_opens_after_his_reply_and_the_mayor_sends_us_back_to_jeni() {
 #[test]
 fn warrior_warm_up_and_four_haven_visits_lead_to_steele() {
     let fixture = battle_fixture().with_bulk_quests();
+    fixture.copy_content(osfr_tools::sword_game::CONTENT_FILE);
     add_battles(&fixture);
     add_combat_kits(&fixture);
     let book = shipped();
@@ -1559,7 +1642,7 @@ impl Client {
             return self.hunt_world(quest, i, battle);
         }
         let wrong = match id {
-            3030032 => Some(14033), // Same Ice Troll definition, outside Howling Hills.
+            3030032 | 3958681 => Some(14033), // Same Ice Troll definition, outside Howling Hills.
             3090009 => Some(14017), // Brawling Club's brawler
             3957502 => Some(13075), // Highroad's Archers share 930012 but must not drop Tavern mail.
             3958504 => Some(14103), // Call of the Wildest's wolf
@@ -2373,7 +2456,8 @@ impl Client {
                     // Clear both of Verda's Seerdoctors and the Stranger's Greater
                     // Hound before their leaders. Roster order is alphabetical.
                     let protected = fight.roster.iter().enumerate().any(|(i, a)| {
-                        (a.guarded_by.is_some() || a.boss && matches!(battle, 13052 | 14008 | 14037 | 14076 | 14083))
+                        (a.guarded_by.is_some() || a.boss && (matches!(battle, 13052 | 14008 | 14037 | 14076 | 14083)
+                            || id == 3958681 && battle == 14016))
                             && fight.guid(Some(i)) == e.guid
                     });
                     let priority = if matches!(battle, 14008 | 14003 | 14037) {
@@ -2445,6 +2529,9 @@ impl Client {
                     14047 => Some("shrine"),
                     14029 => Some("summit"),
                     14043 => Some("practice"),
+                    // The Prince waits for the player at each post before releasing the next pack.
+                    14086 if prince && qualifying == 2 => Some("north"),
+                    14086 if prince && qualifying == 5 => Some("south"),
                     14096 => Some("yeti_spot"),
                     13003 => Some("speaker"),
                     _ => None,
@@ -2474,6 +2561,12 @@ impl Client {
                         earned = (earned + deaths).min(needed);
                     }
                     assert_eq!(counts(&self.game, id)[i], earned, "quest {id}, battle {battle}, target {target:?}");
+                    if matches!(id, 3958678 | 3958679 | 3958681) && previous < needed && earned == needed {
+                        let goal = i as u32 + 1;
+                        assert!(exchange().any(|out| npc_quest_chain::objective_activated(out, id, goal + 1)),
+                            "quest {id}: the final kill opens the return before the exit");
+                        assert_eq!(npc_quest_chain::pending_turnin(&self.game), None);
+                    }
                     if id == CATASTROPHE && wrong_room && qualifying > 0 {
                         quest_battle::leave(&mut self.game, &arena, &mut self.now);
                         assert_eq!(counts(&self.game, id), [0, 0], "Marauders' Snapper must not count");

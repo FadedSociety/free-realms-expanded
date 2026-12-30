@@ -1844,15 +1844,24 @@
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "name": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "model_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "model_id": "(R) Fanbyte Golden Bear photo 141155: rounded ears, two fangs and a broad dark muzzle like bear_normal.adr (91), not the fierce bear.",
         "scale": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "composite_effect_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "interact_range": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "cursor_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "placement_y_offset": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
+        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "tint_alias": "(R) Olive-gold coat in photo 141155; bear_normal_tint.dds. Exact original alias unknown.",
+        "notifications": "Fanbyte The Golden Bear of Greenwood, 2009-11-11: a question mark over the wandering bear."
       },
-      "name_id": 71599
+      "name_id": 71599,
+      "tint_alias": "olive",
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 71599
+        }
+      ]
     },
     {
       "key": "quest-pretty-presents",
@@ -2354,30 +2363,6 @@
       },
       "name_id": 384098,
       "show_pickup_effect": true
-    },
-    {
-      "key": "quest-present-3",
-      "name": "Present",
-      "model_id": 323,
-      "scale": 0.48,
-      "composite_effect_id": 5386,
-      "interact_range": 12,
-      "cursor_id": 17,
-      "placement_y_offset": 0.0,
-      "drop_table": [],
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "name": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "model_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "scale": "(R) Pickup-sized footprint based on the client collision mesh; the full scenery model obstructs nearby actors.",
-        "composite_effect_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "interact_range": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "cursor_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "placement_y_offset": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      },
-      "name_id": 2238
     },
     {
       "key": "quest-rabbit",
@@ -3416,30 +3401,6 @@
         "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       },
       "name_id": 8306
-    },
-    {
-      "key": "quest-ingredient",
-      "name": "Ingredient",
-      "model_id": 4203,
-      "scale": 1.0,
-      "composite_effect_id": 5386,
-      "interact_range": 12,
-      "cursor_id": 17,
-      "placement_y_offset": 0.0,
-      "drop_table": [],
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "name": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "model_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "scale": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "composite_effect_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "interact_range": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "cursor_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "placement_y_offset": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      },
-      "name_id": 116871
     },
     {
       "key": "quest-snowberry-2",
@@ -9053,14 +9014,14 @@
       "key": "quest-golden-bear",
       "zone_definition_id": 1,
       "node_type": "quest-golden-bear",
-      "max_active_nodes": 3,
+      "max_active_nodes": 1,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "node_type": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "max_active_nodes": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "max_active_nodes": "One Golden Bear to find, not a pack. Global.Text 71603 and the Fanbyte creature and quest pages.",
         "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -9308,14 +9269,14 @@
       "key": "quest-flower-2",
       "zone_definition_id": 1,
       "node_type": "quest-flower-2",
-      "max_active_nodes": 3,
+      "max_active_nodes": 1,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "node_type": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "max_active_nodes": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "max_active_nodes": "(R) One bouquet for Woe is Willie, not several alternative pickups in Snowhill.",
         "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -9339,21 +9300,6 @@
       "zone_definition_id": 1,
       "node_type": "quest-poster",
       "max_active_nodes": 11,
-      "respawn_seconds": 30,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "node_type": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "max_active_nodes": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "key": "quest-present-3",
-      "zone_definition_id": 1,
-      "node_type": "quest-present-3",
-      "max_active_nodes": 3,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
@@ -9983,21 +9929,6 @@
       "key": "quest-well",
       "zone_definition_id": 1,
       "node_type": "quest-well",
-      "max_active_nodes": 3,
-      "respawn_seconds": 30,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "node_type": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "max_active_nodes": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "key": "quest-ingredient",
-      "zone_definition_id": 1,
-      "node_type": "quest-ingredient",
       "max_active_nodes": 3,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
@@ -17176,46 +17107,14 @@
       "pool_key": "quest-golden-bear",
       "zone_definition_id": 1,
       "position": [
-        -1639.17,
-        -38.1326,
-        -455.57
+        -1628,
+        -39.3,
+        -444
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 274,
-      "pool_key": "quest-golden-bear",
-      "zone_definition_id": 1,
-      "position": [
-        -1644.71,
-        -38.0,
-        -451.86
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 275,
-      "pool_key": "quest-golden-bear",
-      "zone_definition_id": 1,
-      "position": [
-        -1649.49,
-        -37.84,
-        -453.72
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Fanbyte Golden Bear (2009-09-08): between Archer camp and lake. Quest page (2009-11-11): north of camp, not close to Isabella. A daytime sighting conflicts with the night hint (71604); no hard time gate. Exact route unknown.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -18558,46 +18457,14 @@
       "pool_key": "quest-flower-2",
       "zone_definition_id": 1,
       "position": [
-        284.55,
-        27.15,
-        292.67
+        -379.7,
+        0.7805,
+        -613.4
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 369,
-      "pool_key": "quest-flower-2",
-      "zone_definition_id": 1,
-      "position": [
-        290.09,
-        26.19,
-        288.96
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 370,
-      "pool_key": "quest-flower-2",
-      "zone_definition_id": 1,
-      "position": [
-        296.45,
-        26.4,
-        288.6
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Global.Text 36872 and 141127 name the Pixie Nursery. Open flower bed by Peacepetal; neither the exact spot nor the speaker of 36879 is confirmed.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -18790,54 +18657,6 @@
       "source_tag": "reconstructed",
       "source_tags": {
         "position": "(R) moved 4.0 m from [-2097.48, -33.17, 1133.16]: the old spot was in water; the editor probes find open ground here: terrain y -33.05, 0.46 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 41 walkable cells joined to it (2026-11-09)",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 385,
-      "pool_key": "quest-present-3",
-      "zone_definition_id": 1,
-      "position": [
-        296.09,
-        27.69,
-        294.96
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 386,
-      "pool_key": "quest-present-3",
-      "zone_definition_id": 1,
-      "position": [
-        292.39,
-        27.69,
-        300.51
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 387,
-      "pool_key": "quest-present-3",
-      "zone_definition_id": 1,
-      "position": [
-        279.85,
-        27.28,
-        295.6
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) moved 7.0 m from [285.85, 25.9, 299.21]: the old spot was on steep ground: it changes 2.1 m within 1.5 m; the editor probes find open ground here: terrain y 27.28, 0.71 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 41 walkable cells joined to it (2026-11-09)",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -21991,54 +21810,6 @@
       "source_tags": {
         "position": "(R) At the well beside Old Gregory's camp: the client's line and the wiki put it there, and the 2014 props have sg_well_01.adr at (-400.15, 13.1, 598.14).",
         "heading": "(R) At the well beside Old Gregory's camp: the client's line and the wiki put it there, and the 2014 props have sg_well_01.adr at (-400.15, 13.1, 598.14)."
-      }
-    },
-    {
-      "id": 604,
-      "pool_key": "quest-ingredient",
-      "zone_definition_id": 1,
-      "position": [
-        -1458.59,
-        -59.54,
-        797.71
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) moved 5.1 m from [-1463.59, -57.44, 796.71]: the old spot was on steep ground: it changes 1.5 m within 1.5 m; the editor probes find open ground here: terrain y -59.54, 0.45 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 43 walkable cells joined to it (2026-11-09)",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 605,
-      "pool_key": "quest-ingredient",
-      "zone_definition_id": 1,
-      "position": [
-        -1460.8,
-        -59.973,
-        791.59
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) Local ground and clearance from paths, scenery and other actors; reconstructed within the objective area.",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 606,
-      "pool_key": "quest-ingredient",
-      "zone_definition_id": 1,
-      "position": [
-        -1453.59,
-        -60.48,
-        790.71
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
@@ -26208,14 +25979,14 @@
       "pool_key": "quest-key-2-q3080038",
       "zone_definition_id": 1,
       "position": [
-        -266.0,
-        -58.8,
-        1949.0
+        -299.5,
+        -61.125,
+        1946.0
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Global.Text 395443–395450: lost keys near Mirana at Tangletrack, dry ground from zone_0.hgt, no zone_0.obs obstacle within 2.5 m. No captured key position.",
+        "position": "(R) Global.Text 395443–395450: lost keys near Mirana on the Tangletrack garage approach, within 12 m of 9000000409. Dry terrain, clear of roots; exact key position not captured.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -26224,14 +25995,14 @@
       "pool_key": "quest-key-2-q3080038",
       "zone_definition_id": 1,
       "position": [
-        -273.0,
-        -58.85,
-        1944.0
+        -300.5,
+        -62.3,
+        1952.0
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Global.Text 395443–395450: lost keys near Mirana at Tangletrack, dry ground from zone_0.hgt, no zone_0.obs obstacle within 2.5 m. No captured key position.",
+        "position": "(R) Global.Text 395443–395450: lost keys near Mirana on the Tangletrack garage approach, within 12 m of 9000000409. Dry terrain, clear of roots; exact key position not captured.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -26240,14 +26011,14 @@
       "pool_key": "quest-key-2-q3080038",
       "zone_definition_id": 1,
       "position": [
-        -278.0,
-        -59.0,
-        1954.0
+        -306.0,
+        -63.8,
+        1953.0
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Global.Text 395443–395450: lost keys near Mirana at Tangletrack, dry ground from zone_0.hgt, no zone_0.obs obstacle within 2.5 m. No captured key position.",
+        "position": "(R) Global.Text 395443–395450: lost keys near Mirana on the Tangletrack garage approach, within 12 m of 9000000409. Dry terrain, clear of roots; exact key position not captured.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },

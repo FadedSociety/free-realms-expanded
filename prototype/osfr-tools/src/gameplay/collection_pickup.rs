@@ -300,7 +300,7 @@ impl Gameplay {
             .zip(character.position)
             .map(|(a, b)| (a - b).powi(2))
             .sum();
-        let denied = if self.blocks_exploration_coin() {
+        let denied = if self.blocks_world_pickup() {
             Some(Denied::Busy)
         } else if character.zone_id != OPEN_WORLD_ZONE
             || !(reach <= world.coins.pickup_range().powi(2))
@@ -462,7 +462,7 @@ impl Gameplay {
             }) || !self.encounter.as_ref().is_some_and(|e| e.supports_location(character))
                 || self.busy_except(occupation::Occupation::Encounter)
         } else {
-            self.activity_busy()
+            self.blocks_world_pickup()
         };
         if let Err(denied) = nodes.admit_collect(target, character.zone_id, character.position, busy) {
             out.replies.push(chat::system(&denied.message()));

@@ -42,8 +42,11 @@
       "per_enemy": 3000,
       "per_knockout_left": 250000,
       "knockout_penalty": 50000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
+      "per_objective": 120000,
+      "per_bonus_objective": 25000,
+      "quick_value": 1000000,
+      "quick_loss_per_s": 750,
+      "quick_time_s": 1
     }
   },
   "kinds": {
@@ -2262,7 +2265,7 @@
     },
     {
       "kind": "video",
-      "evidence": "kJpAm8IAtjs 198–230s ramp, guarded chest, 9-coin notice and lower pit; 282–290s last retreat, crossing and boss challenge, 318–330s rear pack, 370–400s remaining enemies after boss. 420–424s: Bare-Knuckle Brawler Jacket, 311 stars, 281 member coins, 190 opponents at 3000 each, 5/5 knockouts worth 250000, goals 1/1 and bonus 1/1. YJF00ORul9I 320s also shows 311 stars."
+      "evidence": "kJpAm8IAtjs 198–230s ramp, guarded chest, 9-coin notice and lower pit; 282–290s last retreat, crossing and boss challenge, 318–330s rear pack, 370–400s remaining enemies after boss. 420–424s: Bare-Knuckle Brawler Jacket, 311 stars, 281 member coins, 190 opponents at 3000 each, 5:50 worth 738250, 5/5 knockouts worth 250000, main 1/1 worth 120000 and bonus 1/1 worth 25000, total 1703250. YJF00ORul9I 320s also shows 311 stars."
     },
     {
       "kind": "wiki",
@@ -2274,7 +2277,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) The measured route does not account for the group scorecard's 190 opponents; the bonus counts the authored enemies. Guarded chest uses the shared model, poses and effect; the nearby 9-coin pickup is not proven to be its payout. Base coins, time and goal scoring remain estimates. The observed 311-star award is the documented maximum; member coins are separate."
+      "evidence": "(R) The measured route does not account for the group scorecard's 190 opponents; the bonus counts the authored enemies. Guarded chest uses the shared model, poses and effect; the nearby 9-coin pickup is not proven to be its payout. Base coins remain estimated. The time curve matches the cards for 14003, 14008, 14034 and 14067: 1000000 less 750 per second after the first. The observed 311-star award is the documented maximum; member coins are separate."
     },
     {
       "kind": "wiki",

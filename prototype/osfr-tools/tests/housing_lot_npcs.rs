@@ -274,7 +274,8 @@ fn visiting_another_wilds_farm_does_not_replace_the_owned_farm_on_reconnect() {
     assert!(says(&denied.replies, "Only the owner can work this farm."));
     assert!(host.own_house_lot(away.instance_guid).unwrap().farm.is_none());
     let denied = game.handle_in_world(&edit, &on_farm, 7_000).unwrap();
-    assert!(has(&denied.replies, 127, 53), "the guest cannot decorate");
+    assert!(says(&denied.replies, "Only the lot owner can edit this lot."));
+    assert!(!has(&denied.replies, 127, 53));
     assert_eq!(game.state().housing, owned, "a mid-visit save keeps only our lots");
 
     assert_eq!(game.abandon_house_for_reconnect(), Some(in_world()));

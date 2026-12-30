@@ -28,6 +28,9 @@ pub struct StatusRow {
     /// Native proof for this player's bit and attachment, not other rows or enemies.
     #[serde(default)]
     native_player: Option<PlayerCue>,
+    /// Apply this loop to enemies without enabling the unverified global attachment set.
+    #[serde(default)]
+    native_enemy: bool,
     /// A player-only disguise scoped to the lifetime of the status (35/14 and 35/15).
     #[serde(default)]
     player_model: i32,
@@ -154,6 +157,7 @@ impl StatusTable {
                         || cue.state_ms > 60_000 || cue.effect_ms <= cue.state_ms
                         || cue.effect_ms - cue.state_ms >= row.default_ms
                 })
+                || (row.native_enemy && row.effect_id == 0)
                 || row.player_model < 0
                 || row.effect_id < 0
                 || row.animation < 0
@@ -227,8 +231,10 @@ pub(in crate::encounter) struct StatusSet {
 }
 
 impl Book {
-    pub fn clear(&mut self) {
-        *self = Self::default();
+    pub fn clear_player(&mut self) {
+        self.player = StatusSet::default();
+        self.poison = None;
+        self.drowning = None;
     }
 
     /// Each periodic rider refreshes only its own clock, without postponing a tick.
@@ -521,7 +527,9 @@ impl EncounterEngine {
         if cue.is_none() && state_bits != 0 {
             out.replies.push(self.status_state_packet(key));
         }
-        if cue.is_none() && refresh.is_none() && wire.attached_effects && row.effect_id > 0 {
+        if cue.is_none() && refresh.is_none() && row.effect_id > 0
+            && (wire.attached_effects || (key != ME && row.native_enemy))
+        {
             let source = self.me();
             out.replies.push(wire::attach(wire_guid, tag, row.effect_id, source));
         }
@@ -678,7 +686,7 @@ impl EncounterEngine {
             return; // gone with its actor
         }
         let guid = self.status_wire_guid(key);
-        let native = key == ME && applied.row.native_player.is_some();
+        let native = if key == ME { applied.row.native_player.is_some() } else { applied.row.native_enemy };
         if applied.state_at == 0 && applied.state_bits != 0 {
             out.replies.push(self.status_state_packet(key));
         }

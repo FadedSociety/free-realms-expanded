@@ -482,6 +482,40 @@
     }
    ]
   },
+  "chugawug_shield": {
+   "native_enemy": true,
+   "taken": 0.7,
+   "default_ms": 18000,
+   "helpful": true,
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "ActorCompositeEffectDefinitions.xml 16384: PFX_shields-four_silver_cog_damage-reduction_loop."
+    },
+    {
+     "kind": "video",
+     "evidence": "ZfhVffEPF38 24/62/68/74/112: 1917 normal and 3834 critical under shields versus 2739 and 5478 at 44/50/52/126/132. (R) Take 70% for 18 s."
+    }
+   ],
+   "effect_id": 16384
+  },
+  "chugawug_anger": {
+   "native_enemy": true,
+   "dealt": 1.5,
+   "default_ms": 22000,
+   "helpful": true,
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "ActorCompositeEffectDefinitions.xml 5225: PFX_magic-star-ring_blue-red_hands_chug-anger_loop_4."
+    },
+    {
+     "kind": "video",
+     "evidence": "ZfhVffEPF38 52/84: 1084 vs 724 at 68. HP 3678 to 2736 to 1794 over two 142 regen ticks; 4332 to 3168 over two 142 regen ticks while shielded. (R) Deal 150% for 22 s."
+    }
+   ],
+   "effect_id": 5225
+  },
   "damage_reduction": {
    "effect_id": 5334,
    "taken": 0.8,

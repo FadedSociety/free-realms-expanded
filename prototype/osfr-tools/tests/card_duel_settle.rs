@@ -220,6 +220,41 @@ fn a_deck_picked_from_its_npc_launches_and_credits_the_quest() {
 }
 
 #[test]
+fn meet_the_boss_offers_each_baron_deck_then_the_confrontation() {
+    use card_duelist::{ZoneQuests, dialogue_choice, dialogue_line, seed_quest};
+
+    let zone = ZoneQuests { default_file: "seaside.json", files: &[], runtime: &[] };
+    let quest = 3_040_057;
+    let baron = 9_500_000_556;
+    let fixture = fixture_with(&[quest]);
+    let mut state = card_duelist_as(&fixture, CHARACTER).state();
+    seed_quest(&mut state, quest, QuestStatus::Active, &[0; 7]);
+    let mut game = fixture.game(Some(state));
+    let who = zone.at(CHARACTER, baron);
+    for deck in 0_u32..4 {
+        let now = 10_000 + u64::from(deck) * 100_000;
+        let page = zone.talk(&mut game, CHARACTER, baron, now);
+        let (body, rows) = dialogue_line(&page.replies);
+        assert_eq!(body, 439472 + 3 * deck);
+        assert_eq!(rows.iter().map(|r| r[2]).collect::<Vec<_>>(), [439430, 14559]);
+        let offer = send(&mut game, &who, &dialogue_choice(rows[0][0] as i32), now + 2);
+        let instance = instance_of(&offer);
+        open_window(&mut game, instance, now + 20);
+        let stamp = 1_793_000_000 + deck as i32 * 100;
+        start(&mut game, SCENARIO, stamp, now + 100);
+        let end = now + FLOOR_MS + 1_000;
+        let (win, _) = finish(&mut game, SCENARIO, WIN, stamp, end).expect("Baron deck win");
+        assert_eq!(win.minigame_id, 423 + deck);
+        send(&mut game, &who, &client(6, instance), end + 2);
+        send(&mut game, &who, &client(7, instance), end + 3);
+    }
+    assert_eq!(counts(&game, quest), [1, 1, 1, 1, 1, 0, 0]);
+    let confrontation = zone.talk(&mut game, CHARACTER, baron, 500_000);
+    assert_eq!(dialogue_line(&confrontation.replies).0, 439484);
+    assert_eq!(counts(&game, quest), [1, 1, 1, 1, 1, 1, 0]);
+}
+
+#[test]
 fn rumbledome_challenges_follow_each_deck_and_stop_before_the_release() {
     use card_duelist::{ZoneQuests, dialogue_choice, dialogue_line, seed_quest};
     let zone = ZoneQuests { default_file: "sunstone_valley.json", files: &[], runtime: &[] };

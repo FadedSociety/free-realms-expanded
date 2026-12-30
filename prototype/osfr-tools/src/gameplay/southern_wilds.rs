@@ -1,5 +1,6 @@
 //! Job Center is an opening stage, not a second, independently payable world quest.
 //! Its final conversation opens the Southern Wilds in the regional journal.
+//! Bartle and Valerian use session-only Thanks panels for the two preceding reports.
 use super::*;
 use crate::encounter::{SharedFieldAction, SharedFieldState};
 use crate::opening::{JOB_CENTER, JobCenterDialogue};
@@ -11,18 +12,57 @@ const SUNSPARK: u64 = 9_500_000_565;
 
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Panel {
-    Offer(u64),
+    Offer(u64, u32),
     Talk(u64, &'static [u32]),
-    TurnIn(u64),
+    TurnIn(u64, u32),
+}
+
+const SHOWDOWN: u32 = 910011;
+const TO_QUEEN: u32 = 910012;
+
+fn queen_offer_ready(opening: &OpeningEngine, actor: u64) -> bool {
+    opening.active_stage().is_some_and(|stage| stage.id == TO_QUEEN && stage.giver_guid == actor)
+        && !opening.state().stages[&TO_QUEEN].accepted
+}
+
+// JrQj6bJmXhE 482–496 and yrpmMEqgcL4 0–12: each report precedes the
+// same speaker's next offer. Valerian's Thanks itself supplies the last Talk.
+fn report(opening: &OpeningEngine, actor: u64) -> Option<(u32, u32)> {
+    let stage = opening.active_stage()?;
+    if stage.turnin_guid != actor || !opening.tracking(stage.id) { return None; }
+    let text = match (stage.id, opening.state().stages[&stage.id].counts.as_slice()) {
+        (SHOWDOWN, [1]) => 4420108,
+        (TO_QUEEN, [1, _]) => 4420116,
+        _ => return None,
+    };
+    Some((stage.id, text))
 }
 
 impl Gameplay {
-    pub(super) fn show_job_center(
+    pub(super) fn show_story_panel(&mut self, actor: u64, out: &mut Outcome) -> io::Result<bool> {
+        let opening = self.opening()?;
+        let (panel, screen) = if let Some((id, text)) = report(opening, actor) {
+            (Panel::TurnIn(actor, id), crate::opening_journal::turnin_screen(actor, id, text))
+        } else if queen_offer_ready(opening, actor) {
+            let screen = crate::opening_journal::offer_screen(actor, TO_QUEEN, 4420113, 4420114, 4420115)?;
+            (Panel::Offer(actor, TO_QUEEN), screen)
+        } else if let Some(dialogue) = opening.job_center_dialogue(actor) {
+            self.show_job_center(actor, dialogue, out)?;
+            return Ok(true);
+        } else {
+            return Ok(false);
+        };
+        self.opening_panel = Some(panel);
+        out.replies.push(screen);
+        Ok(true)
+    }
+
+    fn show_job_center(
         &mut self, actor: u64, dialogue: JobCenterDialogue, out: &mut Outcome,
     ) -> io::Result<()> {
         let (panel, packet) = match dialogue {
-            JobCenterDialogue::Offer => (Panel::Offer(actor), JobCenterDialogue::offer_packet(actor)?),
-            JobCenterDialogue::TurnIn => (Panel::TurnIn(actor), JobCenterDialogue::turnin_packet(actor)?),
+            JobCenterDialogue::Offer => (Panel::Offer(actor, JOB_CENTER), JobCenterDialogue::offer_packet(actor)?),
+            JobCenterDialogue::TurnIn => (Panel::TurnIn(actor, JOB_CENTER), JobCenterDialogue::turnin_packet(actor)?),
             JobCenterDialogue::Talk(lines) => {
                 let &text = lines.first().ok_or_else(|| invalid("empty Job Center dialogue"))?;
                 // yrpmMEqgcL4 92–100, 124–130, 158–164 and 194–228.
@@ -43,26 +83,26 @@ impl Gameplay {
                 (Panel::Talk(actor, lines), packet)
             }
         };
-        self.job_center_panel = Some(panel);
+        self.opening_panel = Some(panel);
         out.replies.push(packet);
         Ok(())
     }
 
-    pub(super) fn job_center_reply(
+    pub(super) fn opening_panel_reply(
         &mut self, inner: &[u8], character: &CharacterState,
     ) -> io::Result<Option<Outcome>> {
-        let Some(panel) = self.job_center_panel else { return Ok(None) };
+        let Some(panel) = self.opening_panel else { return Ok(None) };
         let (actor, accept) = match (panel, inner) {
-            (Panel::Offer(actor), [49, 0, 2, 0, ..]) => {
+            (Panel::Offer(actor, expected), [49, 0, 2, 0, ..]) => {
                 let (id, yes) = npc_interaction::decode_quest_reply_49_2(inner)
-                    .map_err(|_| invalid("invalid Job Center answer"))?;
-                if id != JOB_CENTER { return Ok(None); }
+                    .map_err(|_| invalid("invalid opening answer"))?;
+                if id != expected { return Ok(None); }
                 (actor, yes)
             }
-            (Panel::TurnIn(actor), [49, 0, 14, 0, ..]) => {
+            (Panel::TurnIn(actor, expected), [49, 0, 14, 0, ..]) => {
                 let id = npc_interaction::decode_quest_end_reply_49_14(inner)
-                    .map_err(|_| invalid("invalid Job Center receipt"))?;
-                if id != JOB_CENTER { return Ok(None); }
+                    .map_err(|_| invalid("invalid opening receipt"))?;
+                if id != expected { return Ok(None); }
                 (actor, true)
             }
             (Panel::Talk(actor, _), [26, 0, 6, 0, ..]) => {
@@ -70,15 +110,22 @@ impl Gameplay {
                     .map_err(|_| invalid("invalid trainer response"))?;
                 (actor, answer == 1)
             }
-            (_, [26, 0, 8 | 10, 0, ..]) => {
-                self.job_center_panel = None;
+            (Panel::TurnIn(_, SHOWDOWN | TO_QUEEN), [26, 0, 4, 0])
+            | (_, [26, 0, 8 | 10, 0, ..]) => {
+                self.opening_panel = None;
                 return Ok(None);
             }
             _ => return Ok(None),
         };
-        self.job_center_panel = None;
+        self.opening_panel = None;
         let mut out = Outcome::default();
-        let close = || Some(Outcome { replies: vec![END_DIALOG_26_4.to_vec()], ..Outcome::default() });
+        let close = || {
+            let mut replies = vec![END_DIALOG_26_4.to_vec()];
+            if matches!(panel, Panel::TurnIn(_, SHOWDOWN | TO_QUEEN) | Panel::Offer(_, TO_QUEEN)) {
+                replies.push(npc::DISMISS_QUEST_26_29.to_vec());
+            }
+            Some(Outcome { replies, ..Outcome::default() })
+        };
         let opening = self.opening()?;
         if !accept || self.activity_busy() || self.actor_hidden(actor)
             || !opening.actors().iter().any(|a| a.guid == actor && a.zone_id == character.zone_id
@@ -87,9 +134,25 @@ impl Gameplay {
         {
             return Ok(close());
         }
+        if let Panel::TurnIn(_, id @ (SHOWDOWN | TO_QUEEN)) = panel {
+            if report(opening, actor).map(|(quest, _)| quest) != Some(id) { return Ok(close()); }
+            // As for a direct opening interaction, commit the stage only if the grant succeeds.
+            let mut staged = self.clone();
+            staged.finish_opening_dialogue(actor, &mut out)?;
+            let paid = staged.inventory_state().coins - self.inventory_state().coins;
+            if paid > 0 {
+                out.replies.push(crate::kart_rewards::reward_bundle_toast(actor, character.guid, paid, 0)?);
+            }
+            if !staged.show_story_panel(actor, &mut out)? {
+                out.replies.push(npc::DISMISS_QUEST_26_29.to_vec());
+            }
+            *self = staged;
+            return Ok(Some(out));
+        }
         match (panel, opening.job_center_dialogue(actor)) {
-            (Panel::Offer(_), Some(JobCenterDialogue::Offer))
-            | (Panel::TurnIn(_), Some(JobCenterDialogue::TurnIn)) => {}
+            (Panel::Offer(_, TO_QUEEN), _) if queen_offer_ready(opening, actor) => {}
+            (Panel::Offer(_, JOB_CENTER), Some(JobCenterDialogue::Offer))
+            | (Panel::TurnIn(_, JOB_CENTER), Some(JobCenterDialogue::TurnIn)) => {}
             (Panel::Talk(_, lines), Some(JobCenterDialogue::Talk(current))) if current.ends_with(lines) => {
                 if lines.len() > 1 {
                     self.show_job_center(actor, JobCenterDialogue::Talk(&lines[1..]), &mut out)?;
@@ -98,21 +161,15 @@ impl Gameplay {
             }
             _ => return Ok(close()),
         }
-        let before = opening.journal_entries();
-        let result = self.opening_mut()?.on_interaction(actor)?;
-        self.apply_opening(result, &mut out)?;
-        self.opening_equipment_events(&mut out)?;
-        self.sync_world_stage(&mut out)?;
-        self.append_journal_updates(&before, &mut out)?;
-        out.replies.push(END_DIALOG_26_4.to_vec());
-        if matches!(panel, Panel::Offer(_)) {
+        self.finish_opening_dialogue(actor, &mut out)?;
+        if let Panel::Offer(_, quest) = panel {
             // 49/3 force-selects locally. The client need not echo a 47/12.
-            self.opening_focus = Some(JOB_CENTER);
+            self.opening_focus = Some(quest);
             // Accept hides the card but not the conversation HUD layer. As for
             // regional offers the dismiss must follow the journal updates.
             out.replies.push(npc::DISMISS_QUEST_26_29.to_vec());
         }
-        if matches!(panel, Panel::TurnIn(_)) && self.opening()?.job_center_complete()
+        if matches!(panel, Panel::TurnIn(_, JOB_CENTER)) && self.opening()?.job_center_complete()
             && let Some(engine) = self.npc_quests.as_mut()
         {
             engine.set_job_center_complete(true);
@@ -125,6 +182,17 @@ impl Gameplay {
             }
         }
         Ok(Some(out))
+    }
+
+    fn finish_opening_dialogue(&mut self, actor: u64, out: &mut Outcome) -> io::Result<()> {
+        let before = self.opening()?.journal_entries();
+        let result = self.opening_mut()?.on_interaction(actor)?;
+        self.apply_opening(result, out)?;
+        self.opening_equipment_events(out)?;
+        self.sync_world_stage(out)?;
+        self.append_journal_updates(&before, out)?;
+        out.replies.push(END_DIALOG_26_4.to_vec());
+        Ok(())
     }
 
     pub(super) fn bixie_spray_available(&self) -> bool {

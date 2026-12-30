@@ -18,7 +18,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(1, str(Path(__file__).resolve().parents[1]))
 from bundle_common import CLIENT_RESOURCES, LAB, make_manifest, require_regular_source, sha256_file  # noqa: E402
+from minigame_start_movie import prepare_movie  # noqa: E402
 
 CACHE = LAB / "references" / "asset-cache"
 START_CARD = "custom/MinigameStartScreen.gfx"
@@ -94,22 +96,10 @@ OVERLAY = (
 
 def _start_card(source: Path) -> bytes:
     """Bind the flyout to MiniGame.Icon ID without changing the original pack."""
-    # Catalog entry 5942: only this exact movie has the placement and tag lengths below.
+    # Catalog entry 5942. All edits share the same stock input pin.
     with require_regular_source(source / "Assets_008.pack", source).open("rb") as pack:
         pack.seek(38699164)
-        movie = pack.read(40141)
-    if hashlib.sha256(movie).hexdigest() != "c9a55a24d21f39871327342fd87d38c54da8363274a2d8dce9b7751fc615f684":
-        raise ValueError("MinigameStartScreen.gfx does not match its pin")
-
-    # MinigameWindowFlyout.setIcon addresses `icon`, but sprite 184 names
-    # its three-shield placeholder `m_icon_up`. Replace only that placement's
-    # MATRIX and name. Fit the 128px holder above Switch Jobs (y=153):
-    # scale 1.25 x 1.125 at (111,76), no rotation. Net change: -4 bytes.
-    body = bytearray(zlib.decompress(movie[8:]))
-    body[9121:9140] = bytes.fromhex("c9400048000d45617c00") + b"icon\0"
-    struct.pack_into("<I", body, 9112, 20)  # PlaceObject2, depth 19
-    struct.pack_into("<I", body, 8962, 174)  # enclosing DefineSprite
-    return movie[:4] + struct.pack("<I", len(body) + 8) + zlib.compress(body, 9)
+        return prepare_movie(pack.read(40141), start_only=True)
 
 
 def _gate_terrain(source: Path, path: str) -> bytes:

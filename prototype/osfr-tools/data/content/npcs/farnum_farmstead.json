@@ -8209,29 +8209,23 @@
       ],
       "services_reason": null,
       "position": [
-        -2159.317476,
-        -32.0,
-        370.276454
+        -2063.0,
+        -54.45,
+        213.3
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.7823936137821248,
+        -0.83327209,
         0.0,
-        0.6227842588834012
+        0.552863114
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 23,
-          "poi_name": "Farnum's Farm",
-          "match_score": 13
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 23 by longest normalized whole-name score 13; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) PL-A npc-placement-a, 2026-11-12: moved from [-2157.966, -31.96, 373.505]: it stood 2.6 m from prop; the new spot is on walkable ground clear of props and other bodies.",
+      "position_reason": "(R) By the tent-side barrel facing the camp path, leaving the neighboring merchant accessible. Offset and yaw estimated.",
       "source": [
         {
           "kind": "client",
@@ -8522,21 +8516,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=23 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=23 NameId=382813 matches native name_string_id."
+            "evidence": "FabledRealms terrain objects 1254768194 (barrel), 1254768179 (tent) and 1254768185 (log) beside the Garden Defense camp."
+          },
+          {
+            "kind": "video",
+            "evidence": "QlGNe714BzA 22–24s: Shiny Straightshot on the right opposite Houston. vW01ygFS7vM 560–566s: red-winged merchant beside the barrel and tent."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) moved off another actor within 1 m, kept clickable"
+            "evidence": "(R) By the tent-side barrel facing the camp path, leaving the neighboring merchant accessible. Offset and yaw estimated."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) By the tent-side barrel facing the camp path, leaving the neighboring merchant accessible. Offset and yaw estimated."
           }
         ],
         "position_w": [
@@ -8547,36 +8541,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=23 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=23 NameId=382813 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) By the tent-side barrel facing the camp path, leaving the neighboring merchant accessible. Offset and yaw estimated."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "FabledRealms terrain objects 1254768194 (barrel), 1254768179 (tent) and 1254768185 (log) beside the Garden Defense camp."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "FabledRealms terrain objects 1254768194 (barrel), 1254768179 (tent) and 1254768185 (log) beside the Garden Defense camp."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -8596,10 +8586,17 @@
             "kind": "client",
             "evidence": "(R) The client model named after this NPC (fairy_f_merchant_shiny_straightshot.agr); the row drew fairy_druid_m.adr, a generic or another NPC's model. Checked in lab/tools/model-view and against the NPC's wiki picture."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) By the tent-side barrel facing the camp path, leaving the neighboring merchant accessible. Offset and yaw estimated."
+          }
         ]
       },
       "model_id": 1410,
-      "model_file_name": "fairy_f_merchant_shiny_straightshot.agr"
+      "model_file_name": "fairy_f_merchant_shiny_straightshot.agr",
+      "heading": -1.97
     },
     {
       "npc_id": 9500000280,
@@ -10738,11 +10735,24 @@
             "kind": "legacy-data",
             "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2454; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3775 (ModelId=551, ModelFileName=human_f_freestyle_10.agr, NameId=77630)."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Vicki_14c3a570.html: Vicki changes location with Archer progress. She starts at Farnum and later hides north of the Bristlewood Warpstone."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 77666, 77676, 77669: keep her at Farnum through the reminder, then retire this appearance when Bullseye accepts her bow. The zoo and Bristlewood appearances have their own quest stages."
+          }
         ]
       },
       "heading": 0.138117,
       "model_id": 551,
-      "model_file_name": "human_f_freestyle_10.agr"
+      "model_file_name": "human_f_freestyle_10.agr",
+      "quest_gate": {
+        "until_completed": 3010015
+      }
     },
     {
       "npc_id": 9500000282,

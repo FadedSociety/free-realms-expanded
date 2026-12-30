@@ -157,8 +157,10 @@ pub struct BotMemory {
     pub tackle_ready_at: f32,
     /// A successful slide must finish before the carrier can shoot or pass.
     pub sliding_until: f32,
-    /// Recovering from a knockdown, dive or kick: no movement or tackles until this server time.
+    /// Recovering from a knockdown or dive: no movement or tackles until this server time.
     pub down_until: f32,
+    /// The field bot can keep moving but cannot play the ball during its kick.
+    pub follow_through_until: f32,
     /// L942: a grabbed power-up (until, factor): Speed scales the run speeds, Toughness the knockdown time.
     pub speed_boost: Option<(f32, f32)>,
     pub tough_boost: Option<(f32, f32)>,
@@ -195,6 +197,14 @@ pub struct BotMemory {
 }
 
 impl BotMemory {
+    pub(crate) fn can_challenge(&self, now: f32) -> bool {
+        now >= self.down_until && now >= self.follow_through_until
+    }
+
+    fn can_chase(&self, now: f32) -> bool {
+        self.can_challenge(now) && now >= self.sliding_until
+    }
+
     /// Play time stops during a line-up. End the previous play's runs, dives, hand actions
     /// and knockdowns without losing the player's stats, earned boosts or cooldowns.
     pub fn forget_plans(&mut self) {
@@ -434,8 +444,8 @@ pub fn step(
         let (Some(position), true) = (state.position, state.slot != KEEPER_SLOT) else {
             continue;
         };
-        // A downed or sliding bot cannot chase; the next nearest teammate goes instead.
-        if !bots.contains(&id) || memory.get(&id).is_some_and(|m| now < m.down_until || now < m.sliding_until) {
+        // A teammate covers a player still down, sliding or following through.
+        if !bots.contains(&id) || memory.get(&id).is_some_and(|m| !m.can_chase(now)) {
             continue;
         }
         let distance = flat_distance(position, chase_at(position));
@@ -469,6 +479,7 @@ pub fn step(
     // ball arrived); before, only the team's nearest bot moved and the target stood still.
     if let Some(target) = authority.live_pass()
         && bots.contains(&target)
+        && memory.get(&target).is_none_or(|m| m.can_chase(now))
         && let Some(state) = authority.player(target)
     {
         chaser[(state.team & 1) as usize] = Some((target, 0.0));
@@ -495,7 +506,7 @@ pub fn step(
         for &bot in bots {
             let Some(p) = authority.player(bot) else { continue };
             if p.team == player.team || p.slot == KEEPER_SLOT || bot == pressing
-                || memory.get(&bot).is_some_and(|m| now < m.down_until || now < m.sliding_until)
+                || memory.get(&bot).is_some_and(|m| !m.can_chase(now))
             {
                 continue;
             }
@@ -750,7 +761,7 @@ pub fn step(
                     && slot != KEEPER_SLOT
                     && !passed_back
                     && !idle
-                    && memory.get(&id).is_none_or(|m| now >= m.down_until)
+                    && memory.get(&id).is_none_or(|m| m.can_challenge(now))
                     && in_reach(p)
             });
             let best = mates

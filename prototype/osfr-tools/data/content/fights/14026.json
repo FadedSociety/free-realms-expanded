@@ -28,8 +28,8 @@
         "stance": {"move": "keep_away", "min": 0, "max": 10, "attack": "grave_bolt"},
         "rules": [
           {"id": "feed", "when": {"every": {"ms": 4000}}, "if": [{"tag_alive": {"tag": "bone_cluster", "min": 1}}], "do": [{"heal": {"who": "self", "pct": 6}}]},
-          {"id": "hunger", "when": {"every": {"ms": 24000, "first_ms": 6000}}, "if": [{"tag_alive": {"tag": "bone_cluster", "min": 1}}], "do": [{"say": {"text_id": 141641, "how": "bubble"}}]},
-          {"id": "hungry", "when": {"every": {"ms": 24000, "first_ms": 18000}}, "if": [{"tag_alive": {"tag": "bone_cluster", "min": 1}}], "do": [{"say": {"text_id": 141642, "how": "bubble"}}]}
+          {"id": "hunger", "when": {"every": {"ms": 24000, "first_ms": 6000}}, "if": [{"tag_alive": {"tag": "bone_cluster", "min": 1}}], "do": [{"say": {"text_id": 141641, "how": "red"}}]},
+          {"id": "hungry", "when": {"every": {"ms": 24000, "first_ms": 18000}}, "if": [{"tag_alive": {"tag": "bone_cluster", "min": 1}}], "do": [{"say": {"text_id": 141642, "how": "red"}}]}
         ]
       }
     }
@@ -57,11 +57,11 @@
   "points": {"first": [[148, 2.787, 131]], "second": [[150, 3.5, 183]], "third": [[106, 5.025, 198]]},
   "script": [
     {"id": "leave", "when": {"player_within": {"point": "first", "m": 5}}, "if": [{"tag_alive": {"tag": "actor:first", "min": 1}}], "once": true,
-      "do": [{"on": "actor:first", "say": {"text_id": 141634, "how": "bubble"}}, {"on": "actor:first", "effect": {"id": 5332, "attach": true}, "wait_ms": 1800}, {"on": "actor:first", "leave": {}, "wait_ms": 400}, {"wake": {"tag": "actor:second"}}]},
+      "do": [{"on": "actor:first", "say": {"text_id": 141634, "how": "green"}}, {"on": "actor:first", "effect": {"id": 5332, "attach": true}, "wait_ms": 1800}, {"on": "actor:first", "leave": {}, "wait_ms": 400}, {"wake": {"tag": "actor:second"}}]},
     {"id": "graves", "when": {"player_within": {"point": "second", "m": 5}}, "if": [{"tag_alive": {"tag": "actor:second", "min": 1}}], "once": true,
-      "do": [{"on": "actor:second", "say": {"text_id": 141635, "how": "bubble"}}, {"on": "actor:second", "effect": {"id": 5332, "attach": true}, "wait_ms": 1800}, {"on": "actor:second", "leave": {}, "wait_ms": 400}, {"wake": {"tag": "actor:third"}}]},
+      "do": [{"on": "actor:second", "say": {"text_id": 141635, "how": "green"}}, {"on": "actor:second", "effect": {"id": 5332, "attach": true}, "wait_ms": 1800}, {"on": "actor:second", "leave": {}, "wait_ms": 400}, {"wake": {"tag": "actor:third"}}]},
     {"id": "warning", "when": {"player_within": {"point": "third", "m": 5}}, "if": [{"tag_alive": {"tag": "actor:third", "min": 1}}], "once": true,
-      "do": [{"on": "actor:third", "say": {"text_id": 141639, "how": "bubble"}}, {"on": "actor:third", "effect": {"id": 5388, "attach": true}, "wait_ms": 1400}, {"on": "actor:third", "leave": {}, "wait_ms": 400}, {"wake": {"tag": "reveal"}}, {"on": "actor:lord", "say": {"text_id": 141640, "how": "bubble"}, "wait_ms": 300}]},
+      "do": [{"on": "actor:third", "say": {"text_id": 141639, "how": "green"}}, {"on": "actor:third", "effect": {"id": 5388, "attach": true}, "wait_ms": 1400}, {"on": "actor:third", "leave": {}, "wait_ms": 400}, {"wake": {"tag": "reveal"}}, {"on": "actor:lord", "say": {"text_id": 141640, "how": "red"}, "wait_ms": 300}]},
     {"id": "swirls", "when": {"every": {"ms": 1000}}, "if": [{"tag_alive": {"tag": "water", "min": 1}}], "do": [{"on": "water", "attack": {"id": "grave_swirl"}}]}
   ],
   "objectives": [{"id": "lord", "kind": "defeat", "text_id": 141569, "target": {"actor": "lord"}, "primary": true}],

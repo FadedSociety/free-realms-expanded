@@ -6315,29 +6315,23 @@
       ],
       "services_reason": null,
       "position": [
-        -442.16,
-        -3.808,
-        186.1
+        -416.7,
+        0.35,
+        171.6
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.5720475257855376,
+        -0.83327209,
         0.0,
-        0.8202204753861273
+        0.552863114
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 17,
-          "poi_name": "Highroad Junction",
-          "match_score": 17
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 17 by longest normalized whole-name score 17; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 2.6 m west from [-442.656604, -3.885, 188.603558] to [-442.16, -3.808, 186.1], world editor /api/probe: stand.y -3.808 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Trainer at the public approach to the dog park, facing arrivals from the south. Exact position and yaw unknown.",
       "source": [
         {
           "kind": "client",
@@ -6712,17 +6706,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=17 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=17 NameId=103715 matches native name_string_id."
+            "evidence": "Highroad Junction dog park: FabledRealms terrain objects 1254789235–1254789237 are the bag dispensers, 1254789252–1254789253 the fencing."
+          },
+          {
+            "kind": "client",
+            "evidence": "Text 670827856 places Mercy near the Highroad adoption center. 2824253412 identifies her as the pet trainer."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Trainer at the public approach to the dog park, facing arrivals from the south. Exact position and yaw unknown."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Trainer at the public approach to the dog park, facing arrivals from the south. Exact position and yaw unknown."
           }
         ],
         "position_w": [
@@ -6733,36 +6731,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=17 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=17 NameId=103715 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Trainer at the public approach to the dog park, facing arrivals from the south. Exact position and yaw unknown."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Highroad Junction dog park: FabledRealms terrain objects 1254789235–1254789237 are the bag dispensers, 1254789252–1254789253 the fencing."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Highroad Junction dog park: FabledRealms terrain objects 1254789235–1254789237 are the bag dispensers, 1254789252–1254789253 the fencing."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -6796,11 +6790,18 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Trainer at the public approach to the dog park, facing arrivals from the south. Exact position and yaw unknown."
+          }
         ]
       },
       "model_id": 878,
       "model_file_name": "fairy_f_pet_trainer_01.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -1.97
     },
     {
       "npc_id": 9000000402,
@@ -6811,6 +6812,14 @@
       "name": "Merigold",
       "name_reason": null,
       "name_string_id": 103722,
+      "quest_replies": [
+        {
+          "quest_id": 3000020,
+          "objective_ids": [1],
+          "text_id": 115076,
+          "response_text_id": 8075
+        }
+      ],
       "name_string_ids": [
         {
           "table": "client_locale",
@@ -7375,6 +7384,12 @@
             "evidence": "(R) locale row 80 'Hey there! Welcome to Free Realms. My name is Merigold...'; row 401 is an alternate greeting with no recovered condition"
           }
         ],
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 115076: Merigold asks whether the player has met Raina Rush during Introduce Yourself."
+          }
+        ],
         "explainer_topics": [
           {
             "kind": "client",
@@ -7410,6 +7425,14 @@
       "name": "Raina Rush",
       "name_reason": null,
       "name_string_id": 103723,
+      "quest_replies": [
+        {
+          "quest_id": 3000099,
+          "objective_ids": [1],
+          "text_id": 115324,
+          "response_text_id": 8075
+        }
+      ],
       "name_string_ids": [
         {
           "table": "client_locale",
@@ -7478,10 +7501,27 @@
               "evidence": "title_string_id corrected from raw locale hash 4206479156 to Global.Text id 104106 (content_check text_raw_hash, 2026-10-15)"
             }
           ]
+        },
+        {
+          "quest_id": 3000099,
+          "title": "Back for More",
+          "title_string_id": 104114,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 104113–104116 and 115530–115531: Raina sends the player back to Merigold."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_the_burden_of_fame_431f91.html: Back for More follows The Burden of Fame."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
-        3080001
+        3080001,
+        3000099
       ],
       "quests_given_text": [
         "Introduce Yourself (Highroad version: \"Introduce yourself to Raina Rush in Highroad Junction.\" 3591588667; giver Merigold or Raina, see Adventurer C1). The Burden of Fame (video: quest started at Raina, \"I'll sign autographs as soon as I find my pen.\"; hand-in \"Return to Raina Rush in Highroad Junction\" 873401195; sends the player to Frost Ridge Speedway, see NPCs - Snowhill). Riddle target in Seaside's Sandstorm's Grand Opening: Bill Riddly's closing line names her (3358578622); video shows her speech bubble during the riddle goals (MJkBn2nwbVU/00172, /00176); which riddle number is hers is unproven."
@@ -7949,6 +7989,12 @@
           {
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1632; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2889 (ModelId=962, ModelFileName=human_f_raina_rush.agr, NameId=103723)."
+          }
+        ],
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 115324: Raina asks whether the player has talked to Merigold on the return trip."
           }
         ],
         "greeting_string_id": [
@@ -10551,34 +10597,23 @@
       ],
       "services_reason": null,
       "position": [
-        -448.52,
-        -4.226,
-        188.82
+        -407.5,
+        0.925,
+        172.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.5720475257855376,
+        -0.57286746,
         0.0,
-        0.8202204753861273
+        0.819648018
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 17,
-          "poi_name": "Highroad Junction",
-          "match_score": 17
-        },
-        {
-          "poi_id": 8,
-          "poi_name": "Shrouded Glade",
-          "match_score": 14
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 17 by longest normalized whole-name score 17; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 1.1 m south-east from [-447.52, -4.15, 188.32] to [-448.52, -4.226, 188.82], world editor /api/probe: stand.y -4.226 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Verill faces the park path from the far side of the dispensers. The 41 m range constrains the area, not a captured body.",
       "source": [
         {
           "kind": "client",
@@ -11049,21 +11084,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=17 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=17 NameId=103715 matches native name_string_id."
+            "evidence": "Highroad Junction dog park: FabledRealms terrain objects 1254789235–1254789237 are the bag dispensers, 1254789252–1254789253 the fencing."
+          },
+          {
+            "kind": "video",
+            "evidence": "Om6NLAxpCSU 10–12s: Verill marker 41 m from the pen (minimap fix -445.68, 187.26). Client 170901141 and 2472251404 place him at the pet park."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) L1125 warpstone rock: this NPC stood on the warpstone dais (or inside its floating rock, model 280 sg_warpstone_01.adr, now drawn at every stone); moved 3.6 m out to open ground at the height grid's level."
+            "evidence": "(R) Verill faces the park path from the far side of the dispensers. The 41 m range constrains the area, not a captured body."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Verill faces the park path from the far side of the dispensers. The 41 m range constrains the area, not a captured body."
           }
         ],
         "position_w": [
@@ -11074,36 +11109,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=17 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=17 NameId=103715 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Verill faces the park path from the far side of the dispensers. The 41 m range constrains the area, not a captured body."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Highroad Junction dog park: FabledRealms terrain objects 1254789235–1254789237 are the bag dispensers, 1254789252–1254789253 the fencing."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Highroad Junction dog park: FabledRealms terrain objects 1254789235–1254789237 are the bag dispensers, 1254789252–1254789253 the fencing."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -11123,10 +11154,17 @@
             "kind": "reconstructed",
             "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AVerill_Shiverwings"
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Verill faces the park path from the far side of the dispensers. The 41 m range constrains the area, not a captured body."
+          }
         ]
       },
       "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr"
+      "model_file_name": "fairy_druid_m.adr",
+      "heading": -1.22
     },
     {
       "npc_id": 9000000236,
@@ -11606,35 +11644,24 @@
       "services": [],
       "services_reason": null,
       "position": [
-        -455.301,
-        -5.0002,
-        192.291
+        -1074.5,
+        45.6,
+        36.0
       ],
       "position_w": 1.0,
       "rotation": [
         0.0,
+        0.009999833,
         0.0,
-        0.0,
-        1.0
+        0.99995
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 17,
-          "poi_name": "Highroad Junction",
-          "match_score": 17
-        },
-        {
-          "poi_id": 24,
-          "poi_name": "Queensfields",
-          "match_score": 12
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": null,
-      "heading": 0.0,
+      "position_reason": "(R) On the grassy lookout facing the road. Two distinct markers, not the Highroad warpstone or the player position.",
+      "heading": 0.02,
       "model_id": 312,
       "model_file_name": "human_m_freestyle_03.agr",
       "source": [
@@ -11810,12 +11837,16 @@
         ],
         "position": [
           {
-            "kind": "legacy-data",
-            "evidence": "centroid of legacy spawns at the same wiki place: Assistant Archy, Auguste Frydaze, Bowawow, Cillian, Harold, Merigold, Raina Rush, Ranger Ricardo"
+            "kind": "client",
+            "evidence": "FabledRealms terrain objects 1254771536 and 1254771537, flowers on the lookout above the approach to signpost 1254771540."
+          },
+          {
+            "kind": "video",
+            "evidence": "hDGrs8WcdBU 50–62s: nearer green marker remains on this hill. Lenard reads 37 then 42 m at 54–56s. gWaKXoYB92Q 0s: Lenard about 40 m from the player at Britta."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) the giver stands among the NPCs the wiki puts at the same place"
+            "evidence": "(R) On the grassy lookout facing the road. Two distinct markers, not the Highroad warpstone or the player position."
           }
         ],
         "position_w": [
@@ -11827,31 +11858,31 @@
         "rotation": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) identity yaw: the wiki gives no facing (heading 0.0)"
+            "evidence": "(R) On the grassy lookout facing the road. Two distinct markers, not the Highroad warpstone or the player position."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for placement"
+            "kind": "client",
+            "evidence": "FabledRealms terrain objects 1254771536 and 1254771537, flowers on the lookout above the approach to signpost 1254771540."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for placement_source"
+            "kind": "client",
+            "evidence": "FabledRealms terrain objects 1254771536 and 1254771537, flowers on the lookout above the approach to signpost 1254771540."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low: the position is a neighbour centroid, not a POI position"
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) (R) whole-name POI matches in the wiki location text and places, sorted by normalized label length descending then POI id ascending; the row stands at a neighbour centroid, not at the POI"
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -11863,13 +11894,13 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for position_reason"
+            "evidence": "(R) On the grassy lookout facing the road. Two distinct markers, not the Highroad warpstone or the player position."
           }
         ],
         "heading": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for heading"
+            "evidence": "(R) On the grassy lookout facing the road. Two distinct markers, not the Highroad warpstone or the player position."
           }
         ],
         "model_id": [

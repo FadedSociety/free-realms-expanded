@@ -15,9 +15,9 @@
   "rules": {
     "knockouts": 5, "group_max": 4, "time_limit_s": 0, "retry": true,
     "score": {
-      "per_enemy": 3000, "per_knockout_left": 50000, "knockout_penalty": 0,
+      "per_enemy": 3000, "per_knockout_left": 250000, "knockout_penalty": 50000,
       "per_objective": 120000, "per_bonus_objective": 25000,
-      "quick_value": 884000, "quick_loss_per_s": 500
+      "quick_value": 1000000, "quick_loss_per_s": 750, "quick_time_s": 1
     }
   },
   "kinds": {
@@ -301,7 +301,7 @@
     {"kind": "reconstructed", "evidence": "(R) Retain the scripts/dungeon_fights.py quest id and fork card. Route inferred by matching video minimaps to sg_troll_fort and using zone_1225.hgt/.obs for ground and clearance; positions, headings, reduced pack composition, model variants, hut outlets and cadence are estimates. The side-hut shamans and the ritual below the Queen's ledge are distinct; no verified ritual coordinates or third HUD goal. Wake the royal party after all three captains rather than require a trash clear. No moving gate inferred."},
     {"kind": "video", "evidence": "kBOfdJeeSu4 30/54/68s: Stop crowding me! 44/48 and 54/66: two knockdown/recovery pairs. 46/64: several players stunned. 62–80: Troll Seerdoctor remains after Verda. Global.Text 36105: Ground Pound at two or more players within five metres."},
     {"kind": "reconstructed", "evidence": "(R) Four fixed hiding places from the Archer run, not the full randomized pool. Conceal only the pre-use plate. Speech 130573/130574 and reveal delays inferred. HP, attacks, cast timing, recovery delays, crowd cooldown, Pogush heal size, help threshold and adds are estimates. Literal Seerdoctor name, shaman model and attack; its possible heal is unconfirmed. Apply 25% damage while any guardian survives from 890/3560; one-link scaling unknown. Purple links visible at 402 s use magic-buff loop 5574 (R)."},
-    {"kind": "reconstructed", "evidence": "(R) Time curve retains 500 points/s and fits the single observed time row. Use the reported star ceiling as fixed XP. Six job pools from client item names; Soke and Archmagus supported, other tier-V clothing sets inferred. No flat coins from pickups or member-only awards."},
+    {"kind": "reconstructed", "evidence": "(R) Time curve matches 14003, 14034 and 14067: 1000000 less 750 per second after the first. The 250000 knockout award less 50000 per knockout used gives 200000 at 4/5. Use the reported star ceiling as fixed XP. Six job pools from client item names; Soke and Archmagus supported, other tier-V clothing sets inferred. No flat coins from pickups or member-only awards."},
     {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Forest Troll Fort' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Forest_Troll_Fort.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Chunun Ninja Gi' as 'Chunin Ninja Gi'; 'Warrior's Warlord Axe of Beserking' as 'Warrior's Warlord Axe of Berserking'. (R) Not in the client's item table, so left out: Warrior's Ring of Vitality V. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]
 }

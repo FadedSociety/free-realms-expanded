@@ -814,7 +814,7 @@ fn dojo_story_keeps_the_memory_the_mask_and_the_present_cave_separate() {
     game.encounter = Some(engine);
     let mut field = game.take_shared_fields().unwrap();
     bind_history(&mut game, who.guid, PAST);
-    let visitor = game.clone();
+    let mut visitor = game.clone();
     let lecture = |g: &mut Gameplay, c: &mut CharacterState, text, t| {
         let out = talk(g, c, KOODINI, t);
         assert!(out.replies.iter().any(|p| p.starts_with(&[26, 0, 3, 0]) && le::u32(p, 4) == Some(text)));
@@ -958,13 +958,23 @@ fn dojo_story_keeps_the_memory_the_mask_and_the_present_cave_separate() {
         for &n in phase {
             let target = BODY + n;
             who.position = field.position(target).unwrap();
+            let helper = who.guid + 1;
+            field.set_parties(BTreeMap::from([(who.guid, (1, who.position)), (helper, (1, who.position))]), 15.);
             // Each attacker sees only one site. Other arms are alive even when masked.
             let known = BTreeSet::from([target]);
             let old = field.restrict_to(&known);
             let kill = (0..600).find_map(|_| {
                 time += 3_000;
-                game.encounter.as_mut().unwrap().shared_attack(&mut field, who.guid, target, who.position, 11, time)
-                    .unwrap().kills.pop()
+                let mut hit = game.encounter.as_mut().unwrap()
+                    .shared_attack(&mut field, who.guid, target, who.position, 11, time).unwrap();
+                let kill = hit.kills.pop()?;
+                let expected = if n == 0 { 105 } else { 0 };
+                assert_eq!(hit.rewards.iter().map(|r| r.job_xp).sum::<u32>(), expected);
+                let other = visitor.encounter.as_mut().unwrap();
+                let share = other.shared_effects(&mut field, helper, time + 1).unwrap();
+                assert_eq!(share.rewards.iter().map(|r| r.job_xp).sum::<u32>(), expected);
+                assert!(other.shared_effects(&mut field, helper, time + 2).unwrap().rewards.is_empty());
+                Some(kill)
             }).unwrap_or_else(|| panic!("cannot finish site {n}: {:?}", field.health(target)));
             field.restore_presence(old);
             game.npc_quest_event(QuestEvent::Kill { fact: kill }, &mut Outcome::default()).unwrap();

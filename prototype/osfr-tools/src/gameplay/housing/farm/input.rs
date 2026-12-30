@@ -52,9 +52,8 @@ impl Gameplay {
                 stock_description: None,
                 items: gear.chain(supplies).collect(),
             };
-            let (replies, stock) =
+            let (replies, _) =
                 npc::coin_merchant_packets(&window, self, ms).map_err(|_| invalid("farm shop"))?;
-            self.npc_coin_shop.as_mut().unwrap().open_merchant(stock);
             return Ok(Outcome { replies, ..Outcome::default() });
         }
         // Both the player's position and the listing can have changed since

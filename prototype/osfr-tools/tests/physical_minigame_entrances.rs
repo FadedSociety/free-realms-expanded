@@ -313,6 +313,16 @@ fn atlas_arrivals_face_a_visible_usable_minigame_entrance() {
         let [fx, _, fz] = to.rotation;
         assert!((1.5..=3.5).contains(&dx.hypot(dz)), "{id}: not beside the entrance");
         assert!(dx * fx + dz * fz > 0.99 * dx.hypot(dz), "{id}: facing away");
+        if id == 132 {
+            // A direct click succeeds even when X targets Jolly Roger instead of the book.
+            for other in travel.replies.iter().filter_map(|p| parse_add_npc(p).ok()) {
+                if other.is_interactable != 0 && other.actor_id != npc.actor_id {
+                    let x = other.position[0] - at.position[0];
+                    let z = other.position[2] - at.position[2];
+                    assert!(dx.hypot(dz) < x.hypot(z), "dock prompt stolen by {}", other.actor_id);
+                }
+            }
+        }
         let clicked = interact(&mut game, &at, npc.actor_id, 6_100);
         (npc, clicked)
     };
@@ -502,8 +512,8 @@ fn gateway_postboxes_keep_sorting_and_their_own_challenge_menu_in_reach() {
         let reopened = gateway_send(&mut gateway, &npc_interact(actor), 450);
         assert_eq!(dialogue_line(&reopened).1, choices);
         let sort = answer(chat::MAIL_SORTING_TEXT_ID);
-        assert_eq!(choices.iter().any(|row| row[2] == chat::NEXT_TEXT_ID), !routes.is_empty());
-        let next = (!routes.is_empty()).then(|| answer(chat::NEXT_TEXT_ID));
+        assert_eq!(choices.iter().any(|row| row[2] == chat::MAIL_DELIVERY_TEXT_ID), !routes.is_empty());
+        let next = (!routes.is_empty()).then(|| answer(chat::MAIL_DELIVERY_TEXT_ID));
         let mut wrong_zone = at.clone();
         wrong_zone.zone_id += 1;
         for stale in [away(&at), character_at(0, other.position), wrong_zone] {
@@ -519,7 +529,7 @@ fn gateway_postboxes_keep_sorting_and_their_own_challenge_menu_in_reach() {
         let page = gateway_send(&mut gateway, &next, 500);
         assert!(page.iter().any(|p| p.starts_with(&[26, 0, 4, 0])));
         let options = menu(&page, actor);
-        // Native Next: 26/4 echo, then 26/10 (automatic for a single route).
+        // Mail Delivery: 26/4 echo, then 26/10 (automatic for a single route).
         gateway_send(&mut gateway, &[26, 0, 4, 0], 525);
         let mut dismissed = gateway.clone();
         gateway_send(&mut dismissed, &[26, 0, 4, 0], 550);

@@ -180,8 +180,11 @@ fn only_the_searching_wizard_sees_the_spectator_and_receives_the_briar_patch_clu
     assert_eq!(counts(&game, QUEST), [1, 1, 0, 0]);
     game = fixture.reload_serialized_as(CHARACTER, &game);
     assert!(visible_npcs(&mut game, &here).iter().any(|s| s.actor_id == WITNESS));
-    talk(&mut game, &here, SHAMUS, 3000);
+    let slope = character_at(OPEN_WORLD, content_position("briarwood.json", SHAMUS));
+    game.update_npc_visibility(&slope).unwrap();
+    talk(&mut game, &slope, SHAMUS, 3000);
     assert_eq!(counts(&game, QUEST), [1, 1, 0, 0]);
+    game.update_npc_visibility(&here).unwrap();
     assert_eq!(dialogue_body(&talk(&mut game, &here, WITNESS, 4000)), 115_739);
     assert_eq!(counts(&game, QUEST), [1, 1, 0, 0]);
     send(&mut game, &here, &dialogue_choice(1), 4500);

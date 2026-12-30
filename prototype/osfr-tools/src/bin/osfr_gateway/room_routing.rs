@@ -225,7 +225,7 @@ pub(super) fn publish(
     };
     let guid = me.character_guid;
     if me.gateway.hosted_table().is_none() {
-        match table.forfeit(guid) {
+        match table.forfeit(guid, now_ms) {
             Ok(messages) => relay.extend(messages.into_iter().filter(|m| m.player_id != guid)),
             Err(error) => event(json!({"event": "lobby_refused", "reason": error.to_string()})),
         }
@@ -326,7 +326,7 @@ fn time_out_idle(server: &mut Server, now_ms: u64) {
         let Some(table) = world.tables.get_mut(&id) else {
             continue;
         };
-        match table.time_out() {
+        match table.time_out(now_ms) {
             Ok(messages) => told.extend(messages),
             Err(error) => event(json!({"event": "lobby_refused", "reason": error.to_string()})),
         }
@@ -494,13 +494,13 @@ impl SharedWorld {
     /// A player's session ended: their seat and their place on any list go. A game they were
     /// playing is theirs to lose, and the other seat hears it. Zoning into the arena is not
     /// leaving the world: the server keeps the seat even if it closed the client's list.
-    pub(super) fn leave_rooms(&mut self, guid: u64) -> Vec<Delivery> {
+    pub(super) fn leave_rooms(&mut self, guid: u64, now_ms: u64) -> Vec<Delivery> {
         let mut told = Vec::new();
         let mut finished = Vec::new();
         self.pirate_queue.leave(guid);
         told.extend(snowfight_routing::packets(self.snow_line.leave(guid)));
         for (id, table) in self.tables.iter_mut().filter(|(_, table)| table.seated(guid)) {
-            match table.forfeit(guid) {
+            match table.forfeit(guid, now_ms) {
                 Ok(messages) => told.extend((messages.into_iter())
                     .filter(|message| message.player_id != guid)
                     .map(|message| Addressed { to: message.player_id, bytes: message.packet })),

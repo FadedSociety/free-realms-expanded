@@ -356,10 +356,8 @@ fn pressing_go_away_from_the_giver_cancels_the_offer() {
         find(&out.replies, &[35, 0, 2, 0]).is_none(),
         "nothing is laid out"
     );
-    assert!(
-        find(&out.replies, &[39, 0, 19]).is_some(),
-        "the start screen closes"
-    );
+    assert!(before(&out.replies, &[39, 0, 18], &[39, 0, 47]));
+    assert!(before(&out.replies, &[39, 0, 47], &[39, 0, 19]));
     assert!(!game.world_challenge.is_active());
 }
 
@@ -389,6 +387,84 @@ fn postboxes_have_no_talk_or_stale_talk_shortcut() {
 }
 
 #[test]
+fn mail_marksman_requires_a_fresh_selection_and_an_explicit_throw() {
+    use crate::item_bar::use_wire::decode_slot_update;
+
+    let mut game = ready(POSTMAN, world_challenge::MAIL_MARKSMAN);
+    let row = shipped_row(&game, world_challenge::MAIL_MARKSMAN);
+    let (player, instance, card) = offer(&mut game, SANCTUARY_POSTBOXES, row.name_id, T0);
+    let slot = |out: &Outcome| out.replies.iter().filter_map(|p| decode_slot_update(p))
+        .find(|s| s.bar == 3 && s.slot == 0);
+    assert!(slot(&card).is_none());
+    let start = T0 + 100;
+    let go = send(&mut game, &player, &lifecycle(5, instance), start);
+    let button = slot(&go).unwrap();
+    assert!(button.server_enabled && !button.is_empty);
+    assert_eq!((button.name, button.icon), (103_920, 724));
+    assert_eq!((button.selector_a, button.target_selector), (1, 2));
+    assert!(before(&go.replies, &[38, 0, 25, 0, 3, 0, 0, 0], &[39, 0, 17]));
+    let boxes = spawns(&go.replies);
+    let a = &boxes[0];
+    let b = &boxes[1];
+    let here = at(a.position[..3].try_into().unwrap());
+    let mut edge = at(b.position[..3].try_into().unwrap());
+    edge.position[1] += 6.0;
+    let mut above = edge.clone();
+    above.position[1] += 0.1;
+    let toss = encode_client_request_start_ability(3, 0, Target::Guid(player.guid));
+    let reject = |out: Outcome| {
+        assert!(find(&out.replies, &[36, 0, 1, 0]).is_some());
+        assert!(find(&out.replies, &[47, 0, 2]).is_none());
+    };
+    let selected = |out: Outcome, id| {
+        let pin = find(&out.replies, &[47, 0, 14, 1]).unwrap();
+        assert_eq!(le::u64(pin, 16), Some(id));
+        assert!(find(&out.replies, &[47, 0, 2]).is_none());
+    };
+    let idle = game.pet_tick(&here, start + 1).unwrap_or_default();
+    assert!(find(&idle.replies, &[47, 0, 2]).is_none(), "walking over a box never delivers");
+    reject(send(&mut game, &here, &toss, start + 1));
+    send(&mut game, &above, &click(b.actor_id), start + 2);
+    reject(send(&mut game, &edge, &toss, start + 3));
+    selected(send(&mut game, &here, &click(a.actor_id), start + 4), a.actor_id);
+    selected(send(&mut game, &edge, &click(b.actor_id), start + 5), b.actor_id);
+    for wrong in [
+        encode_client_request_start_ability(1, 0, Target::Guid(player.guid)),
+        encode_client_request_start_ability(3, 1, Target::Guid(player.guid)),
+        encode_client_request_start_ability(3, 0, Target::Guid(b.actor_id)),
+        encode_client_request_start_ability(3, 0, Target::Position(b.position)),
+        toss[..23].to_vec(),
+    ] {
+        reject(send(&mut game, &edge, &wrong, start + 6));
+    }
+    reject(send(&mut game, &above, &toss, start + 7));
+    let first = send(&mut game, &edge, &toss, start + 8);
+    assert_eq!(le::u32(find(&first.replies, &[47, 0, 2]).unwrap(), 7), Some(1));
+    reject(send(&mut game, &edge, &toss, start + 9));
+    send(&mut game, &edge, &click(b.actor_id), start + 10);
+    reject(send(&mut game, &edge, &toss, start + 11));
+    selected(send(&mut game, &here, &click(a.actor_id), start + 12), a.actor_id);
+
+    let mut away = here.clone();
+    away.zone_id = 7;
+    let deadline = start + u64::from(row.time_limit_seconds) * 1_000;
+    for lost in [
+        send(&mut game.clone(), &away, &toss, start + 13),
+        send(&mut game.clone(), &here, &toss, deadline),
+        send(&mut game, &here, &lifecycle(6, instance), start + 13),
+    ] {
+        assert!(slot(&lost).unwrap().is_empty);
+        assert_eq!(find(&lost.replies, &[39, 0, 18]).unwrap()[15], 0);
+        assert!(find(&lost.replies, &[39, 0, 68]).is_none());
+    }
+    let (_, next, _) = offer(&mut game, row.giver, row.name_id, start + 100);
+    send(&mut game, &player, &lifecycle(5, next), start + 200);
+    send(&mut game, &here, &click(a.actor_id), start + 201);
+    reject(send(&mut game, &here, &toss, start + 202));
+    assert_eq!(game.npc_quests.as_ref().unwrap().progress(1).unwrap().counts, [0]);
+}
+
+#[test]
 fn beach_buckets_require_their_own_quest_even_if_another_quest_names_the_game() {
     let mut game = ready(POSTMAN, 571);
     for (id, actor) in [(572, 100_000_001_954_u64), (571, 100_000_001_955), (573, 100_000_001_955)] {
@@ -411,11 +487,11 @@ fn brain_freeze_restarts_after_quit_and_timeout_without_carrying_credit() {
     for (attempt, quit) in [true, false].into_iter().enumerate() {
         let now = T0 + attempt as u64 * 200_000;
         let (player, instance, _) = offer(&mut game, row.giver, row.name_id, now);
-        assert!(game.blocks_exploration_coin());
+        assert!(game.blocks_world_pickup());
         let start = now + 100;
         let go = send(&mut game, &player, &lifecycle(5, instance), start);
         assert!(game.activity_busy());
-        assert!(!game.blocks_exploration_coin());
+        assert!(!game.blocks_world_pickup());
         assert!(go.replies.contains(&vec![47, 0, 10, 180, 0, 0, 0]));
         let pin = find(&go.replies, &[47, 0, 14, 1]).unwrap();
         assert_eq!(pin[12..16], 5_u32.to_le_bytes(), "Cherri is nearest, fourth in the HUD");
@@ -440,7 +516,7 @@ fn brain_freeze_restarts_after_quit_and_timeout_without_carrying_credit() {
         assert_eq!(lost.replies.iter().filter(|p| p.starts_with(&[47, 0, 4])).count(), 5);
         assert!(lost.replies.contains(&vec![47, 0, 14, 0]));
         assert!(!game.activity_busy());
-        assert!(!game.blocks_exploration_coin());
+        assert!(!game.blocks_world_pickup());
         assert_eq!(game.inventory.state().coins, coins);
         assert_eq!(game.npc_quests.as_ref().unwrap().progress(1).unwrap().counts, [0]);
     }
@@ -561,6 +637,7 @@ fn zoning_away_drops_the_offer() {
     let (mut player, _, _) = offer(&mut game, PRACTICE_DUMMY, 22_102, T0);
     player.zone_id = 7;
     let out = game.pet_tick(&player, T0 + 100).unwrap_or_default();
+    assert!(find(&out.replies, &[39, 0, 18]).is_none(), "no verdict before Go");
     assert!(find(&out.replies, &[39, 0, 19]).is_some());
     assert!(!game.world_challenge.is_active());
 }
@@ -704,7 +781,7 @@ fn nenjai_rechecks_the_referral_and_restores_the_starter_for_a_fresh_attempt() {
     profiles.unlock(ARCHER).unwrap();
     profiles.activate(ARCHER).unwrap();
     let refused = send(&mut game, &player, &lifecycle(5, instance), T0 + 10);
-    assert!(find(&refused.replies, &[39, 0, 17]).is_none(), "not a Ninja at Go");
+    assert!(find(&refused.replies, &[47, 0, 10]).is_none(), "not a Ninja at Go");
     assert!(!game.world_challenge.is_active());
     game.profiles.as_mut().unwrap().activate(2).unwrap();
     game.update_npc_visibility(&player).unwrap();
@@ -783,8 +860,399 @@ fn prepare_guest(game: &mut Gameplay, row: &Challenge) {
     assert_eq!(game.npc_quests.as_ref().unwrap().progress(GUEST_QUEST).unwrap().counts, [1, 0, 0, 0, 0]);
 }
 
+#[test]
+fn refused_fireworks_go_closes_the_launch_and_allows_a_fresh_start() {
+    let mut game = game();
+    let row = shipped_row(&game, world_challenge::GUEST_OF_HONOR);
+    let job = game.challenge_profile(&row);
+    let profiles = game.profiles.as_mut().unwrap();
+    profiles.unlock(job).unwrap();
+    profiles.activate(job).unwrap();
+    prepare_guest(&mut game, &row);
+    let (player, id, _) = offer(&mut game, row.giver, row.name_id, T0);
+    let prior = game.state();
+    // Within the general course radius, but out of reach of the actual cart.
+    let away = at([-472.5, 9.864, 758.19]);
+    let denied = send(&mut game, &away, &lifecycle(5, id), T0 + 10);
+    let terminal: Vec<_> = denied.replies.iter().filter(|p| p.starts_with(&[39, 0])).collect();
+    assert_eq!(terminal.iter().map(|p| p[2]).collect::<Vec<_>>(), [17, 18, 47, 19]);
+    for p in &terminal {
+        assert_eq!(p[3..7], id.to_le_bytes());
+        assert_eq!(p[11..15], row.id.to_le_bytes());
+    }
+    assert_eq!(terminal[1][15..], [0; 13], "no win, stars, time or score");
+    assert!(find(&denied.replies, &[47, 0, 10]).is_none());
+    assert!(find(&denied.replies, &[36, 0, 5, 0]).is_none());
+    assert!(rocket_markers(&denied, 10).is_empty());
+    assert_eq!(game.world_challenge.runs.state(id), Some(RunState::Cancelled));
+    assert!(!game.world_challenge.is_active());
+    let after = game.state();
+    assert_eq!(after.inventory, prior.inventory);
+    assert_eq!(after.profiles, prior.profiles);
+    assert_eq!(after.npc_quests, prior.npc_quests);
+
+    send(&mut game, &player, &lifecycle(7, id), T0 + 20);
+    let (_, fresh, _) = offer(&mut game, row.giver, row.name_id, T0 + 30);
+    assert_ne!(fresh, id);
+    let start = send(&mut game, &player, &lifecycle(5, fresh), T0 + 40);
+    assert!(find(&start.replies, &[39, 0, 17]).is_some());
+    assert!(find(&start.replies, &[47, 0, 10]).is_some());
+    assert_eq!(game.world_challenge.firework_profile(), Some(job));
+}
+
+// Ignore ordinary quest markers in the same reply. Do not deduplicate: a
+// second add or clear for the same logical rocket must fail the comparison.
+fn rocket_markers(out: &Outcome, sub: u8) -> Vec<u64> {
+    let size = if sub == 10 { 39 } else { 16 };
+    let mut ids = Vec::new();
+    for p in out.replies.iter().filter(|p| p.starts_with(&[35, 0, sub, 0])) {
+        assert_eq!(p.len(), 8 + size * le::u32(p, 4).unwrap() as usize);
+        for row in p[8..].chunks_exact(size) {
+            let id = le::u64(row, 0).unwrap();
+            if !world_challenge::is_challenge_prop(id) { continue; }
+            if sub == 10 {
+                assert_eq!(row[8], 0, "full, not enemy");
+                assert_eq!(le::i32(row, 9), Some(2));
+                assert_eq!(le::i32(row, 17), Some(6));
+                assert_eq!(le::i32(row, 25), Some(7616));
+                assert_eq!(row[33], 1, "map only");
+            } else {
+                assert_eq!(le::i32(row, 8), Some(6));
+            }
+            ids.push(id);
+        }
+    }
+    ids.sort_unstable();
+    ids
+}
+
+#[test]
+fn guest_rocket_markers_follow_the_theft_and_clear_before_restart() {
+    let mut game = game();
+    let row = shipped_row(&game, world_challenge::GUEST_OF_HONOR);
+    let job = game.challenge_profile(&row);
+    let profiles = game.profiles.as_mut().unwrap();
+    profiles.unlock(job).unwrap();
+    profiles.activate(job).unwrap();
+    prepare_guest(&mut game, &row);
+    let (cart, instance, card) = offer(&mut game, row.giver, row.name_id, T0);
+    assert!(rocket_markers(&card, 10).is_empty());
+    let start = T0 + 100;
+    let go = send(&mut game, &cart, &lifecycle(5, instance), start);
+    let actors = spawns(&go.replies);
+    let rockets: Vec<_> = actors.iter().filter(|a| a.model_id == 1291 && a.name_string_id == 7616).collect();
+    let mut ids: Vec<_> = rockets.iter().map(|a| a.actor_id).collect();
+    ids.sort_unstable();
+    assert_eq!(ids.len(), 6);
+    assert_eq!(rocket_markers(&go, 10), ids);
+    let batch = position_of(&go.replies, &[35, 0, 10, 0, 6, 0, 0, 0]).unwrap();
+    let spawned = spawns(&go.replies[..batch]);
+    assert!(ids.iter().all(|id| spawned.iter().any(|a| a.actor_id == *id)));
+    let pin = |out: &Outcome| le::u64(find(&out.replies, &[47, 0, 14, 1]).unwrap(), 16).unwrap();
+    assert!(batch < position_of(&go.replies, &[47, 0, 14, 1]).unwrap());
+    let a = rockets[0];
+    assert_eq!(pin(&go), a.actor_id);
+
+    let mut watch = at(a.position[..3].try_into().unwrap());
+    watch.position[2] += 10.0;
+    game.pet_tick(&watch, start + 4_010);
+    let theft = game.pet_tick(&watch, start + 5_700).unwrap();
+    assert_eq!(rocket_markers(&theft, 11), [a.actor_id]);
+    assert!(before(&theft.replies, &[35, 0, 11, 0], &[35, 0, 3, 0]));
+    let guard = pin(&theft);
+    assert!(actors.iter().any(|actor| actor.name_string_id == 70381 && actor.actor_id == guard));
+    assert_eq!(rocket_markers(&theft, 10), [guard]);
+    assert!(before(&theft.replies, &[35, 0, 10, 0], &[47, 0, 14, 1]));
+
+    let mut outstanding = ids.clone();
+    outstanding.retain(|id| *id != a.actor_id);
+    outstanding.push(guard);
+    outstanding.sort_unstable();
+    let mut away = watch.clone();
+    away.zone_id = 7;
+    let mut switched = game.clone();
+    let profiles = switched.profiles.as_mut().unwrap();
+    profiles.unlock(ARCHER).unwrap();
+    profiles.activate(ARCHER).unwrap();
+    let mut abandon = vec![26, 0, 23, 0];
+    abandon.extend(GUEST_QUEST.to_le_bytes());
+    for exit in [
+        game.clone().pet_tick(&away, start + 5_800).unwrap(),
+        switched.pet_tick(&watch, start + 5_800).unwrap(),
+        send(&mut game.clone(), &watch, &abandon, start + 5_800),
+        game.clone().pet_tick(&watch, start + 120_000).unwrap(),
+    ] {
+        assert_eq!(rocket_markers(&exit, 11), outstanding);
+        assert!(rocket_markers(&exit, 10).is_empty());
+    }
+
+    let fish = encode_client_request_start_ability(1, 0, Target::Guid(guard));
+    send(&mut game, &watch, &fish, start + 5_800);
+    let hit = game.pet_tick(&watch, start + 6_300).unwrap();
+    assert!(rocket_markers(&hit, 11).is_empty());
+    let here = at(a.position[..3].try_into().unwrap());
+    let credit = send(&mut game, &here, &click(guard), start + 6_400);
+    assert_eq!(rocket_markers(&credit, 11), [guard], "clear at credit, not on departure");
+    let quit = send(&mut game, &here, &lifecycle(6, instance), start + 6_500);
+    outstanding.retain(|id| *id != guard);
+    assert_eq!(rocket_markers(&quit, 11), outstanding);
+
+    let (cart, fresh, _) = offer(&mut game, row.giver, row.name_id, start + 7_000);
+    let replay = send(&mut game, &cart, &lifecycle(5, fresh), start + 7_100);
+    let new_ids = rocket_markers(&replay, 10);
+    assert_eq!(new_ids.len(), 6);
+    assert!(new_ids.iter().all(|id| !ids.contains(id) && *id != guard));
+    let stale = send(&mut game, &here, &click(guard), start + 7_200);
+    assert!(rocket_markers(&stale, 11).is_empty());
+    let quit = send(&mut game, &cart, &lifecycle(6, fresh), start + 7_300);
+    assert_eq!(rocket_markers(&quit, 11), new_ids);
+}
+
 fn toolbar(replies: &[Vec<u8>]) -> &[u8] {
     replies.iter().rev().find(|p| p.starts_with(&[36, 0, 5, 0])).expect("job toolbar")
+}
+
+const MAILBAG: u64 = 100_000_004_095;
+
+// A starter must not intercept the previous hand-in. Follow Talk, Thanks and Yes.
+fn prepare_chef_starter(game: &mut Gameplay, row: &Challenge) -> u32 {
+    let (npc, starter, prior, quest, shard) = match row.id {
+        world_challenge::PACKAGE_RECOVERY => (9_000_000_120, MAILBAG, 3_050_007_u32, 3_050_008_u32, 10856),
+        world_challenge::HARVEST_HICCUP => (9_000_000_096, 9_600_000_540, 3_050_016, 3_050_017, 75665),
+        _ => unreachable!(),
+    };
+    let player = where_is(game, row.giver);
+    // The opening-only reference lacks the referral rewards.
+    let release = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    game.inventory = crate::inventory::Inventory::load(&release, None).unwrap();
+    game.profiles.as_mut().unwrap().unlock(45).unwrap();
+    game.profiles.as_mut().unwrap().activate(45).unwrap();
+    game.saved_npc_quests = Some(serde_json::from_value(serde_json::json!({
+        "version": 1, "character_id": player.guid, "auto_switch_selected": false,
+        "quests": {(prior.to_string()): {"status": "active", "counts": [0]}}
+    })).unwrap());
+    game.bind_npc_quest_catalogue(&crate::content::bundled_content(), player.guid).unwrap();
+    game.open_quests_directly();
+    game.update_npc_visibility(&player).unwrap();
+    let visible = game.npc_table().unwrap().visible();
+    assert!(visible.contains(&npc) && !visible.contains(&starter));
+    let early = send(game, &player, &click(starter), T0 - 100);
+    assert!(find(&early.replies, &[26, 0, 9, 0]).is_none());
+    let (_, talk) = choose_challenge(game, npc, 3300, T0 - 90);
+    assert!(find(&talk.replies, &[49, 0, 13, 0]).is_some());
+    let mut thanks = vec![49, 0, 14, 0, 0, 0];
+    thanks.extend(prior.to_le_bytes());
+    let paid = send(game, &player, &thanks, T0 - 80);
+    assert!(game.inventory.state().items.iter().any(|i| i.definition_id == shard && i.count == 1));
+    let next = find(&paid.replies, &[49, 0, 1, 0]).expect("Chef game offer");
+    assert_eq!(crate::le::u32(next, 6), Some(quest));
+    assert!(!game.npc_table().unwrap().visible().contains(&starter));
+    assert!(!game.challenge_available(row.id), "offered is not accepted");
+    let mut accept = vec![49, 0, 2, 0, 0, 0];
+    accept.extend(quest.to_le_bytes());
+    accept.push(1);
+    let accepted = send(game, &player, &accept, T0 - 70);
+    assert!(spawns(&accepted.replies).iter().any(|n| n.actor_id == starter));
+    quest
+}
+
+#[test]
+fn package_recovery_lists_five_goals_but_lights_and_credits_only_the_current_parcel() {
+    let mut base = game();
+    let row = shipped_row(&base, world_challenge::PACKAGE_RECOVERY);
+    let quest = prepare_chef_starter(&mut base, &row);
+    check_chef_collection(base, &row, 101999, [101661, 101664, 101666, 101668, 101670],
+        (268, 101663), (9_000_000_120, quest));
+}
+
+#[test]
+fn harvest_hiccup_uses_gavins_basket_and_pays_the_hat_only_on_return() {
+    let mut base = game();
+    let row = shipped_row(&base, world_challenge::HARVEST_HICCUP);
+    let quest = prepare_chef_starter(&mut base, &row);
+    check_chef_collection(base, &row, 116971, [116973, 116975, 116977, 116979, 116981],
+        (274, 116966), (9_000_000_096, quest));
+}
+
+#[test]
+fn harvest_hiccup_keeps_old_basket_credit_and_replays_without_a_second_report() {
+    for (status, counts) in [("active", [1, 0, 0]), ("active", [1, 1, 0]), ("completed", [1, 1, 1])] {
+        let mut game = game();
+        let row = shipped_row(&game, world_challenge::HARVEST_HICCUP);
+        let player = where_is(&game, row.giver);
+        game.profiles.as_mut().unwrap().unlock(45).unwrap();
+        game.profiles.as_mut().unwrap().activate(45).unwrap();
+        game.saved_npc_quests = Some(serde_json::from_value(serde_json::json!({
+            "version": 1, "character_id": player.guid, "auto_switch_selected": false,
+            "quests": {"3050016": {"status": "completed", "counts": [1]},
+                       "3050017": {"status": status, "counts": counts}}
+        })).unwrap());
+        game.bind_npc_quest_catalogue(&crate::content::bundled_content(), player.guid).unwrap();
+        game.update_npc_visibility(&player).unwrap();
+        let progress = |g: &Gameplay| g.npc_quests.as_ref().unwrap().progress(3_050_017).unwrap().counts.clone();
+        let (_, instance, _) = offer(&mut game, row.giver, row.name_id, T0);
+        assert_eq!(progress(&game), counts);
+        let before = game.state();
+        let mut step = send(&mut game, &player, &lifecycle(5, instance), T0 + 10);
+        for i in 1..=5 {
+            let pos = single_target(&step).position;
+            step = game.pet_tick(&at(pos[..3].try_into().unwrap()), T0 + i * 8_000).unwrap();
+        }
+        assert_eq!(find(&step.replies, &[39, 0, 18]).unwrap()[15], 1);
+        assert_eq!(progress(&game), [1, 1, counts[2]]);
+        let after = game.state();
+        assert_eq!(after.inventory.coins, before.inventory.coins + 1);
+        assert_eq!(after.inventory.items, before.inventory.items);
+        assert_eq!(after.profiles, before.profiles);
+        if status == "completed" {
+            assert_eq!(after.npc_quests, before.npc_quests);
+        }
+    }
+}
+
+#[test]
+fn fireworks_frenzy_collects_loose_piles_and_pays_the_hat_only_at_ricardo() {
+    let mut base = game();
+    let row = shipped_row(&base, 539);
+    let release = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    base.inventory = crate::inventory::Inventory::load(&release, None).unwrap();
+    base.profiles.as_mut().unwrap().unlock(45).unwrap();
+    base.profiles.as_mut().unwrap().activate(45).unwrap();
+    base.saved_npc_quests = Some(serde_json::from_value(serde_json::json!({
+        "version": 1, "character_id": 1, "auto_switch_selected": false,
+        "quests": {"3050011": {"status": "completed", "counts": [1]},
+                   "3050012": {"status": "active", "counts": [0, 0, 0]}}
+    })).unwrap());
+    base.bind_npc_quest_catalogue(&crate::content::bundled_content(), 1).unwrap();
+    base.open_quests_directly();
+    check_chef_collection(base, &row, 115750, [115752, 115754, 115756, 115758, 115760],
+        (1291, 115749), (9_000_000_178, 3_050_012));
+}
+
+fn check_chef_collection(
+    mut base: Gameplay, row: &Challenge, primary_name: u32, names: [u32; 5],
+    pickup: (i32, i32), (giver, quest): (u64, u32),
+) {
+    use crate::{le, terrain::Terrain};
+    let (player, instance, offered) = offer(&mut base, row.giver, row.name_id, T0);
+    let info = find(&offered.replies, &[39, 0, 16]).unwrap();
+    assert_eq!(le::i32(info, 35), Some(1), "in-world results presentation");
+    let count = 40 + 3 * 69;
+    assert_eq!(le::u32(info, count), Some(2), "Win and one Primary goal");
+    let primary = count + 4 + 103;
+    assert_eq!(le::u32(info, primary + 4), Some(primary_name));
+    assert_eq!(le::u32(info, primary + 99), Some(1));
+    assert_eq!(info[primary + 103 + 4], 1, "show results on 39/19");
+    let rewards = |game: &Gameplay| {
+        let xp = game.profiles.as_ref().unwrap().state().experience.get(&45).copied().unwrap_or_default();
+        let bag = game.inventory.state();
+        let hats = bag.items.iter().filter(|i| i.definition_id == 75919).map(|i| i.count).sum::<u32>();
+        (bag.coins, xp, hats)
+    };
+    let (coins, xp, hats) = rewards(&base);
+    let go = lifecycle(5, instance);
+    // Check both installation layouts when the local zone survey is present.
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../lab/terrain");
+    if dir.join("zone_0.hgt").is_file() {
+        let mut heights = base.clone();
+        heights.set_terrain(Some(Arc::new(Terrain::load_heights(&dir).unwrap())));
+        let start = send(&mut heights, &player, &go, T0 + 10);
+        assert_eq!(single_target(&start).model_id, pickup.0);
+        if dir.join("zone_0.obs").is_file() {
+            let terrain = Terrain::load(&dir).unwrap();
+            assert!(terrain.obstacles().has(0));
+            base.set_terrain(Some(Arc::new(terrain)));
+        }
+    }
+    let mut step = send(&mut base, &player, &go, T0 + 10);
+    let rows = step.replies.iter().filter(|p| p.starts_with(&[47, 0, 1]));
+    assert!(rows.map(|p| le::u32(p, 11).unwrap()).eq(names));
+    assert_eq!(le::u32(find(&step.replies, &[47, 0, 10]).unwrap(), 3), Some(120));
+    for i in 0..5 {
+        let goal = 2 + i as u32;
+        let target = single_target(&step);
+        assert_eq!((target.model_id, target.name_string_id), pickup);
+        let id = target.actor_id;
+        let pin = find(&step.replies, &[47, 0, 14, 1]).unwrap();
+        // A private prop has no minimap indicator; the arrow follows its position.
+        assert_eq!((le::u32(pin, 12), le::u64(pin, 16)), (Some(goal), Some(0)));
+        for (axis, value) in target.position[..3].iter().enumerate() {
+            assert_eq!(pin[28 + 4 * axis..32 + 4 * axis], value.to_le_bytes());
+        }
+        let activations = step.replies.iter().filter(|p| p.starts_with(&[45, 0, 1]));
+        let opened = activations.map(|p| (le::u32(p, 3).unwrap(), le::u32(p, 7).unwrap()));
+        assert!(opened.eq((i == 0).then_some((2, 5))), "one aggregate result");
+        let loop_fx = find(&step.replies, &[35, 0, 41, 0]).unwrap();
+        assert_eq!((le::u64(loop_fx, 4), le::i32(loop_fx, 16)), (Some(id), Some(5192)));
+        let here = at(target.position[..3].try_into().unwrap());
+        let now = T0 + 8_000 * (i + 1);
+        let mut above = here.clone();
+        above.position[1] += 5.0;
+        let miss = base.pet_tick(&above, now - 2).unwrap_or_default();
+        assert!(find(&miss.replies, &[47, 0, 3]).is_none());
+        if i == 1 {
+            let mut attempt = base.clone();
+            let lost = send(&mut attempt, &player, &lifecycle(6, instance), now - 1);
+            assert_eq!(le::u64(find(&lost.replies, &[35, 0, 42, 0]).unwrap(), 4), Some(id));
+            let failed = lost.replies.iter().filter(|p| p.starts_with(&[47, 0, 4]));
+            assert!(failed.map(|p| le::u32(p, 3).unwrap()).eq([3]), "one failure notification");
+            assert!(find(&lost.replies, &[45, 0, 4, 2, 0, 0, 0]).is_some());
+            assert_eq!(rewards(&attempt), (coins, xp, hats));
+        }
+        step = base.pet_tick(&here, now).unwrap();
+        assert!(before(&step.replies, &[35, 0, 42, 0], &[35, 0, 3, 0]));
+        assert_eq!(le::u64(find(&step.replies, &[35, 0, 42, 0]).unwrap(), 4), Some(id));
+        assert_eq!(le::i32(find(&step.replies, &[35, 0, 3, 0]).unwrap(), 23), Some(5386));
+        assert!(find(&step.replies, &[47, 0, 1]).is_none(), "no duplicate rows");
+        assert!(find(&step.replies, &[47, 0, 10]).is_none(), "one clock");
+        assert_eq!(le::u32(find(&step.replies, &[47, 0, 3]).unwrap(), 3), Some(goal));
+        let progress = find(&step.replies, &[45, 0, 2]).unwrap();
+        assert_eq!((le::u32(progress, 3), le::u32(progress, 7)), (Some(2), Some(i as u32 + 1)));
+        assert_eq!(find(&step.replies, &[45, 0, 3, 2, 0, 0, 0]).is_some(), i == 4);
+        assert_eq!(find(&step.replies, &[39, 0, 18]).map(|p| p[15]), (i == 4).then_some(1));
+    }
+    assert_eq!(rewards(&base), (coins + 1, xp, hats));
+    send(&mut base, &player, &lifecycle(7, instance), T0 + 41_000);
+    let (npc, talk) = choose_challenge(&mut base, giver, 3300, T0 + 42_000);
+    assert!(find(&talk.replies, &[49, 0, 13, 0]).is_some());
+    let mut thanks = vec![49, 0, 14, 0, 0, 0];
+    thanks.extend(quest.to_le_bytes());
+    for now in [T0 + 43_000, T0 + 44_000] {
+        send(&mut base, &npc, &thanks, now);
+        assert_eq!(rewards(&base), (coins + 1, xp + 125, hats + 1));
+    }
+}
+
+#[test]
+fn package_recovery_rechecks_abandonment_at_go_and_allows_completed_replays() {
+    let mut game = game();
+    for (id, starter) in [(world_challenge::PACKAGE_RECOVERY, MAILBAG),
+                          (world_challenge::HARVEST_HICCUP, 9_600_000_540)] {
+        let row = shipped_row(&game, id);
+        let mut first = game.clone();
+        let quest = prepare_chef_starter(&mut first, &row);
+        let (at, instance, _) = offer(&mut first, row.giver, row.name_id, T0);
+        let mut abandon = vec![26, 0, 23, 0];
+        abandon.extend(quest.to_le_bytes());
+        send(&mut first, &at, &abandon, T0 + 2);
+        assert!(!first.npc_table().unwrap().visible().contains(&starter));
+        let stale = send(&mut first, &at, &lifecycle(5, instance), T0 + 3);
+        assert!(find(&stale.replies, &[47, 0, 10]).is_none());
+        assert!(!first.world_challenge.is_active());
+    }
+
+    let row = shipped_row(&game, world_challenge::PACKAGE_RECOVERY);
+    let at = where_is(&game, row.giver);
+
+    game.saved_npc_quests = Some(serde_json::from_value(serde_json::json!({
+        "version": 1, "character_id": at.guid, "auto_switch_selected": false,
+        "quests": {"3050007": {"status": "completed", "counts": [1]},
+                   "3050008": {"status": "completed", "counts": [1, 1, 1]}}
+    })).unwrap());
+    game.bind_npc_quest_catalogue(&crate::content::bundled_content(), at.guid).unwrap();
+    let (_, instance, _) = offer(&mut game, row.giver, row.name_id, T0 + 10);
+    let replay = send(&mut game, &at, &lifecycle(5, instance), T0 + 20);
+    assert!(find(&replay.replies, &[47, 0, 10]).is_some());
 }
 
 /// Follow the actors in the actual Go/stage packets, not the planner's internal list.
@@ -808,6 +1276,8 @@ fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
             profiles.select(11, &game.inventory).unwrap();
             assert!(!game.challenge_available(row.id), "missing the mayor's list");
         }
+        let chef_quest = world_challenge::chef_starter_gate(row.id)
+            .map(|_| prepare_chef_starter(&mut game, row));
         // The eight mailbox deliveries belong to Postman even when the player
         // arrives as a driver. Do not derive the expected payee from the row.
         let delivery = matches!(row.id, 14 | 238 | 239 | 240 | 248 | 263 | 266 | 270);
@@ -828,7 +1298,7 @@ fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
         }
         if guest {
             prepare_guest(&mut game, row);
-        } else {
+        } else if chef_quest.is_none() {
             install(&mut game, ObjectiveKind::FinishMinigame { minigame_id: row.id }, 1);
         }
         if row.id == world_challenge::SHOOSHBOOMING {
@@ -854,10 +1324,17 @@ fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
         let normal = guest.then(|| game.ability_activation_for(job).unwrap());
         let check_exit = |g: &Gameplay, out: &Outcome, won: u32| {
             let quests = g.npc_quests.as_ref().unwrap();
+            if row.id == world_challenge::MAIL_MARKSMAN {
+                let clear = out.replies.iter().filter_map(|p| crate::item_bar::use_wire::decode_slot_update(p))
+                    .find(|s| s.bar == 3 && s.slot == 0).unwrap();
+                assert!(clear.is_empty && !clear.server_enabled);
+            }
             if let Some(original) = &normal {
                 assert_eq!(quests.progress(GUEST_QUEST).unwrap().counts, [1, 1, won, 0, 0]);
                 assert_eq!(toolbar(&out.replies), toolbar(original), "restore the job bar on exit");
                 assert_eq!(toolbar(&g.ability_activation_for(job).unwrap()), toolbar(original));
+            } else if let Some(quest) = chef_quest {
+                assert_eq!(quests.progress(quest).unwrap().counts, [1, won, 0]);
             } else {
                 assert_eq!(quests.progress(1).unwrap().counts, [won]);
             }
@@ -873,6 +1350,10 @@ fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
         let mut now = T0 + 100;
         let mut step = send(&mut game, &player, &lifecycle(5, instance), now);
         assert!(find(&step.replies, &[39, 0, 17]).is_some());
+        if row.id == 238 || row.id == 240 {
+            assert!(find(&step.replies, &[38, 0, 25, 0, 3, 0, 0, 0]).is_none(),
+                "neighboring delivery games keep their ordinary mailbox clicks");
+        }
         let timer = find(&step.replies, &[47, 0, 10]).expect("HUD countdown");
         assert_eq!(&timer[3..], &row.time_limit_seconds.to_le_bytes());
         if guest {
@@ -915,6 +1396,9 @@ fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
                         now += 100; // finish before the thieves start moving
                         let here = at(rocket.position[..3].try_into().unwrap());
                         step = send(&mut game, &here, &click(rocket.actor_id), now);
+                        assert_eq!(rocket_markers(&step, 11), [rocket.actor_id]);
+                        assert!(self::before(&step.replies, &[35, 0, 11, 0], &[35, 0, 3, 0]));
+                        assert!(rocket_markers(&step, 10).is_empty());
                         collected += 1;
                     }
                     assert_eq!(collected, 6);
@@ -924,6 +1408,16 @@ fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
                     let squee = where_is(&game, world_challenge::SQUEE);
                     step = tick(&mut game, squee, now);
                     assert!(step.replies.contains(&chat::string_say(world_challenge::SQUEE, 399506)));
+                }
+                Kind::Use if row.id == world_challenge::MAIL_MARKSMAN => {
+                    let toss = encode_client_request_start_ability(3, 0, Target::Guid(player.guid));
+                    for actor in &actors {
+                        let here = at(actor.position[..3].try_into().unwrap());
+                        now += 100;
+                        let select = send(&mut game, &here, &click(actor.actor_id), now);
+                        assert!(find(&select.replies, &[47, 0, 2]).is_none());
+                        step = send(&mut game, &here, &toss, now + 1);
+                    }
                 }
                 Kind::Use if guest => {
                     let crate_actor = actors.iter().find(|a| a.model_id == 946).expect("fireworks crate");
@@ -992,7 +1486,8 @@ fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
                     if postal_label.is_some() {
                         assert_eq!(actors.len(), stage.count as usize, "partial course: {}", row.id);
                     }
-                    for actor in &actors {
+                    let required = if stage.spawn_count.is_some() { stage.count as usize } else { actors.len() };
+                    for actor in &actors[..required] {
                         let target = at([actor.position[0], actor.position[1], actor.position[2]]);
                         if let Some(label) = postal_label {
                             assert_eq!(actor.name_string_id, label);
@@ -1089,8 +1584,8 @@ fn zoning_invalidates_go_and_the_last_click_before_the_next_tick() {
     let go = lifecycle(5, instance);
     let mut stale = game.clone();
     let refused = send(&mut stale, &away, &go, T0 + 100);
-    assert!(find(&refused.replies, &[39, 0, 19]).is_some());
-    assert!(find(&refused.replies, &[39, 0, 17]).is_none());
+    assert!(before(&refused.replies, &[39, 0, 18], &[39, 0, 19]));
+    assert!(find(&refused.replies, &[47, 0, 10]).is_none(), "no timer in the wrong zone");
     assert!(!stale.world_challenge.is_active());
 
     let started = send(&mut game, &player, &go, T0 + 100);
@@ -1287,8 +1782,7 @@ fn bixie_bud_blitz_collects_the_buds_and_returns_to_honey_for_the_postman_quest(
 }
 
 /// Postman: Biting Back starts at the Snowhill Postboxes, not on Loryn.
-/// Eight Tricksters stand about; clicking each (the Mail Morph forms are not modelled, (R)) wins,
-/// pays the row to the Postman and credits `FinishMinigame(301)`.
+/// Any five Tricksters win. Close clicks stand in for the missing Wolf and cower sequence.
 #[test]
 fn biting_back_catches_the_tricksters_for_the_postman_quest() {
     let mut game = ready(POSTMAN, BITING_BACK);
@@ -1298,15 +1792,34 @@ fn biting_back_catches_the_tricksters_for_the_postman_quest() {
     let (player, instance, _) = offer(&mut game, SNOWHILL_POSTBOXES, row.name_id, T0);
     let go = send(&mut game, &player, &lifecycle(5, instance), T0 + 100);
     let tricksters = spawns(&go.replies);
-    assert_eq!(tricksters.len(), row.stages[0].count as usize, "the row's Tricksters");
+    assert_eq!(tricksters.len(), 8);
+    let goal = find(&go.replies, &[47, 0, 1]).unwrap();
+    assert_eq!(goal[goal.len() - 4..], 5_u32.to_le_bytes());
     assert!(
         tricksters.iter().all(|t| t.model_id == row.stages[0].model_id),
         "every Trickster wears the row's model"
     );
 
-    let last = take_every_thing(&mut game, &tricksters, T0 + 1_000);
+    let fourth = take_every_thing(&mut game, &tricksters[3..7], T0 + 1_000);
+    assert_eq!(le::u32(find(&fourth.replies, &[47, 0, 2]).unwrap(), 7), Some(4));
+    assert!(find(&fourth.replies, &[39, 0, 18]).is_none());
+    let duplicate = take_every_thing(&mut game, &tricksters[6..7], T0 + 1_100);
+    assert!(find(&duplicate.replies, &[47, 0, 2]).is_none());
+    assert!(find(&duplicate.replies, &[39, 0, 18]).is_none());
+    assert_eq!(game.inventory.state().coins, coins);
+    assert_eq!(game.npc_quests.as_ref().unwrap().progress(1).unwrap().counts, [0]);
+
+    let last = take_every_thing(&mut game, &tricksters[7..], T0 + 1_200);
     let won = find(&last.replies, &[39, 0, 18]).expect("the result");
     assert_eq!(won[15], 1, "won");
+    assert_eq!(le::u32(won, 24), Some(5));
+    for unused in &tricksters[..3] {
+        assert_eq!(last.replies.iter().filter(|p| p.starts_with(&[35, 0, 3, 0])
+            && le::u64(p, 6) == Some(unused.actor_id)).count(), 1);
+    }
+    let stale = take_every_thing(&mut game, &tricksters[..1], T0 + 1_300);
+    assert!(find(&stale.replies, &[47, 0, 2]).is_none());
+    assert!(find(&stale.replies, &[39, 0, 18]).is_none());
     assert!(last.changed, "the payout is a save");
     assert_eq!(game.inventory.state().coins, coins + row.coins, "the row's coins");
     assert_eq!(row.coins, 50, "(R) by difficulty 2");

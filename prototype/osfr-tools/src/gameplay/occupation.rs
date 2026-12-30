@@ -230,9 +230,9 @@ impl Gameplay {
             .find(|occupation| gate(occupation.gates()) && self.is_occupied(*occupation))
     }
 
-    /// Exploration coins are instant world pickups, not a second activity. Only
-    /// a running outdoor challenge permits them, never its modal start screen.
-    pub(super) fn blocks_exploration_coin(&self) -> bool {
+    /// Coins and sparkling collections are instant pickups, not a second activity.
+    /// A running outdoor challenge permits them, never its modal start screen.
+    pub(super) fn blocks_world_pickup(&self) -> bool {
         Occupation::ALL.iter().any(|o| {
             o.gates().start
                 && self.is_occupied(*o)

@@ -38,8 +38,6 @@ const LON_BLACKFOREST: (u64, [f32; 3]) = (9_500_000_038, [-2449.0, -31.7, 1188.0
 const ROSCOE: u64 = 9_000_000_184;
 /// Boddington, a placed Blackspore vendor (`npcs/`, `vendors.json`).
 const BODDINGTON: (u64, [f32; 3]) = (9_500_000_007, [-2496.12, -23.96224, 1084.769]);
-/// Cragara, the Seaside pet shop seller (`npc_spawns_extra.json`, content key 9500000569).
-const CRAGARA_SEASIDE: [f32; 3] = [-631.06, 9.61, -1037.52];
 
 fn spawn_of(spawns: &[NpcSpawn], guid: u64) -> &NpcSpawn {
     spawns
@@ -411,7 +409,7 @@ fn actors_with_an_overhead_icon_keep_their_nameplate() {
         (100_000_004_661, [-908.5041, -34.22184, -380.331], 171),
         (100_000_004_662, [-894.3927, -33.65656, -385.3986], 171),
         (100_000_001_738, [-586.6817, 19.42487, -1049.762], 171),
-        (9_500_000_569, CRAGARA_SEASIDE, 381),
+        (9_500_000_569, table.actor_position(9_500_000_569).unwrap(), 381),
     ] {
         let packets = view(&table, at);
         assert_eq!(icons_of(&packets, guid), [image], "{guid}");

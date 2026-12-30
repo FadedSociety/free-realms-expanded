@@ -39264,6 +39264,14 @@
       "name": "Shakey",
       "name_reason": null,
       "name_string_id": 20087,
+      "quest_replies": [
+        {
+          "quest_id": 3000059,
+          "objective_ids": [2, 3],
+          "text_id": 101038,
+          "response_text_id": 8075
+        }
+      ],
       "name_string_ids": [
         {
           "table": "client_locale",
@@ -39300,23 +39308,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -2246.516,
-        -16.8037,
-        599.2841
+        -2266.45,
+        -16.4,
+        586.55
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.15188339809484175,
+        0.78320366,
         0.0,
-        0.9883984183431112
+        0.621765251
       ],
-      "placement": "legacy_data",
-      "placement_source": "legacy_data_spawn",
-      "placement_confidence": "high",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "Legacy built-content spawn coordinates copied from ../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1761; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3018 (ModelId=684, ModelFileName=dwarf_blackspore_miner_m.adr, NameId=20087).",
+      "position_reason": "(R) Fixed quest contact about 2.35 m outside the Wildwood turnstile, facing the approach. V45-eAlBzn0 22–28s (2009) also shows Shakey walking between kart displays. Exact feet and patrol unknown; the legacy 3018 point is not the filmed handoff.",
       "source": [
         {
           "kind": "client",
@@ -39329,6 +39337,22 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1761; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3018 (ModelId=684, ModelFileName=dwarf_blackspore_miner_m.adr, NameId=20087)."
+        },
+        {
+          "kind": "client",
+          "evidence": "FabledRealms Wildwood Speedway turnstile 1254772282 and its Kart / Derby gates 1254772288 and 1254772289; Global.Text 100080, Shakey at Wildwood."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 101038 is Shakey's reminder while either Wildwood trainer remains in Call the Crew!; 8075 is the standard Goodbye."
+        },
+        {
+          "kind": "video",
+          "evidence": "CRhgVPzBnCg 2414–2436s (2013): Call the Crew! trail, Shakey X, quest conversation and return step at the turnstile. nb5-qin8zz0 116/480s (2014): Shakey just outside, slightly toward the kart side, facing arrivals."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Fixed quest contact about 2.35 m outside the Wildwood turnstile, facing the approach. V45-eAlBzn0 22–28s (2009) also shows Shakey walking between kart displays. Exact feet and patrol unknown; the legacy 3018 point is not the filmed handoff."
         }
       ],
       "field_sources": {
@@ -39522,14 +39546,22 @@
         ],
         "position": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1761; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3018 (ModelId=684, ModelFileName=dwarf_blackspore_miner_m.adr, NameId=20087)."
+            "kind": "client",
+            "evidence": "FabledRealms Wildwood Speedway turnstile 1254772282 and its Kart / Derby gates 1254772288 and 1254772289; Global.Text 100080, Shakey at Wildwood."
+          },
+          {
+            "kind": "video",
+            "evidence": "CRhgVPzBnCg 2414–2436s (2013): Call the Crew! trail, Shakey X, quest conversation and return step at the turnstile. nb5-qin8zz0 116/480s (2014): Shakey just outside, slightly toward the kart side, facing arrivals."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Fixed quest contact about 2.35 m outside the Wildwood turnstile, facing the approach. V45-eAlBzn0 22–28s (2009) also shows Shakey walking between kart displays. Exact feet and patrol unknown; the legacy 3018 point is not the filmed handoff."
           }
         ],
         "position_reason": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1761; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3018 (ModelId=684, ModelFileName=dwarf_blackspore_miner_m.adr, NameId=20087)."
+            "kind": "reconstructed",
+            "evidence": "(R) Fixed quest contact about 2.35 m outside the Wildwood turnstile, facing the approach. V45-eAlBzn0 22–28s (2009) also shows Shakey walking between kart displays. Exact feet and patrol unknown; the legacy 3018 point is not the filmed handoff."
           }
         ],
         "position_w": [
@@ -39540,30 +39572,34 @@
         ],
         "rotation": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1761; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3018 (ModelId=684, ModelFileName=dwarf_blackspore_miner_m.adr, NameId=20087)."
+            "kind": "video",
+            "evidence": "CRhgVPzBnCg 2414–2436s (2013): Call the Crew! trail, Shakey X, quest conversation and return step at the turnstile. nb5-qin8zz0 116/480s (2014): Shakey just outside, slightly toward the kart side, facing arrivals."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) Existing Y-axis yaw-quaternion conversion from raw heading; raw heading is retained separately."
+            "evidence": "(R) Fixed quest contact about 2.35 m outside the Wildwood turnstile, facing the approach. V45-eAlBzn0 22–28s (2009) also shows Shakey walking between kart displays. Exact feet and patrol unknown; the legacy 3018 point is not the filmed handoff."
           }
         ],
         "placement": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1761; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3018 (ModelId=684, ModelFileName=dwarf_blackspore_miner_m.adr, NameId=20087)."
+            "kind": "client",
+            "evidence": "FabledRealms Wildwood Speedway turnstile 1254772282 and its Kart / Derby gates 1254772288 and 1254772289; Global.Text 100080, Shakey at Wildwood."
+          },
+          {
+            "kind": "video",
+            "evidence": "CRhgVPzBnCg 2414–2436s (2013): Call the Crew! trail, Shakey X, quest conversation and return step at the turnstile. nb5-qin8zz0 116/480s (2014): Shakey just outside, slightly toward the kart side, facing arrivals."
           }
         ],
         "placement_source": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1761; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3018 (ModelId=684, ModelFileName=dwarf_blackspore_miner_m.adr, NameId=20087)."
+            "kind": "client",
+            "evidence": "FabledRealms Wildwood Speedway turnstile 1254772282 and its Kart / Derby gates 1254772288 and 1254772289; Global.Text 100080, Shakey at Wildwood."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) High means one normalized locale name and one unambiguous Legacy spawn, not native-client confirmation."
+            "evidence": "(R) Fixed quest contact about 2.35 m outside the Wildwood turnstile, facing the approach. V45-eAlBzn0 22–28s (2009) also shows Shakey walking between kart displays. Exact feet and patrol unknown; the legacy 3018 point is not the filmed handoff."
           }
         ],
         "placement_candidates": [
@@ -39580,8 +39616,12 @@
         ],
         "heading": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1761; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3018 (ModelId=684, ModelFileName=dwarf_blackspore_miner_m.adr, NameId=20087)."
+            "kind": "video",
+            "evidence": "CRhgVPzBnCg 2414–2436s (2013): Call the Crew! trail, Shakey X, quest conversation and return step at the turnstile. nb5-qin8zz0 116/480s (2014): Shakey just outside, slightly toward the kart side, facing arrivals."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Fixed quest contact about 2.35 m outside the Wildwood turnstile, facing the approach. V45-eAlBzn0 22–28s (2009) also shows Shakey walking between kart displays. Exact feet and patrol unknown; the legacy 3018 point is not the filmed handoff."
           }
         ],
         "model_id": [
@@ -39607,7 +39647,7 @@
           }
         ]
       },
-      "heading": 0.304947,
+      "heading": 1.7996035,
       "model_id": 684,
       "model_file_name": "dwarf_blackspore_miner_m.adr",
       "greeting_string_id": 94519
@@ -40606,44 +40646,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -2272.89,
-        -16.4,
-        582.56
+        -2237.0,
+        -15.1,
+        631.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.6271587360211663,
+        -0.963714928,
         0.0,
-        0.7788914685836102
+        0.266933583
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 31,
-          "poi_name": "Wildwood Speedway",
-          "match_score": 0
-        },
-        {
-          "poi_id": 32,
-          "poi_name": "Thunder Falls Speedway",
-          "match_score": 0
-        },
-        {
-          "poi_id": 60,
-          "poi_name": "Robgoblin Treasure Trove",
-          "match_score": 0
-        },
-        {
-          "poi_id": 69,
-          "poi_name": "Floren Forest",
-          "match_score": 0
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 31,32,60,69. This is not a recovered NPC transform.",
+      "position_reason": "(R) Sir Horace on the Wildwood set facing the director, clear of the mechanic and the kart. Estimated, distinct from his formal appearance at the Pixiewood premiere.",
       "source": [
         {
           "kind": "client",
@@ -40846,17 +40865,25 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "client POI 31 Wildwood Speedway: startup snapshot world.points_of_interest row 31 at [-2267.635, -16.33359, 585.4462]; the terrain grid gives the height"
+            "evidence": "Global.Text 393356, 393358, 393360 and 394043: the crew and Sir Horace on set outside Wildwood. FabledRealms terrain object 1254772644 is the garage lift next to mechanic Big Paulie (legacy 3022); 1254772308 is the kart beside Jace Wildwheel."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR_Mob_Sydney_Spellmerg_5ff562b8.html and FR_Mob_Jace_Wildwheel_4dd72520.html put both by the mechanic outside Wildwood Speedway. FR_Mob_Big_Paulie_f5d14f9a.html identifies the mechanic."
+          },
+          {
+            "kind": "video",
+            "evidence": "F9b_y7EjUFc 64–72s shows the garage approach, kart and Jace Wildwheel. It locates the workshop, not Sydney or Horace individually."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) The guide puts Sir Horace 'outside of Wildwood' (the Series 4 film set), so the body stands 6.0 m west of client POI 31 Wildwood Speedway on open terrain (editor probe, 2026-11-09). The earlier spot [-994.7, -6.5, 438.3] wa zone-centre offset 11.5 m under the Sanctuary terrain. The placement fields and position_reason still describe that zone-centre offset: the Merry Vale greetings guard lets a foreign row move only its position and these tags, so this tag is the current account of where the body stands."
+            "evidence": "(R) Sir Horace on the Wildwood set facing the director, clear of the mechanic and the kart. Estimated, distinct from his formal appearance at the Pixiewood premiere."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Sir Horace on the Wildwood set facing the director, clear of the mechanic and the kart. Estimated, distinct from his formal appearance at the Pixiewood premiere."
           }
         ],
         "position_w": [
@@ -40867,36 +40894,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 31,32,60,69 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Sir Horace on the Wildwood set facing the director, clear of the mechanic and the kart. Estimated, distinct from his formal appearance at the Pixiewood premiere."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Global.Text 393356, 393358, 393360 and 394043: the crew and Sir Horace on set outside Wildwood. FabledRealms terrain object 1254772644 is the garage lift next to mechanic Big Paulie (legacy 3022); 1254772308 is the kart beside Jace Wildwheel."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Global.Text 393356, 393358, 393360 and 394043: the crew and Sir Horace on set outside Wildwood. FabledRealms terrain object 1254772644 is the garage lift next to mechanic Big Paulie (legacy 3022); 1254772308 is the kart beside Jace Wildwheel."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -40922,11 +40945,18 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Sir Horace on the Wildwood set facing the director, clear of the mechanic and the kart. Estimated, distinct from his formal appearance at the Pixiewood premiere."
+          }
         ]
       },
       "model_id": 1306,
       "model_file_name": "fairy_m_sir_horace.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -2.60117315
     },
     {
       "npc_id": 9500000945,
@@ -43735,44 +43765,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -2273.45,
-        -16.4,
-        586.94
+        -2240.0,
+        -14.9,
+        626.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.6271587360211663,
+        0.998067602,
         0.0,
-        0.7788914685836102
+        0.062137441
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 31,
-          "poi_name": "Wildwood Speedway",
-          "match_score": 0
-        },
-        {
-          "poi_id": 32,
-          "poi_name": "Thunder Falls Speedway",
-          "match_score": 0
-        },
-        {
-          "poi_id": 60,
-          "poi_name": "Robgoblin Treasure Trove",
-          "match_score": 0
-        },
-        {
-          "poi_id": 69,
-          "poi_name": "Floren Forest",
-          "match_score": 0
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 31,32,60,69. This is not a recovered NPC transform.",
+      "position_reason": "(R) Place the director between the mechanic and Jace, facing the garage approach rather than standing at the kart gate. Exact position and facing unknown.",
       "source": [
         {
           "kind": "client",
@@ -44043,17 +44052,25 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "client POI 31 Wildwood Speedway: startup snapshot world.points_of_interest row 31 at [-2267.635, -16.33359, 585.4462]; the terrain grid gives the height"
+            "evidence": "Global.Text 393356, 393358, 393360 and 394043: the crew and Sir Horace on set outside Wildwood. FabledRealms terrain object 1254772644 is the garage lift next to mechanic Big Paulie (legacy 3022); 1254772308 is the kart beside Jace Wildwheel."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR_Mob_Sydney_Spellmerg_5ff562b8.html and FR_Mob_Jace_Wildwheel_4dd72520.html put both by the mechanic outside Wildwood Speedway. FR_Mob_Big_Paulie_f5d14f9a.html identifies the mechanic."
+          },
+          {
+            "kind": "video",
+            "evidence": "F9b_y7EjUFc 64–72s shows the garage approach, kart and Jace Wildwheel. It locates the workshop, not Sydney or Horace individually."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) The guide puts Sydney Spellmerg 'outside of Wildwood' (the Series 4 film set), so the body stands 6.0 m west of client POI 31 Wildwood Speedway on open terrain (editor probe, 2026-11-09). The earlier spot [-984.6, -6.5, 444.6] wa zone-centre offset 11.5 m under the Sanctuary terrain. The placement fields and position_reason still describe that zone-centre offset: the Merry Vale greetings guard lets a foreign row move only its position and these tags, so this tag is the current account of where the body stands."
+            "evidence": "(R) Place the director between the mechanic and Jace, facing the garage approach rather than standing at the kart gate. Exact position and facing unknown."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Place the director between the mechanic and Jace, facing the garage approach rather than standing at the kart gate. Exact position and facing unknown."
           }
         ],
         "position_w": [
@@ -44064,36 +44081,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 31,32,60,69 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Place the director between the mechanic and Jace, facing the garage approach rather than standing at the kart gate. Exact position and facing unknown."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Global.Text 393356, 393358, 393360 and 394043: the crew and Sir Horace on set outside Wildwood. FabledRealms terrain object 1254772644 is the garage lift next to mechanic Big Paulie (legacy 3022); 1254772308 is the kart beside Jace Wildwheel."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Global.Text 393356, 393358, 393360 and 394043: the crew and Sir Horace on set outside Wildwood. FabledRealms terrain object 1254772644 is the garage lift next to mechanic Big Paulie (legacy 3022); 1254772308 is the kart beside Jace Wildwheel."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -44119,11 +44132,18 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Place the director between the mechanic and Jace, facing the garage approach rather than standing at the kart gate. Exact position and facing unknown."
+          }
         ]
       },
       "model_id": 312,
       "model_file_name": "human_m_freestyle_03.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": 3.01723766
     },
     {
       "npc_id": 9500000950,

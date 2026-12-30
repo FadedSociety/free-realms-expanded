@@ -194,14 +194,66 @@ fn barrels_of_fun_requires_distinct_thistlerow_sites_even_after_relogin() {
 
 // ObjectiveTargetUpdate (47/14, reader 00a8b440): check the destination in
 // the response that changes the selected task, not just the journal counter.
-fn seaside_target(out: &Outcome, quest: u32, step: u32, actor: u64, position: [f32; 3]) {
+fn pickup_target(out: &Outcome, quest: u32, step: u32, actor: u64, position: [f32; 3]) {
     let pin = out.replies.iter().find(|p| p.starts_with(&[47, 0, 14, 1]))
         .unwrap_or_else(|| panic!("missing destination for {quest}.{step}"));
     assert_eq!(pin[4..8], quest.to_le_bytes());
     assert_eq!(pin[12..16], step.to_le_bytes());
     assert_eq!(pin[16..24], actor.to_le_bytes());
     assert_eq!(pin[28..40], position.map(f32::to_le_bytes).concat());
-    assert_eq!(pin[44..48], 0u32.to_le_bytes(), "Seaside is in the overworld");
+    assert_eq!(pin[44..48], 0u32.to_le_bytes(), "Pickup route is in the overworld");
+}
+
+#[test]
+fn golden_bear_tracks_one_live_body_and_only_the_finder_gets_credit() {
+    use npc_quest_chain::interact;
+    use osfr_tools::startup_world::parse_add_npc;
+    const QUEST_ID: u32 = 3_952_407;
+    const ISABELLA: u64 = 9_500_000_310;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    fixture.copy_content("quest_nodes.json");
+    let nodes = pickups("quest-golden-bear");
+    let [bear] = nodes.as_slice() else { panic!("only one bear should wander north of camp") };
+    let guid = bear.guid;
+    let camp = character_at_for(CHARACTER, 0, content_position("greenwood_forest.json", ISABELLA));
+    let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
+    assert_eq!(game.npc_model(guid), None);
+    offer(&mut game, &camp, ISABELLA, QUEST_ID, 100);
+    accept(&mut game, &camp, QUEST_ID, 150);
+    let mut game = fixture.reload_serialized(&game);
+    let observer = game.clone();
+    assert!(game.sample_procession(0, camp.position, 9_200));
+    let first = game.npc_table().unwrap().actor_position(guid).unwrap();
+    assert!(first[0] > camp.position[0] + 20., "not on top of Isabella");
+    let view = game.update_npc_visibility(&camp).unwrap();
+    let body = view.iter().filter_map(|p| parse_add_npc(p).ok()).find(|n| n.actor_id == guid).unwrap();
+    assert_eq!(body.position[..3], first);
+    assert_eq!((body.name_string_id, body.is_interactable, body.hide_nameplate), (71599, 1, 0));
+    assert!(quest_marker_packets::cursors(&view).contains(&(guid, Some(17), false)));
+    assert!(quest_marker_packets::markers(&view).0.iter().any(|m| m.guid == guid && m.image == 6));
+    let select = [&[47, 0, 12][..], &QUEST_ID.to_le_bytes()].concat();
+    let selected = send(&mut game, &camp, &select, 9_210);
+    pickup_target(&selected, QUEST_ID, 1, guid, first);
+    game.sample_procession(0, camp.position, 21_000);
+    let now = game.npc_table().unwrap().actor_position(guid).unwrap();
+    assert!(now[0] > first[0] + 12.);
+    let stale = character_at_for(CHARACTER, 0, first);
+    let refused = interact(&mut game, &stale, guid, 21_010);
+    assert!(said(&refused, "Move closer"));
+    pickup_target(&refused, QUEST_ID, 1, guid, now);
+    interact(&mut game, &character_at_for(CHARACTER, 1, now), guid, 21_020);
+    assert_eq!(counts(&game, QUEST_ID), [0, 0]);
+    let here = character_at_for(CHARACTER, 0, now);
+    let found = interact(&mut game, &here, guid, 21_030);
+    assert!(removed(&found, guid));
+    assert!(game.take_group_credits().is_empty());
+    assert_eq!(counts(&observer, QUEST_ID), [0, 0]);
+    assert!(observer.npc_model(guid).is_some());
+    pickup_target(&found, QUEST_ID, 2, ISABELLA, camp.position);
+    interact(&mut game, &here, guid, 21_040);
+    let loaded = fixture.reload_serialized(&game);
+    assert_eq!(counts(&loaded, QUEST_ID), [1, 0]);
+    assert_eq!(loaded.npc_model(guid), None);
 }
 
 #[test]
@@ -274,7 +326,7 @@ fn seaside_errands_track_one_pickup_then_the_return_speaker() {
         assert!(quest_marker_packets::cursors(&view).contains(&(guid, Some(17), false)));
         assert!(quest_marker_packets::markers(&view).0.iter()
             .any(|m| m.guid == guid && m.name == name && m.image > 0));
-        seaside_target(&selected, quest, step, guid, [x, y, z]);
+        pickup_target(&selected, quest, step, guid, [x, y, z]);
         assert_eq!(counts(&game, quest), expected, "arrival alone cannot collect {key}");
 
         let picked = interact(&mut game, &here, guid, 1_080);
@@ -282,7 +334,7 @@ fn seaside_errands_track_one_pickup_then_the_return_speaker() {
         assert!(objective_update(&picked, quest, step, 1));
         assert!(objective_complete(&picked, quest, step));
         assert!(objective_activated(&picked, quest, step + 1));
-        seaside_target(&picked, quest, step + 1, back, at(CHARACTER, back).position);
+        pickup_target(&picked, quest, step + 1, back, at(CHARACTER, back).position);
         expected[step as usize - 1] = 1;
         assert_eq!(counts(&game, quest), expected);
         let repeat = interact(&mut game, &here, guid, 1_090);
@@ -895,6 +947,81 @@ fn resume_turnin(
     resumed
 }
 
+// Direct offers at a shared actor must not replace the active quest's conversation.
+fn exchange(
+    game: &mut Gameplay,
+    here: &osfr_tools::character_store::CharacterState,
+    actor: u64,
+    quest: u32,
+    lines: &[u32],
+    now: u64,
+) {
+    use npc_quest_chain::{dialogue_body, dialogue_choice, dialogue_closed};
+    let before = counts(game, quest);
+    let mut reply = talk(game, here, actor, now);
+    for (index, text) in lines.iter().enumerate() {
+        assert_eq!(dialogue_body(&reply), *text, "actor {actor}");
+        assert_eq!(counts(game, quest), before, "advanced before the final answer");
+        reply = send(game, here, &dialogue_choice(1), now + 2 + index as u64);
+    }
+    assert!(dialogue_closed(&reply.replies));
+}
+
+#[test]
+fn forgotten_food_belongs_to_cecelias_picnic_not_the_market_namesake() {
+    use npc_quest_chain::{npc_interact, npc_select};
+
+    const FOOD: u32 = 3_950_850;
+    const BRYAN: u64 = 9_500_001_515;
+    const PICNIC: u64 = 100_000_004_266;
+    const MARKET: u64 = 100_000_002_404;
+    const LUCCA: u64 = 9_000_000_133;
+    let fixture = fixture().with_bulk_quests();
+    let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
+    let here = character_at_for(CHARACTER, 0, content_position("quest_spawned.json", BRYAN));
+    let market = character_at_for(CHARACTER, 0, [-1249.717, -14.2387, 154.8315]);
+    let table = game.npc_table().unwrap();
+    assert_eq!(table.content_key(PICNIC), Some(BRYAN));
+    assert_eq!(table.content_key(MARKET), None);
+    let actors = table.teleport_targets(0);
+    let pos = |id| actors.iter().find(|a| a.guid == id).unwrap().position;
+    assert_eq!(pos(MARKET), market.position[..3]);
+    assert_eq!(pos(PICNIC), here.position[..3]);
+    let cecelia = pos(100_000_004_267);
+    assert!((cecelia[0] - here.position[0]).hypot(cecelia[2] - here.position[2]) < 4.0);
+
+    let refuse_market = |game: &mut Gameplay, now| {
+        let before = saved(game);
+        let state = game.state();
+        let menu = send(game, &market, &npc_interact(MARKET), now);
+        let selected = send(game, &market, &npc_select(MARKET, 1), now + 1);
+        for reply in [&menu, &selected] {
+            assert!(!reply.changed, "the namesake must not change gameplay");
+            for p in &reply.replies {
+                assert!(!p.starts_with(&[26, 0, 9, 0]), "unexpected market menu");
+                assert!(!p.starts_with(&[26, 0, 3, 0]), "unexpected market dialogue");
+                assert!(!p.starts_with(&[49, 0]), "unexpected quest offer or credit");
+            }
+        }
+        assert_eq!(game.state(), state);
+        assert_eq!(saved(game), before, "the namesake must not offer or advance the quest");
+    };
+    refuse_market(&mut game, 980);
+    offer(&mut game, &here, PICNIC, FOOD, 1_000);
+    accept(&mut game, &here, FOOD, 1_004);
+    let mut now = 1_010;
+    pick(&mut game, CHARACTER, &pickups("quest-honey")[0], &mut now);
+    let lucca = character_at_for(CHARACTER, 0, content_position("snowhill.json", LUCCA));
+    talk(&mut game, &lucca, LUCCA, now);
+    refuse_market(&mut game, now + 3);
+    assert_eq!(counts(&game, FOOD), [1, 1, 0]);
+    assert_eq!(pending_turnin(&game), None);
+    talk(&mut game, &here, PICNIC, now + 6);
+    release_end_screen(&mut game, &here, FOOD, PICNIC, 416_261, now + 8);
+    let mut resumed = resume_turnin(&fixture, &game, &here, FOOD, PICNIC, 37_014);
+    finish_quest(&mut resumed, &here, FOOD, ADVENTURER, 61, 0, now + 12);
+}
+
 #[test]
 fn missing_marty_returns_to_the_same_cavern_actor_after_reload() {
     const QUEST_ID: u32 = 3_955_866;
@@ -909,16 +1036,18 @@ fn missing_marty_returns_to_the_same_cavern_actor_after_reload() {
     let marty = character_at_for(CHARACTER, 0, content_position("quest_spawned.json", MARTY_KEY));
     offer(&mut game, &evan, EVAN, QUEST_ID, 1_000);
     accept(&mut game, &evan, QUEST_ID, 1_004);
-    talk(&mut game, &marty, MARTY, 1_010);
-    talk(&mut game, &zobs, ZOBS, 1_020);
+    game.open_quests_directly();
+    exchange(&mut game, &marty, MARTY, QUEST_ID, &[21_804, 21_805], 1_010);
+    exchange(&mut game, &zobs, ZOBS, QUEST_ID, &[21_787, 21_788], 1_020);
     assert_eq!(counts(&game, QUEST_ID), [1, 1, 0, 0, 0, 0]);
     let mut now = 1_030;
     pick(&mut game, CHARACTER, &pickups("quest-whirlygig")[0], &mut now);
-    talk(&mut game, &zobs, ZOBS, now);
+    exchange(&mut game, &zobs, ZOBS, QUEST_ID, &[21_796], now);
+    game = fixture.save_and_reload(&game, &zobs);
     game.on_location(&marty, now + 3).unwrap();
     assert_eq!(counts(&game, QUEST_ID), [1, 1, 1, 1, 1, 0]);
     talk(&mut game, &marty, MARTY, now + 5);
-    release_end_screen(&mut game, &marty, QUEST_ID, MARTY, 416_261, now + 7);
+    release_end_screen(&mut game, &marty, QUEST_ID, MARTY, 21_801, now + 7);
     let mut resumed = resume_turnin(&fixture, &game, &marty, QUEST_ID, MARTY, 21_430);
     finish_quest(&mut resumed, &marty, QUEST_ID, ADVENTURER, 113, 0, now + 10);
 }
@@ -951,12 +1080,255 @@ fn rider_request_leaves_the_concert_stage_clear_and_reveals_the_cup_at_carrie() 
     assert!(game.npc_model(cup.guid).is_none());
 
     let lucca = character_at_for(CHARACTER, 0, content_position("snowhill.json", LUCCA));
-    talk(&mut game, &lucca, LUCCA, now);
+    game.open_quests_directly();
+    exchange(&mut game, &lucca, LUCCA, RIDER, &[36_739], now);
+    game = fixture.save_and_reload(&game, &lucca);
     assert_eq!(counts(&game, RIDER), [1, 1, 1, 0]);
     talk(&mut game, &stage, FLYNN, now + 3);
     release_end_screen(&mut game, &stage, RIDER, FLYNN, 416_261, now + 5);
     let mut resumed = resume_turnin(&fixture, &game, &stage, RIDER, FLYNN, 5_453);
-    finish_quest(&mut resumed, &stage, RIDER, ADVENTURER, 38, 0, now + 10);
+    let glasses = |game: &Gameplay, paid: bool| {
+        let album = game.state().progression_extras.unwrap_or_default().collections;
+        assert_eq!(album.is_collected(334), paid, "Rockstar Pixie Doll");
+        assert!(!album.is_collected(382), "Rockstar Human Doll");
+        let count = |id| game.inventory_state().items.iter()
+            .filter(|item| item.definition_id == id).map(|item| item.spendable()).sum::<u32>();
+        assert_eq!(count(3402), u32::from(paid));
+        assert_eq!(count(3450), 0);
+    };
+    glasses(&resumed, false);
+    // The Sanctuary junkpile can already have filled 334 without putting glasses in the bag.
+    let mut known = resumed.state();
+    known.progression_extras.get_or_insert_with(Default::default).collections =
+        serde_json::from_value(json!({"collected": [334], "completed": []})).unwrap();
+    let mut prior = fixture.game(Some(known));
+    let updates = |out: &Outcome| out.replies.iter().filter(|p| p.starts_with(&[38, 0, 10, 0])).count();
+    let paid = finish_quest(&mut prior, &stage, RIDER, ADVENTURER, 38, 0, now + 10);
+    assert_eq!(updates(&paid), 0);
+    glasses(&prior, true);
+
+    let paid = finish_quest(&mut resumed, &stage, RIDER, ADVENTURER, 38, 0, now + 10);
+    assert_eq!(updates(&paid), 1);
+    let mut reloaded = fixture.save_and_reload(&resumed, &stage);
+    glasses(&reloaded, true);
+    npc_quest_chain::assert_packet_changes_nothing(
+        &mut reloaded, &stage, &npc_quest_chain::quest_end_reply(RIDER), now + 15, "duplicate glasses",
+    );
+}
+
+// The offer and the end screen both carry the client 008e7930 bundle, not a bag
+// instance. Check the name as well as the icon: both Kudzu variants use 1843.
+fn collection_cards(offer: &Outcome, end: &[u8], coins: u32, icon: i32, name: i32, item: i32) {
+    let packet = offer.replies.iter().find(|p| p.starts_with(&[49, 0, 1, 0])).unwrap();
+    let card = osfr_tools::npc_interaction::decode_quest_offer_49_1(packet).unwrap();
+    let bundle = card.reward_bundle_body;
+    assert_eq!(&end[26..26 + bundle.len()], bundle.as_slice());
+    assert_eq!(end_screen_reward(end), (coins, 0));
+    let word = |offset| i32::from_le_bytes(bundle[offset..offset + 4].try_into().unwrap());
+    assert_eq!((word(61), word(65)), (1, 1));
+    assert_eq!((word(70), word(78), word(82), word(86)), (icon, name, 1, item));
+}
+
+fn held(game: &Gameplay, id: i32) -> u32 {
+    game.inventory_state().items.iter().filter(|item| item.definition_id == id)
+        .map(|item| item.spendable()).sum()
+}
+
+fn album_updates(out: &Outcome) -> usize {
+    out.replies.iter().filter(|p| p.starts_with(&[38, 0, 10, 0])).count()
+}
+
+// One free stack fits the quest item but not the prize for the eighth entry.
+// The refusal must leave the entire claim available, including after login.
+fn last_entry_retry(
+    fixture: &Fixture,
+    pending: &Gameplay,
+    here: &osfr_tools::character_store::CharacterState,
+    collected: &[i32],
+    coins: u32,
+    now: u64,
+) -> Gameplay {
+    use npc_quest_chain::{assert_packet_changes_nothing, fill_bag, quest_end_reply};
+    let quest = pending_turnin(pending).unwrap();
+    let mut state = pending.state();
+    state.progression_extras.get_or_insert_with(Default::default).collections =
+        serde_json::from_value(json!({"collected": collected, "completed": []})).unwrap();
+    fill_bag(&mut state);
+    state.inventory.items.pop().unwrap();
+    let mut blocked = fixture.game(Some(state));
+    let receipt = quest_end_reply(quest);
+    assert_packet_changes_nothing(&mut blocked, here, &receipt, now, "no room for album prize");
+    let mut room = fixture.save_and_reload(&blocked, here).state();
+    room.inventory.items.pop().unwrap();
+    let mut retry = fixture.game(Some(room));
+    let paid = finish_quest(&mut retry, here, quest, ADVENTURER, coins, 0, now + 5);
+    assert_eq!(album_updates(&paid), 1);
+    let mut reloaded = fixture.save_and_reload(&retry, here);
+    assert_packet_changes_nothing(&mut reloaded, here, &receipt, now + 10, "duplicate album prize");
+    reloaded
+}
+
+#[test]
+fn beautiful_butterflies_peacepetal_hands_over_nectar_but_ginger_pays_once() {
+    const QUEST_ID: u32 = 3_951_759;
+    const GINGER: u64 = 9_600_000_004;
+    const PEACEPETAL: u64 = 9_500_000_928;
+    let fixture = fixture().with_bulk_quests();
+    let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
+    let ginger = character_at_for(CHARACTER, 0, content_position("lakeshore.json", GINGER));
+    let nursery = character_at_for(CHARACTER, 0, content_position("wilds.json", PEACEPETAL));
+    let before = coins(&game);
+    let card = offer(&mut game, &ginger, GINGER, QUEST_ID, 1_000);
+    accept(&mut game, &ginger, QUEST_ID, 1_004);
+    game.open_quests_directly();
+    exchange(&mut game, &nursery, PEACEPETAL, QUEST_ID, &[20_198], 1_010);
+    let mut game = fixture.save_and_reload(&game, &nursery);
+    assert_eq!(counts(&game, QUEST_ID), [1, 0]);
+    talk(&mut game, &ginger, GINGER, 1_020);
+    let end = release_end_screen(&mut game, &ginger, QUEST_ID, GINGER, 9_730, 1_022);
+    collection_cards(&card, &end, 24, 1965, 66_747, 23_134);
+    let mut game = resume_turnin(&fixture, &game, &ginger, QUEST_ID, GINGER, 20_188);
+    assert_eq!((coins(&game), held(&game, 23_134)), (before, 0));
+    assert!(!game.state().progression_extras.unwrap_or_default().collections.is_collected(1009));
+    let last = last_entry_retry(
+        &fixture, &game, &ginger, &[1006, 1007, 1008, 1010, 1011, 1012, 1013], 24, 1_030,
+    );
+    assert!(last.state().progression_extras.unwrap().collections.is_completed(141));
+    assert_eq!((held(&last, 23_134), held(&last, 55_421)), (1, 5));
+
+    let paid = finish_quest(&mut game, &ginger, QUEST_ID, ADVENTURER, 24, 0, 1_030);
+    assert_eq!(album_updates(&paid), 1);
+    let mut game = fixture.save_and_reload(&game, &ginger);
+    assert_eq!(held(&game, 23_134), 1);
+    assert!(game.state().progression_extras.unwrap().collections.is_collected(1009));
+    npc_quest_chain::assert_packet_changes_nothing(
+        &mut game, &ginger, &npc_quest_chain::quest_end_reply(QUEST_ID), 1_040, "duplicate butterfly",
+    );
+}
+
+#[test]
+fn keep_your_friends_close_pays_kudzu_only_on_a_successful_grosh_claim() {
+    use npc_quest_chain::{assert_packet_changes_nothing, fill_bag, quest_end_reply};
+    const QUEST_ID: u32 = 3_956_071;
+    const GROSH: u64 = 9_000_000_335;
+    const BIGGINS: u64 = 9_500_000_879;
+    let fixture = fixture().with_bulk_quests();
+    let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
+    let grosh = character_at_for(CHARACTER, 0, content_position("wilds.json", GROSH));
+    let boss = character_at_for(CHARACTER, 0, content_position("wilds.json", BIGGINS));
+    let receipt = quest_end_reply(QUEST_ID);
+    let before = coins(&game);
+    // Existing completed saves earned coins alone. Loading one must not issue a backpayment.
+    let mut old = game.state();
+    seed_quest(&mut old, QUEST_ID, QuestStatus::Completed, &[5, 1, 1]);
+    old.inventory.coins += 15;
+    let mut legacy = fixture.save_and_reload(&fixture.game(Some(old)), &grosh);
+    assert_packet_changes_nothing(&mut legacy, &grosh, &receipt, 990, "old paid quest");
+    assert_eq!((coins(&legacy), held(&legacy, 23_039)), (before + 15, 0));
+    assert!(!legacy.state().progression_extras.unwrap_or_default().collections.is_collected(914));
+
+    let card = offer(&mut game, &grosh, GROSH, QUEST_ID, 1_000);
+    accept(&mut game, &grosh, QUEST_ID, 1_004);
+    let mut now = 1_010;
+    collect(&mut game, CHARACTER, QUEST_ID, 1, "quest-sunflower", 5, 2, &mut now);
+    game.open_quests_directly();
+    exchange(&mut game, &boss, BIGGINS, QUEST_ID, &[38_673], now);
+    let mut game = fixture.save_and_reload(&game, &boss);
+    assert_eq!(counts(&game, QUEST_ID), [5, 1, 0]);
+    talk(&mut game, &grosh, GROSH, now + 5);
+    let end = release_end_screen(&mut game, &grosh, QUEST_ID, GROSH, 38_764, now + 7);
+    collection_cards(&card, &end, 15, 1843, 66_652, 23_039);
+    let pending = resume_turnin(&fixture, &game, &grosh, QUEST_ID, GROSH, 20_955);
+    let check = |game: &Gameplay, quantity: u32| {
+        let album = game.state().progression_extras.unwrap_or_default().collections;
+        assert_eq!(album.is_collected(914), quantity != 0);
+        assert!(!album.is_collected(1832), "Snowhill Kudzu");
+        assert_eq!((held(game, 23_039), held(game, 9203)), (quantity, 0));
+    };
+    assert_eq!(coins(&pending), before);
+    check(&pending, 0);
+    let last = last_entry_retry(
+        &fixture, &pending, &grosh, &[907, 908, 909, 910, 911, 912, 913], 15, now + 10,
+    );
+    check(&last, 1);
+    assert!(last.state().progression_extras.unwrap().collections.is_completed(123));
+    assert_eq!(held(&last, 55_822), 1);
+
+    let mut full = pending.state();
+    fill_bag(&mut full);
+    let mut blocked = fixture.game(Some(full));
+    assert_packet_changes_nothing(&mut blocked, &grosh, &receipt, now + 10, "no room for Kudzu");
+    let mut room = fixture.save_and_reload(&blocked, &grosh).state();
+    assert_eq!(pending_turnin(&blocked), Some(QUEST_ID));
+    room.inventory.items.pop().unwrap();
+    let mut retry = fixture.game(Some(room));
+    let paid = finish_quest(&mut retry, &grosh, QUEST_ID, ADVENTURER, 15, 0, now + 20);
+    assert_eq!(album_updates(&paid), 1);
+    let mut paid = fixture.save_and_reload(&retry, &grosh);
+    check(&paid, 1);
+    assert_packet_changes_nothing(&mut paid, &grosh, &receipt, now + 30, "duplicate Kudzu");
+
+    // A previous find can already have credited 914. The item is still earned,
+    // but this quest cannot announce or complete the same album entry again.
+    let mut known = pending.state();
+    known.progression_extras = paid.state().progression_extras;
+    known.inventory.items.push(paid.inventory_state().items.iter()
+        .find(|item| item.definition_id == 23_039).unwrap().clone());
+    known.inventory.next_instance_id = paid.inventory_state().next_instance_id;
+    let mut owner = fixture.game(Some(known));
+    check(&owner, 1);
+    let paid = finish_quest(&mut owner, &grosh, QUEST_ID, ADVENTURER, 15, 0, now + 20);
+    assert_eq!(album_updates(&paid), 0);
+    check(&fixture.save_and_reload(&owner, &grosh), 2);
+}
+
+#[test]
+fn sharing_is_caring_credits_only_the_human_doll_at_brendans_receipt() {
+    use npc_quest_chain::{assert_packet_changes_nothing, quest_end_reply};
+    const TANNING: u32 = 3_953_159;
+    const SHARING: u32 = 3_953_304;
+    const ELLIE: u64 = 9_500_000_579;
+    const BRENDAN: u64 = 9_500_000_561;
+    let fixture = fixture().with_bulk_quests();
+    let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
+    let ellie = at(CHARACTER, ELLIE);
+    let brendan = at(CHARACTER, BRENDAN);
+    let before = coins(&game);
+    offer(&mut game, &ellie, ELLIE, TANNING, 1_000);
+    accept(&mut game, &ellie, TANNING, 1_005);
+    let mut now = 1_010;
+    collect(&mut game, CHARACTER, TANNING, 1, "quest-lotion", 1, 2, &mut now);
+    talk(&mut game, &ellie, ELLIE, now);
+    release_end_screen(&mut game, &ellie, TANNING, ELLIE, 101_946, now + 2);
+    let returned = finish_quest(&mut game, &ellie, TANNING, ADVENTURER, 31, 0, now + 5);
+    assert_eq!(album_updates(&returned), 0, "the table bottle is not a doll part");
+
+    let card = offer(&mut game, &ellie, ELLIE, SHARING, now + 10);
+    accept(&mut game, &ellie, SHARING, now + 15);
+    talk(&mut game, &brendan, BRENDAN, now + 20);
+    let end = release_end_screen(&mut game, &brendan, SHARING, BRENDAN, 101_978, now + 22);
+    collection_cards(&card, &end, 30, 2072, 40584, 3416);
+    let mut pending = resume_turnin(&fixture, &game, &brendan, SHARING, BRENDAN, 91_661);
+    assert_eq!((coins(&pending), held(&pending, 3416)), (before + 31, 0));
+    assert!(!pending.state().progression_extras.unwrap_or_default().collections.is_collected(348));
+
+    // A Central Wilds junkpile can already have filled entry 348 without a bag item.
+    let mut prior = pending.state();
+    prior.progression_extras.get_or_insert_with(Default::default).collections =
+        serde_json::from_value(json!({"collected": [348], "completed": []})).unwrap();
+    let mut known = fixture.game(Some(prior));
+    for (player, updates) in [(&mut pending, 1), (&mut known, 0)] {
+        let claim = finish_quest(player, &brendan, SHARING, ADVENTURER, 30, 0, now + 30);
+        assert_eq!(album_updates(&claim), updates);
+        let mut game = fixture.save_and_reload(player, &brendan);
+        let ledger = game.state().progression_extras.unwrap().collections;
+        assert!(ledger.is_collected(348));
+        assert!(!ledger.is_collected(300) && !ledger.is_collected(436));
+        assert_eq!((held(&game, 3368), held(&game, 3416), held(&game, 3504)), (0, 1, 0));
+        assert_packet_changes_nothing(
+            &mut game, &brendan, &quest_end_reply(SHARING), now + 35, "duplicate lotion",
+        );
+    }
 }
 
 #[test]
@@ -1242,9 +1614,9 @@ fn quest_nodes_load_rejects_bad_rows() {
 
 /// Two wiring batches each made a `quest-crate` pool; the merge kept one pool of six for both
 /// quests, so one quest's crates counted for the other and nine spots shared six live nodes.
-/// A pick-up node type (and so its pools and spots) belongs to exactly one quest.
+/// Only Wintery Basin deliberately credits two quests for one personal blast.
 #[test]
-fn no_two_quests_share_a_pickup_node_type() {
+fn only_the_two_basin_quests_share_a_pickup_node_type() {
     let mut owners = std::collections::BTreeMap::<String, BTreeSet<u64>>::new();
     for entry in fs::read_dir(content_dir().join("quests")).expect("the shipped quest files") {
         let path = entry.expect("a quest file entry").path();
@@ -1263,5 +1635,10 @@ fn no_two_quests_share_a_pickup_node_type() {
     // Not a pin: only proof that the walk above read the shipped pick-up steps.
     assert!(owners.len() >= 200, "only {} pick-up node types read", owners.len());
     owners.retain(|_, quests| quests.len() > 1);
+    assert_eq!(
+        owners.remove("quest-ice-hole-q3070038"),
+        Some(BTreeSet::from([3_070_038, 3_958_668])),
+        "only the crew and Breaking the Ice share the six holes",
+    );
     assert!(owners.is_empty(), "pick-up node types shared between quests: {owners:?}");
 }

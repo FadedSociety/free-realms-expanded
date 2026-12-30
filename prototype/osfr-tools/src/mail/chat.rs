@@ -17,9 +17,8 @@
 //! letter is printed to chat and the window carries the stock buttons: Claim (386405), Delete
 //! (118151), Next (8061) and Goodbye (8075), under "Mail" (21422). A postbox offers "Read mail"
 //! (6100101, a `data/release/locale-additions.json` row: the stock locale has no such words)
-//! and "Mail Sorting" (35595) under "Mailbox" (4095). A row's response id carries its action and
-//! the message id (`response`), so no dialog state is kept: a forged id can only act on the
-//! sender's own mailbox, as the chat words can.
+//! and "Mail Sorting" (35595) under "Mailbox" (4095). Letter actions address only the sender's
+//! own mailbox. Mail Delivery (429950) opens the current postbox's NPC menu, not a game.
 
 use super::{LIMITS, Letter, Message, load, mailbox_path, unix_now};
 use crate::account_store::AccountRole;
@@ -35,6 +34,7 @@ pub const MAILBOX_TEXT_ID: u32 = 4_095;
 pub const CLAIM_TEXT_ID: u32 = 386_405;
 pub const DELETE_TEXT_ID: u32 = 118_151;
 pub const NEXT_TEXT_ID: u32 = 8_061;
+pub const MAIL_DELIVERY_TEXT_ID: u32 = 429_950;
 /// "Mail Sorting" (ucdt).
 pub const MAIL_SORTING_TEXT_ID: u32 = 35_595;
 /// (R) "Read mail": the one new locale row, above every stock id and below the World Builder's
@@ -127,6 +127,7 @@ pub struct StagedSend {
 pub struct Slot {
     pub sends: Vec<StagedSend>,
     pub notified: bool,
+    delivery: Option<u32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -257,14 +258,22 @@ pub fn intercept(
             Ok(command) => command,
             Err(usage) => return Some(Reply::line(usage)),
         };
+        slot.delivery = None;
         return Some(run(slot, store, game, command, state, now_ms));
     }
+    if matches!(inner, [26, 0, 4 | 8 | 10, 0, ..]) {
+        slot.delivery = None;
+    }
     if inner.starts_with(&[26, 0, 8, 0]) {
-        return postbox_click(game, inner, state);
+        return postbox_click(slot, game, inner, state);
     }
     if inner.starts_with(&[26, 0, 6, 0]) {
+        let delivery = slot.delivery.take();
         let id = dialog::decode_dialogue_response_26_6(inner).ok()?;
         let (action, value) = decode_response(id)?;
+        if action == Action::Challenges && delivery != Some(value) {
+            return Some(Reply::default());
+        }
         let mut reply = match (action, store) {
             // Gameplay starts these even without a realm mail store.
             (Action::Sort | Action::Postman | Action::Challenges, _) => return None,
@@ -530,8 +539,7 @@ pub(crate) fn within_reach(postbox: &super::Postbox, state: &CharacterState) -> 
             .sqrt() <= LIMITS.click_range
 }
 
-/// A town postbox offers mail, sorting and, before training, the Jobs referral.
-fn postbox_click(game: &Gameplay, inner: &[u8], state: &CharacterState) -> Option<Reply> {
+fn postbox_click(slot: &mut Slot, game: &mut Gameplay, inner: &[u8], state: &CharacterState) -> Option<Reply> {
     let request = dialog::decode_npc_interact_26_8(inner).ok()?;
     let postbox = LIMITS.postbox(request.target)?;
     if !within_reach(postbox, state) {
@@ -543,13 +551,12 @@ fn postbox_click(game: &Gameplay, inner: &[u8], state: &CharacterState) -> Optio
     let mut rows = Vec::with_capacity(5);
     rows.push(row(Action::Read, 0, READ_MAIL_TEXT_ID));
     rows.push(row(Action::Sort, postbox.game as u32, MAIL_SORTING_TEXT_ID));
+    if game.open_postbox(postbox.guid) {
+        slot.delivery = Some(postbox.game as u32);
+        rows.push(row(Action::Challenges, postbox.game as u32, MAIL_DELIVERY_TEXT_ID));
+    }
     if let Some((_, title)) = game.postman_referral() {
         rows.push(row(Action::Postman, postbox.game as u32, title));
-    }
-    // The client draws at most five dialogue choices. Next hands off to the actor's
-    // own 26/9, which already knows which challenges the player may select.
-    if game.postbox_has_challenges(postbox.guid) {
-        rows.push(row(Action::Challenges, postbox.game as u32, NEXT_TEXT_ID));
     }
     rows.push(dialog::goodbye_dialogue_choice());
     Some(Reply {

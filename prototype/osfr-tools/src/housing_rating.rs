@@ -50,7 +50,7 @@ fn header(subtype: u8) -> [u8; 3] {
 pub struct CandidateInfoRequest {
     /// System the request is about; the client sends `Housing` (writer `0x00abfe70` +0xc).
     pub system: String,
-    /// Candidate being inspected; empty on house entry (writer `0x00abfe70` +0x1c).
+    /// Empty for My Houses (`00ac2a10`), decimal house id for zone data (`00ac36c0`).
     pub candidate_id: String,
     /// u64 at +0x30 (writer `0x00abfe70`); reconstructed as the owner guid (R).
     pub owner_guid: u64,
@@ -175,7 +175,7 @@ pub enum Browse {
 /// authoritative. Identifiers formatted by `00ac5250`, `00ac5b90` and `00ac6a00` are decimal.
 #[derive(Debug, PartialEq)]
 pub enum DirectoryRequest<'a> {
-    Browse(Browse),
+    Browse { mode: Browse, previous: Vec<u64> },
     Publish {
         house: u64,
         owner: u64,
@@ -216,8 +216,8 @@ impl<'a> DirectoryRequest<'a> {
         }
         let request = match sub {
             3 => {
-                // 00abf6f0/00abd280: mode then keyed strings. The lookup keys are client
-                // hints, never a list of friends or houses the viewer is permitted to inspect.
+                // 00ac9340 -> 00c857b0 formats the current 0x48-byte rating rows' house
+                // guids; 00abd280 writes their hashes and strings. Not an access list.
                 let mode = match r.i32()? {
                     0 | 1 => Browse::Popular,
                     2 => Browse::Friends,
@@ -228,11 +228,17 @@ impl<'a> DirectoryRequest<'a> {
                 if count > crate::housing_native::MAX_COUNT || count > r.remaining() / 8 {
                     return None;
                 }
+                let mut previous = Vec::with_capacity(count);
                 for _ in 0..count {
                     r.i32()?;
-                    r.text()?;
+                    if let Some(house) = guid(r.text()?) {
+                        previous.push(house);
+                    }
                 }
-                Self::Browse(mode)
+                if previous.len() != count {
+                    previous.clear();
+                }
+                Self::Browse { mode, previous }
             }
             6 => {
                 // 00abcfa0: seven strings interrupted by the owner guid after string four.
@@ -277,15 +283,21 @@ impl<'a> DirectoryRequest<'a> {
     }
 }
 
-/// `00c81e30`, `00c869e0`: no result payload. Never expose whether a refused target exists.
-pub fn vote_reply() -> [u8; 3] {
-    header(18)
+/// `00c84680` rejects a short `00c83410` read: u64 then bool, dispatched to
+/// `Housing.VoteResponse` by `00c869e0`. Use the authenticated voter as correlation (R).
+pub fn vote_reply(voter: u64, accepted: bool) -> Vec<u8> {
+    let mut reply = Vec::with_capacity(12);
+    reply.extend(header(18));
+    reply.extend(voter.to_le_bytes());
+    reply.push(u8::from(accepted));
+    reply
 }
 
 /// Six-string rating row (`00c83a50`); unlike 174/17, the directory uses two floats.
 #[derive(Default)]
 pub struct DirectoryEntry<'a> {
     pub house: u64,
+    pub property: i32,
     pub owner: u64,
     pub owner_name: &'a str,
     pub name: &'a str,
@@ -300,6 +312,37 @@ pub enum Page {
     Browse,
     Search,
     Featured,
+}
+
+/// The movie appends .dds and _thumb.dds to this stem. Use only shipped scene
+/// pairs, never a client-provided path. Snow Days has no dedicated pair.
+fn preview(property: i32) -> &'static str {
+    match property {
+        1 => "blackspore_lot",
+        2 => "yacht_lot",
+        3 => "bogshore_lot",
+        4 => "briarfalls_lot",
+        5 => "briarwood_lot",
+        6 => "briarwoodtowers_lot",
+        8 => "shroudedgladestairs_lot",
+        9 => "shroudedglade_lot",
+        10 => "lonelyisland_lot",
+        14 => "seaside_lot",
+        15 => "snowhillbatcave_lot",
+        16 => "crystalmines_lot",
+        17 => "shroudedgloam_lot",
+        18 | 19 => "snowhill_lot",
+        20 => "valestream_lot",
+        21 => "wugachug_lot",
+        22 => "blacksporeswamphouse_lot",
+        24 => "apartment_home",
+        25 => "condo_lot",
+        26 => "largewilds_home",
+        27 => "smallwilds_home",
+        28 => "vipclub_lot",
+        29 => "snowhilllodge_lot",
+        _ => "",
+    }
 }
 
 fn put_text(out: &mut Vec<u8>, value: &str) -> io::Result<()> {
@@ -349,7 +392,7 @@ pub fn encode_page(
         put_text(&mut out, row.owner_name)?;
         put_text(&mut out, row.name)?;
         out.extend_from_slice(&row.owner.to_le_bytes());
-        put_text(&mut out, "")?; // No trusted snapshot asset in the housing content.
+        put_text(&mut out, preview(row.property))?;
         put_text(&mut out, row.keywords)?;
         put_text(&mut out, row.description)?;
         out.extend_from_slice(&row.rating.to_le_bytes());

@@ -107,8 +107,11 @@ impl FarmRun {
     }
 
     fn clear(&mut self, bed: NpcSpawn) {
-        self.use_actor(&bed);
-        response(&self.tick(10_000), 127, 41);
+        let start = self.use_actor(&bed);
+        if !start.replies.iter().any(|p| p.starts_with(&[36, 0, 3, 0])) {
+            response(&self.tick(3_000), 36, 3);
+        }
+        response(&self.tick(6_000), 127, 41);
     }
 }
 
@@ -522,7 +525,7 @@ fn hunt(r: &mut FarmRun, bugs: bool, now: u64) {
         r.equip(7);
     }
     let start = r.use_actor(&targets[0]);
-    assert_eq!(mining_quest_chain::word(response(&start, 36, 3), 24), if bugs { 3900016 } else { 3900008 });
+    assert_eq!(mining_quest_chain::word(response(&start, 36, 3), 24), if bugs { 3900007 } else { 3900008 });
     r.pose([1404., BED[1], 755.]);
     r.tick(10_000);
     assert_eq!(r.progress(), [0, 0]);
@@ -873,7 +876,72 @@ fn first_harvest_also_requires_clearing_spent_soil() {
     let mut r = FarmRun::begin(3_960_006, &[]);
     let bed = r.harvest(BERRY, SOWING, 300, BED);
     assert_eq!(r.progress(), [1, 0, 0]);
-    r.clear(bed);
+    let before = r.client.game.inventory_state().equipment.clone();
+    let stock = r.held(SOIL);
+    let model = b"tool_ar_ag_weapon_shovel.adr";
+    // Walk away during draw, then during the dig, then complete a cached dig.
+    for attempt in 0..3 {
+        let start = r.use_actor(&bed);
+        let shovel = response(&start, 35, 6);
+        assert!(shovel.windows(model.len()).any(|w| w == model));
+        assert!(start.nearby.iter().any(|p| p.as_slice() == shovel));
+        let visuals = r.client.game.farm_visuals(&r.client.at);
+        assert_eq!(visuals.hand, Some(4), "late viewers see the borrowed shovel");
+        assert!(visuals.icon.is_none(), "not a shed selection");
+        if attempt < 2 {
+            assert!(!start.replies.iter().any(|p| p.starts_with(&[36, 0, 3, 0])));
+            if attempt == 1 {
+                let dig = r.tick(3_000);
+                let action = response(&dig, 36, 3);
+                assert_eq!(&action[12..20], &bed.actor_id.to_le_bytes());
+                assert_eq!(word(action, 24), 3_900_003);
+                assert_eq!(r.progress(), [1, 0, 0]);
+            }
+        } else {
+            assert_eq!(word(response(&start, 36, 3), 24), 3_900_003);
+        }
+        if attempt < 2 {
+            r.client.at.position[0] += 20.;
+        }
+        let end = if attempt == 2 {
+            // The last shovel stroke is still playing at the old 5s cutoff.
+            let during = r.tick(5_000);
+            assert!(!during.replies.iter().chain(&during.nearby).any(|p| {
+                p.starts_with(&[35, 0, 6, 0]) || p.starts_with(&[127, 0, 41, 0])
+            }));
+            assert_eq!(r.progress(), [1, 0, 0]);
+            r.tick(1_000)
+        } else {
+            r.tick(3_000)
+        };
+        let hand = if attempt == 0 {
+            let outfit = response(&end, 35, 7);
+            let profile = r.client.game.active_profile().unwrap();
+            assert_eq!(&outfit[12..outfit.len() - 4], r.client.game.profile_attachments(profile).unwrap());
+            outfit
+        } else {
+            response(&end, 35, 6)
+        };
+        assert!(!hand.windows(model.len()).any(|w| w == model));
+        assert!(end.nearby.iter().any(|p| p.as_slice() == hand));
+        assert_eq!(r.client.game.farm_visuals(&r.client.at).hand, None);
+        if attempt < 2 {
+            response(&end, 36, 18);
+            assert_eq!(r.progress(), [1, 0, 0]);
+        } else {
+            response(&end, 127, 41);
+        }
+        if attempt == 0 {
+            r.equip(1);
+            let later = r.tick(10_000);
+            assert_eq!(r.held(WATER), 0);
+            assert_eq!(r.client.game.farm_visuals(&r.client.at).hand, Some(0));
+            assert!(!later.replies.iter().any(|p| matches!(p.get(..4), Some([35, 0, 6 | 7, 0]))));
+            r.equip(0);
+        }
+        assert_eq!(r.client.game.inventory_state().equipment, before);
+        assert_eq!(r.held(SOIL), stock);
+    }
     assert_eq!(r.progress(), [1, 1, 0]);
     r.finish();
 }

@@ -131,11 +131,14 @@ fn the_gloam_camp_is_not_a_yearly_event_or_a_second_sunstone_party() {
     use osfr_tools::event_calendar::Mode;
     let mut table = load(1_783_036_800_000); // July, within the recorded 2012 date span.
     let camp = [100_000_090_031, 9_500_000_647, 100_000_090_065, 9_600_000_423, 9_600_000_424];
+    let agents = [100_000_090_059, 100_000_090_060, 100_000_090_061];
     let sunstone = [485., 65., 1751.];
     let road = [-81., 13.5, 1128.];
     let hill = [-67., 41., 1116.];
     let merk = 9_500_000_690;
-    assert!(seen(&table, sunstone).contains(&merk));
+    let ordinary = seen(&table, sunstone);
+    assert!(ordinary.contains(&merk));
+    assert!(agents.iter().all(|id| !ordinary.contains(id)));
     assert!(camp.iter().all(|&id| table.model_of(id).is_none()));
     table.set_event_modes([("shrouded_gloam".into(), Mode::On)].into());
     let lower = seen(&table, road);
@@ -146,11 +149,15 @@ fn the_gloam_camp_is_not_a_yearly_event_or_a_second_sunstone_party() {
     assert!(!lower.contains(&9_500_000_722), "Venomlord is Brienne’s title");
     let riders = seen(&table, sunstone);
     assert!(riders.contains(&merk));
+    assert!(agents.iter().all(|id| riders.contains(id)));
     assert!(camp.iter().all(|id| !riders.contains(id)));
     assert!(table.model_of(100_000_090_066).is_none(), "no permanent potion prisoner");
     table.set_event_modes(Default::default());
     assert!(camp.iter().all(|&id| table.actor_position(id).is_none()));
     assert_eq!(table.content_key(camp[0]), None);
+    let restored = seen(&table, sunstone);
+    assert!(restored.contains(&merk));
+    assert!(agents.iter().all(|id| !restored.contains(id)));
 }
 #[test]
 fn sanctuary_event_hosts_follow_their_own_windows_and_leave_the_vault_intact() {
@@ -171,7 +178,20 @@ fn sanctuary_event_hosts_follow_their_own_windows_and_leave_the_vault_intact() {
         assert!(room.contains(&9_500_000_492), "Gulsh stays in the vault");
         assert_eq!(room.contains(&9_500_000_501), treasure, "Kara at {when}");
         assert_eq!(seen(&table, [-1231.45, 5.42, 327.47]).contains(&9_500_000_537), treasure, "Jones at {when}");
-        assert_eq!(seen(&table, [-1426.15, -28.87, 352.41]).contains(&9_500_000_539), heroes, "Scrutinizer at {when}");
+        let junction = [-1286.0, -15.0, 312.0];
+        let street = seen_from(&table, junction);
+        let host = street.iter().find(|npc| npc.actor_id == 9_500_000_539);
+        assert_eq!(host.is_some(), heroes, "Scrutinizer at {when}");
+        if let Some(host) = host {
+            let [x, y, z, _] = host.position;
+            assert!((x - junction[0]).hypot(z - junction[2]) < 5.0 && (y - junction[1]).abs() < 0.5);
+            assert_eq!(host.model_id, 4750);
+        }
+        let stone = [-1418.32, -27.0, 347.82];
+        assert!(!seen_from(&table, stone).iter().any(|npc| {
+            npc.model_id == 4750
+                && (npc.position[0] - stone[0]).hypot(npc.position[2] - stone[2]) < 12.0
+        }), "duplicate Scrutinizer beside the Sanctuary warpstone at {when}");
     }
 }
 
@@ -460,7 +480,7 @@ fn quiet_package(tag: &str) -> std::path::PathBuf {
 /// hill city") and the Birthday Bash Cakenstein in Merry Vale. The event switch (`realm event`
 /// and the panel's, `NpcVisibility::set_event_modes`) forces them either way.
 const SNOWMAN: (u64, [f32; 3]) = (9_500_000_724, [234.6321, 24.93343, 399.1478]);
-const CAKENSTEIN: (u64, [f32; 3]) = (9_500_000_373, [-1177.2609, -34.879, -438.4174]);
+const CAKENSTEIN: (u64, [f32; 3]) = (9_500_000_373, [-1113.5, -40.0, -424.0]);
 
 #[test]
 fn regional_event_npcs_follow_their_season_and_the_event_switch() {

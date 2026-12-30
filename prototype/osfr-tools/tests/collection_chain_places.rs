@@ -168,6 +168,103 @@ fn walking_into_a_spot_records_it_once_and_a_finished_set_chains_on() {
 }
 
 #[test]
+fn sanctuary_town_hall_and_the_two_quarries_credit_only_their_own_visits() {
+    let fixture = PickupFixture::new("quarry-visits");
+    let mut game = fixture.load(None);
+    // The old Burgl marker was inside Sanctuary, over a kilometre from the foreman.
+    game.on_location(&at([-991.93, -6.471, 438.372]), 0).unwrap();
+    assert!(!collected(&game, 1852));
+    game.on_location(&at([-975.5724, 6.277, 414.5226]), 1_000).unwrap(); // Quills
+    assert!(collected(&game, 1856));
+    assert!(!collected(&game, 1852));
+    game.on_location(&at([-540.86, 0.089, 1358.897]), 2_000).unwrap(); // Burgl
+    assert!(collected(&game, 1852));
+    // The mine is below the ridge. Walking over its roof must not clear the entry.
+    game.on_location(&at([-902.914, 111.1, 2525.526]), 3_000).unwrap();
+    assert!(!collected(&game, 1848));
+    let mine = at([-902.914, -79.115, 2525.526]); // Gub Cargil
+    game.on_location(&mine, 4_000).unwrap();
+    assert!(collected(&game, 1848));
+    let before = ledger(&game);
+    let mut relog = fixture.load(Some(game.state()));
+    relog.on_location(&mine, 5_000).unwrap();
+    assert_eq!(ledger(&relog), before);
+}
+
+#[test]
+fn briarheart_requires_the_palace_door_not_just_the_warpstone() {
+    let fixture = PickupFixture::new("palace-visit");
+    let mut game = fixture.load(None);
+    game.on_location(&at([44.487, -30.922, 2804.612]), 0).unwrap();
+    assert!(collected(&game, 901));
+    assert!(!collected(&game, 1837));
+    game.on_location(&at([59.09, -30.5, 2829.46]), 1_000).unwrap();
+    assert!(collected(&game, 1837));
+    assert!(!completed(&game, 245));
+    game.on_location(&at(place(1838)), 2_000).unwrap();
+    assert!(completed(&game, 245));
+    assert!(collected(&game, 1893));
+}
+
+#[test]
+fn nearby_warps_do_not_replace_the_actual_regional_visits() {
+    let fixture = PickupFixture::new("regional-visits");
+    let mut game = fixture.load(None);
+    for (stamp, (entry, point)) in [
+        (1922, [-444.471, -3.885, 186.237]), // Highroad warp
+        (1923, [-1264.574, -49.042, 784.906]), // Stillwater warp
+        (1877, [-718.069, -6.887, 789.279]), // Rainbow Lake
+        (1919, [58.901, 29.872, -345.668]), // Chugaroot Patch
+    ].into_iter().enumerate() {
+        game.on_location(&at(point), stamp as u64 * 1_000).unwrap();
+        assert!(collected(&game, entry));
+    }
+    for entry in [1924, 1925, 1927, 1929, 1875, 1876, 1921] {
+        assert!(!collected(&game, entry));
+    }
+    for (index, (entry, point)) in [
+        (1924, [-410.2, 0.2, 180.2]), // pet park
+        (1925, [-509.01, -5.47, 163.47]), // Auguste
+        (1926, [-447.58, -0.68, 326.01]),
+        (1927, [-1299.05, -56.62, 827.86]), // Kanan
+        (1928, [-1160.37, -40.69, 744.35]),
+        (1929, [-1254.75, -61.31, 1014.43]), // party cake
+        (1875, [-775.1, -6.27, 787.9]),
+        (1876, [-817.655, 1.859, 841.031]), // kitchen approach
+        (1917, [51.49, 25.02, -444.02]), // Guard Thoomlug
+        (1918, [119.15, 34.86, -428.01]), // Wugawump
+        (1921, [20.4, 24.75, -387.93]), // Postchug Runalug
+    ].into_iter().enumerate() {
+        game.on_location(&at(point), 4_000 + index as u64 * 1_000).unwrap();
+        assert!(collected(&game, entry), "missed {entry}");
+    }
+    let mut reloaded = fixture.load(Some(game.state()));
+    for (set, token) in [(253, 1899), (261, 1902), (262, 1931), (263, 1932)] {
+        assert!(completed(&reloaded, set) && collected(&reloaded, token));
+    }
+    assert!(!completed(&reloaded, NEWBIE_EXPLORER));
+    reloaded.on_location(&at([-1904.46, -39.79, 413.316]), 15_000).unwrap();
+    assert!(collected(&reloaded, 84));
+    for entry in [1889, 1890, 1891] {
+        assert!(!collected(&reloaded, entry));
+    }
+    reloaded.on_location(&at([-1909.51, -44.39, 462.83]), 16_000).unwrap(); // Ricky
+    reloaded.on_location(&at([-1830.4, -42.2, 431.2]), 17_000).unwrap(); // cafe
+    assert!(collected(&reloaded, 1889) && collected(&reloaded, 1890));
+    assert!(!collected(&reloaded, 1930) && !collected(&reloaded, NEWBIE_EXPLORER_COMPLETE));
+    let park = at([-1809.56, -38.27, 500.1]);
+    reloaded.on_location(&park, 18_000).unwrap();
+    assert!(completed(&reloaded, 256) && collected(&reloaded, 1930));
+    assert!(completed(&reloaded, NEWBIE_EXPLORER));
+    assert!(collected(&reloaded, NEWBIE_EXPLORER_COMPLETE));
+    let before = ledger(&reloaded);
+    let mut replay = fixture.load(Some(reloaded.state()));
+    let again = replay.on_location(&park, 19_000).unwrap();
+    assert!(!again.replies.iter().any(|p| p.starts_with(&[38, 0, 10, 0])));
+    assert_eq!(ledger(&replay), before);
+}
+
+#[test]
 fn arriving_at_each_crop_farm_discovers_its_journal_entry_once() {
     let fixture = PickupFixture::new("crop-farm-discovery");
     let travel = json::read(&bundled().join("travel.json"));

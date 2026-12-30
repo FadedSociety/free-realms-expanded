@@ -101,14 +101,16 @@ fn committed_catalogue_holds_every_captured_collection() {
         notes,
         BTreeMap::from([
             (ItemLinkNote::NoItem, 299),
-            (ItemLinkNote::AmbiguousName, 100)
+            (ItemLinkNote::AmbiguousName, 4)
         ])
     );
     assert_eq!(
         links,
         BTreeMap::from([
             (ItemLink::Sanctuary, 1087),
-            (ItemLink::LegacyUniqueName, 329)
+            (ItemLink::LegacyUniqueName, 329),
+            (ItemLink::LegacyUniqueNameIcon, 89),
+            (ItemLink::LegacyAlbumNameIcon, 7)
         ])
     );
     let file: CatalogueFile = serde_json::from_str(&committed_text()).unwrap();
@@ -197,6 +199,56 @@ fn entry_for_item_answers_only_unique_links() {
     assert_eq!(linking_2868, 2, "2868 is linked by two entries");
     assert_eq!(content.entry_for_item(2868), None);
     assert_eq!(content.entry_for_item(-1), None);
+}
+
+#[test]
+fn same_name_variants_credit_only_their_own_album_entry() {
+    let content = committed();
+    // Checked against release item descriptions naming the owning sets, not item order.
+    // Rider Request grants the Rockstar Pixie glasses (334), not the Human pair (382).
+    for (entry, item) in [
+        (294, 3362), (295, 3363), (296, 3364), (298, 3366), (299, 3367),
+        (302, 3370), (303, 3371), (304, 3372), (305, 3373), (306, 3374),
+        (307, 3375), (308, 3376), (309, 3377), (318, 3386), (319, 3387),
+        (320, 3388), (322, 3390), (323, 3391), (324, 3392), (325, 3393),
+        (326, 3394), (327, 3395), (328, 3396), (329, 3397), (330, 3398),
+        (331, 3399), (332, 3400), (334, 3402), (335, 3403), (336, 3404),
+        (337, 3405), (338, 3406), (339, 3407), (340, 3408), (342, 3410),
+        (343, 3411), (344, 3412), (346, 3414), (350, 3418), (351, 3419),
+        (352, 3420), (353, 3421), (354, 3422), (355, 3423), (356, 3424),
+        (374, 3442), (375, 3443), (376, 3444), (377, 3445), (378, 3446),
+        (379, 3447), (380, 3448), (382, 3450), (383, 3451), (384, 3452),
+        (385, 3453), (386, 3454), (387, 3455), (388, 3456), (430, 3498),
+        (431, 3499), (432, 3500), (434, 3502), (435, 3503), (438, 3506),
+        (439, 3507), (440, 3508), (441, 3509), (442, 3510), (443, 3511),
+        (444, 3512), (445, 3513), (454, 3522), (455, 3523), (456, 3524),
+        (458, 3526), (459, 3527), (460, 3528), (461, 3529), (679, 3747),
+        (680, 3748), (681, 3749), (683, 3751), (684, 3752), (685, 3753),
+        (687, 3755), (688, 3756), (689, 3757), (943, 23068),
+    ] {
+        assert_eq!(content.entry_for_item(item), Some(entry), "item {item}");
+        assert_eq!(content.entry(entry).unwrap().0.item_link, Some(ItemLink::LegacyUniqueNameIcon));
+    }
+    // Sharing is Caring links the Human lotion. The Pixie and Queen lotions
+    // and all three towels have identical names, icon IDs and tints.
+    for (album, entry, item) in [
+        (47, 300, 3368), (47, 301, 3369), (53, 345, 3413), (53, 348, 3416),
+        (53, 349, 3417), (64, 436, 3504), (64, 437, 3505),
+    ] {
+        assert_eq!(content.entry_for_item(item), Some(entry));
+        let (row, set) = content.entry(entry).unwrap();
+        assert_eq!((set.id, row.item_link), (album, Some(ItemLink::LegacyAlbumNameIcon)));
+    }
+    // Pixie and Queen accessories use 585, not captured 2694. The ambiguous
+    // Archer bow string and Globfish still lack a verified item match.
+    for entry in [297, 433, 1615, 2139] {
+        let row = content.entry(entry).unwrap().0;
+        assert_eq!(row.item_link_note, Some(ItemLinkNote::AmbiguousName));
+        assert_eq!(row.item_definition_id, None);
+    }
+    for item in [3365, 3501, 23740, 48324] {
+        assert_eq!(content.entry_for_item(item), None);
+    }
 }
 
 /// T630: every item the catalogue binds (entry links, reward items, female variants) has a
@@ -405,6 +457,78 @@ struct LegacyItem {
     id: i32,
     #[serde(default)]
     name_id: Option<i32>,
+    description_id: Option<i32>,
+    icon: Option<LegacyIcon>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "PascalCase")]
+struct LegacyIcon {
+    id: Option<i32>,
+    #[serde(default)]
+    tint_id: i32,
+}
+
+// Resolve only previously ambiguous names. Count all captured rows, including those already
+// linked by Sanctuary, so a shared icon or an existing owner cannot silently steal credit.
+fn resolve_variants(collections: &mut [Collection], legacy: &[LegacyItem]) {
+    let key = |e: &Entry| (e.name_id, e.icon_id, e.icon_tint_id);
+    let mut owners = BTreeMap::new();
+    let mut linked = BTreeSet::new();
+    for entry in collections.iter().flat_map(|c| &c.entries) {
+        *owners.entry(key(entry)).or_insert(0) += 1;
+        linked.extend(entry.item_definition_id);
+    }
+
+    let mut variants = BTreeMap::new();
+    for item in legacy {
+        let (Some(name), Some(icon)) = (item.name_id, &item.icon) else { continue };
+        let Some(id) = icon.id else { continue };
+        let identity = (name, id, icon.tint_id);
+        if id > 0 && owners.get(&identity) == Some(&1) {
+            variants.entry(identity).and_modify(|v| *v = None).or_insert(Some(item.id));
+        }
+    }
+    for entry in collections.iter_mut().flat_map(|c| &mut c.entries) {
+        if entry.item_link_note == Some(ItemLinkNote::AmbiguousName)
+            && let Some(&Some(item)) = variants.get(&key(entry))
+            && !linked.contains(&item)
+        {
+            entry.item_definition_id = Some(item);
+            entry.item_link = Some(ItemLink::LegacyUniqueNameIcon);
+            entry.item_link_note = None;
+            linked.insert(item);
+        }
+    }
+
+    // Global.Text descriptions name these specific albums. Fanbyte collection
+    // e2aa2b / 1d2e66 / 299fba links the individual Pixie / Human / Queen
+    // variants; quest 62d362 and item ba3d34 both identify the Human lotion.
+    // Require a reciprocal match even within a verified description family.
+    for (album, description) in [(47, 132306), (53, 132312), (64, 132323)] {
+        let set = collections.iter_mut().find(|c| c.id == album).unwrap();
+        let mut keys = BTreeMap::new();
+        for entry in &set.entries {
+            *keys.entry(key(entry)).or_insert(0) += 1;
+        }
+        let mut matches = BTreeMap::new();
+        for item in legacy.iter().filter(|item| item.description_id == Some(description)) {
+            let (Some(name), Some(icon)) = (item.name_id, &item.icon) else { continue };
+            let Some(id) = icon.id else { continue };
+            matches.entry((name, id, icon.tint_id)).and_modify(|v| *v = None).or_insert(Some(item.id));
+        }
+        for entry in &mut set.entries {
+            if entry.item_link_note == Some(ItemLinkNote::AmbiguousName)
+                && keys[&key(entry)] == 1
+                && let Some(&Some(item)) = matches.get(&key(entry))
+                && linked.insert(item)
+            {
+                entry.item_definition_id = Some(item);
+                entry.item_link = Some(ItemLink::LegacyAlbumNameIcon);
+                entry.item_link_note = None;
+            }
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -576,7 +700,7 @@ fn generate(packet: &[u8], references: &Path) -> String {
         ),
         (
             "item_link_rule",
-            "Sanctuary Entries[].ItemDefinitionId when non-zero, else the single Legacy item with the entry NameId, else null",
+            "Sanctuary Entries[].ItemDefinitionId when non-zero, else the single Legacy item with the entry NameId; for shared names require a unique NameId + Icon.Id + Icon.TintId on both sides and an unclaimed item, globally first, then within verified Seaside doll album:DescriptionId pairs 47:132306, 53:132312, 64:132323, else null",
         ),
         (
             "generator",
@@ -661,11 +785,12 @@ fn generate(packet: &[u8], references: &Path) -> String {
             _ => None,
         }
     };
-    let collections: Vec<Collection> = parse_self(packet)
+    let mut collections: Vec<Collection> = parse_self(packet)
         .collections
         .iter()
         .map(|record| collection(record, &link, &reward_item, &female))
         .collect();
+    resolve_variants(&mut collections, &legacy);
 
     let reward_items = || collections.iter().flat_map(|c| &c.reward.items);
     let joined_female = reward_items().filter(|item| item.female_item_definition_id.is_some());

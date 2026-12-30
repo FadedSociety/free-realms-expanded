@@ -488,29 +488,23 @@
       ],
       "services_reason": null,
       "position": [
-        -0.29,
-        40.997,
-        1117.53
+        137.0,
+        61.225,
+        1285.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.9452957411987788,
+        -0.505533341,
         0.0,
-        0.3262145945101957
+        0.862807071
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 8,
-          "poi_name": "Shrouded Glade",
-          "match_score": 0
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 8. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 1.1 m south-west from [0.206597, 41.038, 1118.531653] to [-0.29, 40.997, 1117.53], world editor /api/probe: stand.y 40.997 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) The rear fence, not the academy interior, fits both marker ranges and the visible route. Facing the passing path; exact position and yaw reconstructed.",
       "source": [
         {
           "kind": "client",
@@ -801,17 +795,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Shrouded Glade terrain objects 1345843678 and 1345843679 form the fence behind Druid Academy 1345843504."
+          },
+          {
+            "kind": "video",
+            "evidence": "LgBl4rQukW4 394–398s: Wizard Gear merchant by fence before the veil and bridge. yyM9ViV6y0o 120s and 170s: Alusru 35 m and 51 m from minimap fixes (142.71,1251.13) and (88.16,1295.29)."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) The rear fence, not the academy interior, fits both marker ranges and the visible route. Facing the passing path; exact position and yaw reconstructed."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) The rear fence, not the academy interior, fits both marker ranges and the visible route. Facing the passing path; exact position and yaw reconstructed."
           }
         ],
         "position_w": [
@@ -822,36 +820,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) The rear fence, not the academy interior, fits both marker ranges and the visible route. Facing the passing path; exact position and yaw reconstructed."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Shrouded Glade terrain objects 1345843678 and 1345843679 form the fence behind Druid Academy 1345843504."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Shrouded Glade terrain objects 1345843678 and 1345843679 form the fence behind Druid Academy 1345843504."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -859,8 +853,15 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The rear fence, not the academy interior, fits both marker ranges and the visible route. Facing the passing path; exact position and yaw reconstructed."
+          }
         ]
-      }
+      },
+      "heading": -1.06
     },
     {
       "npc_id": 9500000649,
@@ -11485,29 +11486,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        0.99,
-        39.024,
-        1103.06
+        -103.5,
+        19.11,
+        1106.7
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.9452957411987788,
+        0.488177247,
         0.0,
-        0.3262145945101957
+        0.872744508
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 8,
-          "poi_name": "Shrouded Glade",
-          "match_score": 0
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 8. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 6.2 m west from [2.493947, 40.4283, 1109.060586] to [0.99, 39.024, 1103.06], world editor /api/probe: stand.y 39.024 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Lower-road guard beside the barrier facing arrivals from the camp, clear of the supply party. One visible post, not the other guard by the tree.",
       "source": [
         {
           "kind": "client",
@@ -11862,17 +11857,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Shrouded Glade terrain objects 1345138831 and 1345138832 (wooden roadside rails), between trees 1345138811 and 1345138819."
+          },
+          {
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g 320–324s: past Adrian and Brienne, a winged Druid Guard on the left by the plank barrier. Minimap track from (-81,1127) through (-90,1116) to (-101,1102)."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Lower-road guard beside the barrier facing arrivals from the camp, clear of the supply party. One visible post, not the other guard by the tree."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Lower-road guard beside the barrier facing arrivals from the camp, clear of the supply party. One visible post, not the other guard by the tree."
           }
         ],
         "position_w": [
@@ -11883,36 +11882,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Lower-road guard beside the barrier facing arrivals from the camp, clear of the supply party. One visible post, not the other guard by the tree."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Shrouded Glade terrain objects 1345138831 and 1345138832 (wooden roadside rails), between trees 1345138811 and 1345138819."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Shrouded Glade terrain objects 1345138831 and 1345138832 (wooden roadside rails), between trees 1345138811 and 1345138819."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -11932,10 +11927,17 @@
             "kind": "client",
             "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Lower-road guard beside the barrier facing arrivals from the camp, clear of the supply party. One visible post, not the other guard by the tree."
+          }
         ]
       },
       "model_id": 1566,
-      "model_file_name": "bear_m_druid.adr"
+      "model_file_name": "bear_m_druid.adr",
+      "heading": 1.02
     },
     {
       "npc_id": 9500000670,
@@ -11982,29 +11984,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        9.72,
-        40.65,
-        1125.29
+        98.0,
+        68.8078,
+        1207.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.9452957411987788,
+        -0.955100856,
         0.0,
-        0.3262145945101957
+        0.296280873
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 8,
-          "poi_name": "Shrouded Glade",
-          "match_score": 0
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 8. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 7.4 m north-east from [4.224155, 41.2403, 1120.294143] to [9.72, 40.65, 1125.29], world editor /api/probe: stand.y 40.65 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) On the raised landing beside the right balustrade looking down the approach. One outdoor station, not the cave or the complete battle formation.",
       "source": [
         {
           "kind": "client",
@@ -12367,17 +12363,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Shrouded Glade terrain object 1345843489 (academy foundation), near flower bed 1345843204 at the upper stair landing."
+          },
+          {
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g 394–400s: Druid of the Branch on the right at the top of the broad stairs under the shield, in front of the academy."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) On the raised landing beside the right balustrade looking down the approach. One outdoor station, not the cave or the complete battle formation."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) On the raised landing beside the right balustrade looking down the approach. One outdoor station, not the cave or the complete battle formation."
           }
         ],
         "position_w": [
@@ -12388,36 +12388,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) On the raised landing beside the right balustrade looking down the approach. One outdoor station, not the cave or the complete battle formation."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Shrouded Glade terrain object 1345843489 (academy foundation), near flower bed 1345843204 at the upper stair landing."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Shrouded Glade terrain object 1345843489 (academy foundation), near flower bed 1345843204 at the upper stair landing."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -12437,10 +12433,17 @@
             "kind": "client",
             "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On the raised landing beside the right balustrade looking down the approach. One outdoor station, not the cave or the complete battle formation."
+          }
         ]
       },
       "model_id": 3939,
-      "model_file_name": "fairy_f_druid_branch.agr"
+      "model_file_name": "fairy_f_druid_branch.agr",
+      "heading": -2.54
     },
     {
       "npc_id": 9500000671,
@@ -12487,29 +12490,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -10.86,
-        40.195,
-        1119.13
+        110.0,
+        69.0,
+        1218.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.9452957411987788,
+        -0.916803109,
         0.0,
-        0.3262145945101957
+        0.399339529
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 8,
-          "poi_name": "Shrouded Glade",
-          "match_score": 0
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 8. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 1.4 m north-west from [-4.78733, 41.038, 1113.059406] to [-3.79, 40.151, 1112.06], world editor /api/probe: stand.y 40.151 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform. (R) FRX-33: move 10 m from [-3.79, 40.151, 1112.06] to [-10.86, 40.195, 1119.13] to clear node:389 (rabbit). Studio /api/probe terrain, 8.5 deg, 8/8 directions open. Not a captured transform.",
+      "position_reason": "(R) Facing the lawn approach beyond the stair landing. The recording shows a moving group; this is a representative position, not a patrol or a second cave body.",
       "source": [
         {
           "kind": "client",
@@ -12872,17 +12869,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Shrouded Glade terrain objects 1345843489 (raised foundation), 1345843504 (academy) and 1345843458 (cypress alongside the lawn)."
+          },
+          {
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g 444s: Druid of the Viper on the academy lawn beside the fight, with Branch near the path and the academy behind."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Facing the lawn approach beyond the stair landing. The recording shows a moving group; this is a representative position, not a patrol or a second cave body."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Facing the lawn approach beyond the stair landing. The recording shows a moving group; this is a representative position, not a patrol or a second cave body."
           }
         ],
         "position_w": [
@@ -12893,36 +12894,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Facing the lawn approach beyond the stair landing. The recording shows a moving group; this is a representative position, not a patrol or a second cave body."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Shrouded Glade terrain objects 1345843489 (raised foundation), 1345843504 (academy) and 1345843458 (cypress alongside the lawn)."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Shrouded Glade terrain objects 1345843489 (raised foundation), 1345843504 (academy) and 1345843458 (cypress alongside the lawn)."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -12942,10 +12939,17 @@
             "kind": "client",
             "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Facing the lawn approach beyond the stair landing. The recording shows a moving group; this is a representative position, not a patrol or a second cave body."
+          }
         ]
       },
       "model_id": 3938,
-      "model_file_name": "fairy_f_druid_viper.agr"
+      "model_file_name": "fairy_f_druid_viper.agr",
+      "heading": -2.32
     },
     {
       "npc_id": 9500000672,
@@ -14964,29 +14968,23 @@
       ],
       "services_reason": null,
       "position": [
-        12.04,
-        40.589,
-        1122.05
+        12.8,
+        38.004,
+        1023.1
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.9452957411987788,
+        -0.99010456,
         0.0,
-        0.3262145945101957
+        0.140331606
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 8,
-          "poi_name": "Shrouded Glade",
-          "match_score": 14
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 8 by longest normalized whole-name score 14; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 6.4 m north-east from [7.040378, 41.1406, 1118.045883] to [12.04, 40.589, 1122.05], world editor /api/probe: stand.y 40.589 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Facing the Pet Park path just beyond the end post on the boulder side. Landmark reconstruction, not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -15277,17 +15275,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=8 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=8 NameId=3502 matches native name_string_id."
+            "evidence": "Shrouded Glade terrain objects 1345842498 (blue boulder), 1345842300 (Pet Park fence), 1345842279 (bench)."
+          },
+          {
+            "kind": "video",
+            "evidence": "LgBl4rQukW4 14–18s: Elinor, Archer Gear, on the right past the blue boulder before the bench, opposite Scrump."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Facing the Pet Park path just beyond the end post on the boulder side. Landmark reconstruction, not a captured transform."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Facing the Pet Park path just beyond the end post on the boulder side. Landmark reconstruction, not a captured transform."
           }
         ],
         "position_w": [
@@ -15298,36 +15300,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=8 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=8 NameId=3502 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Facing the Pet Park path just beyond the end post on the boulder side. Landmark reconstruction, not a captured transform."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Shrouded Glade terrain objects 1345842498 (blue boulder), 1345842300 (Pet Park fence), 1345842279 (bench)."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Shrouded Glade terrain objects 1345842498 (blue boulder), 1345842300 (Pet Park fence), 1345842279 (bench)."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -15335,8 +15333,15 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Facing the Pet Park path just beyond the end post on the boulder side. Landmark reconstruction, not a captured transform."
+          }
         ]
-      }
+      },
+      "heading": -2.86
     },
     {
       "npc_id": 9500000677,
@@ -19743,7 +19748,8 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Dwarf camp. Wiki: \"in the Pet Park area\" (Quest:Trapped and Alone). Client: \"over at the dwarf camp on the opposite side of this safe zone\" (3225077610). Video: nameplate by the bridge (ct2JrtOiO4g/00368, /00444)."
+        "Dwarf camp. Wiki: \"in the Pet Park area\" (Quest:Trapped and Alone). Client: \"over at the dwarf camp on the opposite side of this safe zone\" (3225077610). Video: nameplate by the bridge (ct2JrtOiO4g/00368, /00444).",
+        "MUeqkWyQIOk 28–54s: Trapped and Alone leads from Captain Sunspark to Gus at the dwarf tents. River registration at 36/38/40/42s gives about 92/68/50/23 m to this point. The 42/44/46/52s objective dots converge near X30 Z1015. The bridge fight in ct2JrtOiO4g 368/444s is a different phase."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -19759,29 +19765,23 @@
       ],
       "services_reason": null,
       "position": [
-        -0.2,
-        40.868,
-        1122.4
+        30.0,
+        38.9,
+        1015.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.9452957411987788,
+        -0.674287912,
         0.0,
-        0.3262145945101957
+        0.738468559
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 8,
-          "poi_name": "Shrouded Glade",
-          "match_score": 0
-        }
-      ],
+      "placement": "video_index",
+      "placement_source": "video_archive_index",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 8. This is not a recovered NPC transform.",
+      "position_reason": "(R) Estimated quest contact on clear Pet Park ground beside the former tents, facing the approach past the bench. Not a captured transform or a combat position.",
       "source": [
         {
           "kind": "client",
@@ -19798,6 +19798,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "MUeqkWyQIOk 28–54s: Trapped and Alone leads from Captain Sunspark to Gus at the dwarf tents. River registration at 36/38/40/42s gives about 92/68/50/23 m to this point. The 42/44/46/52s objective dots converge near X30 Z1015. The bridge fight in ct2JrtOiO4g 368/444s is a different phase."
+        },
+        {
+          "kind": "client",
+          "evidence": "3225077610 puts the dwarf camp across the safe zone. The later FabledRealms Pet Park has bench 1345842289 and light 1345842298 by the filmed camp."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Estimated quest contact on clear Pet Park ground beside the former tents, facing the approach past the bench. Not a captured transform or a combat position."
         }
       ],
       "field_sources": {
@@ -20151,30 +20163,22 @@
         ],
         "position": [
           {
-            "kind": "wiki",
-            "evidence": "Fandom page Gus Geargrinder: male dwarf, Shrouded Glade, leader of the Freewheelers biker gang; picture Gusgeargrinder.jpg (viewed) shows a bald, goggled dwarf in a black biker jacket. No Fanbyte page."
-          },
-          {
             "kind": "video",
-            "evidence": "45 OCR frames with his name (live-era, e.g. 5ZQHyCvslXA t=34). reports/haiku-locate evidence: marker 22 m away in MUeqkWyQIOk t=42. No solved position in reports/placement/index.tsv."
+            "evidence": "MUeqkWyQIOk 28–54s: Trapped and Alone leads from Captain Sunspark to Gus at the dwarf tents. River registration at 36/38/40/42s gives about 92/68/50/23 m to this point. The 42/44/46/52s objective dots converge near X30 Z1015. The bridge fight in ct2JrtOiO4g 368/444s is a different phase."
           },
           {
             "kind": "client",
-            "evidence": "npc_name 437262 'Gus Geargrinder' (437518 and 438365 are the same text); card 'the person you need to talk to is Gus Geargrinder'; Models.txt 1639 dwarf_m_biker.adr."
+            "evidence": "3225077610 puts the dwarf camp across the safe zone. The later FabledRealms Pet Park has bench 1345842289 and light 1345842298 by the filmed camp."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) dwarf_m_biker chosen against the Fandom picture and matches his brother Dorn's 1640 dwarf_m_bikerthug; no model carries his name. POSITION IS A JUDGMENT: no source gives his spot. Uses record 9500000687's unanchored position, 10 m from Captain Sunspark (9500000657), who sends the player to him in Trapped and Alone. Jail Break's giver Dorn stands about 785 m away in Sunstone Valley, so that quest's walk is long; moving Dorn is a separate decision. Has a record (npc 9500000687, placement unanchored) with no drawn body. quest_wire's spawned_people() ignores a spawn whose name is already a record, so applying this row also needs content_key 9500000687 (npc_spawns_extra.json)."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) The record stands where its body row (spawn 100000090019) stands: talk reach is measured from it."
+            "evidence": "(R) Estimated quest contact on clear Pet Park ground beside the former tents, facing the approach past the bench. Not a captured transform or a combat position."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Estimated quest contact on clear Pet Park ground beside the former tents, facing the approach past the bench. Not a captured transform or a combat position."
           }
         ],
         "position_w": [
@@ -20185,36 +20189,36 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Estimated quest contact on clear Pet Park ground beside the former tents, facing the approach past the bench. Not a captured transform or a combat position."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "MUeqkWyQIOk 28–54s: Trapped and Alone leads from Captain Sunspark to Gus at the dwarf tents. River registration at 36/38/40/42s gives about 92/68/50/23 m to this point. The 42/44/46/52s objective dots converge near X30 Z1015. The bridge fight in ct2JrtOiO4g 368/444s is a different phase."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Estimated quest contact on clear Pet Park ground beside the former tents, facing the approach past the bench. Not a captured transform or a combat position."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "video",
+            "evidence": "MUeqkWyQIOk 28–54s: Trapped and Alone leads from Captain Sunspark to Gus at the dwarf tents. River registration at 36/38/40/42s gives about 92/68/50/23 m to this point. The 42/44/46/52s objective dots converge near X30 Z1015. The bridge fight in ct2JrtOiO4g 368/444s is a different phase."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Estimated quest contact on clear Pet Park ground beside the former tents, facing the approach past the bench. Not a captured transform or a combat position."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Estimated quest contact on clear Pet Park ground beside the former tents, facing the approach past the bench. Not a captured transform or a combat position."
           }
         ],
         "capture_match": [

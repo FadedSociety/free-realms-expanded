@@ -261,6 +261,69 @@ fn listed(id: u64) -> Vec<u8> {
 }
 
 #[test]
+fn gc_gifts_rapid_accept_releases_the_window_without_replaying_a_grant() {
+    let Some(mut rig) = Rig::new("rapid") else {
+        return;
+    };
+    let pip = rig.join(PIP, quiet());
+    let entered = rig.step(pip);
+    assert_eq!(entered.iter().filter(|p| p.get(7..11) == Some(&[108, 0, 2, 0])).count(), 1);
+    let store = rig.store();
+    let catalog = catalog();
+    let hat = catalog.get("promo-domo-hat").unwrap();
+    let send_hat = || gift_admin::send(&store, hat, guid(PIP), "Ada Admin", "").unwrap().1;
+    let first = CLAIM_TAG | u64::from(send_hat());
+    let before = rig.count(pip, DOMO_HAT);
+    let throttle = |rig: &mut Rig| {
+        let mut security = rig.server.world.security.lock().unwrap();
+        let later = Instant::now() + Duration::from_secs(5);
+        while security.budgets.allow(account(PIP), &[108, 0, 1, 0], later) {}
+    };
+    let refill = |rig: &mut Rig| {
+        rig.server.world.security.lock().unwrap().budgets = Default::default();
+    };
+    let refresh = |rig: &mut Rig, now| {
+        let server = &mut rig.server;
+        let session = server.sessions.get_mut(&pip).unwrap();
+        session.tick_claim_window(&server.options, &server.world, now).unwrap();
+        rig.drain(pip)
+    };
+
+    for tracker in [41, 42, 43] {
+        throttle(&mut rig);
+        assert!(rig.packet(pip, &claim(tracker, &[first])).is_empty());
+    }
+    let due = rig.server.sessions[&pip].claim_refusal.unwrap().0;
+    let second = CLAIM_TAG | u64::from(send_hat());
+    let inbox = fs::read(gifts::box_path(&store, account(PIP))).unwrap();
+    assert!(refresh(&mut rig, due - 1).is_empty());
+    throttle(&mut rig);
+    assert!(refresh(&mut rig, due).is_empty());
+    refill(&mut rig);
+    let denied = refresh(&mut rig, due + 200);
+    assert_eq!(denied.len(), 1);
+    assert!(has(&denied, &answer(43, false)));
+    assert!(has(&denied, &listed(first)) && has(&denied, &listed(second)));
+    assert!(refresh(&mut rig, due + 2_000).is_empty());
+    assert_eq!(rig.count(pip, DOMO_HAT), before);
+    assert_eq!(fs::read(gifts::box_path(&store, account(PIP))).unwrap(), inbox);
+
+    // A retry that completes before the timer wins. No older failure may
+    // restore the consumed row or interrupt the next shopping interaction.
+    throttle(&mut rig);
+    assert!(rig.packet(pip, &claim(44, &[first])).is_empty());
+    refill(&mut rig);
+    let paid = rig.packet(pip, &claim(45, &[first]));
+    assert!(has(&paid, &answer(45, true)) && !has(&paid, &listed(first)));
+    assert!(has(&paid, &listed(second)));
+    assert!(refresh(&mut rig, u64::MAX).is_empty());
+    assert!(has(&rig.packet(pip, &claim(46, &[first])), &answer(46, false)));
+    assert_eq!(rig.count(pip, DOMO_HAT), before + 1);
+    assert!(has(&rig.packet(pip, &claim(47, &[second])), &answer(47, true)));
+    assert_eq!(rig.count(pip, DOMO_HAT), before + 2);
+}
+
+#[test]
 fn gc_gifts_sent_from_the_panel_list_claim_once_and_a_full_bag_refuses() {
     let Some(mut rig) = Rig::new("claim") else {
         return;

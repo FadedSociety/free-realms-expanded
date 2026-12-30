@@ -363,6 +363,11 @@ pub struct NodeActor {
 }
 
 impl NodeActor {
+    /// Use the last position sent to this player, both for the journal pin and click reach.
+    pub(crate) fn position_in(&self, view: Option<&NpcVisibility>) -> [f32; 3] {
+        view.and_then(|v| v.procession_position(self.guid)).unwrap_or(self.position)
+    }
+
     /// T524: the tag-4 effect companion this actor draws, when its type declares an extra
     /// effect. Show and hide read this one rule, so a node kind without an extra effect can
     /// never remove another kind's companion that shares its spawn id.
@@ -467,11 +472,8 @@ struct Site {
 }
 
 impl Site {
-    fn in_reach(&self, position: [f32; 3]) -> bool {
-        let reach = self
-            .actor
-            .position
-            .iter()
+    fn in_reach(&self, position: [f32; 3], view: Option<&NpcVisibility>) -> bool {
+        let reach = self.actor.position_in(view).iter()
             .zip(position)
             .map(|(a, b)| (f64::from(*a) - f64::from(b)).powi(2))
             .sum::<f64>();
@@ -723,7 +725,7 @@ impl GatheringNodes {
     /// Ordinary entry check for a click on a gather node `guid` (the caller has checked
     /// `is_node`; a quest pickup never reaches here, see [`Self::admit_pickup`]).
     pub fn admit(&self, guid: u64, who: &Visitor) -> Result<Gather, Denied> {
-        let site = self.admit_common(guid, who.zone, who.position, who.busy)?;
+        let site = self.admit_common(guid, who.zone, who.position, who.busy, None)?;
         let SiteKind::Gather(gather) = &site.kind else {
             return Err(Denied::NotNeeded);
         };
@@ -749,7 +751,7 @@ impl GatheringNodes {
 
     pub(crate) fn nearby_pickup(&self, kind: &str, zone: u32, position: [f32; 3]) -> Option<u64> {
         self.shown.iter().copied().find(|&guid| {
-            self.pickup_kind(guid) == Some(kind) && self.admit_common(guid, zone, position, false).is_ok()
+            self.pickup_kind(guid) == Some(kind) && self.admit_common(guid, zone, position, false, None).is_ok()
         })
     }
 
@@ -764,13 +766,14 @@ impl GatheringNodes {
         position: [f32; 3],
         busy: bool,
         needed: bool,
+        view: Option<&NpcVisibility>,
     ) -> Result<(), Denied> {
         let kind = self.pickup_kind(guid).ok_or(Denied::Gone)?;
         // A stale click after a step closes is NotNeeded, not a claim it will regrow.
         if !needed || !self.pickup_objectives.contains(kind) {
             return Err(Denied::NotNeeded);
         }
-        self.admit_common(guid, zone, position, busy).map(drop)
+        self.admit_common(guid, zone, position, busy, view).map(drop)
     }
 
     /// T524: the collection-node admission rule. The same placed, shown, busy, zone and
@@ -782,7 +785,7 @@ impl GatheringNodes {
         position: [f32; 3],
         busy: bool,
     ) -> Result<(), Denied> {
-        let site = self.admit_common(guid, zone, position, busy)?;
+        let site = self.admit_common(guid, zone, position, busy, None)?;
         match site.kind {
             SiteKind::Collect { .. } | SiteKind::Materials { .. } => Ok(()),
             _ => Err(Denied::Gone),
@@ -838,6 +841,7 @@ impl GatheringNodes {
         zone: u32,
         position: [f32; 3],
         busy: bool,
+        view: Option<&NpcVisibility>,
     ) -> Result<&Site, Denied> {
         let site = self.sites.get(&guid).ok_or(Denied::Gone)?;
         if !self.shown.contains(&guid) || !self.eligible(site) {
@@ -849,7 +853,7 @@ impl GatheringNodes {
         if busy {
             return Err(Denied::Busy);
         }
-        if !site.in_reach(position) {
+        if !site.in_reach(position, view) {
             return Err(Denied::TooFar);
         }
         Ok(site)
@@ -959,9 +963,11 @@ impl GatheringNodes {
 /// The world guid of one node: "NOD", the file's tag byte and the content spawn id. No two
 /// live sources (files or T524's tag-4 effect companions) may share a tag, or two spawns with
 /// the same id would get one guid.
-fn node_guid(tag: u64, spawn_id: u32) -> u64 {
-    NODE_GUID_BASE | tag << 32 | u64::from(spawn_id)
+const fn node_guid(tag: u64, spawn_id: u32) -> u64 {
+    NODE_GUID_BASE | tag << 32 | spawn_id as u64
 }
+
+pub(crate) const GOLDEN_BEAR: u64 = node_guid(QUEST_NODE_TAG, 273);
 
 pub(crate) const INJURED_BIXIE: &str = "quest-injured-bixie-q3090002";
 pub(crate) const CLEANSE_PEARL: &str = "quest-cleanse-pearl-q3000091";
@@ -1425,7 +1431,7 @@ mod tests {
             let spawn = node_spawn(actor, true);
             assert_eq!(spawn.name_string_id, if id < 100274 { 130695 } else { 130697 });
             assert_eq!(spawn.animation_id == 1152, id < 100274);
-            assert!(nodes.admit_pickup(guid, 1224, actor.position, false, true).is_ok());
+            assert!(nodes.admit_pickup(guid, 1224, actor.position, false, true, None).is_ok());
             nodes.consume(guid, 1).unwrap();
             spent.insert(guid);
         }
@@ -1433,12 +1439,12 @@ mod tests {
         nodes.sync_with_spent(60_000, false, Some(&spent), &[]);
         for &guid in &spent {
             let at = nodes.sites[&guid].actor.position;
-            assert!(matches!(nodes.admit_pickup(guid, 1224, at, false, true), Err(Denied::Gone)));
+            assert!(matches!(nodes.admit_pickup(guid, 1224, at, false, true, None), Err(Denied::Gone)));
         }
         nodes.sync(60_001, false);
         for guid in spent {
             let at = nodes.sites[&guid].actor.position;
-            assert!(nodes.admit_pickup(guid, 1224, at, false, true).is_ok());
+            assert!(nodes.admit_pickup(guid, 1224, at, false, true, None).is_ok());
         }
     }
 

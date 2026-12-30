@@ -493,7 +493,7 @@ fn room_action(
     };
     let (mut returned, relay) = gateway.reclaim_table().unwrap();
     if gateway.hosted_table().is_none() {
-        returned.forfeit(gateway.state().guid).unwrap();
+        returned.forfeit(gateway.state().guid, at).unwrap();
         returned.release(gateway.state().guid);
     }
     *table = returned;

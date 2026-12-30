@@ -129,7 +129,14 @@ fn supply_sink() -> impl FnMut(&content::QuestAcceptance) -> std::io::Result<()>
     move |grant| {
         if !grant.items.is_empty() {
             let bag = bag.get_or_insert_with(|| {
-                Inventory::load(npc_quest_chain::reference_with_reward_items(), None).unwrap()
+                // Farming acceptance supplies such as the Bug Sprayer live in the supplement.
+                let fixture = npc_quest_chain::Fixture::new();
+                let supplement = "item-table-supplement.json";
+                fs::copy(
+                    Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release").join(supplement),
+                    fixture.path().join(supplement),
+                ).unwrap();
+                Inventory::load(fixture.path(), None).unwrap()
             });
             let rows: Vec<_> = grant.items.iter().map(|i| (i.definition_id, i.count)).collect();
             bag.grant_bundle(0, &rows)?;
@@ -223,14 +230,13 @@ fn content_db_definitions_drive_accept_progress_and_turnin_packets() {
     let accepted = engine.accept(101);
     assert_eq!(quest_opcodes(&accepted), vec![(49, 3), (49, 8)]);
     let accepted_record = engine.quest_add_packet(101).unwrap();
-    let login = engine.active_login_packets(&BTreeSet::new()).unwrap();
-    // The login record is the accept record with SuppressStartBanner (record +36, wire byte 35)
-    // set: the client shows "Quest Started!" only for a 0 there (`00a92680`), and a quest the
-    // player already holds must not announce itself again at every login.
-    let mut restored = accepted_record.clone();
-    assert_eq!(restored[35], 0, "an accept shows the banner");
-    restored[35] = 1;
-    assert_eq!(login[0], restored);
+    let mut journal = osfr_tools::startup_selfdata::QuestRecords::default();
+    engine.restore_journal(&mut journal, &BTreeSet::new()).unwrap();
+    let restored = &journal.first[0];
+    assert_eq!(restored.quest_id(), 101);
+    assert_eq!(restored.prefix[29], 0, "restoring must not mute later objective notices");
+    assert_eq!(restored.objectives[0].tail[0], 1, "active without a new 49/8");
+    assert_eq!(accepted_record[35], 0, "a real acceptance announces the quest");
     assert_eq!(
         accepted_record,
         match &accepted.outbound[0] {
@@ -240,11 +246,6 @@ fn content_db_definitions_drive_accept_progress_and_turnin_packets() {
             _ => panic!("accept starts with the quest record"),
         }
     );
-    let accepted_activation = match &accepted.outbound[1] {
-        OutboundMessage::Quest(message) => message.encode_exact().unwrap(),
-        _ => panic!("accept sends an objective activation"),
-    };
-    assert_eq!(login[1], accepted_activation);
     match &accepted.outbound[1] {
         OutboundMessage::Quest(message) => {
             let encoded = message.encode_exact().unwrap();
@@ -957,7 +958,7 @@ fn enabled_split_quests_send_their_goal_text_and_live_keys() {
     let locale_ids = exported_locale_ids();
     let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
     let mut engine =
-        QuestEngine::from_split_content(&directory, CHARACTER, eligibility(1024), None).unwrap();
+        QuestEngine::from_split_content(&directory, CHARACTER, eligibility(usize::MAX), None).unwrap();
     let mut files: Vec<_> = fs::read_dir(split_quest_directory())
         .unwrap()
         .map(|entry| entry.unwrap().path())
@@ -979,9 +980,16 @@ fn enabled_split_quests_send_their_goal_text_and_live_keys() {
             let record = engine.quest_add_packet(quest_id).unwrap();
             let dword = |at: usize| u32::from_le_bytes(record[at..at + 4].try_into().unwrap());
             let goals = quest["objectives"].as_array().unwrap();
-            assert_eq!(dword(109) as usize, goals.len());
+            // Remain Vigilant tracks both bosses separately in the save but shows one 0/2 goal.
+            let paired = quest_id == 3_010_028;
+            if paired {
+                assert_eq!(goals[0]["text_string_id"], goals[1]["text_string_id"]);
+                assert_eq!(dword(207), 2, "Han and Hannah share a target of two");
+            }
+            assert_eq!(dword(109) as usize, goals.len() - usize::from(paired), "quest {quest_id}");
             let mut definition_ids = BTreeSet::new();
-            for (index, goal) in goals.iter().enumerate() {
+            let visible = goals.iter().enumerate().filter(|(i, _)| !paired || *i != 1);
+            for (index, (_, goal)) in visible.enumerate() {
                 let field = |n: usize| dword(113 + index * 107 + n * 4);
                 let id = goal["id"].as_u64().unwrap() as u32;
                 let text = goal["text_string_id"].as_u64().unwrap_or(0) as u32;

@@ -76,10 +76,15 @@ fn a_vendor_row_the_login_list_lacks_becomes_buyable_and_the_buy_pays_and_delive
     let merchant = u64::from(list.fields[3]) | (u64::from(list.fields[4]) << 32);
     assert_eq!(merchant, ANDREA, "the window names its merchant");
 
-    // The window's own 165/8: the part becomes known (and buyable, first flag clear) but stays
-    // off the gamedock coin store (third flag); the static row is not repeated.
+    // The first paint must already know the part. The normal 165/8 redraw
+    // must keep it buyable at Andrea without exposing it on the dock.
+    let initial = opened.iter()
+        .take_while(|p| !p.starts_with(&[165, 0, 10, 0]))
+        .find(|p| p.starts_with(&[165, 0, 9, 0]))
+        .expect("stock eligibility precedes the first merchant window");
+    let records = dynamic_records(initial);
     let update = send(&mut gateway, &[165, 0, 8, 0]);
-    let records = dynamic_records(&update[0]);
+    assert_eq!(initial, &update[0]);
     let part = records.iter().find(|(id, _, _)| *id == PART).expect("the part is added");
     assert_eq!(part.2, [0, 0, 1], "buyable, unlisted in the gamedock store");
     assert!(records.iter().all(|(id, _, _)| *id != STATIC_ITEM), "a static row is never repeated");

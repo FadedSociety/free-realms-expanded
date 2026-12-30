@@ -153,6 +153,25 @@
         "move_speed": 3.0
       }
     },
+    "horse": {
+      "definition_id": 1411701,
+      "name": "Sheila",
+      "name_id": 5100684,
+      "model_id": 2098,
+      "texture_alias": "palomino",
+      "rank": "object",
+      "side": "ally",
+      "nameplate": "hidden"
+    },
+    "camp_archer": {
+      "definition_id": 930012,
+      "name": "Hooligan Archer",
+      "name_id": 5100400,
+      "model_id": 520,
+      "rank": "minion",
+      "nameplate": "hidden",
+      "behaviour": {"notice": 13, "stance": {"move": "hold", "attack": "sniper_shot"}}
+    },
     "mac": {
       "definition_id": 920002,
       "name": "Mac",
@@ -168,6 +187,13 @@
           "attack": "melee"
         },
         "rules": [
+          {
+            "id": "tussle",
+            "when": {"every": {"ms": 12000}},
+            "if": [{"health_above": 0}, {"target_within": 10}],
+            "once": true,
+            "do": [{"say": {"text_id": 38437, "how": "bubble"}}]
+          },
           {
             "id": "approach",
             "when": {
@@ -312,6 +338,16 @@
         182
       ]
     },
+    "sheila": {
+      "definition": "horse",
+      "at": [386.5, -28.894, 218.5],
+      "heading": 3.14,
+      "tint_alias": "bubblegum"
+    },
+    "fire_guard": {
+      "definition": "camp_archer",
+      "at": [385.7, -28.894, 213.6]
+    },
     "mac": {
       "definition": "mac",
       "at": [
@@ -351,6 +387,7 @@
     }
   ],
   "script": [
+    {"id": "sheila_returns", "when": {"died": {"tag": "actor:mac"}}, "once": true, "do": [{"on": "actor:sheila", "leave": {}}]},
     {
       "id": "mac_challenges",
       "when": {
@@ -375,7 +412,8 @@
           },
           "on": "actor:mac",
           "wait_ms": 2000
-        }
+        },
+        {"spawn_wave": {"id": "return_pack"}}
       ]
     }
   ],
@@ -572,34 +610,18 @@
     "wheel_coins": 26
   },
   "source": [
-    {
-      "kind": "capture",
-      "evidence": "client-baseline-20261226T183029Z: fight 14117 loaded sg_newbiezone_showdown. Active run and world_ready at zone 1285 (server-stdout.log:17,18); client requested sg_newbiezone_showdown resources. Arrival only, not a roster or clear check."
-    },
-    {
-      "kind": "video",
-      "evidence": "JrQj6bJmXhE 386 s and tL5gtHPAa5g 390-398 s: five on the knockout badge and one Defeat Mac goal. Three guards beyond the sacks by the tilted cage. tL5gtHPAa5g 414-426 s: turn right to the torch arch, two guards staggered across the opening. 432-434 s: three more at the crates around the fire."
-    },
-    {
-      "kind": "video",
-      "evidence": "tL5gtHPAa5g 494-500 s: green pillar over Mac but no boss bar. 502 s: damaged bar. 506-508 s: empty bar. 510 s: gone and Exit visible. JrQj6bJmXhE 408-412 s has a gold pillar instead. (R) Effect 5486 matches the gold version; three-second defeat delay."
-    },
-    {
-      "kind": "video",
-      "evidence": "JrQj6bJmXhE 422-428 s and tL5gtHPAa5g 510-516 s: Gloamlings on the return crossing. The Exit is already visible beside the web and torch rocks while the pack is still fighting, not by the cages."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Five overlapping Gloamlings estimated from bodies and hits at 510-514 s. Trigger once on Mac's defeat and intercept the return path; exact spawn time and spacing uncertain. Use the captured Gloamling model 4201 and name 441457 and the local opening encounter's stats."
-    },
-    {
-      "kind": "video",
-      "evidence": "tL5gtHPAa5g at 494 s: Mac by the cages, no warning yet. At 498 s Mac's first red line and speech bubble; at 500 s the second red line beneath it with its own bubble. (R) Two-second gap estimated from those samples."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Start panel: Images.txt 674 (icon_ui_combatstart_panelgraphic_highroadhijinx.dds), shared by encounter family; original binding unconfirmed."
-    },
+    {"kind": "video", "evidence": "JrQj6bJmXhE 408/410 s: pink horse in front of the stacked cages, Mac and a bow carrier at the fire. Archer falls holding the bow at 412 s. Horse gone by 414 s; back at Bartle's cart by 480 s before turning the quest in."},
+    {"kind": "reconstructed", "evidence": "(R) Use Sheila's town model with the palomino texture and bubblegum tint. Estimate position and facing; retire her on Mac's defeat, not as a kill, rescue button or extra objective."},
+    {"kind": "video", "evidence": "CRhgVPzBnCg 2212–2218 s: a second fighter by the fire to the right of Mac at the 17 m and 13 m quest markers. 2220–2222 s: vertical bow beside Mac at melee range. JrQj6bJmXhE and tL5gtHPAa5g show a single Defeat Mac goal."},
+    {"kind": "reconstructed", "evidence": "(R) Place one optional Hooligan Archer on the measured cage floor. Use 520 / 5100400 and the existing Sniper Shot; model variant, spacing, reach and holding his post are estimates."},
+    {"kind": "capture", "evidence": "client-baseline-20261226T183029Z: fight 14117 loaded sg_newbiezone_showdown. Active run and world_ready at zone 1285 (server-stdout.log:17,18); client requested sg_newbiezone_showdown resources. Arrival only, not a roster or clear check."},
+    {"kind": "video", "evidence": "JrQj6bJmXhE 386 s and tL5gtHPAa5g 390-398 s: five on the knockout badge and one Defeat Mac goal. Three guards beyond the sacks by the tilted cage. tL5gtHPAa5g 414-426 s: turn right to the torch arch, two guards staggered across the opening. 432-434 s: three more at the crates around the fire."},
+    {"kind": "video", "evidence": "tL5gtHPAa5g 494-500 s: green pillar over Mac but no boss bar. 502 s: damaged bar. 506-508 s: empty bar. 510 s: gone and Exit visible. JrQj6bJmXhE 408-412 s has a gold pillar instead. (R) Effect 5486 matches the gold version; three-second defeat delay."},
+    {"kind": "video", "evidence": "JrQj6bJmXhE 422-428 s and tL5gtHPAa5g 510-516 s: Gloamlings on the return crossing. The Exit is already visible beside the web and torch rocks while the pack is still fighting, not by the cages."},
+    {"kind": "video", "evidence": "CRhgVPzBnCg 1736-1766 s: Gloamlings by the web while Mac is still alive; 2218-2232 s: two red challenges, then a speech bubble only (38437) beside the fire before the loss. tL5gtHPAa5g 510-514 s: multiple Gloamlings still on the return path after a fast kill."},
+    {"kind": "reconstructed", "evidence": "(R) Estimate five Gloamlings from overlapping hits. Release the same wave with the second challenge or on an earlier Mac defeat. Approximate the late bubble by 12 seconds engaged near a target. The films do not establish exact triggers, spawn spacing or delays."},
+    {"kind": "video", "evidence": "tL5gtHPAa5g at 494 s: Mac by the cages, no warning yet. At 498 s Mac's first red line and speech bubble; at 500 s the second red line beneath it with its own bubble. (R) Two-second gap estimated from those samples."},
+    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 674 (icon_ui_combatstart_panelgraphic_highroadhijinx.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
       "evidence": "Global.Text 5100080/5100081 card, 5100372 goal, 5100344 Mac, 5100267 Collin, 5100401 Hooligan; 4420105/4420111 opening stage. Keep definition 920002 so the boss knockout advances 910011 to Return to Bartle, not the wheel or entrance."

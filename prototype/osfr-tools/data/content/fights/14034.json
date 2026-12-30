@@ -39,12 +39,13 @@
     "retry": true,
     "score": {
       "per_enemy": 3000,
-      "per_knockout_left": 50000,
-      "knockout_penalty": 0,
+      "per_knockout_left": 250000,
+      "knockout_penalty": 50000,
       "per_objective": 120000,
       "per_bonus_objective": 75000,
-      "quick_value": 727500,
-      "quick_loss_per_s": 500
+      "quick_value": 1000000,
+      "quick_loss_per_s": 750,
+      "quick_time_s": 1
     }
   },
   "kinds": {
@@ -2799,7 +2800,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Fit the single time row using the existing loss of 500 per second. Job XP uses the reported ceiling. Bonus pools use the release-compatible entries for the same 18 sets as 14024. Retain base coins and the six later wheels, not the older win-grid membership bonuses."
+      "evidence": "(R) Time curve matches 14003, 14008 and 14067: 1000000 less 750 per second after the first. Infer the 50000 knockout penalty from Forest Troll Fort's 4/5 card. Job XP uses the reported ceiling. Bonus pools use the release-compatible entries for the same 18 sets as 14024. Retain base coins and the six later wheels, not the older win-grid membership bonuses."
     },
     {
       "kind": "reconstructed",

@@ -1,5 +1,5 @@
 //! A farm fixture is indexed twice by the client: the 127/40 housing record and
-//! its 35/2 actor. The separate crop actor is the target of the 188/5 tooltip.
+//! its 35/2 actor. The crop also has a separate actor for growth and notifications.
 use super::*;
 use crate::{
     encounter::wire,
@@ -14,6 +14,29 @@ use crate::{
 };
 use std::io;
 type Packets = Vec<Vec<u8>>;
+
+// A missing mesh rejects the whole attachment group. Use the packed steel
+// shovel and iron pick instead of their absent farm skins; never attach a broken group.
+pub(crate) fn tool_art(tool: u32) -> Option<(&'static str, &'static str)> {
+    Some(match tool {
+        1 => ("tool_ar_ag_weapon_wateringcan.adr", "freestyle-farming-M"),
+        4 => ("tool_ar_ag_weapon_shovel.adr", "miner-steel-L2"),
+        8 => ("tool_ar_ag_weapon_pickaxe.adr", "miner-iron-P"),
+        13 => ("tool_ar_ag_weapon_dynamite.adr", "miner-bundle-L3"),
+        _ => return None,
+    })
+}
+
+pub(crate) fn tool_packet(actor: u64, profile: i32, tool: u32) -> Option<Vec<u8>> {
+    if tool == 0 {
+        return Some(crate::inventory::equip_change_packet(actor, 0, None, 7, profile));
+    }
+    let (model, texture) = tool_art(tool)?;
+    let prop = startup_world::NpcAttachment {
+        model_name: model.into(), texture_alias: texture.into(), slot: 7, ..Default::default()
+    };
+    Some(crate::inventory::equip_change_packet(actor, tool as i32, Some(&prop), 7, profile))
+}
 
 const WILBUR: u64 = 0x7100_0000_0000_0002;
 const DUSTER: u64 = WILBUR + 1;
@@ -94,6 +117,18 @@ fn ambient(
         &spawn,
     ))?);
     Ok(())
+}
+
+impl Plant {
+    fn icon(self, now: u64) -> i32 {
+        if self.active_trouble(now).is_some() || self.withered(now) {
+            372
+        } else if self.watered.is_none() {
+            374
+        } else {
+            0
+        }
+    }
 }
 
 fn show(
@@ -435,7 +470,9 @@ impl Object {
                 Growing(p) => Some(plot::Plant {
                     blueprint: p.spec().id,
                     points: p.points(now),
-                    npc: id | CROP_BIT,
+                    // 01057b00 accepts one hover GUID. A notification targets the
+                    // crop; without one the mouse hits the underlying bed. (R)
+                    npc: if p.icon(now) == 0 { fixture_actor_guid(id) } else { id | CROP_BIT },
                     degraded: p.withered(now),
                 }),
                 _ => None,
@@ -486,13 +523,6 @@ impl Object {
     fn draw_crop(self, out: &mut Packets, id: u64, now: u64) -> io::Result<()> {
         if let Growing(p) = self.kind {
             let trouble = p.active_trouble(now);
-            let icon = if trouble.is_some() || p.withered(now) {
-                372
-            } else if p.watered.is_none() {
-                374
-            } else {
-                0
-            };
             show(
                 out,
                 id | CROP_BIT,
@@ -517,7 +547,7 @@ impl Object {
                         _ => 0,
                     }
                 },
-                icon,
+                p.icon(now),
                 ActorLook::default(),
             )?;
         }

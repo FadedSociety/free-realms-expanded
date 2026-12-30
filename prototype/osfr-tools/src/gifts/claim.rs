@@ -162,8 +162,8 @@ fn claim_answer(tracker: u32, ok: bool, rows: &[Vec<u8>]) -> Vec<u8> {
     with_rows(packet, rows)
 }
 
-/// `(tracker, claim ids)` of a 108/3, or `None` for anything else.
-fn claim_request(inner: &[u8]) -> Option<(u32, Vec<u64>)> {
+/// Inspect a 108/3 envelope without copying or retaining any claim ids.
+pub fn request_tracker(inner: &[u8]) -> Option<u32> {
     if !inner.starts_with(&[108, 0, 3, 0]) {
         return None;
     }
@@ -172,8 +172,31 @@ fn claim_request(inner: &[u8]) -> Option<(u32, Vec<u64>)> {
     if count == 0 || count > MAX_CLAIM_IDS || inner.len() != 12 + count * 8 {
         return None;
     }
-    let ids = (0..count).map(|n| crate::le::u64(inner, 12 + n * 8)).collect::<Option<_>>()?;
+    Some(tracker)
+}
+
+fn claim_request(inner: &[u8]) -> Option<(u32, Vec<u64>)> {
+    let tracker = request_tracker(inner)?;
+    let ids = inner[12..].chunks_exact(8).map(|id| u64::from_le_bytes(id.try_into().unwrap())).collect();
     Some((tracker, ids))
+}
+
+/// A standalone login has no account gift tick to advertise its saved rewards.
+pub fn standalone_list(game: &Gameplay) -> Option<Vec<u8>> {
+    let rows = game.gift_claim_rows();
+    (!rows.is_empty()).then(|| list_packet(&rows))
+}
+
+/// Release the client's claim lock without replaying the request. Unlike `refresh`,
+/// this only reads the current list: no standing offers, stock or receipt writes.
+pub fn refused_claim(account: Option<(&Path, u64)>, game: &Gameplay, character: u64, tracker: u32) -> Vec<u8> {
+    if let Some((store, id)) = account
+        && let Ok(realm) = Realm::load(store, game)
+        && let Ok(waiting) = load(&box_path(store, id))
+    {
+        return claim_answer(tracker, false, &rows(game, &waiting.pending, &realm.rules(), character));
+    }
+    claim_answer(tracker, false, &game.gift_claim_rows())
 }
 
 /// `(tracker, item ids)` of a 108/5.

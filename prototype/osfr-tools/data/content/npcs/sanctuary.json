@@ -1087,7 +1087,7 @@
       "services_reason": null,
       "position": [
         -1283.9,
-        -15.0,
+        -14.2655,
         239.5
       ],
       "position_w": null,
@@ -1108,7 +1108,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 5 by longest normalized whole-name score 9; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "Video placement index: Alyssa Eggelyn, 9 sightings in 4 videos. (R) Use the Sanctuary deck under the filmed spring host, not the height grid beneath the deck.",
       "source": [
         {
           "kind": "client",
@@ -1475,13 +1475,17 @@
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) The video placement, set down on the floor there."
+            "evidence": "(R) Use the Sanctuary deck under the filmed spring host, not the height grid beneath the deck."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "lab/reports/placement/index.tsv: Alyssa Eggelyn at x=-1283.9 z=239.5, error 4.0 m, 9 sightings in 4 videos, high confidence."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Use the Sanctuary deck under the filmed spring host, not the height grid beneath the deck."
           }
         ],
         "position_w": [
@@ -10019,7 +10023,7 @@
       "region_pages": [
         "Sanctuary"
       ],
-      "presence": "listed",
+      "presence": "retired",
       "title_or_role": [
         "Semi-retired rockstar, merchant"
       ],
@@ -10218,16 +10222,8 @@
         ],
         "presence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part B. Merchants and shops, row 92; source cell: [client name] [wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part B. Merchants and shops, row 92; source cell: [client name] [wiki]"
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) presence is a directory classification derived from the guide section"
+            "evidence": "(R) Retire only the duplicate POI 24 merchant key. Bruce still trades as 9500000729 at Legacy 3549 beside the music blocks; the Snowhill and Wugachug concert scripts have their own performers."
           }
         ],
         "title_or_role": [
@@ -18430,19 +18426,27 @@
         ],
         "model_id": [
           {
+            "kind": "wiki",
+            "evidence": "NPCs - Sanctuary, Part D, row 152 describes a pet chasing a cat, not the human merchandise promoter."
+          },
+          {
             "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
+            "evidence": "Global.Text 6249–6250, Models.txt 3173 and Pets.json 3173: domo_m_basic.adr with domo_m_basic.dme, domo_m_basic.dds and domo.dsk. Model 531 is a human wearing themed clothing."
           }
         ],
         "model_file_name": [
           {
+            "kind": "wiki",
+            "evidence": "NPCs - Sanctuary, Part D, row 152 describes a pet chasing a cat, not the human merchandise promoter."
+          },
+          {
             "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
+            "evidence": "Global.Text 6249–6250, Models.txt 3173 and Pets.json 3173: domo_m_basic.adr with domo_m_basic.dme, domo_m_basic.dds and domo.dsk. Model 531 is a human wearing themed clothing."
           }
         ]
       },
-      "model_id": 531,
-      "model_file_name": "human_f_domo.agr"
+      "model_id": 3173,
+      "model_file_name": "domo_m_basic.adr"
     },
     {
       "npc_id": 9500000470,
@@ -21640,9 +21644,9 @@
       ],
       "services_reason": null,
       "position": [
-        -1270.1,
-        -15.0,
-        286.1
+        -1276.9783,
+        -14.7766,
+        303.08456
       ],
       "position_w": null,
       "rotation": [
@@ -21656,7 +21660,7 @@
       "placement_confidence": "high",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "Video archive placement index (2026-10-29): Felipe solved at x=-1270.1 z=286.1, error 2.5 m, 15 sightings in 6 videos (ring), confidence high; height sampled from the zone-0 terrain grid. Replaces the Sanctuary-main reference placement [-1276.9783, -14.72255, 303.08456].",
+      "position_reason": "Felipe: 18 sightings in 9 videos (ring, high confidence) at X -1277.2, Z 305.0, error 2.3 m. _XtwZIEVqss 0:22 shows him beside the blue postboxes. Use the matching Sanctuary-main FabledRealms.lua:3614 position beside 33389, with height from zone_0.hgt.",
       "source": [
         {
           "kind": "client",
@@ -22263,13 +22267,21 @@
         "position": [
           {
             "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Felipe solved at x=-1270.1 z=286.1, error 2.5 m, 15 sightings in 6 videos (ring), confidence high; height sampled from the zone-0 terrain grid."
+            "evidence": "Felipe: 18 sightings in 9 videos (ring, high confidence) at X -1277.2, Z 305.0, error 2.3 m. _XtwZIEVqss 0:22 shows him beside the blue postboxes. Use the matching Sanctuary-main FabledRealms.lua:3614 position beside 33389, with height from zone_0.hgt."
+          },
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3614 spawnNpcWithGuid(33390); src/Resources/Npcs.json Id=33390"
           }
         ],
         "position_reason": [
           {
             "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Felipe solved at x=-1270.1 z=286.1, error 2.5 m, 15 sightings in 6 videos (ring), confidence high; height sampled from the zone-0 terrain grid."
+            "evidence": "Felipe: 18 sightings in 9 videos (ring, high confidence) at X -1277.2, Z 305.0, error 2.3 m. _XtwZIEVqss 0:22 shows him beside the blue postboxes. Use the matching Sanctuary-main FabledRealms.lua:3614 position beside 33389, with height from zone_0.hgt."
+          },
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3614 spawnNpcWithGuid(33390); src/Resources/Npcs.json Id=33390"
           }
         ],
         "position_w": [
@@ -22287,25 +22299,41 @@
         "placement": [
           {
             "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Felipe solved at x=-1270.1 z=286.1, error 2.5 m, 15 sightings in 6 videos (ring), confidence high; height sampled from the zone-0 terrain grid."
+            "evidence": "Felipe: 18 sightings in 9 videos (ring, high confidence) at X -1277.2, Z 305.0, error 2.3 m. _XtwZIEVqss 0:22 shows him beside the blue postboxes. Use the matching Sanctuary-main FabledRealms.lua:3614 position beside 33389, with height from zone_0.hgt."
+          },
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3614 spawnNpcWithGuid(33390); src/Resources/Npcs.json Id=33390"
           }
         ],
         "placement_source": [
           {
             "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Felipe solved at x=-1270.1 z=286.1, error 2.5 m, 15 sightings in 6 videos (ring), confidence high; height sampled from the zone-0 terrain grid."
+            "evidence": "Felipe: 18 sightings in 9 videos (ring, high confidence) at X -1277.2, Z 305.0, error 2.3 m. _XtwZIEVqss 0:22 shows him beside the blue postboxes. Use the matching Sanctuary-main FabledRealms.lua:3614 position beside 33389, with height from zone_0.hgt."
+          },
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3614 spawnNpcWithGuid(33390); src/Resources/Npcs.json Id=33390"
           }
         ],
         "placement_confidence": [
           {
             "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Felipe solved at x=-1270.1 z=286.1, error 2.5 m, 15 sightings in 6 videos (ring), confidence high; height sampled from the zone-0 terrain grid."
+            "evidence": "Felipe: 18 sightings in 9 videos (ring, high confidence) at X -1277.2, Z 305.0, error 2.3 m. _XtwZIEVqss 0:22 shows him beside the blue postboxes. Use the matching Sanctuary-main FabledRealms.lua:3614 position beside 33389, with height from zone_0.hgt."
+          },
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3614 spawnNpcWithGuid(33390); src/Resources/Npcs.json Id=33390"
           }
         ],
         "placement_candidates": [
           {
             "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Felipe solved at x=-1270.1 z=286.1, error 2.5 m, 15 sightings in 6 videos (ring), confidence high; height sampled from the zone-0 terrain grid."
+            "evidence": "Felipe: 18 sightings in 9 videos (ring, high confidence) at X -1277.2, Z 305.0, error 2.3 m. _XtwZIEVqss 0:22 shows him beside the blue postboxes. Use the matching Sanctuary-main FabledRealms.lua:3614 position beside 33389, with height from zone_0.hgt."
+          },
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3614 spawnNpcWithGuid(33390); src/Resources/Npcs.json Id=33390"
           }
         ],
         "capture_match": [
@@ -24592,29 +24620,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1421.368513,
-        -29.1673,
-        357.129738
+        -1228.0,
+        -14.2655,
+        180.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.9016198145155808,
+        -0.841470985,
         0.0,
-        0.43252943260879895
+        0.540302306
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 5,
-          "poi_name": "Sanctuary",
-          "match_score": 9
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 5 by longest normalized whole-name score 9; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) On the raised pavement by the planter facing the road. The three ranges constrain the frontage, not an exact body or facing.",
       "source": [
         {
           "kind": "reconstructed",
@@ -24817,17 +24839,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=5 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=5 NameId=3499 matches native name_string_id."
+            "evidence": "Sanctuary terrain objects 1254770454 (flower planter), 1254770463 (Home and Garden sign) and 1254770439 (cart)."
+          },
+          {
+            "kind": "video",
+            "evidence": "Agau4t-9A58 50–54s: Flora marker 24, 16 and 17 m on the right as the player passes the storefronts toward Saffron. Local minimap fits near (-1250,185), (-1244,177), (-1234,165)."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) On the raised pavement by the planter facing the road. The three ranges constrain the frontage, not an exact body or facing."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) On the raised pavement by the planter facing the road. The three ranges constrain the frontage, not an exact body or facing."
           }
         ],
         "position_w": [
@@ -24838,36 +24864,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=5 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=5 NameId=3499 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) On the raised pavement by the planter facing the road. The three ranges constrain the frontage, not an exact body or facing."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Sanctuary terrain objects 1254770454 (flower planter), 1254770463 (Home and Garden sign) and 1254770439 (cart)."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Sanctuary terrain objects 1254770454 (flower planter), 1254770463 (Home and Garden sign) and 1254770439 (cart)."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -24887,10 +24909,17 @@
             "kind": "reconstructed",
             "evidence": "(R) stand-in body: the most common model of drawn pixie female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AFlora"
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) On the raised pavement by the planter facing the road. The three ranges constrain the frontage, not an exact body or facing."
+          }
         ]
       },
       "model_id": 456,
-      "model_file_name": "fairy_druid_f.adr"
+      "model_file_name": "fairy_druid_f.adr",
+      "heading": -2.0
     },
     {
       "npc_id": 9500000482,
@@ -31150,7 +31179,7 @@
       "services_reason": null,
       "position": [
         -1317.8207,
-        -38.8358,
+        -37.8107,
         309.27405
       ],
       "position_w": null,
@@ -31165,7 +31194,7 @@
       "placement_confidence": "medium",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Sanctuary-main@10f129e placement FabledRealms.lua:3560; replaces reconstructed guess [-1423.355, -27.631, 354.655]",
+      "position_reason": "(R) Sanctuary-main@10f129e placement FabledRealms.lua:3560; replaces reconstructed guess [-1423.355, -27.631, 354.655] (R) Stand on the upper cave path at the recovered XZ. Its collision surface is within 0.07 m of the Sanctuary-main Lua height (-37.87405).",
       "source": [
         {
           "kind": "client",
@@ -31467,12 +31496,20 @@
           {
             "kind": "reference",
             "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3560 spawnNpcWithGuid(33330); src/Resources/Npcs.json Id=33330"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Stand on the upper cave path at the recovered XZ. Its collision surface is within 0.07 m of the Sanctuary-main Lua height (-37.87405)."
           }
         ],
         "position_reason": [
           {
             "kind": "reference",
             "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3560 spawnNpcWithGuid(33330); src/Resources/Npcs.json Id=33330"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Stand on the upper cave path at the recovered XZ. Its collision surface is within 0.07 m of the Sanctuary-main Lua height (-37.87405)."
           }
         ],
         "position_w": [
@@ -32657,7 +32694,7 @@
       "services_reason": "The regional row lists no distinct service.",
       "position": [
         -1292.5607,
-        -15.0,
+        -14.2694,
         278.35022
       ],
       "position_w": null,
@@ -32672,7 +32709,7 @@
       "placement_confidence": "medium",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Sanctuary-main@10f129e placement FabledRealms.lua:3564; replaces reconstructed guess [-1422.547, -27.631, 346.425]",
+      "position_reason": "(R) Sanctuary-main@10f129e placement FabledRealms.lua:3564; replaces reconstructed guess [-1422.547, -27.631, 346.425] (R) Stand on the Sanctuary deck at the recovered XZ. Its surface is within 0.05 m of the Sanctuary-main Lua height (-14.222776).",
       "source": [
         {
           "kind": "client",
@@ -33036,12 +33073,20 @@
           {
             "kind": "reference",
             "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3564 spawnNpcWithGuid(33334); src/Resources/Npcs.json Id=33334"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Stand on the Sanctuary deck at the recovered XZ. Its surface is within 0.05 m of the Sanctuary-main Lua height (-14.222776)."
           }
         ],
         "position_reason": [
           {
             "kind": "reference",
             "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3564 spawnNpcWithGuid(33334); src/Resources/Npcs.json Id=33334"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Stand on the Sanctuary deck at the recovered XZ. Its surface is within 0.05 m of the Sanctuary-main Lua height (-14.222776)."
           }
         ],
         "position_w": [
@@ -34960,7 +35005,15 @@
         "model_id": [
           {
             "kind": "legacy-data",
-            "evidence": "data/content/npcs/snowhill.json npc_id=9000000115 (same name)"
+            "evidence": "FreeRealms-Legacy FabledRealms.lua:2378 and Sanctuary-main-20261019 FabledRealms.lua:2244 place Jeni Shortfuse (3698, model 548, name 22808) in Snowhill, already drawn by 9000000115."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 141081 and 100347 put both the Ice Troll assignment and release in Snowhill. 39586 and 22930 describe a separate Bixie-duty lesson."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the Queensfields training reference in the catalog without drawing a second copy of the Snowhill Brawler."
           }
         ],
         "model_file_name": [
@@ -34976,7 +35029,7 @@
           }
         ]
       },
-      "model_id": 548,
+      "model_id": null,
       "model_file_name": "human_f_freestyle_06.agr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
@@ -45668,6 +45721,7 @@
       "name": "Preston Daly",
       "name_reason": null,
       "name_string_id": 422709,
+      "greeting_string_id": 422717,
       "name_string_ids": [
         {
           "table": "unspecified",
@@ -45683,7 +45737,7 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Park tour host"
+        "Pixiewood Hills Party Planner"
       ],
       "roles": [
         "quest_giver"
@@ -45695,10 +45749,10 @@
       "quests_given": [],
       "quest_ids_given": [],
       "quests_given_text": [
-        "The Park Tour (client title 3640103831; video shows stops Antelope Pen, Overlook Bridge, Squirrel Tree, Lakeshore Pier); Pixiewood Party invitations (4116273608, title unknown)"
+        "Party Animal (424749): Preston's offer (424748), invitations (424750), return to Preston (424926), closing reply (424751)."
       ],
       "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted_reason": "Global.Text 424926 names Preston as the return contact for Party Animal; no playable quest is bound here.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -45889,11 +45943,13 @@
         "title_or_role": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part A. Palace, guards, trainers and quest givers, row 35; source cell: [client] [video `LKEWRMmbVeQ/00000`, `e4XXSnnive0/00154`]"
-          },
+            "evidence": "Global.Text 422709–422710: Preston Daly, Pixiewood Hills Party Planner."
+          }
+        ],
+        "greeting_string_id": [
           {
-            "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part A. Palace, guards, trainers and quest givers, row 35; source cell: [client] [video `LKEWRMmbVeQ/00000`, `e4XXSnnive0/00154`]"
+            "kind": "client",
+            "evidence": "Global.Text 422717 is Preston's public party greeting; 422720 is the capacity refusal."
           }
         ],
         "roles": [
@@ -45949,23 +46005,19 @@
         "quests_given_text": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part A. Palace, guards, trainers and quest givers, row 35; source cell: [client] [video `LKEWRMmbVeQ/00000`, `e4XXSnnive0/00154`]"
-          },
-          {
-            "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part A. Palace, guards, trainers and quest givers, row 35; source cell: [client] [video `LKEWRMmbVeQ/00000`, `e4XXSnnive0/00154`]"
+            "evidence": "Global.Text 424748–424751 and 424926: Party Animal invitations and return to Preston."
           }
         ],
         "quests_accepted": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "evidence": "(R) No playable Party Animal record is bound to this NPC."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 424926 names Preston as the return contact."
           }
         ],
         "vendor_stock": [
@@ -54711,14 +54763,12 @@
         ],
         "model_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) body from lab/references/Sanctuary-BubbaJoeX-20261031/src/Resources/Npcs.json Id=46075 (same name)"
-          }
-        ],
-        "model_file_name": [
+            "kind": "video",
+            "evidence": "vokALCeGZqY 0–10s: the winged Brawler opponent is at the picnic tables outside Snowhill."
+          },
           {
             "kind": "reconstructed",
-            "evidence": "(R) body from lab/references/Sanctuary-BubbaJoeX-20261031/src/Resources/Npcs.json Id=46075 (same name)"
+            "evidence": "(R) Keep the Sanctuary text variant in the catalog only. The Brawler chain and challenge use 9500000767; a same-name human 836 at the Sanctuary warpstone is not a second encounter."
           }
         ],
         "greeting_reason": [
@@ -54728,8 +54778,7 @@
           }
         ]
       },
-      "model_id": 836,
-      "model_file_name": "human_m_sampson_idlefist.agr",
+      "model_id": null,
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -60599,7 +60648,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Downtown Sanctuary"
+        "Downtown Sanctuary: Pixiewood Hills, at the junction between the post office and Dress Up!"
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -60613,9 +60662,9 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1426.150962,
-        -28.8654,
-        352.407961
+        -1286.0,
+        -15.0,
+        312.0
       ],
       "position_w": null,
       "rotation": [
@@ -60624,18 +60673,12 @@
         0.0,
         0.43252943260879895
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 5,
-          "poi_name": "Sanctuary",
-          "match_score": 9
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 5 by longest normalized whole-name score 9; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) Cross street below the hill, 6.5 m downhill from Shopper 100000033368 on the path between the post office and Dress Up! Exact event transform not captured; existing heading retained.",
       "source": [
         {
           "kind": "client",
@@ -60833,12 +60876,8 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part D. Seasonal event NPCs that stood in Sanctuary, row 147; source cell: [client] [wiki]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part D. Seasonal event NPCs that stood in Sanctuary, row 147; source cell: [client] [wiki]"
+            "evidence": "The Scrutinizer (revision 50180) links downtown to Pixiewood Hills. The scrutinizer.jpg shows the host at the foot of the hill with the costume sign, yellow shop arch and blue planter behind him."
           }
         ],
         "quests_given": [
@@ -60913,18 +60952,26 @@
         ],
         "position": [
           {
+            "kind": "wiki",
+            "evidence": "The Scrutinizer (revision 50180) links downtown to Pixiewood Hills. The scrutinizer.jpg shows the host at the foot of the hill with the costume sign, yellow shop arch and blue planter behind him."
+          },
+          {
+            "kind": "video",
+            "evidence": "GJkDDLuU-XM 04:04–04:10 and vijdqjgQVvQ 03:16 identify the junction between Felipe and Ari Dresswell, not the event host himself."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=5 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=5 NameId=3499 matches native name_string_id."
+            "evidence": "Zone 0: terrain at the center and four 4 m offsets is -15 m; no placed-object collision in the 10 m square from Y -17 to -11."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Cross street below the hill, 6.5 m downhill from Shopper 100000033368 on the path between the post office and Dress Up! Exact event transform not captured; existing heading retained."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Cross street below the hill, 6.5 m downhill from Shopper 100000033368 on the path between the post office and Dress Up! Exact event transform not captured; existing heading retained."
           }
         ],
         "position_w": [
@@ -60945,26 +60992,26 @@
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Zone 0: terrain at the center and four 4 m offsets is -15 m; no placed-object collision in the 10 m square from Y -17 to -11."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Zone 0: terrain at the center and four 4 m offsets is -15 m; no placed-object collision in the 10 m square from Y -17 to -11."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmarks replace the Sanctuary-wide POI match."
           }
         ],
         "capture_match": [
@@ -65162,30 +65209,24 @@
       "services": [],
       "services_reason": null,
       "position": [
-        -1121.956,
-        4.5939,
-        311.17
+        -1106.0,
+        46.55,
+        74.5
       ],
       "position_w": 1.0,
       "rotation": [
         0.0,
+        -0.556361023,
         0.0,
-        0.0,
-        1.0
+        0.830940679
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 5,
-          "poi_name": "Sanctuary",
-          "match_score": 9
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) PL-A npc-placement-a, 2026-11-12: moved from [-1121.956, -9.551, 311.17]: its zone-centre default height was 14 m under the terrain here (road west of Sanctuary, near the tunnel); it now stands on the floor under its spot; the new spot is on walkable ground clear of props and other bodies.",
-      "heading": 0.0,
+      "position_reason": "(R) On open grass by the tree, facing the route to Lenard. Marker tracks locate the tree group, not an exact transform.",
+      "heading": -1.18,
       "model_id": 456,
       "model_file_name": "fairy_druid_f.adr",
       "source": [
@@ -65361,12 +65402,16 @@
         ],
         "position": [
           {
-            "kind": "legacy-data",
-            "evidence": "centroid of legacy spawns at the same wiki place: Anura, Arnie, Barin Battlerock, Belladonna, Bordon Cloo, Clover, Commander Kiggle, Doctor Gordon"
+            "kind": "client",
+            "evidence": "Sanctuary terrain objects 1254771359 (tree), 1254771360 (boulder), 1254771361 and 1254771362 (flowers) on the hillside above the tunnel road."
+          },
+          {
+            "kind": "video",
+            "evidence": "gWaKXoYB92Q 0–6s: Britta beside the tree, boulder and orange flowers; Lenard 40 m from player. hDGrs8WcdBU 50–62s: farther of two green markers by the road."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) the giver stands among the NPCs the wiki puts at the same place"
+            "evidence": "(R) On open grass by the tree, facing the route to Lenard. Marker tracks locate the tree group, not an exact transform."
           }
         ],
         "position_w": [
@@ -65378,31 +65423,31 @@
         "rotation": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) identity yaw: the wiki gives no facing (heading 0.0)"
+            "evidence": "(R) On open grass by the tree, facing the route to Lenard. Marker tracks locate the tree group, not an exact transform."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for placement"
+            "kind": "client",
+            "evidence": "Sanctuary terrain objects 1254771359 (tree), 1254771360 (boulder), 1254771361 and 1254771362 (flowers) on the hillside above the tunnel road."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for placement_source"
+            "kind": "client",
+            "evidence": "Sanctuary terrain objects 1254771359 (tree), 1254771360 (boulder), 1254771361 and 1254771362 (flowers) on the hillside above the tunnel road."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low: the position is a neighbour centroid, not a POI position"
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) (R) whole-name POI matches in the wiki location text and places, sorted by normalized label length descending then POI id ascending; the row stands at a neighbour centroid, not at the POI"
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -65414,13 +65459,13 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for position_reason"
+            "evidence": "(R) On open grass by the tree, facing the route to Lenard. Marker tracks locate the tree group, not an exact transform."
           }
         ],
         "heading": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for heading"
+            "evidence": "(R) On open grass by the tree, facing the route to Lenard. Marker tracks locate the tree group, not an exact transform."
           }
         ],
         "model_id": [

@@ -50,7 +50,7 @@ pub(super) fn offline_lots(
     state: &Path,
     owner: u64,
     house: Option<u64>,
-) -> Option<Vec<LotSnapshot>> {
+) -> Option<(Vec<LotSnapshot>, osfr_tools::housing_service::timed::Timers)> {
     let catalog = gameplay.visit_catalog()?;
     let path = character_state_path(state, owner);
     let snapshot = osfr_tools::game_store::read_snapshot(&path).ok()?;
@@ -59,7 +59,8 @@ pub(super) fn offline_lots(
     if snapshot.character.guid != owner || housing.lots.iter().any(|lot| lot.owner_guid != owner) {
         return None;
     }
-    catalog.stored_visit_lots(&housing, &saved.inventory, house)
+    let lots = catalog.stored_visit_lots(&housing, &saved.inventory, house)?;
+    Some((lots, housing.timed))
 }
 
 /// F874: mutual friends may enter a locked lot. Everyone else needs an unlocked lot
@@ -179,23 +180,64 @@ pub(super) fn admit(
         if friends.is_none() {
             continue;
         }
-        let lots = if let Some(session) = live {
-            let Some(source) = session.gateway.gameplay() else {
-                continue;
-            };
-            match house {
-                Some(guid) => source.own_house_lot(guid).into_iter().collect(),
-                None => source.own_house_lots(),
-            }
+        // Never pair the live layout with a disk clock (or vice versa).
+        let offline = if live.is_none() {
+            offline_lots(gameplay, &options.state, owner, house)
         } else {
-            offline_lots(gameplay, &options.state, owner, house).unwrap_or_default()
+            None
         };
-        for lot in lots {
+        let mut admit_lot = |lot: LotSnapshot, models: &dyn Fn(u64) -> BTreeMap<u64, i32>| {
+            let guid = lot.lot_guid;
             if lot.owner_guid == owner
                 && may_visit(&lot, visitor, friends, || published(&lot, account))
+                && gameplay.admit_foreign_lot(lot, visitor)
             {
-                gameplay.admit_foreign_lot(lot, visitor);
+                gameplay.project_visit(guid, models(guid));
             }
+        };
+        if let Some(source) = live.and_then(|s| s.gateway.gameplay()) {
+            let models = |id| source.own_visit_models(id);
+            if let Some(guid) = house {
+                if let Some(lot) = source.own_house_lot(guid) {
+                    admit_lot(lot, &models);
+                }
+            } else {
+                for lot in source.own_house_lots() {
+                    admit_lot(lot, &models);
+                }
+            }
+        } else if let Some((lots, clocks)) = offline {
+            let now = osfr_tools::client_areas::unix_now_ms() / 1000;
+            for lot in lots {
+                admit_lot(lot, &|id| clocks.visit_models(id, now));
+            }
+        }
+    }
+}
+
+/// The waterer is the dispatching session, outside `sessions`. Only the
+/// committed appearance, not the guest's credit or chat, goes to other viewers.
+pub(super) fn watered(
+    sessions: &mut SessionMap, world: &SharedWorld, options: &Options,
+    lot: &LotSnapshot, account: u64, fixture: u64, packet: &[u8],
+) {
+    let owner = lot.owner_guid;
+    let published = LazyCell::new(|| housing_directory::publications(&options.state)(lot, account));
+    for session in sessions.values_mut() {
+        let viewer = session.character_guid;
+        if !session.selected_character || session.gateway.visiting_house() != Some(lot.lot_guid) {
+            continue;
+        }
+        if viewer != owner && !may_visit(lot, viewer,
+            relationship(world, &options.state, owner, account, viewer), || *published)
+        {
+            continue;
+        }
+        if session.gateway.gameplay_mut().is_some_and(|game|
+            game.deliver_plant_now(owner, lot.lot_guid, fixture, packet))
+            && session.queue_shared_message(&wrap_application(packet)).is_err()
+        {
+            event(json!({"event": "house_visit_send_refused", "session": session.id.0}));
         }
     }
 }
@@ -205,6 +247,36 @@ pub(super) fn settle(staged: &mut Gateway) {
     if let Some(gameplay) = staged.gameplay_mut() {
         gameplay.drop_unvisited_foreign_lots();
     }
+}
+
+/// PickupAll can withdraw publication in the same commit. Remove only actors this
+/// visitor already knew, never send a revoked visitor the owner's new layout or a
+/// renewed pass. visit_update also handles a guest who is still loading the scene.
+fn retire_fixtures(
+    game: &mut Gameplay, edit: &HouseBroadcast, visitor: u64,
+) -> io::Result<Vec<Vec<u8>>> {
+    use osfr_tools::housing_native::FixtureRemove;
+    use osfr_tools::housing_service::{FixtureActor, HousingReply, fixture_actor_guid};
+
+    let Some(service) = game.visit_catalog().filter(|s| s.has_foreign_lot(edit.house_guid)) else {
+        return Ok(Vec::new());
+    };
+    let Ok(mut previous) = service.lot(edit.house_guid) else { return Ok(Vec::new()) };
+    if previous.owner_guid != edit.lot.owner_guid || previous.farm.is_some() || previous.fixtures.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut teardown = edit.clone();
+    teardown.packets.clear();
+    for fixture in previous.fixtures.drain(..) {
+        let fixture_guid = fixture.fixture_guid;
+        teardown.packets.push(HousingReply::FixtureRemove(FixtureRemove { fixture_guid }).encode_inner()?);
+        teardown.packets.push(FixtureActor::Remove(fixture_actor_guid(fixture_guid)).encode_inner()?);
+    }
+    previous.count = 0;
+    teardown.lot = previous;
+    let packets = game.visit_update(&teardown, visitor)?;
+    game.expire_visit_passes();
+    Ok(packets)
 }
 
 /// After an owner's edit commits: replace each visitor's copy and send them the edit.
@@ -230,13 +302,17 @@ pub(super) fn fan_out(
             continue;
         }
         let friends = relationship(world, &options.state, owner, profile.account_id, visitor);
-        if !may_visit(&broadcast.lot, visitor, friends, || *published) {
-            continue;
-        }
         let Some(gameplay) = session.gateway.gameplay_mut() else {
             continue;
         };
-        let packets = match gameplay.visit_update(&broadcast, visitor) {
+        let update = if may_visit(&broadcast.lot, visitor, friends, || *published) {
+            gameplay.visit_update(&broadcast, visitor)
+        } else if broadcast.packets.iter().any(|packet| packet.starts_with(&[127, 0, 41, 0])) {
+            retire_fixtures(gameplay, &broadcast, visitor)
+        } else {
+            continue;
+        };
+        let packets = match update {
             Ok(packets) => packets,
             Err(error) => {
                 event(json!({"event": "house_visit_update_failed", "session": session.id.0, "error": error.to_string()}));
@@ -326,38 +402,50 @@ mod tests {
         let is_icon = |p: &[u8]| p.starts_with(&[35, 0, 10, 0]) && p[8..16] == actor.to_le_bytes();
         let empty = equip.iter().filter_map(|p| p.get(7..)).find(|p| is_icon(p)).unwrap();
         assert_eq!(empty[25..29], 331i32.to_le_bytes());
+        let bare = equip.iter().filter_map(|p| p.get(7..))
+            .find(|p| p.starts_with(&[35, 0, 6, 0])).unwrap();
+        let model = b"tool_ar_ag_weapon_wateringcan.adr";
+        assert!(!bare.windows(model.len()).any(|w| w == model));
         let (key, arrived) = rig.viewer_as(2, 3., 0);
         let id = rig.scene.sessions[&key].id;
-        let icons = |messages: &[osfr_tools::players::OutboundMessage]| {
+        let visuals = |messages: &[osfr_tools::players::OutboundMessage]| {
             let mut seen = false;
             let mut images = Vec::new();
+            let mut hands = Vec::new();
             for message in messages.iter().filter(|m| m.recipient == id) {
                 let p = &message.bytes[7..];
                 if message.kind == MessageKind::Spawn && p[4..12] == actor.to_le_bytes() {
                     seen = true;
+                } else if p.starts_with(&[35, 0, 6, 0]) && p[4..12] == actor.to_le_bytes() {
+                    assert!(seen, "hand model arrived before farmer");
+                    let can = p.windows(model.len()).any(|w| w == model);
+                    if !can { assert_eq!(p, bare); }
+                    hands.push(can);
                 } else if is_icon(p) {
                     assert!(seen, "tool arrived before farmer");
                     images.push(i32::from_le_bytes(p[25..29].try_into().unwrap()));
                 }
             }
             assert!(seen);
-            images
+            (images, hands)
         };
-        assert_eq!(icons(&arrived), [331]);
+        assert_eq!(visuals(&arrived), (vec![331], vec![false]));
         rig.move_viewer(key, 900.);
         use_fixture(&mut rig, 3519, 20_000);
-        rig.scene.tick(&rig.options, 30_100);
-        assert!(!rig.drain(key, 30_100).iter().any(|p| is_icon(&p[7..])));
         let farmer = rig.scene.world.players.get(rig.scene.session.id).unwrap();
         let (zone, at) = (farmer.zone, farmer.position);
         let rejoin = |rig: &mut Rig| rig.scene.world.players.update_pose(id, zone, at, 0.).unwrap();
-        assert_eq!(icons(&rejoin(&mut rig)), [258]);
+        assert_eq!(visuals(&rejoin(&mut rig)), (vec![331], vec![true]));
+        rig.move_viewer(key, 900.);
+        rig.scene.tick(&rig.options, 30_100);
+        assert!(!rig.drain(key, 30_100).iter().any(|p| is_icon(&p[7..])));
+        assert_eq!(visuals(&rejoin(&mut rig)), (vec![258], vec![true]));
         rig.exchange(&[188, 0, 7, 0, 0, 0, 0, 0], 30_200);
         let clear = rig.drain(key, 30_200);
         assert!(clear.iter().any(|p| p[7..].starts_with(&[35, 0, 11, 0])
             && p[15..23] == actor.to_le_bytes() && p[23..27] == 258i32.to_le_bytes()));
         rig.move_viewer(key, 900.);
-        assert!(icons(&rejoin(&mut rig)).is_empty());
+        assert_eq!(visuals(&rejoin(&mut rig)), (vec![], vec![]));
     }
 
     #[test]
@@ -564,7 +652,7 @@ mod tests {
         assert!(loaded.replies.iter().any(|p| p.starts_with(&[127, 0, 40, 0])));
         assert!(loaded.replies.iter().any(|p| p.starts_with(&[35, 0, 2, 0])));
         let edit = request(&mut gateway, &[127, 0, 6, 0, 1]);
-        assert!(edit.replies.iter().any(|p| p.starts_with(&[127, 0, 53, 0])));
+        assert_eq!(edit.replies, [osfr_tools::chat::system("Only the lot owner can edit this lot.")]);
         assert!(gateway.snapshot().gameplay.unwrap().housing.is_none());
         assert_eq!(fs::read(&path).unwrap(), original);
 

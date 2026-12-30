@@ -40,7 +40,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_housing_fixtures import fixture_model
+from build_housing_fixtures import ANIMAL_MODELS, fixture_model
 PROJECT = Path(__file__).resolve().parents[1]
 LAB = PROJECT.parent / "lab"
 
@@ -154,6 +154,10 @@ def plan(fixtures, coin, items, models, rows, stock):
     per_category = Counter()
     for fixture in fixtures:
         item_id = fixture["item_definition_id"]
+        # A repaired placement model is not evidence of a Marketplace price.
+        if item_id == 18112 or item_id in ANIMAL_MODELS:
+            excluded.append((item_id, fixture["category"], "placement repair only"))
+            continue
         if fixture["category"] == BOOMBOX_CATEGORY:
             excluded.append((item_id, fixture["category"], "boombox: the Boombox shelf owns it"))
             continue

@@ -1342,7 +1342,12 @@
           "kind": "talk_to_npc",
           "id": 1,
           "text_string_id": 103766,
+          "dialogue_string_id": 103813,
           "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 103813: Bry welcomes Poe's friend and directs the player to the bridges to the northeast before recruiting."
+            },
             {
               "kind": "wiki",
               "evidence": "Introduce yourself to Bry (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_card_duelist_an_old_friend_3ebb62)."
@@ -6644,7 +6649,12 @@
           "kind": "talk_to_npc",
           "id": 6,
           "text_string_id": 26513,
+          "dialogue_string_id": 439484,
           "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 439484: the Baron's confrontation after all four decks, before the return to Madam Zelda."
+            },
             {
               "kind": "wiki",
               "evidence": "Confront the Baron (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_card_duelist_meet_the_boss_681a52)."

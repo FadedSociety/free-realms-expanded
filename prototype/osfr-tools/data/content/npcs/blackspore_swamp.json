@@ -26941,29 +26941,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -2151.02,
-        -32.098,
-        1035.59
+        -2292.0,
+        -32.1,
+        1037.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.3485278377731611,
+        0.963714928,
         0.0,
-        0.9372984296888399
+        0.266933583
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 16,
-          "poi_name": "Blackspore",
-          "match_score": 10
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 16 by longest normalized whole-name score 10; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 3.9 m south-west from [-2148.022462, -32.0679, 1038.090079] to [-2151.02, -32.098, 1035.59], world editor /api/probe: stand.y -32.098 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Stand on the open verge just south of the pass, facing travellers coming down the road. Estimated spot; the Cray Marauders battle stays north of the wall.",
       "source": [
         {
           "kind": "client",
@@ -27166,17 +27160,25 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=16 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=16 NameId=3500 matches native name_string_id."
+            "evidence": "Global.Text 91210 and 91219–23: find Norville south beyond the Wall of the Ancients. FabledRealms terrain object 1254778500 is the wall; lamp 1254778355 and fence 1254778431 flank the road through the gap."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "fr_quest_No_More_Norv_9608afdc.html: Norville is just south of Ancient’s Wall; the Cray Marauders battle is just north. fr_mob_Norville_95c539e3.html independently lists the south side."
+          },
+          {
+            "kind": "video",
+            "evidence": "tFEhmOt-MGk 230–234s and g7x3ZACZ99I 354–358s show the road, fence and lamps through the wall. The footage confirms the route, not Norville’s transform."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Stand on the open verge just south of the pass, facing travellers coming down the road. Estimated spot; the Cray Marauders battle stays north of the wall."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Stand on the open verge just south of the pass, facing travellers coming down the road. Estimated spot; the Cray Marauders battle stays north of the wall."
           }
         ],
         "position_w": [
@@ -27187,36 +27189,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=16 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=16 NameId=3500 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Stand on the open verge just south of the pass, facing travellers coming down the road. Estimated spot; the Cray Marauders battle stays north of the wall."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Global.Text 91210 and 91219–23: find Norville south beyond the Wall of the Ancients. FabledRealms terrain object 1254778500 is the wall; lamp 1254778355 and fence 1254778431 flank the road through the gap."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Global.Text 91210 and 91219–23: find Norville south beyond the Wall of the Ancients. FabledRealms terrain object 1254778500 is the wall; lamp 1254778355 and fence 1254778431 flank the road through the gap."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Landmark supported; exact transform not captured."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Local landmark replaces the village-wide POI match."
           }
         ],
         "capture_match": [
@@ -27242,11 +27240,18 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Stand on the open verge just south of the pass, facing travellers coming down the road. Estimated spot; the Cray Marauders battle stays north of the wall."
+          }
         ]
       },
       "model_id": 312,
       "model_file_name": "human_m_freestyle_03.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": 2.60117315
     },
     {
       "npc_id": 9500000054,
@@ -40293,18 +40298,15 @@
         "model_id": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3149 (same name)"
-          }
-        ],
-        "model_file_name": [
+            "evidence": "Legacy Npcs.json 3149 and FabledRealms.lua:1892 identify the starter already represented by entrances.json 100000003149, model 168, name 72269."
+          },
           {
-            "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3149 (same name)"
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the alternate zone note as catalog evidence. The clickable Troll Bone Shaman is the Treasure of the Bone Shaman entrance (14091), not another passive body at the Blackspore warpstone."
           }
         ]
       },
-      "model_id": 168,
-      "model_file_name": "troll_shaman.adr"
+      "model_id": null
     },
     {
       "npc_id": 9000000224,
