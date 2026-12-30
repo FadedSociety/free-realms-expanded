@@ -835,10 +835,10 @@ fn said(replies: &[Vec<u8>], speaker: u64, text: i32) -> bool {
         .any(|p| p.len() >= 16 && p[4..12] == speaker.to_le_bytes() && p[12..16] == text.to_le_bytes())
 }
 
-/// Replay the observed entrance walk, clear the eastern rooms and fight across the crossing.
+/// Replay the observed entrance walk and clear both tunnels' defenders in order.
 /// Unlike the whole-route script below, this is a fresh player with no admin commands.
 #[test]
-fn hive_starter_brawler_clears_the_crossing() {
+fn hive_starter_brawler_reaches_the_second_tunnel() {
     use osfr_tools::terrain::Terrain;
     use sha2::{Digest, Sha256};
     use std::sync::Arc;
@@ -889,7 +889,7 @@ fn hive_starter_brawler_clears_the_crossing() {
     assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
     assert_eq!(g.gameplay().unwrap().consumable_effects().combat_buff(), None);
     let hive = director::load_dir(&content).unwrap().into_iter().find(|f| f.id == 13003).unwrap();
-    const KEYS: [&str; 38] = [
+    const KEYS: [&str; 44] = [
         "approach_1", "approach_2", "approach_3", "approach_4",
         "g1", "g2", "g3", "g4", "ledge_mage_1", "ledge_mage_2",
         "g5", "g6", "junction_1", "junction_2", "g7", "junction_mage",
@@ -899,9 +899,11 @@ fn hive_starter_brawler_clears_the_crossing() {
         "tunnel_1_guard_3", "tunnel_1_guard_5", "tunnel_1_guard_6",
         "tunnel_1_guard_1", "tunnel_1_guard_4",
         "g16", "g17", "g18", "g19", "crossing_guard",
+        "tunnel_2_guard_4", "tunnel_2_guard_3", "tunnel_2_guard_1", "tunnel_2_guard_2",
+        "tunnel_2_mage_1", "tunnel_2_mage_2",
     ];
     // Only advance once this group is dead. The side chamber requires a turn around the rock.
-    let packs: [(&str, std::ops::Range<usize>, &[[f32; 2]]); 13] = [
+    let packs: [(&str, std::ops::Range<usize>, &[[f32; 2]]); 18] = [
         ("approach", 0..4, &[[309., 260.]]),
         ("ledge", 4..10, &[[274.5, 265.5]]),
         ("junction", 10..16, &[[254.5, 290.2]]),
@@ -917,10 +919,17 @@ fn hive_starter_brawler_clears_the_crossing() {
         ("crossing near", 34..35, &[[218.5, 336.]]),
         ("crossing pair", 35..37, &[[215., 337.]]),
         ("crossing rear", 37..38, &[[209., 334.]]),
+        ("second approach", 38..39, &[[202., 324.]]),
+        ("second center", 39..40, &[[205.5, 321.5]]),
+        ("second east", 40..41, &[[211., 319.5]]),
+        ("second rear", 41..42, &[[212., 315.5]]),
+        // Skirt the raised lip west of (206, 312) instead of walking through it.
+        ("second mages", 42..44, &[[208., 314.], [207., 311.], [205., 310.]]),
     ];
     let mage = KEYS.map(|k| matches!(k,
         "g4" | "ledge_mage_1" | "ledge_mage_2" | "g7" | "junction_mage"
         | "g11" | "g12" | "side_mage_1" | "side_mage_2"
+        | "tunnel_2_mage_1" | "tunnel_2_mage_2"
     ));
     let guards = KEYS.map(|key| hive.guid(Some(hive.roster.iter().position(|a| a.key == key).unwrap())));
     let mut hp = [0; KEYS.len()];
@@ -1029,7 +1038,9 @@ fn hive_starter_brawler_clears_the_crossing() {
         println!("{key} at {now}ms: 1403, thanks at +1000, departed at +18000, duplicate inert");
         now + 18000
     };
-    let tunnel = hive.guid(Some(hive.roster.iter().position(|a| a.key == "tunnel_1").unwrap()));
+    let [tunnel, second] = ["tunnel_1", "tunnel_2"].map(|key| {
+        hive.guid(Some(hive.roster.iter().position(|a| a.key == key).unwrap()))
+    });
     let brood = ["drone_1_1", "drone_1_2", "drone_1_3", "drone_1_4"].map(|key| {
         hive.guid(Some(hive.roster.iter().position(|a| a.key == key).unwrap()))
     });
@@ -1081,7 +1092,7 @@ fn hive_starter_brawler_clears_the_crossing() {
             replies = step_toward(&mut g, positions[i], now).0;
         }
         let here = g.state().position;
-        // A solo soldier can die before its first swing. Let each crossing pull initiate contact.
+        // A solo soldier can die before its first swing. Let the western groups initiate contact.
         if now >= next_swing && (!counterattack || group.clone().any(|i| hits[i] > 0))
             && let Some(i) = group.clone()
             .find(|&i| hp[i] > 0 && distance(here, positions[i]) <= 4.)
@@ -1120,7 +1131,7 @@ fn hive_starter_brawler_clears_the_crossing() {
                     assert_eq!(*name, "elite");
                     assert!(pile.replace(actor.actor_id).is_none());
                 }
-            } else if p.starts_with(&[35, 0, 8, 0]) && id(4) == tunnel {
+            } else if p.starts_with(&[35, 0, 8, 0]) && [tunnel, second].contains(&id(4)) {
                 assert_ne!(i32_at(p, 12), 2001, "tunnel summoned during {name}");
             } else if p.starts_with(&[35, 0, 8, 0]) && i32_at(p, 12) == 1113
                 && let Some(i) = guards.iter().position(|&g| g == id(4)) && mage[i]
@@ -1227,11 +1238,11 @@ fn hive_starter_brawler_clears_the_crossing() {
     assert!(!restored.exit_is_open());
     let (_, freed, required) = restored.goal("bonus").unwrap();
     assert_eq!((freed, required), (3, 4));
-    println!("crossing at {now}ms, restored {freed}/{required}, HP {health:?}, KO {knockouts}");
+    println!("second tunnel at {now}ms, restored {freed}/{required}, HP {health:?}, KO {knockouts}");
     drop(g);
     drop(fixture);
     assert!(!room.exists() && !content.exists());
-    println!("Hive crossing complete: .54 collision, 38 defenders, 4 drones, 1 mound, fixture removed");
+    println!("Hive second approach complete: .54 collision, 44 defenders, 4 drones, 1 mound, fixture removed");
 }
 
 fn destroy_first_tunnel(
