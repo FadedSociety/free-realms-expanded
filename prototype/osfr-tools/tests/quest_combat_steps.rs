@@ -755,6 +755,99 @@ fn vickis_bow_can_be_recovered_before_the_last_archer_but_is_not_a_report() {
 }
 
 #[test]
+fn cheap_clients_requires_the_referral_and_only_pays_for_hatched_spiders() {
+    use osfr_tools::{inventory::Inventory, rewards::RewardState};
+
+    const CONTRACT: u32 = 3_090_028;
+    const TRAINING: u32 = 3_090_027;
+    const BETH: u64 = 9_000_000_023;
+    const MEDIC: u32 = 11;
+    let fixture = Fixture::new().with_bulk_quests();
+    // Global.Text 388377–381, 388677, 388281; ZAM 5011ef2b and ae517db5.
+    // The repeat interval isn't documented. Simulate a day here, not in shipped content.
+    fixture.patch_quest("medic.json", CONTRACT, |q| {
+        q["enabled"] = json!(true);
+        q["title_string_id"] = json!(388677);
+        q["members_only"] = json!(true);
+        q["job"] = json!(MEDIC);
+        q["min_level"] = json!(15);
+        q["repeatable"] = json!(true);
+        q["repeat_hours"] = json!(24);
+        q["rewards"][0]["coins"] = json!(30);
+        q["objectives"] = json!([
+            goal(1, json!({"kind":"defeat","text_string_id":388378,"model_id":930011,
+                "in_fight":14026,"count":1,"with":{"job":MEDIC}})),
+            goal(2, json!({"kind":"defeat","text_string_id":388380,"model_id":1407202,
+                "in_fight":14072,"count":25,"with":{"job":MEDIC,"tag":"hatched"}})),
+            goal(3, json!({"kind":"talk_to_npc","text_string_id":388281,"npc_id":BETH}))
+        ]);
+    });
+    let load = |state, member, level| {
+        let mut who = eligibility();
+        who.member = member;
+        who.job_levels.insert("medic".into(), level);
+        QuestEngine::from_split_content(&fixture.quest_catalogue(), A, who, Some(state)).unwrap()
+    };
+    let initial = QuestEngine::from_split_content(&fixture.quest_catalogue(), A, eligibility(), None).unwrap();
+    let mut state = initial.state().clone();
+    assert!(!load(state.clone(), true, 15).can_offer(CONTRACT, BETH));
+    state.quests.insert(TRAINING, QuestProgress { status: QuestStatus::Completed, counts: vec![1, 1] });
+    assert!(load(state.clone(), true, 20).can_offer(CONTRACT, BETH));
+    state.quests.insert(TRAINING, QuestProgress { status: QuestStatus::Active, counts: vec![0, 0] });
+    assert!(!load(state.clone(), false, 15).can_offer(CONTRACT, BETH));
+    assert!(!load(state.clone(), true, 14).can_offer(CONTRACT, BETH));
+    let mut q = load(state, true, 15);
+    assert!(q.offer(CONTRACT, BETH).changed);
+    assert!(q.accept(CONTRACT).denial.is_none());
+    let spider = |id, job, tag: &str| {
+        let QuestEvent::Kill { mut fact } = hunt_kill(1407202, 14072, job) else { unreachable!() };
+        fact.guid = id;
+        fact.tags.push(tag.into());
+        QuestEvent::Kill { fact }
+    };
+    for wrong in [
+        hunt_kill(930011, 13072, MEDIC), hunt_kill(930011, 14026, 43),
+        spider(1, MEDIC, "actor:web_1"), spider(2, MEDIC, "unhatched"),
+        spider(3, 43, "hatched"),
+    ] {
+        q.on_event(wrong).unwrap();
+    }
+    assert_eq!(q.progress(CONTRACT).unwrap().counts, [0, 0, 0]);
+    for id in 10..34 {
+        q.on_event(spider(id, MEDIC, "hatched")).unwrap();
+    }
+    q.on_event(QuestEvent::TalkToNpc { npc_id: BETH }).unwrap();
+    assert_eq!(q.progress(CONTRACT).unwrap().counts, [0, 24, 0]);
+    let bytes = serde_json::to_vec(q.state()).unwrap();
+    let mut q = load(serde_json::from_slice(&bytes).unwrap(), true, 15);
+    q.on_event(hunt_kill(930011, 14026, MEDIC)).unwrap();
+    assert_eq!(q.progress(CONTRACT).unwrap().counts, [1, 24, 0]);
+    assert!(!q.begin_turnin(CONTRACT, BETH).changed);
+    q.on_event(spider(34, MEDIC, "hatched")).unwrap();
+    assert_eq!(q.progress(CONTRACT).unwrap().counts, [1, 25, 0]);
+    assert_eq!(q.state().pending_turnin, None);
+    q.on_event(QuestEvent::TalkToNpc { npc_id: BETH }).unwrap();
+    assert_eq!(q.state().pending_turnin, Some(CONTRACT));
+    let mut profiles = Gameplay::load(fixture.path(), None).unwrap().state().profiles.unwrap();
+    profiles.unlocked.insert(11);
+    profiles.active = 11;
+    let rewards = RewardState::new(Inventory::load(fixture.path(), None).unwrap(), profiles, 100);
+    q.set_clock(Some(100_000));
+    let (out, paid) = q.finish_turnin(CONTRACT, &rewards).unwrap();
+    assert!(out.changed);
+    assert_eq!(paid.inventory.state().coins, rewards.inventory.state().coins + 30);
+    assert_eq!(paid.profiles.experience[&11], rewards.profiles.experience.get(&11).copied().unwrap_or(0) + 350);
+    let (duplicate, after) = q.finish_turnin(CONTRACT, &paid).unwrap();
+    assert!(!duplicate.changed);
+    assert_eq!(after.inventory.state(), paid.inventory.state());
+    assert_eq!(after.profiles, paid.profiles);
+    q.set_clock(Some(186_399));
+    assert!(!q.can_offer(CONTRACT, BETH));
+    q.set_clock(Some(186_400));
+    assert!(q.can_offer(CONTRACT, BETH));
+}
+
+#[test]
 fn contracts_credit_later_targets_first_but_do_not_open_the_report_early() {
     for (id, kind, fight, job, expected) in [
         (3_010_010, 1300352, 12370, 35, vec![0, 0, 0, 1, 0]),
@@ -1012,6 +1105,10 @@ fn bad_combat_steps_are_refused_at_load() {
         (
             json!({"kind": "defeat", "model_id": TROLL, "count": 1, "with": {}}),
             "an empty condition",
+        ),
+        (
+            json!({"kind": "defeat", "model_id": TROLL, "count": 1, "with": {"tag": " "}}),
+            "a blank actor tag",
         ),
         (
             json!({"kind": "defeat", "model_id": TROLL, "count": 1, "in_fight": 0}),

@@ -891,6 +891,41 @@ fn cray_caves_shares_the_descent_and_accepts_either_boss_order() {
 }
 
 #[test]
+fn haunted_mines_only_hatched_brood_carry_the_contract_tag() {
+    // ZAM Hatched Stalkerling 222c381b and Cheap Clients 5011ef2b describe
+    // egg hatches, not every spider with the Baby Black Widow model.
+    let (base, fight, _) = enter_dungeon(14072);
+    let mut spawned = 0;
+    for slot in &fight.roster {
+        let hatch = slot.tags.iter().any(|t| t.ends_with("_young"));
+        assert_eq!(slot.tags.iter().any(|t| t == "hatched"), hatch, "{}", slot.key);
+        if hatch {
+            assert!(!slot.start);
+            assert_eq!(slot.definition_id, 1407202);
+            spawned += 1;
+        }
+    }
+    assert!(spawned >= 25);
+    for name in ["web_1", "web_2", "web_3", "web_4", "crates_1"] {
+        let mut engine = base.clone();
+        let mut now = 2000;
+        let hatched = name == "crates_1";
+        if hatched {
+            let (_, at) = actor(&fight, "crates1_egg1");
+            for t in [4000, 5200, 5800] {
+                engine.tick(at, WARRIOR, t).unwrap();
+                now = t;
+            }
+        }
+        let guid = actor(&fight, name).0;
+        let blow = finishing_blow(&mut engine, guid, WARRIOR, &mut now);
+        let kill = blow.kills.iter().find(|k| k.guid == guid).unwrap();
+        assert_eq!((kill.kind, kill.fight), (1407202, Some(14072)));
+        assert_eq!(kill.tags.iter().any(|t| t == "hatched"), hatched, "{name}");
+    }
+}
+
+#[test]
 fn haunted_mines_hatch_only_local_clutches_with_a_visible_release() {
     use osfr_tools::encounter::animation;
     let (base, fight, _) = enter_dungeon(14072);

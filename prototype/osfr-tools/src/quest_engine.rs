@@ -512,6 +512,7 @@ pub enum ObjectiveKind {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct KillRule {
     pub kinds: Vec<u32>,
+    pub tag: Option<String>,
     pub fight: Option<u32>,
     pub area: Option<u32>,
     pub zone: Option<u32>,
@@ -531,12 +532,14 @@ impl KillRule {
             && self.job.is_none_or(|job| kill.job == job)
             && self.ability.is_none_or(|ability| kill.ability == Some(ability))
             && self.item.is_none_or(|item| kill.item == Some(item))
+            && self.tag.as_ref().is_none_or(|tag| kill.tags.contains(tag))
     }
 
     /// The same bounds `content::validate_defeat` puts on the authored goal, plus "names
     /// something": a rule that would count every kill anywhere is refused.
     fn valid(&self) -> bool {
         self.kinds.len() <= crate::content::MAX_DEFEAT_KINDS
+            && self.tag.as_ref().is_none_or(|tag| !tag.is_empty() && tag.trim() == tag)
             && !self.kinds.contains(&0)
             && self.fight != Some(0)
             && self.area != Some(0)
@@ -712,7 +715,8 @@ impl QuestDefinition {
                 // Mayor credit precedes 1/15 in bigwy8MmCKc. Killing Liana
                 // unlocks the prism without closing the other unfinished hunts.
                 end = if counts[3] == goals[3].required { 5 } else { 4 };
-            } else if matches!(self.id, 3_000_068 | 3_000_080 | 3_000_084 | 3_010_010 | 3_010_031 | 3_030_022 | 3_030_036 | 3_030_042 | 3_110_008 | 3_110_014 | 3_110_019
+            } else if matches!(self.id, 3_000_068 | 3_000_080 | 3_000_084 | 3_010_010 | 3_010_031 | 3_030_022 | 3_030_036 | 3_030_042
+                | 3_090_028 | 3_110_008 | 3_110_014 | 3_110_019
                 | 3_150_006 | 3_150_011
                 | 3_150_023 | 3_160_018 | 3_160_025)
                 && matches!(goals[first].kind, ObjectiveKind::Kill { .. } | ObjectiveKind::KillActorKind { .. })
@@ -3882,6 +3886,7 @@ fn definition_from_content(
                             job: with.job,
                             ability: with.ability_id,
                             item: with.item_id,
+                            tag: with.tag,
                         },
                     }
                 },

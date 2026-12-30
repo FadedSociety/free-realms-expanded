@@ -157,13 +157,13 @@ impl QuestEngine {
         if let Some(&by) = taken {
             return Some(OfferBlock::Excluded { by });
         }
-        // Trainers send players to Eddie, Fernando or Ree while leveling.
+        // Trainers send players to Eddie, Fernando, Beth or Ree while leveling.
         // An offer alone is not a referral. Completed milestones still qualify.
         let missing_referral = |id: &&u32| {
             let training = matches!((definition.id, **id),
                 (3_010_010, 3_010_009) | (3_010_031, 3_010_030)
                 | (3_030_022, 3_030_021) | (3_030_036, 3_030_035) | (3_030_042, 3_030_041)
-                | (3_110_014, 3_110_013) | (3_110_019, 3_110_018));
+                | (3_090_028, 3_090_027) | (3_110_014, 3_110_013) | (3_110_019, 3_110_018));
             !(done(id) || training && status(id) == Some(&QuestStatus::Active))
         };
         if definition.id == 3_000_064 && !self.job_center_complete {

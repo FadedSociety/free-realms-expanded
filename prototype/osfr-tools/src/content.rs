@@ -350,6 +350,9 @@ pub(crate) fn validate_any_of(
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct DefeatWith {
+    /// Exact server-authored actor tag, e.g. an egg hatch rather than a standing spider.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tag: Option<String>,
     /// One name on the kill's credit list.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub solo: bool,
@@ -420,6 +423,9 @@ pub(crate) fn validate_defeat(goal: &ContentGoal) -> Result<(), &'static str> {
     if let Some(with) = with {
         if *with == DefeatWith::default() {
             return Err("defeat goal `with` needs at least one condition");
+        }
+        if with.tag.as_ref().is_some_and(|tag| tag.is_empty() || tag.trim() != tag) {
+            return Err("defeat goal needs a nonblank, trimmed actor tag");
         }
         if with.job == Some(0)
             || with.ability_id.is_some_and(|id| id <= 0)
