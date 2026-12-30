@@ -835,10 +835,10 @@ fn said(replies: &[Vec<u8>], speaker: u64, text: i32) -> bool {
         .any(|p| p.len() >= 16 && p[4..12] == speaker.to_le_bytes() && p[12..16] == text.to_le_bytes())
 }
 
-/// Replay the observed entrance walk and destroy the first tunnel without skipping the side room.
+/// Replay the observed entrance walk, clear the eastern rooms and fight across the crossing.
 /// Unlike the whole-route script below, this is a fresh player with no admin commands.
 #[test]
-fn hive_starter_brawler_destroys_the_first_tunnel() {
+fn hive_starter_brawler_clears_the_crossing() {
     use osfr_tools::terrain::Terrain;
     use sha2::{Digest, Sha256};
     use std::sync::Arc;
@@ -889,7 +889,7 @@ fn hive_starter_brawler_destroys_the_first_tunnel() {
     assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
     assert_eq!(g.gameplay().unwrap().consumable_effects().combat_buff(), None);
     let hive = director::load_dir(&content).unwrap().into_iter().find(|f| f.id == 13003).unwrap();
-    const KEYS: [&str; 33] = [
+    const KEYS: [&str; 38] = [
         "approach_1", "approach_2", "approach_3", "approach_4",
         "g1", "g2", "g3", "g4", "ledge_mage_1", "ledge_mage_2",
         "g5", "g6", "junction_1", "junction_2", "g7", "junction_mage",
@@ -898,9 +898,10 @@ fn hive_starter_brawler_destroys_the_first_tunnel() {
         "g14", "g15", "tunnel_1_guard_2",
         "tunnel_1_guard_3", "tunnel_1_guard_5", "tunnel_1_guard_6",
         "tunnel_1_guard_1", "tunnel_1_guard_4",
+        "g16", "g17", "g18", "g19", "crossing_guard",
     ];
     // Only advance once this group is dead. The side chamber requires a turn around the rock.
-    let packs: [(&str, std::ops::Range<usize>, &[[f32; 2]]); 9] = [
+    let packs: [(&str, std::ops::Range<usize>, &[[f32; 2]]); 13] = [
         ("approach", 0..4, &[[309., 260.]]),
         ("ledge", 4..10, &[[274.5, 265.5]]),
         ("junction", 10..16, &[[254.5, 290.2]]),
@@ -912,6 +913,10 @@ fn hive_starter_brawler_destroys_the_first_tunnel() {
         ("near sentries", 26..28, &[[251., 324.]]),
         ("west sentries", 28..31, &[[248., 328.]]),
         ("last sentries", 31..33, &[[252., 332.]]),
+        ("crossing east", 33..34, &[[234., 351.], [228., 347.], [219.5, 339.5]]),
+        ("crossing near", 34..35, &[[218.5, 336.]]),
+        ("crossing pair", 35..37, &[[215., 337.]]),
+        ("crossing rear", 37..38, &[[209., 334.]]),
     ];
     let mage = KEYS.map(|k| matches!(k,
         "g4" | "ledge_mage_1" | "ledge_mage_2" | "g7" | "junction_mage"
@@ -1025,7 +1030,24 @@ fn hive_starter_brawler_destroys_the_first_tunnel() {
         now + 18000
     };
     let tunnel = hive.guid(Some(hive.roster.iter().position(|a| a.key == "tunnel_1").unwrap()));
+    let brood = ["drone_1_1", "drone_1_2", "drone_1_3", "drone_1_4"].map(|key| {
+        hive.guid(Some(hive.roster.iter().position(|a| a.key == key).unwrap()))
+    });
+    let eastern_rooms = |g: &mut Gateway, mut now| {
+        now = destroy_first_tunnel(g, &ready.replies, tunnel, brood, now, step_toward);
+        // The upper worker and the lower pocket are separated by a wall. Return to the mouth
+        // between them; the descent must stay on the upper surface until the ramps meet.
+        now = rescue_worker(g, now, "captive_2", &[
+            [235.5, 358.5], [235., 362.5], [234., 364.5], [233., 372.], [233.5, 372.], [237.5, 379.],
+        ]);
+        now = rescue_worker(g, now, "captive_3", &[
+            [234., 371.5], [234., 364.], [239.5, 351.], [240.5, 347.5],
+            [248., 335.], [256.5, 359.], [262.5, 382.5],
+        ]);
+        follow(g, now, &[[256.5, 359.], [248., 335.], [240.5, 347.5]])
+    };
     let mut pile = None;
+    let mut counterattack = false;
     let before = g.gameplay().unwrap().inventory_state().coins;
     for _ in 0..1500 {
         now += 100;
@@ -1059,7 +1081,9 @@ fn hive_starter_brawler_destroys_the_first_tunnel() {
             replies = step_toward(&mut g, positions[i], now).0;
         }
         let here = g.state().position;
-        if now >= next_swing && let Some(i) = group.clone()
+        // A solo soldier can die before its first swing. Let each crossing pull initiate contact.
+        if now >= next_swing && (!counterattack || group.clone().any(|i| hits[i] > 0))
+            && let Some(i) = group.clone()
             .find(|&i| hp[i] > 0 && distance(here, positions[i]) <= 4.)
         {
             replies.extend(send(&mut g, &melee(guards[i]), now).replies);
@@ -1148,6 +1172,11 @@ fn hive_starter_brawler_destroys_the_first_tunnel() {
             if *name == "side" {
                 now = rescue_worker(&mut g, now, "captive_1", &[]);
             }
+            if *name == "last sentries" {
+                now = eastern_rooms(&mut g, now);
+                counterattack = true;
+                println!("back at tunnel at {now}ms, HP {:?}", g.gameplay().unwrap().startup_health());
+            }
             if *name == "elite" {
                 let coin = pile.expect("elite should drop one personal pile");
                 let burst = packets(&replies, [35, 0, 41, 0]).into_iter()
@@ -1187,20 +1216,6 @@ fn hive_starter_brawler_destroys_the_first_tunnel() {
     assert_eq!(hp, [0; KEYS.len()]);
 
     assert!(pile.is_some());
-    let brood = ["drone_1_1", "drone_1_2", "drone_1_3", "drone_1_4"].map(|key| {
-        hive.guid(Some(hive.roster.iter().position(|a| a.key == key).unwrap()))
-    });
-    now = destroy_first_tunnel(&mut g, &ready.replies, tunnel, brood, now, step_toward);
-    // The upper worker and the lower pocket are separated by a wall. Return to the mouth
-    // between them; the descent must stay on the upper surface until the ramps meet.
-    now = rescue_worker(&mut g, now, "captive_2", &[
-        [235.5, 358.5], [235., 362.5], [234., 364.5], [233., 372.], [233.5, 372.], [237.5, 379.],
-    ]);
-    now = rescue_worker(&mut g, now, "captive_3", &[
-        [234., 371.5], [234., 364.], [239.5, 351.], [240.5, 347.5],
-        [248., 335.], [256.5, 359.], [262.5, 382.5],
-    ]);
-    now = follow(&mut g, now, &[[256.5, 359.], [248., 335.], [240.5, 347.5]]);
     assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
     let run = g.snapshot().gameplay.unwrap().encounter.unwrap().active.unwrap();
     // Free goals count departed captives on restore, not explicit script credits.
@@ -1212,11 +1227,11 @@ fn hive_starter_brawler_destroys_the_first_tunnel() {
     assert!(!restored.exit_is_open());
     let (_, freed, required) = restored.goal("bonus").unwrap();
     assert_eq!((freed, required), (3, 4));
-    println!("back at tunnel at {now}ms, restored {freed}/{required}, HP {:?}", g.gameplay().unwrap().startup_health());
+    println!("crossing at {now}ms, restored {freed}/{required}, HP {health:?}, KO {knockouts}");
     drop(g);
     drop(fixture);
     assert!(!room.exists() && !content.exists());
-    println!("Hive first tunnel complete: .54 collision, 33 defenders, 4 drones, 1 mound, fixture removed");
+    println!("Hive crossing complete: .54 collision, 38 defenders, 4 drones, 1 mound, fixture removed");
 }
 
 fn destroy_first_tunnel(
