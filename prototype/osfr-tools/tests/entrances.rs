@@ -835,6 +835,172 @@ fn said(replies: &[Vec<u8>], speaker: u64, text: i32) -> bool {
         .any(|p| p.len() >= 16 && p[4..12] == speaker.to_le_bytes() && p[12..16] == text.to_le_bytes())
 }
 
+/// Replay the observed entrance walk, then continue down the same floor to the first pack.
+/// Unlike the whole-route script below, this is a fresh player with no admin commands.
+#[test]
+fn hive_starter_brawler_walks_into_the_four_approach_guards() {
+    use osfr_tools::terrain::Terrain;
+    use sha2::{Digest, Sha256};
+    use std::sync::Arc;
+
+    let mesh = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../lab/release/v0.1.54/assets/83f163a5dc6f_terrain_zone_1203.obs");
+    if !available() || !mesh.is_file() {
+        eprintln!("skipped: requires the private fixture and .54 Hive collision");
+        return;
+    }
+    let fixture = Fixture::new();
+    let room = fixture.root.join("terrain");
+    fs::create_dir(&room).unwrap();
+    let bytes = fs::read(mesh).unwrap();
+    assert_eq!(format!("{:x}", Sha256::digest(&bytes)),
+        "83f163a5dc6fd6fe57bfbdc819ae9cbbe1bcaaf8a91d1c41056358841bb0af68");
+    fs::write(room.join("zone_1203.obs"), bytes).unwrap();
+    let terrain = Arc::new(Terrain::load(&room).unwrap());
+    assert!(terrain.obstacles().has(1203));
+
+    let content = fixture.root.join("content");
+    content_copy::copy_release(&content);
+    let table = table();
+    let door = row(&table, "bixie_hive");
+    let mut player = Gateway::content_state(&content).unwrap();
+    player.position = door.at;
+    player.zone_id = 0;
+    let me = player.guid;
+    let mut g = Gateway::load_gameplay_from_content(player, &content, None).unwrap();
+    g.set_dev_tools(false);
+    assert_eq!(g.role(), AccountRole::Player);
+    g.set_terrain(Some(terrain.clone()));
+    fixture.login(&mut g);
+    send(&mut g, &13_u16.to_le_bytes(), 100);
+    assert!(send(&mut g, &10_u16.to_le_bytes(), 200).entered_world);
+    send(&mut g, &field_battle_fixture::switch_job(BRAWLER), 300);
+    assert_eq!(active_profile(&g), BRAWLER);
+    let fresh = g.snapshot().gameplay.unwrap();
+    assert_eq!(fresh.profiles.unwrap().experience.get(&BRAWLER).copied().unwrap_or(0), 0);
+    let weapon = fresh.inventory.equipment.iter()
+        .find(|e| e.profile_id == BRAWLER && e.slot == 7).unwrap();
+    assert!(fresh.inventory.items.iter().any(|i| i.id == weapon.item_id && i.definition_id == 75030));
+
+    let screen = send(&mut g, &interact(door.guid), 400);
+    assert!(send(&mut g, &client_go(details(&screen).unwrap()), 500).began_zoning);
+    let ready = arena_spawned(&mut g, 600);
+    assert_eq!(g.state().zone_id, 1203);
+    assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
+    assert_eq!(g.gameplay().unwrap().consumable_effects().combat_buff(), None);
+    let hive = director::load_dir(&content).unwrap().into_iter().find(|f| f.id == 13003).unwrap();
+    let guards = ["approach_1", "approach_2", "approach_3", "approach_4"].map(|key|
+        hive.guid(Some(hive.roster.iter().position(|a| a.key == key).unwrap())));
+    let mut positions = guards.map(|guid| {
+        let add = packets(&ready.replies, [35, 0, 2, 0]).into_iter()
+            .find(|p| p[4..12] == guid.to_le_bytes()).unwrap();
+        let npc = parse_add_npc(add).unwrap();
+        assert_eq!((npc.name_string_id, npc.hide_nameplate), (16348, 0));
+        let hp = packets(&ready.replies, [35, 0, 5, 0]).into_iter()
+            .find(|p| p[4..12] == guid.to_le_bytes()).unwrap();
+        assert_eq!((i32_at(hp, 16), i32_at(hp, 20)), (260, 260));
+        [npc.position[0], npc.position[1], npc.position[2]]
+    });
+    let home = positions;
+    let distance = |a: [f32; 3], b: [f32; 3]| (a[0]-b[0]).hypot(a[2]-b[2]).hypot(a[1]-b[1]);
+    // Native .54 waypoints end at frame 32. The last segment is a server exercise, not a capture.
+    let observed = [
+        [358.94128, 84.74055, 233.95297], [357.50696, 84.32204, 237.05998],
+        [356.19003, 83.655365, 239.89444], [354.96844, 82.597786, 242.55237],
+        [353.97577, 82.21284, 244.71313], [352.8517, 81.85709, 246.80429],
+        [349.2774, 81.53901, 247.64035], [345.72635, 81.05926, 248.46713],
+        [342.1222, 80.65656, 249.30403], [339.02106, 80.395035, 250.02588],
+        [335.6938, 80.059715, 250.8004], [332.85568, 80.07199, 251.45856],
+        [330.0031, 80.08692, 252.12196],
+    ];
+    let mut now = 700;
+    let mut barks = [None; 4];
+    let mut chased = [false; 4];
+    let mut hp = [260; 4];
+    let mut hits = [0; 4];
+    let mut landed = 0;
+    let mut knocked_out = false;
+    let mut next_swing = now;
+    let mut waypoint = 0;
+    for _ in 0..600 {
+        now += 100;
+        let from = g.state().position;
+        let mut replies = Vec::new();
+        if waypoint <= observed.len() {
+            let to = observed.get(waypoint).copied().unwrap_or([309., from[1], 260.]);
+            let remaining = (from[0] - to[0]).hypot(from[2] - to[2]);
+            let t = (0.8 / remaining).min(1.);
+            let mut step = [from[0] + (to[0]-from[0])*t, from[1], from[2] + (to[2]-from[2])*t];
+            step[1] = terrain.floor_at(1203, step).unwrap_or_else(|| panic!("no floor at {step:?}"));
+            assert!(!terrain.obstacles().segment_blocked(1203, from, step, 0.5, 1.8), "{from:?} → {step:?}");
+            replies = send(&mut g, &move_to(me, step), now).replies;
+            assert!(distance(g.state().position, step) < 0.01, "rejected {step:?} at {now}");
+            if t == 1. {
+                if waypoint < observed.len() {
+                    assert!(distance(step, to) < 0.5, "waypoint {waypoint}: {step:?} vs {to:?}");
+                }
+                waypoint += 1;
+                if waypoint == observed.len() {
+                    assert_eq!(barks, [None; 4]);
+                    assert_eq!(positions, home);
+                    assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
+                    println!("frame32 {now}ms {step:?} ranges={:?}", home.map(|p| distance(step, p)));
+                }
+            }
+        }
+        let here = g.state().position;
+        if now >= next_swing && let Some(i) = (0..4).find(|&i| hp[i] > 0 && distance(here, positions[i]) <= 4.) {
+            replies.extend(send(&mut g, &melee(guards[i]), now).replies);
+            next_swing = now + 700;
+        }
+        replies.extend(g.tick_at(now).unwrap().replies);
+        for p in replies.iter().map(|r| unframe(r)) {
+            let id = |at: usize| u64::from_le_bytes(p[at..at+8].try_into().unwrap());
+            if p.starts_with(&[15, 0, 4, 0]) && let Some(i) = guards.iter().position(|&g| g == id(4)) {
+                let text = i32_at(p, 12);
+                if barks[i].is_none() {
+                    let range = distance(home[i], here);
+                    println!("guard {} at {:?}: {text} at {now}ms, {range:.2}m from {here:?}", i+1, home[i]);
+                    assert!(matches!(text, 38279..=38281) && range <= 15.01);
+                    barks[i] = Some(text);
+                }
+            } else if p.starts_with(&[125, 0]) && let Some(i) = guards.iter().position(|&g| g == id(2)) {
+                positions[i] = [10usize, 14, 18].map(|at| f32::from_le_bytes(p[at..at+4].try_into().unwrap()));
+                chased[i] |= distance(positions[i], here) < distance(home[i], here);
+            } else if p.starts_with(&[35, 0, 5, 0]) && let Some(i) = guards.iter().position(|&g| g == id(4)) {
+                hp[i] = i32_at(p, 20);
+            } else if p.starts_with(&[32, 0, 7, 0]) && i32_at(p, 28) > 0 {
+                if id(20) == me {
+                    let i = guards.iter().position(|&g| g == id(4)).expect("only the first pack");
+                    hits[i] += 1;
+                    knocked_out |= p[41] != 0;
+                } else if id(4) == me && guards.contains(&id(20)) {
+                    landed += 1;
+                }
+            }
+        }
+        if knocked_out || hp == [0; 4] {
+            break;
+        }
+    }
+    let health = g.gameplay().unwrap().startup_health().unwrap();
+    println!("{now}ms guards={hp:?} positions={positions:?} blows={hits:?} player={health:?} landed={landed} KO={knocked_out}");
+    assert_eq!(waypoint, observed.len() + 1);
+    assert!(barks.iter().all(Option::is_some) && chased == [true; 4]);
+    assert!(landed > 0 && hits.iter().any(|&n| n > 0));
+    assert!(knocked_out || hp == [0; 4], "fight stalled");
+    assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
+    let run = g.snapshot().gameplay.unwrap().encounter.unwrap().active.unwrap();
+    let save = serde_json::to_value(run.run_save.unwrap()).unwrap();
+    assert_eq!(save["knockouts"], u32::from(knocked_out));
+    assert_eq!(save["kills"], hp.iter().filter(|&&v| v == 0).count());
+    assert_eq!(save["exit_open"], false);
+    drop(g);
+    drop(fixture);
+    assert!(!room.exists() && !content.exists());
+    println!("Hive approach complete: .54 collision, 13 waypoints, four guards, starter 75030, fixture removed");
+}
+
 /// The Bixie Hive door, end to end: drawn at its point of interest, the click opens the hive's
 /// card, Go switches the job with the live notice, zones into `sg_bixie_hive`, the workers go
 /// free, the Queen's waves and then Drone Fauzz fall to real attacks, Royal Honey counts only
