@@ -7001,6 +7001,48 @@ fn sheep_watch_herding_protects_the_flock_and_the_pack_turns_on_the_player() {
 }
 
 #[test]
+fn sheep_watch_crowded_files_take_turns_in_reach_after_landings_and_a_death() {
+    let (mut engine, fight, _) = sheep_watch();
+    for n in 1..=6 {
+        let (id, spot) = actor(&fight, &format!("sheep_{n}"));
+        engine.handle(&click(id), 77, spot, WARRIOR, 1000 + n * 100).unwrap();
+    }
+    let alpha = actor(&fight, "female").0;
+    let pen = [382., -57., 550.];
+    let mut last = BTreeMap::new();
+    let mut now = 1600;
+    for remaining in [28, 27] {
+        let mut seen = std::collections::BTreeSet::new();
+        let until = if remaining == 28 { 80_900 } else { 101_900 };
+        while now < until {
+            now += 100;
+            let out = engine.tick(pen, WARRIOR, now).unwrap();
+            for hit in out.replies.iter().filter(|p| bite_target(p) == Some(77)) {
+                let id = u64::from_le_bytes(hit[4..12].try_into().unwrap());
+                let (_, pos, _) = engine.standing_enemies().into_iter().find(|e| e.0 == id).unwrap();
+                let [x, y, z] = pos;
+                let reach = (x - pen[0]).hypot(z - pen[2]).hypot(y - pen[1]);
+                assert!(reach <= 2.501, "{id} bit from {reach} m at {now}");
+                assert!(last.insert(id, now).is_none_or(|t| now - t >= 1000));
+                if until - now < 15_000 { seen.insert(id); }
+            }
+        }
+        let pack: Vec<_> = engine.standing_enemies().into_iter().filter(|e| e.0 != alpha).collect();
+        assert_eq!(pack.len(), remaining);
+        assert_eq!(seen.len(), remaining, "no hunter waits forever");
+        for (i, &(_, a, _)) in pack.iter().enumerate() {
+            for &(_, b, _) in &pack[i + 1..] {
+                let gap = (a[0] - b[0]).hypot(a[2] - b[2]);
+                assert!(gap >= 1.55, "settled hunters {gap} m apart: {a:?} {b:?}");
+            }
+        }
+        if remaining == 28 {
+            warrior_kill(&mut engine, pack[0].0, &mut now);
+        }
+    }
+}
+
+#[test]
 fn sheep_watch_shared_chase_reaches_the_pen_but_not_below_it() {
     let (mut engine, fight, pen) = sheep_watch();
     let arena = engine.open_arena(77).unwrap();

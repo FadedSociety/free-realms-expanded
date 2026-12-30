@@ -35,6 +35,9 @@ pub(super) struct ArenaSim {
     pub(super) rescued: Vec<director::grexan::Exposure>,
     /// Per victim, when each occupied attack slot is available again.
     pub(super) swing_slots: BTreeMap<u64, Vec<u64>>,
+    /// Flock hunters sent behind the front line must not lose their target merely
+    /// because their assigned place is outside melee reach. None denotes a stray.
+    pub(super) flock_ranks: BTreeMap<u64, (Option<u64>, f32)>,
     /// Enemy GUIDs whose walk animation is active.
     pub(super) moving: BTreeSet<u64>,
     pub(super) jumps: BTreeMap<u64, RailJump>,
@@ -529,6 +532,7 @@ impl ArenaSim {
     /// Leave room hazards, enemy cooldowns and other members' attacks intact.
     pub(super) fn forget_targets(&mut self, gone: impl Fn(u64) -> bool, out: &mut EncounterOutcome) {
         self.last_hit.retain(|_, member| !gone(*member));
+        self.flock_ranks.retain(|_, (owner, _)| !owner.is_some_and(&gone));
         self.seen.retain(|member, _| !gone(*member));
         self.incoming.retain(|hit| !gone(hit.victim));
         self.cancel_landings(|l| gone(l.target), out);
@@ -541,6 +545,7 @@ impl ArenaSim {
         }
         self.kiting.remove(&guid);
         self.last_hit.remove(&guid);
+        self.flock_ranks.remove(&guid);
         self.brains.remove(&guid);
         self.jumps.remove(&guid);
         // A fallen actor cannot finish a swing or slam. Already thrown projectiles fly on.
@@ -810,8 +815,10 @@ impl ArenaSim {
             let melee = attack.as_ref().is_some_and(|a| a.kind == AttackKind::Melee);
             // Stay on the authored approach to the rail. Inside, a player can
             // intercept the hunter by closing to melee, hitting it or taunting.
+            let formation = b.flock_hit.and_then(|_| self.flock_ranks.get(&guid).copied());
             let prey = b.flock_hit.and_then(|hit| {
                 if !melee || stance.movement != Move::Chase || ordered.is_some()
+                    || formation.is_some_and(|(owner, limit)| owner == Some(t.target) && delta <= limit)
                     || delta <= reach || states[i].health < actor.max_health
                     || t.skills.kit.book.taunter(guid, now_ms).is_some()
                 {
@@ -826,7 +833,9 @@ impl ArenaSim {
             });
             let delta = prey.map_or(delta, |(_, at, _)| distance(states[i].position, at));
             if melee && !rooted && stance.movement == Move::Chase && b.spacing > 0.
-                && delta <= reach + b.spacing
+                && (delta <= reach + b.spacing || formation.is_some_and(|(owner, limit)| {
+                    owner == prey.is_none().then_some(t.target) && delta <= limit
+                }))
             {
                 let group = match prey {
                     Some((slot, ..)) => hunters.entry(slot).or_default(),
@@ -871,12 +880,26 @@ impl ArenaSim {
                         let side = r.side(from);
                         (side * r.side(position) < 0. && side * r.side(p) < 0.).then_some(p)
                     });
-                    let ring = entry.or_else(|| {
-                        if !melee { return None; }
-                        ring_place(guid, pack, position, reach, t.ground,
-                            |slot| rail.is_none_or(|(r, _)| r.allows_slot(position, slot)),
-                        )
+                    let allowed = |slot| rail.is_none_or(|(r, _)| r.allows_slot(position, slot));
+                    let crowd = b.flock_hit.and_then(|_| {
+                        if !melee || entry.is_some() { return None; }
+                        let rank = pack.binary_search_by_key(&guid, |&(id, _)| id).ok()?;
+                        flock_slot(rank, pack.len(), reach, b.spacing, now_ms)
                     });
+                    let ring = if let Some((slot, limit)) = crowd {
+                        self.flock_ranks.insert(guid, (prey.is_none().then_some(t.target), limit));
+                        // Never squeeze a blocked reserve into the front rank. The
+                        // next turn will offer a different approach.
+                        Some(flock_step(from, position, slot, t.ground, allowed).unwrap_or(from))
+                    } else {
+                        if b.flock_hit.is_some() {
+                            self.flock_ranks.remove(&guid);
+                        }
+                        entry.or_else(|| {
+                            if !melee { return None; }
+                            ring_place(guid, pack, position, reach, t.ground, allowed)
+                        })
+                    };
                     let (goal, step) = match ring {
                         Some(goal) => (goal, pace.min(distance(from, goal))),
                         None if delta > reach => (position, pace.min(delta - (reach - 0.1))),
@@ -1369,6 +1392,74 @@ pub(super) fn retreat_step(
         let heading = facing(from, to)?;
         walk_step(ground, from, to).map(|next| (next, heading))
     })
+}
+
+/// When the first ring is full, queue hunters behind its occupied places.
+/// Each file trades the front spot every three seconds (R); after a full
+/// round shift one sector, so a fence cannot permanently strand one file.
+/// This changes movement only. The ordinary reach, sight and swing clocks
+/// still decide whether the wolf can actually bite.
+fn flock_slot(
+    rank: usize, count: usize, reach: f32, spacing: f32, now_ms: u64,
+) -> Option<((f32, f32), f32)> {
+    use std::f32::consts::{PI, TAU};
+    let radius = reach - 0.1;
+    if spacing <= 0. || radius <= 0. || count < 2 { return None; }
+    // Chord between neighbours on an n-sided ring: 2 r sin(pi/n).
+    let width = if spacing > 2. * radius { 1 } else { (PI / (spacing / (2. * radius)).asin()) as usize };
+    if count <= width { return None; }
+    let column = rank % width;
+    let depth = 1 + (count - 1 - column) / width;
+    let rows = count.div_ceil(width);
+    let turn = (now_ms / 3000) as usize;
+    let row = (rank / width + turn) % depth;
+    let shift = (turn / rows) % width;
+    let angle = TAU * ((column + shift) as f32 + 0.5 * row as f32) / width as f32;
+    let r = radius + row as f32 * spacing;
+    Some(((angle, r), reach + rows as f32 * spacing))
+}
+
+fn flock_step(
+    from: [f32; 3], target: [f32; 3], (angle, r): (f32, f32), ground: &Ground,
+    allowed: impl Fn([f32; 3]) -> bool,
+) -> Option<[f32; 3]> {
+    use std::f32::consts::{FRAC_PI_3, PI, TAU};
+    let own = (from[2] - target[2]).atan2(from[0] - target[0]);
+    let turn = (angle - own + PI).rem_euclid(TAU) - PI;
+    let (sin, cos) = (own + turn.clamp(-FRAC_PI_3, FRAC_PI_3)).sin_cos();
+    let raw = [target[0] + r * cos, from[1], target[2] + r * sin];
+    let at = supported_position(ground, from, raw)?;
+    (allowed(at) && clear_segment(ground, from, at) && clear_segment(ground, at, target)).then_some(at)
+}
+
+#[test]
+fn flock_slots_leave_small_packs_alone_and_rotate_crowded_files_clear_of_the_rail() {
+    assert!(flock_slot(0, 28, 2.5, 0., 0).is_none());
+    for n in [1, 7, 9] {
+        assert!((0..n).all(|i| flock_slot(i, n, 2.5, 1.6, 0).is_none()));
+    }
+    for n in [10, 14, 21, 28] {
+        let mut approached = vec![false; n];
+        for turn in 0..36 {
+            let mut places = Vec::new();
+            for (i, seen) in approached.iter_mut().enumerate() {
+                let (slot, limit) = flock_slot(i, n, 2.5, 1.6, turn * 3000).unwrap();
+                let (angle, r) = slot;
+                let at = [angle.cos() * r, 0., angle.sin() * r];
+                assert!(r < limit);
+                for &other in &places {
+                    assert!(distance(at, other) >= 1.599, "{n} hunters: {at:?} and {other:?}");
+                }
+                places.push(at);
+                // A rail in the upper half-plane: don't shrink a rejected slot
+                // back toward the defender. Every wolf gets an open turn.
+                let clear = flock_step(at, [0.; 3], slot, &Ground(None), |p| p[2] < -0.1);
+                if at[2] > 0.1 { assert!(clear.is_none()); }
+                *seen |= clear.is_some_and(|p| distance(p, [0.; 3]) <= 2.5);
+            }
+        }
+        assert!(approached.iter().all(|&v| v), "{n}: {approached:?}");
+    }
 }
 
 /// Close, same-target melee pursuers each own a sector. The first approach sets the
