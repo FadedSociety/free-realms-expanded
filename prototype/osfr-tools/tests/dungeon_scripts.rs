@@ -5628,6 +5628,8 @@ fn bone_bog_crest_sword_is_automatic_once_and_adds_flat_damage_until_expiry() {
     assert_eq!(run.pickup_count(), 1);
     assert!(!run.has_status(77, "damage_sword", 3000));
     let pickup = run.tick([453.606, 9.1, 736.364], ARCHER, 5000).unwrap();
+    assert!(pickup.replies.iter().any(|p| p.starts_with(&[35, 0, 16, 0])
+        && p[4..12] == 77_u64.to_le_bytes() && p[20..24] == 15507_i32.to_le_bytes()));
     assert_eq!(run.pickup_count(), 0);
     assert!(run.held_power_up().is_none());
     let tag = pickup.replies.iter().find(|p| p.starts_with(&[38, 0, 16, 0])).unwrap();

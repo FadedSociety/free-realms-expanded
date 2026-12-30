@@ -11,7 +11,7 @@ use osfr_tools::{
     chat,
     derby::{DerbyConfig, DerbyRules, DerbyVehicleTemplate},
     derby_gateway::{DerbyGates, DerbyGatewayContent},
-    encounter::SharedFieldAction,
+    encounter::{SharedFieldAction, animation, wire},
     gameplay::{Gameplay, Outcome},
     power_ups::{PowerUps, Slot},
 };
@@ -395,6 +395,25 @@ fn enemy_health(out: &Outcome, guid: u64) -> Option<i32> {
         .map(|p| i32::from_le_bytes(p[20..24].try_into().unwrap()))
 }
 
+fn has_visual(out: &Outcome, actor: u64, id: i32) -> bool {
+    out.replies.iter().any(|p| {
+        p.starts_with(&[35, 0, 16, 0]) && p[4..12] == actor.to_le_bytes() && p[20..24] == id.to_le_bytes()
+    })
+}
+
+fn speed_update(game: &mut Gameplay, location: &CharacterState) -> Option<f32> {
+    let settled = game.settle_mounts(location, false);
+    settled.replies.iter().find_map(|p| {
+        if !p.starts_with(&[38, 0, 7, 0]) || p[4..12] != location.guid.to_le_bytes() {
+            return None;
+        }
+        p[16..].chunks_exact(12).find_map(|stat| {
+            (stat[..8] == [2, 0, 0, 0, 1, 0, 0, 0])
+                .then(|| f32::from_le_bytes(stat[8..].try_into().unwrap()))
+        })
+    })
+}
+
 fn player_health(game: &Gameplay) -> u32 {
     game.state().encounter.unwrap().player_health
 }
@@ -684,6 +703,9 @@ fn the_flame_wave_burn_ticks_and_a_repeat_changes_nothing() {
     unique.dedup();
     assert_eq!(unique.len(), hits.len(), "one initial hit per target");
     assert!(unique.contains(&SECOND), "the Flame Wave hits {hits:?}");
+    assert!(used.replies.contains(&animation(moved.guid, 1036, false)));
+    assert!(has_visual(&used, moved.guid, 16140));
+    assert!(has_visual(&used, SECOND, 15171));
     let after_hit = enemy_health(&used, SECOND).expect("the target's health");
     assert!(after_hit > 0, "the target survives the initial hit");
     let ticked = game.tick(&moved, use_at + 1_100).unwrap();
@@ -870,6 +892,9 @@ fn earth_shard_stuns_an_enemy_and_the_stun_expires() {
     let used = game.handle_in_world(&cast(2, 1), &moved, use_at).unwrap();
     assert_eq!(game.held_power_up(), None);
     assert!(stunned(&used, SECOND), "Earth Shard stuns its area");
+    assert!(used.replies.contains(&animation(moved.guid, 1001022, false)));
+    assert!(has_visual(&used, moved.guid, 16072));
+    assert!(has_visual(&used, SECOND, 5259));
     let healthy = player_health(&game);
     // 2.5 s: the stunned Hooligan neither moves nor swings.
     let during = game.tick(&moved, use_at + 1_200).unwrap();
@@ -882,6 +907,49 @@ fn earth_shard_stuns_an_enemy_and_the_stun_expires() {
         player_health(&game) < healthy,
         "the freed enemy deals damage"
     );
+}
+
+#[test]
+fn speed_actions_accelerate_the_client_and_movement_allowance_only_while_active() {
+    for (kind, duration, clip, effect) in [
+        ("super_shield", 5000, 1114, 15521),
+        ("speed_boost", 8000, 1111, 15049),
+    ] {
+        let fixture = Fixture::with_drop(kind);
+        fs::copy(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content/mounts.json"),
+            fixture.content().join("mounts.json"),
+        ).unwrap();
+        let (mut game, location, _) = fresh_game(&fixture, 0);
+        let tag = fixture.slot(kind).definition_id;
+        let kill = kill_target(&mut game, &location, 1000);
+        let picked = game.tick(&location, kill + 200).unwrap();
+        let attach = wire::attach(location.guid, tag, effect, location.guid);
+        assert!(!picked.replies.contains(&attach));
+        assert_eq!(game.held_power_up(), Some(kind));
+        assert_eq!(speed_update(&mut game, &location), None);
+        let started = kill + 1000;
+        let at_enemy = at(SECOND_AT);
+        let used = game.handle_in_world(&cast(2, 1), &at_enemy, started).unwrap();
+        assert!(used.replies.contains(&animation(location.guid, clip, false)));
+        assert!(used.replies.contains(&attach));
+        assert_eq!(speed_update(&mut game, &at_enemy), Some(10.4));
+        assert!((Gameplay::speed_modifiers(Some(&game)).buff_multiplier - 1.3).abs() < 1e-5);
+        let hp = player_health(&game);
+        let swing = game.tick(&at_enemy, started + 1200).unwrap();
+        assert!(attacked(&swing, SECOND));
+        assert_eq!(player_health(&game) == hp, kind == "super_shield");
+        let clear = at(CLEAR_AT);
+        let detach = wire::detach(location.guid, tag);
+        let active = game.tick(&clear, started + duration - 1).unwrap();
+        assert!(!active.replies.contains(&detach));
+        assert_eq!(speed_update(&mut game, &clear), None);
+        let ended = game.tick(&clear, started + duration).unwrap();
+        assert!(ended.replies.contains(&detach));
+        assert_eq!(speed_update(&mut game, &clear), Some(8.0));
+        assert_eq!(Gameplay::speed_modifiers(Some(&game)).buff_multiplier, 1.0);
+        assert!(!game.tick(&clear, started + duration + 100).unwrap().replies.contains(&detach));
+    }
 }
 
 #[test]

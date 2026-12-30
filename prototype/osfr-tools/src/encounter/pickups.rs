@@ -480,6 +480,10 @@ impl EncounterEngine {
         } else {
             self.spawn(&actor, position, 1)
         });
+        // powerups_icons_spawn.gr2 is a one-shot over the actor's loc_stand bob/spin.
+        if !coin && item.is_none() {
+            out.replies.push(animation(guid, 1404, false));
+        }
         let burst_until_ms = coin.then(|| {
             out.replies
                 .push(wire::attach(guid, PICKUP_TAG, COIN_DROP_EFFECT, kill.0));
@@ -508,6 +512,8 @@ impl EncounterEngine {
         clicked: Option<u64>,
         out: &mut EncounterOutcome,
     ) {
+        // The personal pickup clock still runs on a results screen or between AI ticks.
+        self.settle_power_up_loops(now_ms, &mut out.replies);
         if self.pickups.is_empty() {
             return;
         }
@@ -633,6 +639,9 @@ impl EncounterEngine {
             return Some(COIN_PICKUP_EFFECT);
         }
         out.replies.push(composite_effect(self.me(), POWER_UP_PICKUP_EFFECT, drop.position));
+        if kind.auto && let Some(effect) = kind.effect_id {
+            out.replies.push(composite_effect(self.me(), effect, drop.position));
+        }
         Some(0)
     }
 

@@ -277,6 +277,9 @@ fn pickup_actors_carry_no_kind_names() {
         let spawn = osfr_tools::startup_world::parse_add_npc(packet).unwrap();
         assert_eq!(spawn.name_string_id, 0, "{kind}: name id");
         assert_eq!(spawn.npc_name, "", "{kind}: literal name");
+        let guid = u64::from_le_bytes(packet[4..12].try_into().unwrap());
+        assert!(out.replies.contains(&osfr_tools::encounter::animation(guid, 1404, false)));
+        assert_eq!(i32::from_le_bytes(packet[145..149].try_into().unwrap()), 1);
     }
 }
 
@@ -313,6 +316,12 @@ fn an_unloaded_engine_drops_nothing() {
     assert!(spawned(&kill(&mut e, FIRST, 1_000)).is_empty());
 }
 
+fn pickup_visual(out: &EncounterOutcome, id: i32) -> bool {
+    out.replies.iter().any(|p| {
+        p.starts_with(&[35, 0, 16, 0]) && p[4..12] == 1_u64.to_le_bytes() && p[20..24] == id.to_le_bytes()
+    })
+}
+
 #[test]
 fn walking_onto_the_big_heart_heals_from_the_server_position_and_asks_for_the_group() {
     let f = Fixture::new(&[Some("boss")]);
@@ -325,6 +334,7 @@ fn walking_onto_the_big_heart_heals_from_the_server_position_and_asks_for_the_gr
     assert_eq!(removed(&near), [pickup]);
     assert_eq!(health(&near), Some(hp(50)), "50% of max health");
     assert_eq!(heal_numbers(&near), [restored(50)]);
+    assert!(pickup_visual(&near, 15515));
     assert_eq!(near.group_heal.map(|g| g.percent), Some(50));
     assert!(near.changed, "health is saved, so the outcome is changed");
     assert_eq!(e.player_health().0, healed(50));
@@ -576,6 +586,7 @@ fn the_small_heart_heals_only_the_player() {
     kill(&mut e, FIRST, 1_000);
     let out = e.tick(SPOT, 11, 1_200).unwrap();
     assert_eq!(health(&out), Some(hp(15)), "15% of max health");
+    assert!(pickup_visual(&out, 16324));
     assert!(out.group_heal.is_none());
 }
 
@@ -593,6 +604,7 @@ fn energy_pickup_adds_energy_up_to_the_bar() {
         Some(60),
         "the test file's energy kind gives 20"
     );
+    assert!(pickup_visual(&out, 16325));
 }
 
 #[test]

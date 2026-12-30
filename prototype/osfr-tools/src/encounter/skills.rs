@@ -18,6 +18,7 @@ pub(super) struct SkillBuff {
     pub(super) until_ms: u64,
     pub(super) damage: f32,
     pub(super) taken: f32,
+    pub(super) speed: f32,
     pub(super) crit: u32,
     pub(super) crit_damage: f32,
 }
@@ -48,6 +49,8 @@ pub(super) struct SkillEffects {
     /// L089: battle-item holds, shared like stuns.
     pub(super) holds: BTreeMap<u64, Hold>,
     pub(super) caster_buffs: BTreeMap<i32, SkillBuff>,
+    /// Tags still visible on the client. A strike can expire a buff before the next tick.
+    pub(super) power_up_loops: Vec<i32>,
     pub(super) target_buffs: BTreeMap<(u64, i32), SkillBuff>,
     /// The weapon kits and the status book (`kits.rs`).
     pub(super) kit: kits::KitRun,
@@ -59,6 +62,7 @@ impl SkillEffects {
         self.stuns.clear();
         self.holds.clear();
         self.caster_buffs.clear();
+        self.power_up_loops.clear();
         self.target_buffs.clear();
         self.kit.reset();
     }
@@ -459,6 +463,7 @@ impl EncounterEngine {
                         until_ms: now_ms.saturating_add(duration_ms),
                         damage: damage_multiplier,
                         taken: damage_taken_multiplier,
+                        speed: 1.0,
                         crit: crit_bonus,
                         crit_damage: crit_damage_bonus,
                     };

@@ -102,6 +102,7 @@ impl EncounterEngine {
             until_ms,
             damage: 1.0 + damage_percent.min(1_000) as f32 / 100.0,
             taken: 1.0 - taken_percent.min(100) as f32 / 100.0,
+            speed: 1.0,
             crit: 0,
             crit_damage: 0.0,
         };

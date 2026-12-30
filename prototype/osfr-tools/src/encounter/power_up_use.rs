@@ -15,8 +15,9 @@
 //! (R) Every magnitude, duration and radius comes from `power_ups.json`. The
 //! kind is consumed before any effect runs, so a refused or replayed request
 //! cannot duplicate it; there is no energy cost, cooldown or client-supplied
-//! target. Super Shield's `speed_pct` has no server-side movement model and is
-//! display-only for now.
+//! target. The caster buff drives both movement validation and the 38/7 speed stat.
+//! (R) Casts and particles use the matching kit clips and client composites;
+//! no original power-up-specific ability table survives.
 
 use super::skills::{SkillBuff, merge_skill_outcome};
 use super::*;
@@ -92,6 +93,13 @@ impl EncounterEngine {
         let (_, base) = self.scale.profile_stats(profile, 0);
         let base = (base as f32 * self.damage_scale).round() as u32;
         let mut out = EncounterOutcome::default();
+        let me = self.me();
+        if let Some(clip) = kind.animation_id {
+            out.replies.push(animation(me, clip, false));
+        }
+        if let Some(effect) = kind.effect_id {
+            out.replies.push(composite_effect(me, effect, position));
+        }
         if let Some(area) = &kind.area {
             let targets = self.area_targets(
                 position,
@@ -103,6 +111,9 @@ impl EncounterEngine {
                 let damage = (base as f32 * *multiplier as f32).round() as u32;
                 for &guid in &targets {
                     if let Some(at) = self.enemy(guid).map(|(_, s)| s.position) {
+                        if let Some(effect) = kind.hit_effect_id && !self.shielded(guid) {
+                            out.replies.push(composite_effect(guid, effect, at));
+                        }
                         merge_skill_outcome(
                             &mut out,
                             self.strike_damage(guid, at, f32::MAX, damage, now_ms, false)?,
@@ -133,30 +144,39 @@ impl EncounterEngine {
                 self.apply_stun(&targets, u64::from(stun_ms), now_ms, &mut out);
             }
         }
-        // Super Shield: a 0.0 damage-taken buff is the server's invulnerability.
-        // The client gets one effect tag for the HUD; `speed_pct` is
-        // display-only because the server does not drive client motion (R).
-        if kind.invulnerable || kind.speed_pct.is_some() {
-            let duration = kind.duration_ms.unwrap_or(0);
-            if duration > 0 {
-                self.apply_caster_buff(
-                    slot.definition_id,
-                    SkillBuff {
-                        until_ms: now_ms.saturating_add(u64::from(duration)),
-                        damage: 1.0,
-                        taken: if kind.invulnerable { 0.0 } else { 1.0 },
-                        crit: 0,
-                        crit_damage: 0.0,
-                    },
-                );
-                out.replies.push(crate::abilities::build_effect_tag(
-                    slot.definition_id,
-                    u64::from(duration),
-                    slot.icon_id,
-                    slot.name_id,
-                ));
+        if let Some(duration) = kind.duration_ms && (kind.invulnerable || kind.speed_pct.is_some()) {
+            let tag = slot.definition_id;
+            self.apply_caster_buff(tag, SkillBuff {
+                until_ms: now_ms.saturating_add(u64::from(duration)),
+                damage: 1.0,
+                taken: if kind.invulnerable { 0.0 } else { 1.0 },
+                speed: 1.0 + kind.speed_pct.unwrap_or(0) as f32 / 100.0,
+                crit: 0,
+                crit_damage: 0.0,
+            });
+            out.replies.push(crate::abilities::build_effect_tag(
+                tag, u64::from(duration), slot.icon_id, slot.name_id,
+            ));
+            if let Some(effect) = kind.loop_effect_id && !self.skills.power_up_loops.contains(&tag) {
+                self.skills.power_up_loops.push(tag);
+                out.replies.push(wire::attach(me, tag, effect, me));
             }
         }
         Ok(Some(out))
+    }
+
+    /// A refresh replaces the buff, not its visual. No separate visual clock.
+    pub(super) fn settle_power_up_loops(&mut self, now_ms: u64, replies: &mut Vec<Vec<u8>>) {
+        let me = self.me();
+        let buffs = &mut self.skills.caster_buffs;
+        self.skills.power_up_loops.retain(|tag| {
+            if buffs.get(tag).is_some_and(|buff| now_ms < buff.until_ms) {
+                return true;
+            }
+            buffs.remove(tag);
+            replies.push(wire::detach(me, *tag));
+            replies.push(wire::tag_remove(*tag));
+            false
+        });
     }
 }

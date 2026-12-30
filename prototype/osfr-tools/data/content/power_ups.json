@@ -16,12 +16,14 @@
       "model_id": 746,
       "auto": true,
       "status": "damage_sword",
+      "effect_id": 15507,
       "source": "TjpDl22Lwpk 276.0–278.4 s: rotating blade with purple sparks by the rock; automatic on approach. Models.txt 746 powerup_damage_buff.adr, locale 103699."
     },
     "health_small": {
       "model_id": 736,
       "auto": true,
       "heal_pct_max": 15,
+      "effect_id": 16324,
       "group": false,
       "source": "Model 736 powerup_health_buff.adr (Models.txt); 15% from locale dev note 'combat - 15% health power up' (103703). Used automatically (client tutorial 388124). (R) small vs big share one model; pickup scale is reconstructed."
     },
@@ -29,6 +31,7 @@
       "model_id": 736,
       "auto": true,
       "heal_pct_max": 50,
+      "effect_id": 15515,
       "group": true,
       "scale": 1.5,
       "source": "Model 736; 50% from locale dev note 'Heals 50% max hp, works across all tiers' (419605/419620); wiki: the big heart heals the whole group. (R) the 1.5 pickup scale."
@@ -37,6 +40,7 @@
       "model_id": 737,
       "auto": true,
       "energy": 100,
+      "effect_id": 16325,
       "source": "Model 737 powerup_mana_buff.adr; locale dev note 'Mana Power up. Heals 100 mana' (hash 1788006282). Used automatically."
     },
     "flame_wave": {
@@ -44,6 +48,7 @@
       "auto": false,
       "name_id": 419611,
       "icon_id": 27632,
+      "animation_id": 1036, "effect_id": 16140, "hit_effect_id": 15171,
       "area": { "radius": 10.0, "max_targets": 16 },
       "damage_by_tier": [1.0, 1.75, 3.06, 5.36, 9.38],
       "burn": { "multiplier": 0.25, "duration_ms": 4000, "interval_ms": 1000 },
@@ -54,6 +59,7 @@
       "auto": false,
       "name_id": 419625,
       "icon_id": 27633,
+      "animation_id": 1001022, "effect_id": 16072, "hit_effect_id": 5259,
       "area": { "radius": 10.0, "max_targets": 16 },
       "damage_by_tier": [1.0, 1.75, 3.06, 5.36, 9.38],
       "stun_ms": 2500,
@@ -64,10 +70,17 @@
       "auto": false,
       "name_id": 103799,
       "icon_id": 27634,
+      "animation_id": 1114, "loop_effect_id": 15521,
       "duration_ms": 5000,
       "invulnerable": true,
       "speed_pct": 30,
       "source": "Model 1951 powerup_super_shield.adr; name 103799; description 103800 'prevents you from being hurt and increases your run speed for a few seconds'. (R) 5 s and +30% speed; mesh and icon are missing from the extracted pack set."
+    },
+    "speed_boost": {
+      "model_id": 738, "auto": false, "name_id": 103695, "icon_id": 17353,
+      "duration_ms": 8000, "speed_pct": 30,
+      "animation_id": 1111, "loop_effect_id": 15049,
+      "source": "Combat Power-ups 1.1–1.2, locale 388130 and 103695, Models.txt 738, Images.txt 17353 speedburst. Quest only. (R) 8 s at Super Shield speed without protection; com_cast_01 and the speed-run foot trail."
     },
     "alpha_female_coins": {
       "model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500,
@@ -172,6 +185,10 @@
     }
   },
   "tables": {
+    "speed_boost": {
+      "guaranteed": ["speed_boost"],
+      "source": "Combat Power-ups: scripted quest drops only, never part of a random kill roll."
+    },
     "hive_elite": {
       "guaranteed": ["hive_coins"],
       "health_roll": { "chance": 0.25, "pool": { "health_small": 70, "health_big": 30 } },

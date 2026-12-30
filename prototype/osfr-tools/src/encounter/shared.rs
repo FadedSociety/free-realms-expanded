@@ -700,6 +700,7 @@ impl EncounterEngine {
         self.with_shared_fields(runtime, sender, |engine| {
             let mut out = EncounterOutcome::default();
             engine.tick_job_effects(now_ms, &mut out)?;
+            engine.settle_power_up_loops(now_ms, &mut out.replies);
             if let Some(hits) = engine.field_sim.incoming.remove(&sender) {
                 if let Some(sight) = engine.field_sim.seen.get(&sender).copied() {
                     for hit in &hits {
