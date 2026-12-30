@@ -838,7 +838,7 @@ fn said(replies: &[Vec<u8>], speaker: u64, text: i32) -> bool {
 /// Replay the observed entrance walk and clear both tunnels' defenders in order.
 /// Unlike the whole-route script below, this is a fresh player with no admin commands.
 #[test]
-fn hive_starter_brawler_reaches_the_second_tunnel() {
+fn hive_starter_brawler_destroys_both_tunnels() {
     use osfr_tools::terrain::Terrain;
     use sha2::{Digest, Sha256};
     use std::sync::Arc;
@@ -1041,11 +1041,15 @@ fn hive_starter_brawler_reaches_the_second_tunnel() {
     let [tunnel, second] = ["tunnel_1", "tunnel_2"].map(|key| {
         hive.guid(Some(hive.roster.iter().position(|a| a.key == key).unwrap()))
     });
-    let brood = ["drone_1_1", "drone_1_2", "drone_1_3", "drone_1_4"].map(|key| {
+    let brood = |number| [1, 2, 3, 4].map(|i| {
+        let key = format!("drone_{number}_{i}");
         hive.guid(Some(hive.roster.iter().position(|a| a.key == key).unwrap()))
     });
     let eastern_rooms = |g: &mut Gateway, mut now| {
-        now = destroy_first_tunnel(g, &ready.replies, tunnel, brood, now, step_toward);
+        let (end, downs) = destroy_tunnel(g, &ready.replies, tunnel, brood(1), now, step_toward,
+            [240.5, 80.23, 347.5], 80.1, None);
+        assert_eq!(downs, 0);
+        now = end;
         // The upper worker and the lower pocket are separated by a wall. Return to the mouth
         // between them; the descent must stay on the upper surface until the ramps meet.
         now = rescue_worker(g, now, "captive_2", &[
@@ -1059,6 +1063,7 @@ fn hive_starter_brawler_reaches_the_second_tunnel() {
     };
     let mut pile = None;
     let mut counterattack = false;
+    let mut second_warning = None;
     let before = g.gameplay().unwrap().inventory_state().coins;
     for _ in 0..1500 {
         now += 100;
@@ -1103,6 +1108,11 @@ fn hive_starter_brawler_reaches_the_second_tunnel() {
         replies.extend(g.tick_at(now).unwrap().replies);
         for p in replies.iter().map(|r| unframe(r)) {
             let id = |at: usize| u64::from_le_bytes(p[at..at+8].try_into().unwrap());
+            // Closing to melee range on the last mage can engage the mound before the mage dies.
+            if tunnel_warning(p) {
+                assert_eq!(*name, "second mages");
+                assert!(second_warning.replace(now).is_none());
+            }
             if p.starts_with(&[15, 0, 4, 0])
                 && let Some(i) = guards.iter().position(|&g| g == id(4)) && !mage[i]
             {
@@ -1161,13 +1171,7 @@ fn hive_starter_brawler_reaches_the_second_tunnel() {
         if health.0 == 0 {
             println!("KO {knockouts} at {now}ms, remaining {hp:?}");
             assert!((1..=5).contains(&knockouts));
-            let coins = g.gameplay().unwrap().inventory_state().coins;
-            let mut free = [0; 13];
-            free[..4].copy_from_slice(&[41, 0, 122, 0]);
-            send(&mut g, &free, now + 50);
-            assert_eq!(g.state().position, here);
-            assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
-            assert_eq!(g.gameplay().unwrap().inventory_state().coins, coins);
+            recover_in_place(&mut g, now, here);
         }
         if group.clone().all(|i| hp[i] == 0) {
             assert_eq!((waypoint, leg), (observed.len(), path.len()));
@@ -1227,6 +1231,12 @@ fn hive_starter_brawler_reaches_the_second_tunnel() {
     assert_eq!(hp, [0; KEYS.len()]);
 
     assert!(pile.is_some());
+    // The second tunnel's pivot is below the floor. Use the filmed player position
+    // and require the drones to emerge on the upper lip, not the rock beneath it.
+    let (now, downs) = destroy_tunnel(&mut g, &ready.replies, second, brood(2), now, step_toward,
+        [195.83, 82.338, 297.31], 82.85, second_warning);
+    knockouts += downs;
+    assert!(knockouts <= 5);
     assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
     let run = g.snapshot().gameplay.unwrap().encounter.unwrap().active.unwrap();
     // Free goals count departed captives on restore, not explicit script credits.
@@ -1234,25 +1244,49 @@ fn hive_starter_brawler_reaches_the_second_tunnel() {
     let saved = serde_json::from_value(wire).unwrap();
     let restored = director::Run::restore(&hive, &saved, now).unwrap();
     assert_eq!(restored.knockouts, knockouts);
-    assert_eq!(restored.kills as usize, KEYS.len() + brood.len() + 1);
+    assert_eq!(restored.kills as usize, KEYS.len() + 2 * (4 + 1));
     assert!(!restored.exit_is_open());
     let (_, freed, required) = restored.goal("bonus").unwrap();
     assert_eq!((freed, required), (3, 4));
-    println!("second tunnel at {now}ms, restored {freed}/{required}, HP {health:?}, KO {knockouts}");
+    println!("both tunnels at {now}ms, restored {freed}/{required}, HP {:?}, KO {knockouts}",
+        g.gameplay().unwrap().startup_health());
     drop(g);
     drop(fixture);
     assert!(!room.exists() && !content.exists());
-    println!("Hive second approach complete: .54 collision, 44 defenders, 4 drones, 1 mound, fixture removed");
+    println!("Hive tunnels complete: .54 collision, 44 defenders, 8 drones, 2 mounds, fixture removed");
 }
 
-fn destroy_first_tunnel(
+fn recover_in_place(g: &mut Gateway, now: u64, here: [f32; 3]) {
+    assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
+    let coins = g.gameplay().unwrap().inventory_state().coins;
+    let mut free = [0; 13];
+    free[..4].copy_from_slice(&[41, 0, 122, 0]);
+    send(g, &free, now + 50);
+    assert_eq!(g.state().position, here);
+    assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
+    assert_eq!(g.gameplay().unwrap().inventory_state().coins, coins);
+}
+
+fn tunnel_warning(p: &[u8]) -> bool {
+    if !p.starts_with(&[103, 0]) || i32_at(p, 2) != 421148 {
+        return false;
+    }
+    assert_eq!((i32_at(p, 6), i32_at(p, 10)), (0, 1));
+    true
+}
+
+fn destroy_tunnel(
     g: &mut Gateway,
     ready: &[Vec<u8>],
     tunnel: u64,
     brood: [u64; 4],
     mut now: u64,
     walk: impl Fn(&mut Gateway, [f32; 3], u64) -> (Vec<Vec<u8>>, bool),
-) -> u64 {
+    approach: [f32; 3],
+    lip: f32,
+    mut warned: Option<u64>,
+) -> (u64, u32) {
+    let mut downs = 0;
     let spawn = packets(ready, [35, 0, 2, 0]).into_iter()
         .find(|p| p[4..12] == tunnel.to_le_bytes()).unwrap();
     let mound = parse_add_npc(spawn).unwrap();
@@ -1266,8 +1300,10 @@ fn destroy_first_tunnel(
     let mut mound_hp = i32_at(hp, 20);
     assert_eq!(mound_hp, 3600);
     let mut near = false;
+    // When the mage already activated the tunnel, let the remaining summons run on their
+    // own clock. A hit on the mound itself also invokes its brain outside the normal tick.
+    let already_engaged = warned.is_some();
     let mut next_swing = now;
-    let mut warned = false;
     let mut appeared = [false; 4];
     let mut alive = [false; 4];
     let mut sprays = 0;
@@ -1277,12 +1313,15 @@ fn destroy_first_tunnel(
         now += 100;
         let mut replies = Vec::new();
         if !near {
-            (replies, near) = walk(g, [240.5, 80.23, 347.5], now);
+            (replies, near) = walk(g, approach, now);
+            if near {
+                assert!((g.state().position[1] - approach[1]).abs() < 0.2);
+            }
         }
         let mut swung = false;
         if near && now >= next_swing {
             let target = alive.iter().position(|&up| up).map(|i| brood[i])
-                .or_else(|| (mound_hp > 0).then_some(tunnel));
+                .or_else(|| (mound_hp > 0 && (!already_engaged || sprays == 2)).then_some(tunnel));
             if let Some(guid) = target {
                 replies.extend(send(g, &melee(guid), now).replies);
                 next_swing = now + 700;
@@ -1293,10 +1332,8 @@ fn destroy_first_tunnel(
         let mut mouths = Vec::new();
         let (mut animation, mut spray, mut removed) = (false, false, false);
         for p in replies.iter().map(|r| unframe(r)) {
-            if p.starts_with(&[103, 0]) && i32_at(p, 2) == 421148 {
-                assert!(!warned && i32_at(p, 6) == 0 && i32_at(p, 10) == 1);
-                warned = true;
-                println!("tunnel green warning 421148 at {now}ms");
+            if tunnel_warning(p) {
+                assert!(warned.replace(now).is_none());
             } else if p.starts_with(&[35, 0, 2, 0]) {
                 let npc = parse_add_npc(p).unwrap();
                 if npc.name_string_id != 421147 {
@@ -1309,7 +1346,8 @@ fn destroy_first_tunnel(
                 let [x, y, z, _] = npc.position;
                 let dx = x - mound.position[0];
                 let dz = z - mound.position[2];
-                assert!((y - 80.1).abs() < 0.2 && (1.6..1.9).contains(&(dx*fx + dz*fz)));
+                assert!((y - lip).abs() < 0.2, "drone at {y}, expected lip {lip}");
+                assert!((1.6..1.9).contains(&(dx*fx + dz*fz)));
                 mouths.push(dx*fz - dz*fx);
             } else if p.starts_with(&[35, 0, 5, 0]) {
                 if p[4..12] == tunnel.to_le_bytes() {
@@ -1347,11 +1385,21 @@ fn destroy_first_tunnel(
         assert_eq!(animation, spray);
         assert_eq!(mouths.len(), if spray { 2 } else { 0 });
         if spray {
-            assert!(warned && mouths[0]*mouths[1] < 0. && mouths.iter().all(|s| s.abs() < 0.8));
+            let alert = warned.expect("green warning before first spray");
+            if sprays == 0 {
+                println!("tunnel green warning 421148 at {alert}ms");
+            }
+            assert_eq!(now, alert + 1000 + sprays * 8000);
+            assert!(mouths[0]*mouths[1] < 0. && mouths.iter().all(|s| s.abs() < 0.8));
             sprays += 1;
             println!("brood {sprays} at {now}ms: 2001 + 16303, lip offsets {mouths:?}");
         }
-        assert!(g.gameplay().unwrap().startup_health().unwrap().0 > 0);
+        if g.gameplay().unwrap().startup_health().unwrap().0 == 0 {
+            downs += 1;
+            println!("down at {now}ms: mound HP {mound_hp}, living drones {alive:?}");
+            let here = g.state().position;
+            recover_in_place(g, now, here);
+        }
         if destroyed.is_some_and(|at| now >= at + 8100) {
             break;
         }
@@ -1359,7 +1407,7 @@ fn destroy_first_tunnel(
     assert_eq!((sprays, appeared, alive, mound_hp), (2, [true; 4], [false; 4], 0));
     assert!(now >= destroyed.unwrap() + 8100, "watch past the next brood timer");
     println!("no post-destruction spawn at {now}ms, HP {:?}", g.gameplay().unwrap().startup_health());
-    now
+    (now, downs)
 }
 
 /// The Bixie Hive door, end to end: drawn at its point of interest, the click opens the hive's
