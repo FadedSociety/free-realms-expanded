@@ -197,6 +197,41 @@
    "source": "(R) anchored on the person the spot is named for: Jacque in npcs/sanctuary.json; radius (R)"
   },
   {
+   "entry_id": 1855,
+   "name": "Ayani's Pride Hospital",
+   "position": [-1167.0, 6.5, 373.0],
+   "radius": 19.0,
+   "source": "(R) Fanbyte Sanctuary: first eastern island. Steps of sg_hospital_01.adr 1254771257 by Doctor Gordon and Nurse Naia; radius inferred."
+  },
+  {
+   "entry_id": 1856,
+   "name": "Sanctuary Town Hall",
+   "position": [-975.57, 6.28, 414.52],
+   "radius": 20.0,
+   "source": "(R) Fanbyte Sanctuary Town Hall: Quills outside the clock building, sg_townhall_01.adr 1254787985. Radius inferred."
+  },
+  {
+   "entry_id": 1857,
+   "name": "Sanctuary Post Office",
+   "position": [-1103.43, 5.26, 215.04],
+   "radius": 18.0,
+   "source": "(R) Fanbyte Sanctuary: island north of the barracks. Flitter (403291592) outside ss_hut_01.adr 1254771409, not the postboxes by the shops. Radius inferred."
+  },
+  {
+   "entry_id": 1858,
+   "name": "The Heartseed",
+   "position": [-986.49, -28.48, 283.64],
+   "radius": 10.0,
+   "source": "(R) Fanbyte Sanctuary: enter Memorial Caverns room VIII. sg_cmc_muralroomcore_01.adr 1254787825 under numeral 1254787839. Radius excludes VII and the palace garden above."
+  },
+  {
+   "entry_id": 1859,
+   "name": "Royal Guard Barracks",
+   "position": [-1158.0, 5.6, 222.0],
+   "radius": 22.0,
+   "source": "(R) Fanbyte Sanctuary Barracks: first western island inside the palace entrance. Courtyard between General Glowlight and Commander Kiggle at building 1254771209; radius inferred."
+  },
+  {
    "entry_id": 1860,
    "name": "Sanctuary Pet Adoption Center",
    "position": [-1397.0, -29.45, 275.0],
@@ -239,13 +274,37 @@
   {
    "entry_id": 1864,
    "name": "Mucklewhump's Ferry",
-   "position": [
-    -2133.308,
-    -32.948,
-    1043.573
-   ],
-   "radius": 30.0,
-   "source": "(R) anchored on the person the spot is named for: Mucklewhump in npcs/blackspore_swamp.json; radius (R)"
+   "position": [-1886.35, -32.56, 1045.44],
+   "radius": 14.0,
+   "source": "(R) Fanbyte Blackspore: on the pier. Walkable deck of sh_platform_small_01.adr 1254780388 by house 1254780387, south of Mucklewhump (1477), not the warpstone. Radius inferred."
+  },
+  {
+   "entry_id": 1865,
+   "name": "Relic Excavation Site",
+   "position": [-2436.0, -30.1, 1012.0],
+   "radius": 21.0,
+   "source": "(R) Fanbyte Blackspore: Ancient Artifact game northwest of the quarry. Ramirez between sg_archaeologist_tool_node_01.adr 1254771943 and 1254772033. Radius inferred."
+  },
+  {
+   "entry_id": 1866,
+   "name": "Blackspore Pet Adoption Center",
+   "position": [-2159.0, -32.8, 1122.0],
+   "radius": 20.0,
+   "source": "(R) Fanbyte Blackspore: by the lake east of town. Entrance of sg_pet_adoption_center_01.adr 1254779302 in front of Shivering Shark. Radius inferred."
+  },
+  {
+   "entry_id": 1867,
+   "name": "The Quagmire Quarry",
+   "position": [-2502.0, -25.05, 1083.0],
+   "radius": 23.0,
+   "source": "(R) Quarry floor by Dalton (3985749908), the Blackspore Blacksmith Furnace and Vrock Gravelfist, not the Haunted Mines door. Radius inferred."
+  },
+  {
+   "entry_id": 1868,
+   "name": "The Sinking Cemetery",
+   "position": [-2336.0, -32.45, 1241.0],
+   "radius": 18.0,
+   "source": "(R) Fanbyte Blackspore: just southeast of Grave Elemental towards the water. Between gravestones 1254778095-96 near the 18-sighting fit in npcs/blackspore_swamp.json. Radius inferred."
   },
   {
    "entry_id": 1869,
@@ -319,6 +378,48 @@
    "source": "Sanctuary@10f129e PointOfInterests.json Id=127 'Rainbow Lake' Position, the map point of the same name; (R) radius"
   },
   {
+   "entry_id": 1878,
+   "name": "Seaspray Inn",
+   "position": [-423.4, -0.9, -1176.6],
+   "radius": 19.0,
+   "source": "(R) Seaspray (1382851082) at ss_seaspray_inn_01.adr 1254783696 in town, not the two reused buildings south of the beach. Radius inferred."
+  },
+  {
+   "entry_id": 1879,
+   "name": "Post Office",
+   "position": [-392.9, 10.9, -1140.7],
+   "radius": 19.0,
+   "source": "(R) Fanbyte Seaside Post Office: Enve LeStamp (3106540312) between Burglz and Duane above the inn. Radius inferred."
+  },
+  {
+   "entry_id": 1880,
+   "name": "Luxurious Oceanfront Homes",
+   "position": [-791.0, 17.1, -1108.0],
+   "radius": 15.0,
+   "source": "(R) Seaside, collections.json: east of the first party fence by the last balloons. Between roses 1259123156-57 and balloons 1259123143-45 outside ss_rich_house_01.adr 1259123129. Radius inferred."
+  },
+  {
+   "entry_id": 1881,
+   "name": "Fisherman's Shanties",
+   "position": [-237.0, -28.85, -1169.0],
+   "radius": 20.0,
+   "source": "(R) Fanbyte Seaside: fork in the path through the north beach huts, between ss_hut_01.adr 1254784146 and ss_hut_02.adr 1254784150/4170. Radius inferred."
+  },
+  {
+   "entry_id": 1883,
+   "name": "Piers and Docks",
+   "position": [-473.0, -45.01, -1304.0],
+   "radius": 28.0,
+   "source": "(R) Seaside: walkable deck of the two ss_pier_01.adr sections 1266429235 and 1266433229 out to Pirate's Plunder. Radius inferred."
+  },
+  {
+   "entry_id": 1884,
+   "name": "Ocean Treasures Cafe",
+   "position": [-381.5, -24.7, -1241.8],
+   "radius": 20.0,
+   "source": "(R) Fanbyte Seaside: in front of Diggy (1556595973), ss_ocean_cafe_01.adr 1254783825. Radius inferred."
+  },
+  {
    "entry_id": 1885,
    "name": "Cray Caves",
    "position": [
@@ -328,6 +429,13 @@
    ],
    "radius": 30.0,
    "source": "Sanctuary@10f129e PointOfInterests.json Id=84 'Cray Caves' Position, the map point of the same name; (R) radius"
+  },
+  {
+   "entry_id": 1886,
+   "name": "Tide Pools",
+   "position": [-272.7, -45.79, -1306.83],
+   "radius": 20.0,
+   "source": "(R) Fanbyte Seaside: swim to the offshore island with a Snatching Snapper. Second Snapping encounter starter, fights/14109.json (Battles.lua:68), not the inland southern one. Radius inferred."
   },
   {
    "entry_id": 1888,
@@ -372,6 +480,13 @@
    "source": "(R) Fanbyte Merry Vale: uphill ring of sunflowers and houses, between mv_fairyhouse_01.adr 1254767795 and 1254767735. Radius inferred."
   },
   {
+   "entry_id": 1909,
+   "name": "Snowhill Stage",
+   "position": [320.4, 27.15, 497.0],
+   "radius": 21.0,
+   "source": "(R) Fanbyte Snowhill: stage northeast of the center tree. sh_stage_01.adr 1259130352 and Flynn outside the curtain. Radius inferred."
+  },
+  {
    "entry_id": 1910,
    "name": "Singing Crystal Mines",
    "position": [
@@ -381,6 +496,48 @@
    ],
    "radius": 30.0,
    "source": "Sanctuary@10f129e PointOfInterests.json Id=30 'Singing Crystal Mines' Position, the map point of the same name; (R) radius"
+  },
+  {
+   "entry_id": 1911,
+   "name": "Snowhill Hot Springs",
+   "position": [268.0, 22.15, 257.0],
+   "radius": 25.0,
+   "source": "(R) Fanbyte Snowhill: cross the bridge into the springs. Walkway between sh_bridge_03.adr 1259129789 and sh_hotsprings_01.adr 1259129717, near Lealin and Murphy. Radius inferred."
+  },
+  {
+   "entry_id": 1912,
+   "name": "Snowhill Post Office",
+   "position": [198.0, 28.9, 429.0],
+   "radius": 18.0,
+   "source": "(R) Fanbyte Snowhill: steps near Loryn in npcs/snowhill.json, east of the banker. Radius inferred."
+  },
+  {
+   "entry_id": 1913,
+   "name": "Valley View Point",
+   "position": [3.8, 104.25, 455.34],
+   "radius": 17.0,
+   "source": "(R) Snowhill, collections.json: from Frostfang around to the southern flag above the warpstone, bw_flag_01.adr 1254790039 by the corral. Radius inferred."
+  },
+  {
+   "entry_id": 1914,
+   "name": "Widow's Peak",
+   "position": [53.03, 125.98, 180.57],
+   "radius": 17.0,
+   "source": "(R) Fanbyte Snowhill: overlooks the soccer field and farm to the south. Western flag 1254790009 above Perry's Pasture, not the low-level soccer field. Radius inferred."
+  },
+  {
+   "entry_id": 1915,
+   "name": "Lookout Below",
+   "position": [313.75, 117.4, 135.92],
+   "radius": 17.0,
+   "source": "(R) Snowhill, collections.json: red flag 1254790294 on the mountain just behind Hot Springs Haven, above the springs. Radius inferred."
+  },
+  {
+   "entry_id": 1916,
+   "name": "Penguin Training Institute",
+   "position": [368.0, 54.73, 554.0],
+   "radius": 24.0,
+   "source": "(R) Fanbyte Snowhill: the path up to the collar arch, from Valinda (2011185997) to sh_penguin_trainer_01.adr 1345838172. Include the approach before barriers 1345838168-70. Radius inferred."
   },
   {
    "entry_id": 1917,
@@ -729,144 +886,5 @@
    "source": "(R) FR Place:Glimmerdeep Hydropower Dam, east of the warpstone. Use the road at sv_cave_entrance_01.adr 1345847306 on the west bank of FabledRealms_36_12, not the sv_river_dam_01.adr 1345847379 pivot over the water or the separate dam instance. Zone 0 ground; radius inferred."
   }
  ],
- "gaps": [
-  {
-   "collection_id": 249,
-   "entry_id": 1855,
-   "name": "Ayani's Pride Hospital",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 249,
-   "entry_id": 1856,
-   "name": "Sanctuary Town Hall",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 249,
-   "entry_id": 1857,
-   "name": "Sanctuary Post Office",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 249,
-   "entry_id": 1858,
-   "name": "The Heartseed",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 249,
-   "entry_id": 1859,
-   "name": "Royal Guard Barracks",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 251,
-   "entry_id": 1865,
-   "name": "Relic Excavation Site",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 251,
-   "entry_id": 1866,
-   "name": "Blackspore Pet Adoption Center",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 251,
-   "entry_id": 1867,
-   "name": "The Quagmire Quarry",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 251,
-   "entry_id": 1868,
-   "name": "The Sinking Cemetery",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 254,
-   "entry_id": 1878,
-   "name": "Seaspray Inn",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 254,
-   "entry_id": 1879,
-   "name": "Post Office",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 254,
-   "entry_id": 1880,
-   "name": "Luxurious Oceanfront Homes",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 254,
-   "entry_id": 1881,
-   "name": "Fisherman's Shanties",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 254,
-   "entry_id": 1883,
-   "name": "Piers and Docks",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 254,
-   "entry_id": 1884,
-   "name": "Ocean Treasures Cafe",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 254,
-   "entry_id": 1886,
-   "name": "Tide Pools",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 260,
-   "entry_id": 1909,
-   "name": "Snowhill Stage",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 260,
-   "entry_id": 1911,
-   "name": "Snowhill Hot Springs",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 260,
-   "entry_id": 1912,
-   "name": "Snowhill Post Office",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 260,
-   "entry_id": 1913,
-   "name": "Valley View Point",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 260,
-   "entry_id": 1914,
-   "name": "Widow's Peak",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 260,
-   "entry_id": 1915,
-   "name": "Lookout Below",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 260,
-   "entry_id": 1916,
-   "name": "Penguin Training Institute",
-   "reason": "no sourced position yet"
-  }
- ]
+ "gaps": []
 }

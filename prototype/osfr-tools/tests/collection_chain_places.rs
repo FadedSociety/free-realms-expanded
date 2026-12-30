@@ -205,10 +205,7 @@ fn discover(game: &mut Gameplay, now: u64, position: [f32; 3], expected: &[i32])
     assert!(expected.is_empty() || out.changed);
 }
 
-#[test]
-fn briarwood_explorer_requires_the_lower_quarry_and_the_tunnel_not_the_dungeon() {
-    let fixture = PickupFixture::new("briarwood-explorer");
-    let mut game = fixture.load(None);
+fn visit_briarwood(fixture: &PickupFixture, mut game: Gameplay) -> Gameplay {
     discover(&mut game, 0, [-860., -50., 1697.], &[1835]);
     discover(&mut game, 1_000, [-901.38, -49.96, 1835.92], &[1834]);
     discover(&mut game, 2_000, [-714.59, -49.96, 1749.88], &[1836, 1892]);
@@ -235,12 +232,10 @@ fn briarwood_explorer_requires_the_lower_quarry_and_the_tunnel_not_the_dungeon()
     assert!([244, 245, 246, 247, 257].into_iter().all(|id| completed(&game, id)));
     assert!(collected(&game, 1933) && !completed(&game, 259));
     discover(&mut game, 18_000, doorstep, &[]);
+    game
 }
 
-#[test]
-fn wilds_explorer_chains_newbie_villages_and_six_regions_from_real_visits() {
-    let fixture = PickupFixture::new("wugachug-explorer");
-    let mut game = fixture.load(None);
+fn visit_wilds(fixture: &PickupFixture, mut game: Gameplay) -> Gameplay {
     // OHuwchqU5V0 156-248s. The rider skirts both landmarks without crossing their pivots.
     discover(&mut game, 156_000, [27.4, 26.89, -365.], &[]);
     discover(&mut game, 158_000, [42.7, 29.07, -364.], &[1919]);
@@ -301,6 +296,65 @@ fn wilds_explorer_chains_newbie_villages_and_six_regions_from_real_visits() {
         .into_iter().all(|id| completed(&game, id)));
     assert!(collected(&game, 1934) && !completed(&game, 259));
     discover(&mut game, 295_000, flowers, &[]);
+    game
+}
+
+#[test]
+fn sacred_grove_explorer_requires_every_region_and_survives_reconnect() {
+    let fixture = PickupFixture::new("sacred-grove-explorer");
+    let game = visit_briarwood(&fixture, fixture.load(None));
+    let mut game = visit_wilds(&fixture, game);
+
+    discover(&mut game, 300_000, [-1414.64, -27.63, 351.57], &[82]);
+    discover(&mut game, 301_000, [-1212.88, -13.96, 463.84], &[1854]);
+    discover(&mut game, 302_000, [-1170., 6.6, 373.], &[1855]);
+    discover(&mut game, 303_000, [-975., 6.25, 415.], &[1856]);
+    discover(&mut game, 304_000, [-1155., 5.65, 224.], &[1859]);
+    discover(&mut game, 305_000, [-1100., 5.2, 216.], &[1857]);
+    // The palace garden above the Heartseed and the adjacent mural room VII.
+    discover(&mut game, 306_000, [-986., 5.2, 284.], &[]);
+    discover(&mut game, 307_000, [-1004., -28.98, 272.], &[]);
+    assert!(!completed(&game, 249));
+    discover(&mut game, 308_000, [-986., -28.75, 284.], &[1858, 1904]);
+
+    // The previous ferry entry was at the warpstone, far from the actual pier.
+    discover(&mut game, 310_000, [-2140.76, -32.95, 1041.53], &[1833]);
+    discover(&mut game, 311_000, [-2133.31, -32.95, 1043.57], &[]);
+    discover(&mut game, 312_000, [-1726.36, -30.61, 845.14], &[1863]);
+    discover(&mut game, 313_000, [-1884., -32.54, 1042.], &[1864]);
+    discover(&mut game, 314_000, [-2161., -32.8, 1120.], &[1866]);
+    discover(&mut game, 315_000, [-2190.73, -28.38, 1075.75], &[1869]);
+    discover(&mut game, 316_000, [-2329., -32.4, 1241.], &[1868]);
+    discover(&mut game, 317_000, [-2436., -30.1, 1012.], &[1865]);
+    discover(&mut game, 318_000, [-2502., -25.05, 1083.], &[1867, 1905]);
+    game = fixture.load(Some(game.state()));
+
+    discover(&mut game, 320_000, [-636.96, 9.31, -1041.62], &[904]);
+    discover(&mut game, 321_000, [-789., 16.85, -1106.], &[1880]);
+    discover(&mut game, 322_000, [-394., 10.8, -1140.], &[1879]);
+    discover(&mut game, 323_000, [-424., -0.95, -1177.], &[1878]);
+    discover(&mut game, 324_000, [-476., -45.01, -1298.], &[1883]);
+    discover(&mut game, 325_000, [-381., -24.75, -1240.], &[1884]);
+    discover(&mut game, 326_000, [-242., -29.25, -1165.], &[1881]);
+    discover(&mut game, 327_000, [-269., -45.53, -1309.], &[1886]);
+    discover(&mut game, 328_000, [-45.18, -31.05, -1172.11], &[1885, 1906]);
+
+    discover(&mut game, 330_000, [51.39, 30.99, 363.16], &[83]);
+    discover(&mut game, 331_000, [198., 28.85, 429.], &[1912]);
+    discover(&mut game, 332_000, [319., 27.1, 504.], &[1909]);
+    discover(&mut game, 333_000, [366., 54.73, 551.], &[1916]);
+    discover(&mut game, 334_000, [407., 47.07, 346.], &[1910]);
+    discover(&mut game, 335_000, [261., 22.29, 261.], &[1911]);
+    discover(&mut game, 336_000, [316., 117.65, 137.], &[1915]);
+    discover(&mut game, 337_000, [54., 125.6, 184.], &[1914]);
+    assert!(!completed(&game, 260) && !completed(&game, 259));
+    let overlook = [6., 105.2, 455.];
+    discover(&mut game, 338_000, overlook, &[1913, 1903]);
+    let saved = ledger(&game);
+    game = fixture.load(Some(game.state()));
+    assert!([249, 251, 254, 257, 258, 260, 259].into_iter().all(|id| completed(&game, id)));
+    discover(&mut game, 339_000, overlook, &[]);
+    assert_eq!(ledger(&game), saved);
 }
 
 #[test]
