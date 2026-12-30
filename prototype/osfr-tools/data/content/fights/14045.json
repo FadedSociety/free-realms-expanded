@@ -583,7 +583,7 @@
       "name_id": 2232,
       "model_id": 4,
       "rank": "minion",
-      "nameplate": "hidden",
+      "nameplate": "prominent",
       "behaviour": {
         "notice": 13,
         "move_speed": 5.5
@@ -595,7 +595,7 @@
       "name_id": 2232,
       "model_id": 190,
       "rank": "minion",
-      "nameplate": "hidden",
+      "nameplate": "prominent",
       "behaviour": {
         "notice": 13,
         "move_speed": 5.5
@@ -608,7 +608,7 @@
       "model_id": 188,
       "rank": "tough",
       "power_up_table": "mine_guardian",
-      "nameplate": "normal",
+      "nameplate": "prominent",
       "behaviour": {
         "notice": 16,
         "move_speed": 4.5,
@@ -663,10 +663,31 @@
       "name_id": 147973,
       "model_id": 1914,
       "rank": "object",
-      "nameplate": "normal",
+      "nameplate": "prominent",
       "max_health": 7200,
       "target_radius": 2,
       "death_effect_id": 16317
+    },
+    "chest": {
+      "definition_id": 1404510,
+      "name": "Treasure Chest",
+      "name_id": 5091,
+      "model_id": 151,
+      "rank": "object",
+      "side": "ally",
+      "interact": {
+        "cursor": 17,
+        "single_use": true,
+        "chest": {
+          "blocked_text_id": 424598,
+          "open_animation": 1111,
+          "opened_pose": 1301,
+          "effect": 5596,
+          "coins": 17,
+          "announce_blocked": true,
+          "blocked_while_targeted": true
+        }
+      }
     },
     "pyromancer": {
       "definition_id": 1404506,
@@ -693,7 +714,7 @@
       "model_id": 786,
       "rank": "dungeon_boss",
       "boss": true,
-      "nameplate": "normal",
+      "nameplate": "prominent",
       "boss_bar_hit_to_results": true,
       "overhead_effect_id": 5486,
       "behaviour": {
@@ -1771,6 +1792,11 @@
         154
       ],
       "heading": -0.775
+    },
+    "wizard_chest": {
+      "definition": "chest",
+      "at": [40, 12.849, 186],
+      "heading": 3.14
     }
   },
   "objectives": [
@@ -2289,7 +2315,11 @@
     },
     {
       "kind": "wiki",
-      "evidence": "FR_Place_Deep_Mines: five wizards and Taraz pay 17 each. Build guide: 160 stars or less, 80 coins or five job prizes on the wheel and bonus clothing from two sets."
+      "evidence": "FR_Place_Deep_Mines: five wizards, Taraz and one treasure chest pay 17 each (119 total). Build guide: 160 stars or less, 80 coins or five job prizes on the wheel and bonus clothing from two sets."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) The chest location is unknown. Place it behind the first wizard on the level shelf in the side room (ntfl7iPCKT8 46–60s); use the same one-use combat lock as Mushroom Cavern. The film shows a label and bar over the wizard; extend that visibility to all hostiles, including released crews, not rubble or loot."
     },
     {
       "kind": "reconstructed",

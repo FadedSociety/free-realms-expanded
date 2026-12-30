@@ -1309,6 +1309,11 @@ fn trove_book_in_either_chamber_pays_once_and_only_the_armored_guard_drops_coins
 }
 
 #[test]
+fn deep_mines_chest_blocks_the_attacked_player_not_the_party() {
+    check_chest(14045, "wizard_chest", 17, None);
+}
+
+#[test]
 fn deep_mines_counts_both_leaders_but_not_the_apartments_or_optional_pyromancer() {
     let mut engine = shipped_engine();
     engine.load_power_ups(&content_dir().join("power_ups.json")).unwrap();
@@ -1326,21 +1331,54 @@ fn deep_mines_counts_both_leaders_but_not_the_apartments_or_optional_pyromancer(
     engine.toggle_god();
     let fight = engine.fight_run().unwrap().definition().clone();
     let mut now = 2000;
+    for (i, slot) in fight.roster.iter().enumerate() {
+        let guid = fight.guid(Some(i));
+        if slot.key.starts_with("crew_") || slot.key == "boss" {
+            assert!(!spawned(&ready.replies).contains(&guid));
+            continue;
+        }
+        let name = match slot.kind.as_str() {
+            "robgoblin" | "robgoblin_scout" => 2232,
+            "wizard" => 6648,
+            "taraz" => 36922,
+            "apartment" => 147973,
+            "pyromancer" => 430417,
+            "miner" | "rock" | "boulder" | "chest" => continue,
+            kind => panic!("unexpected Deep Mines actor {kind}"),
+        };
+        assert_eq!(combat_plate(&ready.replies, guid).name_string_id, name, "{}", slot.key);
+    }
     let (cart, pos) = actor(&fight, "apartment_1");
     let mut emitted = false;
-    for _ in 0..12 {
+    let mut released = Vec::new();
+    for _ in 0..30 {
         now += 200;
         let tick = engine.tick(pos, WARRIOR, now).unwrap();
         emitted |= tick.replies.iter().any(|p| dome_effect(p, 16335) && p[4..12] == cart.to_le_bytes());
+        for guid in spawned(&tick.replies) {
+            if ["crew_1_1", "crew_1_2", "crew_1_3"].iter().any(|key| actor(&fight, key).0 == guid) {
+                let npc = combat_plate(&tick.replies, guid);
+                assert_eq!(npc.name_string_id, 2232);
+                released.push(npc.model_id);
+            }
+        }
     }
     assert!(emitted);
+    assert_eq!(released, [4, 190], "regular and scout emerge from the cart");
     assert!(warrior_kill_packets(&mut engine, cart, &mut now).iter().any(|p| dome_effect(p, 16317)));
-    for name in ["wizard_1", "taraz"] {
-        let (guid, pos) = actor(&fight, name);
-        warrior_kill(&mut engine, guid, &mut now);
-        now += 1000;
-        let pickup = engine.tick(pos, WARRIOR, now).unwrap();
-        assert_eq!(pickup.rewards.iter().map(|r| r.coins).sum::<u32>(), 17, "{name}");
+    let collect = |engine: &mut EncounterEngine, name: &str, now: &mut u64| {
+        let guid = actor(&fight, name).0;
+        let pos = engine.standing_enemies().into_iter().find(|e| e.0 == guid).unwrap().1;
+        warrior_kill(engine, guid, now);
+        *now += 1000;
+        let pickup = engine.tick(pos, WARRIOR, *now).unwrap();
+        let coins = pickup.rewards.iter().map(|r| r.coins).sum::<u32>();
+        assert_eq!(coins, 17, "{name}");
+        coins
+    };
+    let mut purse = 0;
+    for name in ["wizard_1", "wizard_2", "wizard_3", "wizard_4", "taraz"] {
+        purse += collect(&mut engine, name, &mut now);
     }
     let run = engine.fight_run().unwrap();
     assert_eq!(run.goal("main").unwrap().1, 1);
@@ -1449,6 +1487,17 @@ fn deep_mines_counts_both_leaders_but_not_the_apartments_or_optional_pyromancer(
     let visible = spawned(&after.replies);
     assert!(!visible.contains(&core) && !visible.contains(&wall) && !visible.contains(&miner));
     assert!(engine.standing_enemies().iter().any(|e| e.0 == boss));
+    assert_eq!(combat_plate(&after.replies, boss).name_string_id, 6472);
+    purse += collect(&mut engine, "wizard_5", &mut now);
+    let (chest, shelf) = actor(&fight, "wizard_chest");
+    for expected in [17, 0] {
+        now += 100;
+        let open = engine.handle(&click(chest), 77, shelf, WARRIOR, now).unwrap();
+        let coins = open.rewards.iter().map(|r| r.coins).sum::<u32>();
+        assert_eq!(coins, expected);
+        purse += coins;
+    }
+    assert_eq!(purse, 119);
     let mut duel = engine.clone();
     let spot = actor(&fight, "boss").1;
     let mut burps = Vec::new();
