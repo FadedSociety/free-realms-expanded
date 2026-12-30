@@ -228,9 +228,9 @@ fn nearby_warps_do_not_replace_the_actual_regional_visits() {
         (1926, [-447.58, -0.68, 326.01]),
         (1927, [-1299.05, -56.62, 827.86]), // Kanan
         (1928, [-1160.37, -40.69, 744.35]),
-        (1929, [-1254.75, -61.31, 1014.43]), // party cake
+        (1929, [-1218., -56.95, 939.]), // eastern party seating
         (1875, [-775.1, -6.27, 787.9]),
-        (1876, [-817.655, 1.859, 841.031]), // kitchen approach
+        (1876, [-750., 0.8, 845.]), // kitchen by the lake
         (1917, [51.49, 25.02, -444.02]), // Guard Thoomlug
         (1918, [119.15, 34.86, -428.01]), // Wugawump
         (1921, [20.4, 24.75, -387.93]), // Postchug Runalug
@@ -248,7 +248,7 @@ fn nearby_warps_do_not_replace_the_actual_regional_visits() {
     for entry in [1889, 1890, 1891] {
         assert!(!collected(&reloaded, entry));
     }
-    reloaded.on_location(&at([-1909.51, -44.39, 462.83]), 16_000).unwrap(); // Ricky
+    reloaded.on_location(&at([-1871., -46.55, 454.]), 16_000).unwrap(); // corral
     reloaded.on_location(&at([-1830.4, -42.2, 431.2]), 17_000).unwrap(); // cafe
     assert!(collected(&reloaded, 1889) && collected(&reloaded, 1890));
     assert!(!collected(&reloaded, 1930) && !collected(&reloaded, NEWBIE_EXPLORER_COMPLETE));

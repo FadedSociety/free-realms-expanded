@@ -247,8 +247,9 @@ fn completing_a_set_records_completion_once() {
 
 #[test]
 fn sunstone_explorer_pays_once_when_the_last_visit_follows_both_coin_sets() {
-    let fixture = Fixture::new("sunstone-explorer");
-    let mut game = fixture.load(None);
+    // The opening-only fixture lacks the earned T-Rex. Load the shipped inventory.
+    let release = bundled().with_file_name("release");
+    let mut game = Gameplay::load(&release, None).unwrap();
     for (set, token) in [(311, 2205), (312, 2206)] {
         for (guid, position) in coins_of(set) {
             let who = at(position);
@@ -258,10 +259,10 @@ fn sunstone_explorer_pays_once_when_the_last_visit_follows_both_coin_sets() {
         }
         assert!(ledger_holds(&game, token));
     }
-    // Approach road, start gate, and the five existing sites. These are world positions,
+    // Approach ledge, start gate, and the five existing sites. These are world positions,
     // not positions looked up from the discovery table under test.
     for (index, (entry, position)) in [
-        (2181, [291.7, 58.8, 1563.6]),
+        (2181, [516.38, 74.19, 1739.93]), // filmed Approach discovery
         (2180, [351.0, 71.575, 1737.0]),
         (2182, [428.5, 71.5, 1840.5]),
         (2183, [419.9, 8.1, 2223.0]),
@@ -272,9 +273,9 @@ fn sunstone_explorer_pays_once_when_the_last_visit_follows_both_coin_sets() {
         game.on_location(&at(position), 2_000 + index as u64 * 1_000).unwrap();
         assert!(ledger_holds(&game, entry));
     }
-    game = fixture.load(Some(game.state()));
+    game = Gameplay::load(&release, Some(game.state())).unwrap();
     // Beneath the dam is not the crossing, even at identical X/Z.
-    game.on_location(&at([959.3, -136.7, 2401.4]), 9_000).unwrap();
+    game.on_location(&at([955., -136.7, 2310.]), 9_000).unwrap();
     assert!(!ledger_holds(&game, 2187));
     assert!(!ledger_holds(&game, 2204));
     let rides = |game: &Gameplay| -> u32 {
@@ -284,14 +285,14 @@ fn sunstone_explorer_pays_once_when_the_last_visit_follows_both_coin_sets() {
             .sum()
     };
     let before = (game.inventory_state().coins, rides(&game));
-    let deck = at([959.3, 34.5, 2401.4]);
+    let deck = at([955., 17.3, 2310.]);
     let out = game.on_location(&deck, 10_000).unwrap();
     assert!(out.changed && ledger_holds(&game, 2187) && ledger_holds(&game, 2204));
     let ledger = game.state().progression_extras.unwrap().collections;
     assert!((310..=313).all(|set| ledger.is_completed(set)));
     assert_eq!(game.inventory_state().coins, before.0 + 32);
     assert_eq!(rides(&game), before.1 + 1);
-    let mut reloaded = fixture.load(Some(game.state()));
+    let mut reloaded = Gameplay::load(&release, Some(game.state())).unwrap();
     let again = reloaded.on_location(&deck, 11_000).unwrap();
     assert!(!again.replies.iter().any(|p| p.starts_with(&[38, 0, 10, 0])));
     assert_eq!(reloaded.inventory_state().coins, before.0 + 32);

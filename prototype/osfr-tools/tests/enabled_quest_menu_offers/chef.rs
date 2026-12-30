@@ -946,18 +946,6 @@ fn queensfields_handoffs(fixture: &Fixture, mut c: Client) {
     const GAVIN: u32 = 3_050_018;
     const CRAVING: u32 = 3_050_010;
 
-    // This worktree predates the .54 Queensfields corrections. Overlay just
-    // those five fields in this test's scratch catalogue, never in the release.
-    fixture.patch_quest("chef.json", CRAVING, |row| {
-        row["prerequisite_quest_ids"] = serde_json::json!([]);
-        row["prerequisite_any_quest_ids"] = serde_json::json!([JONELLE, GAVIN]);
-    });
-    fixture.patch_quest("chef.json", GAVIN, |row| {
-        row["intro_text_string_id"] = 116500.into();
-        row["description_string_id"] = 116502.into();
-        row["end_text_string_id"] = 116503.into();
-    });
-    c.game = fixture.reload_serialized(&c.game);
     let s = shipped();
     let giver = |id| s.giver(CHARACTER, s.records[&id].giver_npc_id).unwrap();
     let (farm, honey) = giver(CRAVING);

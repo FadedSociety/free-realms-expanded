@@ -582,57 +582,66 @@ impl Client {
         self.game.pet_tick(&self.at, self.now).unwrap_or_default()
     }
 
-    /// Continue the earned Stillwater order. The basket is a quest node;
-    /// the five timed bundles belong to Gavin's new instance, not the farm tile.
+    /// Gavin's basket starts an ordered course. Only the current bundle is visible.
     pub(super) fn harvest_hiccup(&mut self, fixture: &Fixture, gavin: u64) {
         use gateway_vendor::count_definition;
-        use npc_quest_chain::{finish_quest, profile_xp, shipped_nodes};
+        use npc_quest_chain::{finish_quest, profile_xp};
         const QUEST: u32 = 3_050_017;
         let road = self.at.clone();
-        self.gather_for_quest(QUEST, 0, "quest-ingredient", 1, &shipped_nodes());
-        assert_eq!(counts(&self.game, QUEST), [1, 0, 0]);
+        let (start, basket) = shipped().giver(CHARACTER, 9_600_000_540).unwrap();
         let balance = |game: &Gameplay| (coins(game), profile_xp(game, 45));
         let (money, xp) = balance(&self.game);
         let mut expired: Option<([u8; 4], u64)> = None;
         for win in [false, true] {
-            self.at = road.clone();
-            let menu = self.send(npc_interact(gavin)).unwrap();
+            self.at = start.clone();
+            self.game.update_npc_visibility(&self.at).unwrap();
+            let menu = self.send(npc_interact(basket)).unwrap();
+            assert_eq!(counts(&self.game, QUEST), [1, 0, 0]);
             let choice = menu_option(&menu, 116497);
-            let offer = self.send(npc_select(gavin, choice)).unwrap();
+            let offer = self.send(npc_select(basket, choice)).unwrap();
             let card = offer.replies.iter().find(|p| p.starts_with(&[39, 0, 16])).unwrap();
             let instance: [u8; 4] = card[3..7].try_into().unwrap();
             let go = self.send(lifecycle(5, &instance)).unwrap();
             let deadline = self.now + 120_000;
             assert!(go.replies.iter().any(|p| p.starts_with(&[39, 0, 17])));
             assert!(go.replies.iter().any(|p| p == &[47, 0, 10, 120, 0, 0, 0]));
-            let targets: Vec<_> = go.replies.iter().filter_map(|p| parse_add_npc(p).ok())
-                .filter(|a| a.model_id == 80 && a.name_string_id == 116966).collect();
-            assert_eq!(targets.len(), 5);
-            assert_eq!(targets.iter().map(|a| a.actor_id).collect::<BTreeSet<_>>().len(), 5);
             if let Some((old, stale)) = expired {
                 assert_ne!(old, instance);
                 assert!(!self.send(lifecycle(6, &old)).unwrap().changed);
                 assert!(!self.send(npc_interact(stale)).unwrap().changed);
             }
-            // Too far away, then one repeated click at the right site.
-            self.at.position[0] += 100.0;
-            let far = self.send(npc_interact(targets[0].actor_id)).unwrap();
-            assert!(!far.replies.iter().any(|p| p.starts_with(&[47, 0, 2])));
-            for (index, target) in targets[..4].iter().enumerate() {
-                self.at.position = target.position[..3].try_into().unwrap();
-                let picked = self.send(npc_interact(target.actor_id)).unwrap();
-                let counter = picked.replies.iter().find(|p| p.starts_with(&[47, 0, 2])).unwrap();
-                assert_eq!(&counter[7..11], &((index + 1) as u32).to_le_bytes());
-                let duplicate = self.send(npc_interact(target.actor_id)).unwrap();
-                assert!(!duplicate.replies.iter().any(|p| p.starts_with(&[47, 0, 2])));
+            let mut step = go;
+            let mut seen = BTreeSet::new();
+            let mut last = 0;
+            for index in 0..5u32 {
+                let mut targets = step.replies.iter().filter_map(|p| parse_add_npc(p).ok())
+                    .filter(|a| a.model_id == 274 && a.name_string_id == 116966);
+                let target = targets.next().expect("one active bundle");
+                assert!(targets.next().is_none());
+                assert!(seen.insert(target.actor_id));
+                last = target.actor_id;
+                let position: [f32; 3] = target.position[..3].try_into().unwrap();
+                let mut above = position;
+                above[1] += 5.0;
+                let miss = self.contact(above);
+                assert!(!miss.replies.iter().any(|p| p.starts_with(&[47, 0, 3])));
+                assert_eq!(counts(&self.game, QUEST), [1, 0, 0]);
+                assert_eq!(balance(&self.game), (money, xp));
+                if index == 4 {
+                    // contact advances 100 ms. Arrival exactly at expiry loses.
+                    self.now = deadline - 100 - u64::from(win);
+                }
+                step = self.contact(position);
+                if index < 4 || win {
+                    let counter = step.replies.iter().find(|p| p.starts_with(&[45, 0, 2])).unwrap();
+                    assert_eq!(&counter[7..11], &(index + 1).to_le_bytes());
+                }
+                if index < 4 {
+                    let duplicate = self.contact(position);
+                    assert!(!duplicate.replies.iter().any(|p| p.starts_with(&[47, 0, 3])));
+                }
             }
-            assert_eq!(counts(&self.game, QUEST), [1, 0, 0]);
-            assert_eq!(balance(&self.game), (money, xp));
-            self.at.position = targets[4].position[..3].try_into().unwrap();
-            // send advances the clock by ten milliseconds. Arriving exactly
-            // at expiry loses, reaching that same fifth target 1 ms early wins.
-            self.now = deadline - 10 - u64::from(win);
-            let end = self.send(npc_interact(targets[4].actor_id)).unwrap();
+            let end = step;
             let result = end.replies.iter().find(|p| p.starts_with(&[39, 0, 18])).unwrap();
             assert_eq!(&result[3..7], &instance);
             assert_eq!(&result[11..15], &540_i32.to_le_bytes());
@@ -643,11 +652,11 @@ impl Client {
             assert_eq!(counts(&self.game, QUEST), [1, u32::from(win), 0]);
             if !win {
                 assert_eq!(balance(&self.game), (money, xp));
-                expired = Some((instance, targets[4].actor_id));
+                expired = Some((instance, last));
             }
         }
-        // Chef's activity rate replaces the fallback stars on the challenge.
-        assert_eq!(balance(&self.game), (money + 40, xp + 86));
+        // The course pays a coin. Gavin pays the stars separately on return.
+        assert_eq!(balance(&self.game), (money + 1, xp));
         let hats = |game: &Gameplay| count_definition(game.inventory_state(), 75919);
         let before = hats(&self.game);
         self.at = road;
@@ -658,7 +667,7 @@ impl Client {
         assert_eq!(quest_status(&self.game, QUEST), QuestStatus::Completed);
         assert!(!self.send(quest_end_reply(QUEST)).unwrap().changed);
         assert_eq!(hats(&self.game), before + 1);
-        assert_eq!(balance(&self.game), (money + 40, xp + 86 + 125));
+        assert_eq!(balance(&self.game), (money + 1, xp + 125));
     }
 
     pub(super) fn play_course(&mut self, q: &RawQuest, index: usize, row: &Challenge) {
@@ -796,7 +805,7 @@ impl Client {
                             continue;
                         }
                         let pos = object.position[..3].try_into().unwrap();
-                        if kind == Kind::Race {
+                        if kind == Kind::Race || row.ordered_contacts {
                             step = self.contact(pos);
                             continue;
                         }

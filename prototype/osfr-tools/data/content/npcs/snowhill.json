@@ -22725,13 +22725,45 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
+        },
+        {
+          "quest_id": 3958678,
+          "title": "Shifty Snowmen",
+          "title_string_id": 389431,
+          "relation": "gives",
+          "source": [{"kind": "wiki", "evidence": "fr_quest_shifty_snowmen_ef4360: members, Jonathon Forkpath after Harassing the Harassers."}]
+        },
+        {
+          "quest_id": 3958679,
+          "title": "The Yeti Menace",
+          "title_string_id": 93377,
+          "relation": "gives",
+          "source": [{"kind": "wiki", "evidence": "fr_quest_the_yeti_menace_6932f7: members, Jonathon Forkpath after Shifty Snowmen."}]
+        },
+        {
+          "quest_id": 3958680,
+          "title": "Protectors Never Rest",
+          "title_string_id": 389439,
+          "relation": "gives",
+          "source": [{"kind": "wiki", "evidence": "fr_quest_protectors_never_rest_32325b: members, Jonathon Forkpath after The Yeti Menace."}]
+        },
+        {
+          "quest_id": 3958681,
+          "title": "Trolling for Trolls",
+          "title_string_id": 389443,
+          "relation": "gives",
+          "source": [{"kind": "wiki", "evidence": "fr_quest_trolling_for_trolls_b7ed2e: members, Jonathon Forkpath after Protectors Never Rest."}]
         }
       ],
       "quest_ids_given": [
         3040046,
         3040047,
         3957586,
-        3957410
+        3957410,
+        3958678,
+        3958679,
+        3958680,
+        3958681
       ],
       "quests_given_text": [
         "Defend-Snowhill-from-wolves medal quest (client 2369415669, 2430170184; completion \"dubbed Protector of Snowhill\" 1997264351); Ice Troll Scout follow-up to Howling Hills (client 4058148193); toppled snowmen (3659103661). Titles uncertain: candidates Snowhill Protector (1209734640)."
