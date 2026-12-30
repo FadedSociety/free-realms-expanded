@@ -835,10 +835,10 @@ fn said(replies: &[Vec<u8>], speaker: u64, text: i32) -> bool {
         .any(|p| p.len() >= 16 && p[4..12] == speaker.to_le_bytes() && p[12..16] == text.to_le_bytes())
 }
 
-/// Replay the observed entrance walk and fight up to the first tunnel without skipping the side room.
+/// Replay the observed entrance walk and destroy the first tunnel without skipping the side room.
 /// Unlike the whole-route script below, this is a fresh player with no admin commands.
 #[test]
-fn hive_starter_brawler_clears_the_first_tunnel_defenders() {
+fn hive_starter_brawler_destroys_the_first_tunnel() {
     use osfr_tools::terrain::Terrain;
     use sha2::{Digest, Sha256};
     use std::sync::Arc;
@@ -1173,16 +1173,136 @@ fn hive_starter_brawler_clears_the_first_tunnel_defenders() {
     assert_eq!(hp, [0; KEYS.len()]);
 
     assert!(pile.is_some());
+    let brood = ["drone_1_1", "drone_1_2", "drone_1_3", "drone_1_4"].map(|key| {
+        hive.guid(Some(hive.roster.iter().position(|a| a.key == key).unwrap()))
+    });
+    destroy_first_tunnel(&mut g, &ready.replies, tunnel, brood, now, step_toward);
     assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
     let run = g.snapshot().gameplay.unwrap().encounter.unwrap().active.unwrap();
     let save = serde_json::to_value(run.run_save.unwrap()).unwrap();
     assert_eq!(save["knockouts"], knockouts);
-    assert_eq!(save["kills"], KEYS.len());
+    assert_eq!(save["kills"], KEYS.len() + brood.len() + 1);
     assert_eq!(save["exit_open"], false);
     drop(g);
     drop(fixture);
     assert!(!room.exists() && !content.exists());
-    println!("Hive approach to tunnel complete: .54 collision, 33 enemies, worker and coin pile, fixture removed");
+    println!("Hive first tunnel complete: .54 collision, 33 defenders, 4 drones, 1 mound, fixture removed");
+}
+
+fn destroy_first_tunnel(
+    g: &mut Gateway,
+    ready: &[Vec<u8>],
+    tunnel: u64,
+    brood: [u64; 4],
+    mut now: u64,
+    walk: impl Fn(&mut Gateway, [f32; 3], u64) -> (Vec<Vec<u8>>, bool),
+) {
+    let spawn = packets(ready, [35, 0, 2, 0]).into_iter()
+        .find(|p| p[4..12] == tunnel.to_le_bytes()).unwrap();
+    let mound = parse_add_npc(spawn).unwrap();
+    assert_eq!((mound.model_id, mound.name_string_id, mound.unknown_flag_41), (1906, 421143, 1));
+    let [fx, _, fz, _] = mound.rotation;
+    let arrows = packets(ready, [35, 0, 41, 0]).into_iter()
+        .filter(|p| p[4..12] == tunnel.to_le_bytes() && i32_at(p, 16) == 16392).count();
+    assert_eq!(arrows, 1);
+    let hp = packets(ready, [35, 0, 5, 0]).into_iter()
+        .find(|p| p[4..12] == tunnel.to_le_bytes()).unwrap();
+    let mut mound_hp = i32_at(hp, 20);
+    assert_eq!(mound_hp, 3600);
+    let mut near = false;
+    let mut next_swing = now;
+    let mut warned = false;
+    let mut appeared = [false; 4];
+    let mut alive = [false; 4];
+    let mut sprays = 0;
+    let mut destroyed = None;
+    // Fight drones first. The second pair must actually emerge before the mound dies.
+    for _ in 0..500 {
+        now += 100;
+        let mut replies = Vec::new();
+        if !near {
+            (replies, near) = walk(g, [240.5, 80.23, 347.5], now);
+        }
+        let mut swung = false;
+        if near && now >= next_swing {
+            let target = alive.iter().position(|&up| up).map(|i| brood[i])
+                .or_else(|| (mound_hp > 0).then_some(tunnel));
+            if let Some(guid) = target {
+                replies.extend(send(g, &melee(guid), now).replies);
+                next_swing = now + 700;
+                swung = true;
+            }
+        }
+        replies.extend(g.tick_at(now).unwrap().replies);
+        let mut mouths = Vec::new();
+        let (mut animation, mut spray, mut removed) = (false, false, false);
+        for p in replies.iter().map(|r| unframe(r)) {
+            if p.starts_with(&[103, 0]) && i32_at(p, 2) == 421148 {
+                assert!(!warned && i32_at(p, 6) == 0 && i32_at(p, 10) == 1);
+                warned = true;
+                println!("tunnel green warning 421148 at {now}ms");
+            } else if p.starts_with(&[35, 0, 2, 0]) {
+                let npc = parse_add_npc(p).unwrap();
+                if npc.name_string_id != 421147 {
+                    continue;
+                }
+                let i = brood.iter().position(|&guid| guid == npc.actor_id).unwrap();
+                assert!(!appeared[i] && destroyed.is_none());
+                appeared[i] = true;
+                alive[i] = true;
+                let [x, y, z, _] = npc.position;
+                let dx = x - mound.position[0];
+                let dz = z - mound.position[2];
+                assert!((y - 80.1).abs() < 0.2 && (1.6..1.9).contains(&(dx*fx + dz*fz)));
+                mouths.push(dx*fz - dz*fx);
+            } else if p.starts_with(&[35, 0, 5, 0]) {
+                if p[4..12] == tunnel.to_le_bytes() {
+                    mound_hp = i32_at(p, 20);
+                } else if let Some(i) = brood.iter().position(|guid| p[4..12] == guid.to_le_bytes()) {
+                    alive[i] = i32_at(p, 20) > 0;
+                }
+            } else if p.starts_with(&[35, 0, 8, 0]) && p[4..12] == tunnel.to_le_bytes()
+                && i32_at(p, 12) == 2001
+            {
+                assert!(!animation);
+                animation = true;
+            } else if p.starts_with(&[35, 0, 3, 0, 1, 0]) && p[6..14] == tunnel.to_le_bytes() {
+                assert!(swung && !removed && destroyed.is_none());
+                assert_eq!(i32_at(p, 23), 0, "no second inline burst");
+                removed = true;
+            } else if p.starts_with(&[35, 0, 16, 0]) && p[4..12] == tunnel.to_le_bytes() {
+                match i32_at(p, 20) {
+                    16303 => {
+                        assert!(!spray && destroyed.is_none());
+                        assert_eq!(p[32..44], [0; 12]);
+                        spray = true;
+                    }
+                    16302 => {
+                        assert!(removed && destroyed.is_none(), "dirt must follow graceful removal once");
+                        assert_eq!(p[32..44], [0; 12]);
+                        destroyed = Some(now);
+                        println!("tunnel 35/3 then actor-relative dirt 16302 at {now}ms");
+                    }
+                    _ => {}
+                }
+            }
+        }
+        assert_eq!(removed, destroyed == Some(now));
+        assert_eq!(animation, spray);
+        assert_eq!(mouths.len(), if spray { 2 } else { 0 });
+        if spray {
+            assert!(warned && mouths[0]*mouths[1] < 0. && mouths.iter().all(|s| s.abs() < 0.8));
+            sprays += 1;
+            println!("brood {sprays} at {now}ms: 2001 + 16303, lip offsets {mouths:?}");
+        }
+        assert!(g.gameplay().unwrap().startup_health().unwrap().0 > 0);
+        if destroyed.is_some_and(|at| now >= at + 8100) {
+            break;
+        }
+    }
+    assert_eq!((sprays, appeared, alive, mound_hp), (2, [true; 4], [false; 4], 0));
+    assert!(now >= destroyed.unwrap() + 8100, "watch past the next brood timer");
+    println!("no post-destruction spawn at {now}ms, HP {:?}", g.gameplay().unwrap().startup_health());
 }
 
 /// The Bixie Hive door, end to end: drawn at its point of interest, the click opens the hive's
