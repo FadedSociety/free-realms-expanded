@@ -6629,7 +6629,7 @@ fn sheep_watch() -> (EncounterEngine, Fight, [f32; 3]) {
         assert_eq!((sheep.hide_nameplate, sheep.unknown_flag_41), (0, 0), "focus only");
     }
     let (female, ridge) = actor(&fight, "female");
-    let alpha = enemy_with_health(&ready.replies, female);
+    let alpha = combat_plate(&ready.replies, female);
     assert_eq!(alpha.name_string_id, 92276);
     assert!(alpha.position[2] > ridge[2] + 10. && alpha.position[1] > ridge[1] + 3.);
     assert_eq!(engine.standing_enemies(), [(female, alpha.position[..3].try_into().unwrap(), true)]);
@@ -6772,9 +6772,8 @@ fn sheep_watch_scene_refresh_keeps_a_wolf_above_the_rail_without_relaunching_it(
             {
                 let y = f32::from_le_bytes(packet[14..18].try_into().unwrap());
                 let reload = engine.on_zone_ready(WARRIOR, now).unwrap();
-                let wolf = reload.replies.iter()
-                    .filter_map(|p| osfr_tools::startup_world::parse_add_npc(p).ok())
-                    .find(|npc| npc.actor_id == id).unwrap();
+                let wolf = combat_plate(&reload.replies, id);
+                assert_eq!(wolf.name_string_id, 92266);
                 assert_eq!(wolf.position[1], y, "reload placed the wolf inside the rail");
                 assert!(!reload.replies.iter().any(|p| p.starts_with(&[164, 0]) && p[2..10] == id.to_le_bytes()));
                 refreshed = true;
@@ -7174,7 +7173,6 @@ fn sheep_watch_only_the_last_pack_releases_each_alpha_and_only_the_male_opens_th
         assert!(early.kills.is_empty());
         let mut pack = Vec::new();
         let mut howl = None;
-        let mut released = 0;
         for _ in 0..225 {
             now += 250;
             let tick = engine.tick(pen, WARRIOR, now).unwrap();
@@ -7187,19 +7185,21 @@ fn sheep_watch_only_the_last_pack_releases_each_alpha_and_only_the_male_opens_th
             }
             let standing = engine.standing_enemies();
             assert!(standing.contains(&(leader, ridge, true)));
-            if standing.len() != 1 + released {
-                assert_eq!(standing.len(), 2 + released, "wolves appeared together");
-                if released % 7 == 0 {
+            if standing.len() != 1 + pack.len() {
+                assert_eq!(standing.len(), 2 + pack.len(), "wolves appeared together");
+                let &(id, _, _) = standing.iter().find(|(id, _, locked)| !locked && !pack.contains(id))
+                    .expect("newly released wolf");
+                assert_eq!(combat_plate(&tick.replies, id).name_string_id, 92266);
+                if pack.len() % 7 == 0 {
                     let lead = now - howl.take().expect("a file appeared without its alpha's howl");
-                    let opening = leader == female && released == 0;
+                    let opening = leader == female && pack.is_empty();
                     let window = if opening { 9700..=10300 } else { 4300..=4900 };
                     assert!(window.contains(&lead), "howl lead {lead} ms");
                 }
-                released += 1;
-            }
-            if standing.len() == 1 + 7 * packs {
-                pack.extend(standing.into_iter().filter_map(|(id, _, locked)| (!locked).then_some(id)));
-                break;
+                pack.push(id);
+                if pack.len() == 7 * packs {
+                    break;
+                }
             }
         }
         assert_eq!(pack.len(), 7 * packs);
@@ -7223,7 +7223,7 @@ fn sheep_watch_only_the_last_pack_releases_each_alpha_and_only_the_male_opens_th
         assert!(engine.tick(ridge, WARRIOR, now).unwrap().rewards.is_empty());
         if leader == female {
             assert_eq!(notice(&replies), [93734, 93735]);
-            assert_eq!(enemy_with_health(&replies, male).name_string_id, 92277);
+            assert_eq!(combat_plate(&replies, male).name_string_id, 92277);
             assert!(!replies.iter().any(|p| p.starts_with(&[32, 0, 9, 0])));
             assert!(!engine.fight_run().unwrap().exit_is_open());
         }

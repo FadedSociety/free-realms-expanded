@@ -45,15 +45,15 @@
     }
   },
   "kinds": {
-    "ravenous": {"definition_id": 1304101, "name": "Ravenous Wolf", "name_id": 92266, "model_id": 176, "rank": "minion", "max_health": 215, "damage": 22, "nameplate": "hidden", "behaviour": {"move_speed": 5.9, "notice": 90, "chase_limit": 100, "flock_hit": 25}},
-    "female": {"definition_id": 1304112, "name": "Alpha Female Wolf", "name_id": 92276, "model_id": 3317, "rank": "tough", "max_health": 1900, "damage": 32, "nameplate": "normal",
+    "ravenous": {"definition_id": 1304101, "name": "Ravenous Wolf", "name_id": 92266, "model_id": 176, "rank": "minion", "max_health": 215, "damage": 22, "nameplate": "prominent", "behaviour": {"move_speed": 5.9, "notice": 90, "chase_limit": 100, "flock_hit": 25}},
+    "female": {"definition_id": 1304112, "name": "Alpha Female Wolf", "name_id": 92276, "model_id": 3317, "rank": "tough", "max_health": 1900, "damage": 32, "nameplate": "prominent",
       "behaviour": {
         "move_speed": 5.6, "notice": 90, "chase_limit": 100,
         "stance": {"move": "hold", "attack": null},
         "rules": [{"id": "charge", "when": {"engaged": {}}, "do": [{"stance": {"wait_ms": 4000, "move": "chase", "attack": "melee"}}]}]
       },
       "overhead_effect_id": 5486, "power_up_table": "alpha_female"},
-    "male": {"definition_id": 1304113, "name": "Alpha Male Wolf", "name_id": 92277, "model_id": 3317, "rank": "dungeon_boss", "max_health": 2800, "damage": 37, "nameplate": "normal",
+    "male": {"definition_id": 1304113, "name": "Alpha Male Wolf", "name_id": 92277, "model_id": 3317, "rank": "dungeon_boss", "max_health": 2800, "damage": 37, "nameplate": "prominent",
       "behaviour": {
         "move_speed": 7.6, "notice": 90, "chase_limit": 100,
         "stance": {"move": "hold", "attack": null},
