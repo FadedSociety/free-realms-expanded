@@ -201,6 +201,7 @@
     "floren_idol": {"guaranteed": ["floren_idol"], "source": "(R) VbNvSzewTdI 402–404 s: idol defeat. No additional win payment."},
     "dome_gold": {"guaranteed": ["dome_gold"], "source": "(R) PQwyCEP7uWM 72 s. One personal Coin Drop on defeat, not an additional win payment."},
     "hewey_flame": {"guaranteed": ["flame_wave"], "source": "_PEkuJgkSDw at 192/220 s and fktAs_GRrjM at 426/452 s: orange Flame Wave under the combatants during the lesson, not a kill roll."},
+    "mongo_flame": {"guaranteed": ["flame_wave"], "hold_notice": 436827, "source": "King of the Ring (FR Place): get Flame Wave and use it on Mongo. (R) Show the Global.Text 436827 dock instruction when the pickup enters the bar."},
     "cray_egg": {
       "guaranteed": ["flame_wave"],
       "source": "(R) Dungeons_Battles Doc p.106: one egg drops a consumable. 8-n-7P6VAHQ 02:13–02:18: rotating orange pickup; powerup_flame_wave.adr uses powerup_orange.xml. Type inferred."

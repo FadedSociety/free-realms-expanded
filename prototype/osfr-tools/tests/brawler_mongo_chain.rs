@@ -34,6 +34,7 @@ use osfr_tools::{
     encounter::{EncounterEngine, EncounterPhase},
     gameplay::{Gameplay, GameplayState, Outcome},
     inventory::Inventory,
+    item_bar::use_wire::{Target, encode_client_request_start_ability},
     quest_engine::QuestStatus,
     startup_world::parse_add_npc,
 };
@@ -723,6 +724,52 @@ fn the_brawling_ring_gate_starts_the_mongo_battle() {
     at += 100;
     send(&mut game, &character, &leave(instance), at);
     assert!(active_phase(&game).is_none());
+}
+
+#[test]
+fn mongo_teaches_flame_wave_before_the_knockout() {
+    let (mut game, mut character, mut at) = brawler_at(carlos_position());
+    accept_second(&mut game, &character, &mut at);
+    let details = open_gate(&mut game, &character, at);
+    enter_arena(&mut game, &mut character, &details, &mut at);
+
+    let notice = |out: &Outcome, id: i32| {
+        out.replies.iter().any(|p| {
+            p.starts_with(&103_u16.to_le_bytes()) && p.get(2..6) == Some(&id.to_le_bytes()[..])
+        })
+    };
+    at += 200;
+    assert!(notice(&game.tick(&character, at).unwrap(), 436806));
+    character.position = mongo_position(&game);
+    let mut super_prompt = false;
+    for _ in 0..40 {
+        at += 700;
+        let hit = send(&mut game, &character, &npc_select(MONGO, ATTACK_CHOICE), at);
+        super_prompt |= notice(&hit, 436813);
+        if notice(&hit, 436818) {
+            assert!(!notice(&hit, 436827), "the dock is still empty");
+            break;
+        }
+    }
+    assert!(super_prompt);
+    assert_eq!(game.held_power_up(), None);
+    assert_eq!(active_phase(&game), Some(EncounterPhase::Fighting));
+    at += 200;
+    let picked_up = game.tick(&character, at).unwrap();
+    assert_eq!(game.held_power_up(), Some("flame_wave"));
+    assert!(notice(&picked_up, 436827));
+    assert_eq!(counts(&game, SECOND), [1, 0, 0]);
+
+    let hp = mongo_health(&game).unwrap();
+    at += 200;
+    let cast = encode_client_request_start_ability(1, 2, Target::Guid(character.guid));
+    send(&mut game, &character, &cast, at);
+    assert!(mongo_health(&game).unwrap() < hp);
+    assert_eq!(game.held_power_up(), None);
+    at += 200;
+    let next = game.tick(&character, at).unwrap();
+    assert!(!notice(&next, 436827));
+    assert_eq!(game.held_power_up(), None, "no second lesson drop");
 }
 
 #[test]

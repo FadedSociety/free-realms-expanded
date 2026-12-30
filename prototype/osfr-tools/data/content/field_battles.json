@@ -3355,7 +3355,35 @@
           ],
           "max_health": 900,
           "damage": 4,
-          "boss": true
+          "boss": true,
+          "behaviour": {
+            "rules": [
+              {
+                "id": "basic_attacks",
+                "when": {"spawned": {}},
+                "if": [{"health_above": 89}],
+                "once": true,
+                "do": [{"say": {"text_id": 436806, "how": "notice_yellow"}}]
+              },
+              {
+                "id": "super_attack",
+                "when": {"health_below": {"pct": 90}},
+                "if": [{"health_above": 64}],
+                "once": true,
+                "do": [{"say": {"text_id": 436813, "how": "notice_yellow"}}]
+              },
+              {
+                "id": "flame_wave",
+                "when": {"health_below": {"pct": 65}},
+                "if": [{"health_above": 0}],
+                "once": true,
+                "do": [
+                  {"drop": {"table": "mongo_flame"}},
+                  {"say": {"text_id": 436818, "how": "notice_yellow"}}
+                ]
+              }
+            ]
+          }
         }
       ],
       "reward_coins": 19,
@@ -3363,6 +3391,14 @@
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Dungeons/King of the Ring.md: title 'King of the Ring!' (raw locale hash 422538418), panel description (345723870) 'Mongo is the toughest troll around! Defeat Mongo to put him in his place!', main goal 'Knock out Mongo!' (2228658347), entrance 'Click on the gate to the Brawling Ring behind Carlos to fight Mongo.' (2737772893), boss 'Mongo' (1145211958). The guide's numbers are raw locale hashes, not Global.Text ids: the wire fields use the same-text Global.Text rows 24276/24277/24340/20482, verified in lab/working/OSFR.Client/OSFR Client/locale/en_us_data.dat (Global.Text.<id> JenkinsLookup2 keys)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "King of the Ring (FR Place) lists basic attacks, a super attack, getting Flame Wave and using it on Mongo. Global.Text 436806, 436813, 436818 and 436827 supply the lesson prompts."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Prompt on entry, below 90% and below 65% HP; one guaranteed pickup at Mongo, not a reward on death. Skip obsolete prompts on large hits. These are coaching cues, not extra gates on Honor Lost."
         },
         {
           "kind": "client",

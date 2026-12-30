@@ -40,6 +40,7 @@ pub(super) struct PowerUpDrop {
     expires_ms: u64,
     /// Until landing, a coin pile owns the tagged burst on its client actor.
     burst_until_ms: Option<u64>,
+    hold_notice: Option<i32>,
     /// The one-at-a-time refusal was already shown for this pickup.
     told: bool,
 }
@@ -339,7 +340,7 @@ impl EncounterEngine {
             .find(|id| power_ups.kind(id).is_some_and(|k| k.item_pool.is_some()))
         {
             self.enter_zone(kill.zone);
-            self.place_pickup(&power_ups, id, 0, (kill.guid, now_ms), at, now_ms, &mut out);
+            self.place_pickup(&power_ups, id, None, 0, (kill.guid, now_ms), at, now_ms, &mut out);
         }
         Some(out.replies)
     }
@@ -406,7 +407,7 @@ impl EncounterEngine {
                 Some(c) if i == 0 => c,
                 _ => i,
             };
-            if self.place_pickup(&power_ups, kind_id, slot, kill, at, now_ms, out) {
+            if self.place_pickup(&power_ups, kind_id, table.hold_notice, slot, kill, at, now_ms, out) {
                 self.charge_paced_heart(heal);
             }
         }
@@ -419,6 +420,7 @@ impl EncounterEngine {
         &mut self,
         power_ups: &PowerUps,
         kind_id: &str,
+        hold_notice: Option<i32>,
         i: usize,
         kill: (u64, u64),
         at: [f32; 3],
@@ -498,6 +500,7 @@ impl EncounterEngine {
             position,
             expires_ms: now_ms.saturating_add(u64::from(power_ups.pickup.ttl_ms)),
             burst_until_ms,
+            hold_notice,
             told: false,
         }));
         true
@@ -609,6 +612,9 @@ impl EncounterEngine {
                 return None;
             }
             self.held_power_up = Some(drop.kind.clone());
+            if let Some(id) = drop.hold_notice {
+                out.replies.push(crate::chat::notice(id, 3));
+            }
         }
         if let Some(id) = &kind.status {
             self.apply_status(self.me(), id, 0, now_ms, out);

@@ -309,7 +309,7 @@ impl EncounterEngine {
         let Some(kind) = power_ups::pick_weighted(affordable.iter().copied(), rng).cloned() else {
             return;
         };
-        if self.place_pickup(&power_ups, &kind, 0, (enemy, now_ms), at, now_ms, out) {
+        if self.place_pickup(&power_ups, &kind, None, 0, (enemy, now_ms), at, now_ms, out) {
             let spent = &mut self.arena.pace;
             spent.heal_given_pct = spent.heal_given_pct.saturating_add(heal(&kind));
             spent.heal_ready_ms = now_ms.saturating_add(heals.cooldown_ms);

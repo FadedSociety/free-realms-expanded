@@ -85,6 +85,7 @@ fn every_bound_rejects_a_bad_file() {
         ("/tables/standard/health_roll/pool", json!({})),
         ("/tables/boss/guaranteed", json!(["no_such_kind"])),
         ("/tables/boss/guaranteed", json!(vec!["health_big"; 9])),
+        ("/tables/mongo_flame/hold_notice", json!(0)),
         ("/tables/boss/source", json!("")),
     ];
     assert!(parse(&shipped()).is_ok());

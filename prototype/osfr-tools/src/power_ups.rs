@@ -92,6 +92,8 @@ pub struct Table {
     pub coin_roll: Option<Roll>,
     #[serde(default)]
     pub guaranteed: Vec<String>,
+    /// Global.Text instruction when a held drop from this table enters the dock.
+    pub hold_notice: Option<i32>,
     pub source: String,
 }
 
@@ -317,6 +319,7 @@ impl Table {
     fn valid(&self, kinds: &BTreeMap<String, Kind>) -> bool {
         sourced(&self.source)
             && self.guaranteed.len() <= MAX_GUARANTEED
+            && self.hold_notice.is_none_or(|id| id > 0)
             && self.guaranteed.iter().all(|k| kinds.contains_key(k))
             && self.rolls().all(|r| r.valid(kinds))
             && self.bag_slots(kinds) <= 1
