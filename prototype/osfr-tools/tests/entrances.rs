@@ -973,8 +973,21 @@ fn hive_starter_brawler_destroys_the_first_tunnel() {
         assert!(distance(g.state().position, step) < 0.01, "rejected {step:?} at {now}");
         (replies, t == 1.)
     };
-    let rescue_worker = |g: &mut Gateway, mut now: u64| {
-        let worker = hive.roster.iter().position(|a| a.key == "captive_1").unwrap();
+    let follow = |g: &mut Gateway, mut now: u64, route: &[[f32; 2]]| {
+        for &[x, z] in route {
+            loop {
+                now += 100;
+                let (_, reached) = step_toward(g, [x, 0., z], now);
+                g.tick_at(now).unwrap();
+                if reached {
+                    break;
+                }
+            }
+        }
+        now
+    };
+    let rescue_worker = |g: &mut Gateway, mut now: u64, key: &str, route: &[[f32; 2]]| {
+        let worker = hive.roster.iter().position(|a| a.key == key).unwrap();
         let guid = hive.guid(Some(worker));
         let at = hive.roster[worker].spot;
         let stars = |replies: &[Vec<u8>], op| packets(replies, [35, 0, op, 0]).iter()
@@ -985,13 +998,14 @@ fn hive_starter_brawler_destroys_the_first_tunnel() {
         assert!(distance(g.state().position, at) > 12.);
         let far = send(g, &interact(guid), now + 50);
         assert!(!stars(&far.replies, 42) && !rise(&far.replies) && panel_twins(&far.replies) == 0);
+        now = follow(g, now, route);
         for _ in 0..50 {
-            now += 100;
-            step_toward(g, at, now);
-            g.tick_at(now).unwrap();
             if distance(g.state().position, at) < 2. {
                 break;
             }
+            now += 100;
+            step_toward(g, at, now);
+            g.tick_at(now).unwrap();
         }
         assert!(distance(g.state().position, at) < 2.);
         now += 100;
@@ -1007,7 +1021,7 @@ fn hive_starter_brawler_destroys_the_first_tunnel() {
             .any(|p| p[4..6] == 1u16.to_le_bytes() && p[6..14] == guid.to_le_bytes());
         assert!(!gone(&g.tick_at(now + 17999).unwrap().replies));
         assert!(gone(&g.tick_at(now + 18000).unwrap().replies));
-        println!("worker 1 at {now}ms: 1403, thanks at +1000, departed at +18000, duplicate inert");
+        println!("{key} at {now}ms: 1403, thanks at +1000, departed at +18000, duplicate inert");
         now + 18000
     };
     let tunnel = hive.guid(Some(hive.roster.iter().position(|a| a.key == "tunnel_1").unwrap()));
@@ -1132,7 +1146,7 @@ fn hive_starter_brawler_destroys_the_first_tunnel() {
             assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
             println!("{name} {now}ms: {health:?} landed={landed} received={hits:?} KO={knockouts}");
             if *name == "side" {
-                now = rescue_worker(&mut g, now);
+                now = rescue_worker(&mut g, now, "captive_1", &[]);
             }
             if *name == "elite" {
                 let coin = pile.expect("elite should drop one personal pile");
@@ -1176,13 +1190,29 @@ fn hive_starter_brawler_destroys_the_first_tunnel() {
     let brood = ["drone_1_1", "drone_1_2", "drone_1_3", "drone_1_4"].map(|key| {
         hive.guid(Some(hive.roster.iter().position(|a| a.key == key).unwrap()))
     });
-    destroy_first_tunnel(&mut g, &ready.replies, tunnel, brood, now, step_toward);
+    now = destroy_first_tunnel(&mut g, &ready.replies, tunnel, brood, now, step_toward);
+    // The upper worker and the lower pocket are separated by a wall. Return to the mouth
+    // between them; the descent must stay on the upper surface until the ramps meet.
+    now = rescue_worker(&mut g, now, "captive_2", &[
+        [235.5, 358.5], [235., 362.5], [234., 364.5], [233., 372.], [233.5, 372.], [237.5, 379.],
+    ]);
+    now = rescue_worker(&mut g, now, "captive_3", &[
+        [234., 371.5], [234., 364.], [239.5, 351.], [240.5, 347.5],
+        [248., 335.], [256.5, 359.], [262.5, 382.5],
+    ]);
+    now = follow(&mut g, now, &[[256.5, 359.], [248., 335.], [240.5, 347.5]]);
     assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
     let run = g.snapshot().gameplay.unwrap().encounter.unwrap().active.unwrap();
-    let save = serde_json::to_value(run.run_save.unwrap()).unwrap();
-    assert_eq!(save["knockouts"], knockouts);
-    assert_eq!(save["kills"], KEYS.len() + brood.len() + 1);
-    assert_eq!(save["exit_open"], false);
+    // Free goals count departed captives on restore, not explicit script credits.
+    let wire = serde_json::to_value(run.run_save.unwrap()).unwrap();
+    let saved = serde_json::from_value(wire).unwrap();
+    let restored = director::Run::restore(&hive, &saved, now).unwrap();
+    assert_eq!(restored.knockouts, knockouts);
+    assert_eq!(restored.kills as usize, KEYS.len() + brood.len() + 1);
+    assert!(!restored.exit_is_open());
+    let (_, freed, required) = restored.goal("bonus").unwrap();
+    assert_eq!((freed, required), (3, 4));
+    println!("back at tunnel at {now}ms, restored {freed}/{required}, HP {:?}", g.gameplay().unwrap().startup_health());
     drop(g);
     drop(fixture);
     assert!(!room.exists() && !content.exists());
@@ -1196,7 +1226,7 @@ fn destroy_first_tunnel(
     brood: [u64; 4],
     mut now: u64,
     walk: impl Fn(&mut Gateway, [f32; 3], u64) -> (Vec<Vec<u8>>, bool),
-) {
+) -> u64 {
     let spawn = packets(ready, [35, 0, 2, 0]).into_iter()
         .find(|p| p[4..12] == tunnel.to_le_bytes()).unwrap();
     let mound = parse_add_npc(spawn).unwrap();
@@ -1303,6 +1333,7 @@ fn destroy_first_tunnel(
     assert_eq!((sprays, appeared, alive, mound_hp), (2, [true; 4], [false; 4], 0));
     assert!(now >= destroyed.unwrap() + 8100, "watch past the next brood timer");
     println!("no post-destruction spawn at {now}ms, HP {:?}", g.gameplay().unwrap().startup_health());
+    now
 }
 
 /// The Bixie Hive door, end to end: drawn at its point of interest, the click opens the hive's
