@@ -6,6 +6,20 @@
  },
  "places": [
   {
+   "entry_id": 1834,
+   "name": "The Hidden Gate",
+   "position": [-901.376, -49.96, 1835.925],
+   "radius": 18.0,
+   "source": "(R) Fanbyte Briarwood - Thistlerow: travel to The Snarling Hedges (travel.json 56); bw_hedge_door_01.adr 1254795729, 0mJBW1a0EIc 374s. Radius inferred."
+  },
+  {
+   "entry_id": 1835,
+   "name": "Thistlerow Maw",
+   "position": [-863.07, -50.1, 1693.51],
+   "radius": 14.0,
+   "source": "(R) Fanbyte Briarwood - Thistlerow: maze entrance with Freidi on the right. Between bw_brazier_01.adr 1254795801 and 1254795802 on the minimap approach. Ground and radius inferred."
+  },
+  {
    "entry_id": 1836,
    "name": "Treeleaf's Retreat",
    "position": [
@@ -17,15 +31,18 @@
    "source": "Sanctuary@10f129e PointOfInterests.json Id=78 'Treeleaf's Retreat' Position, the map point of the same name; (R) radius"
   },
   {
+   "entry_id": 1837,
+   "name": "Briarheart Palace",
+   "position": [59.09, -30.52, 2829.46],
+   "radius": 8.0,
+   "source": "(R) Fanbyte Briarwood - Briarheart: castle next to the warpstone. Exterior door bw_briarheart_castle_door_new_01.adr 1349471893, 0mJBW1a0EIc 1240s. Radius excludes the warpstone."
+  },
+  {
    "entry_id": 1838,
    "name": "Briarheart Caverns",
-   "position": [
-    -39.802,
-    -0.004,
-    2904.154
-   ],
-   "radius": 30.0,
-   "source": "Sanctuary@10f129e PointOfInterests.json Id=66 'Briarheart Caverns' Position, the map point of the same name; (R) radius"
+   "position": [-176.0, -90.62, 2586.0],
+   "radius": 19.0,
+   "source": "(R) Fanbyte Briarwood - Briarheart and collections.json: the tunnel leading into Briarheart, not the boarded dungeon at travel point 66. FabledRealmsAreas.xml BriarHeart_Cave 2552 on the underground floor. Radius inferred."
   },
   {
    "entry_id": 1839,
@@ -59,6 +76,13 @@
    ],
    "radius": 30.0,
    "source": "(R) anchored on the person the spot is named for: Glimmer in npcs/briarwood.json; radius (R)"
+  },
+  {
+   "entry_id": 1842,
+   "name": "Soldier's Outpost",
+   "position": [-240.0, -89.9, 2413.0],
+   "radius": 18.0,
+   "source": "(R) Fanbyte Briarwood - Nettleseed: Private Chaggis by the campfire. Between his npcs/briarwood.json position and bw_campfire_01.adr 1259092325; radius inferred."
   },
   {
    "entry_id": 1843,
@@ -116,6 +140,13 @@
    "source": "(R) anchored on the person the spot is named for: Snorg in npcs/briarwood.json; radius (R)"
   },
   {
+   "entry_id": 1848,
+   "name": "The Quarry",
+   "position": [-868.0, -82.57, 2483.0],
+   "radius": 29.0,
+   "source": "(R) Fanbyte Briarwood - Bristlewood requires descending past Snorg's Camp. Mother Lode mine floor between sh_cart_mine_01.adr 1254797083 and 1254797091 beyond bw_cave_transition_01.adr, 0mJBW1a0EIc 550-610s. Radius inferred."
+  },
+  {
    "entry_id": 1849,
    "name": "Grosh's Hideaway",
    "position": [
@@ -127,26 +158,32 @@
    "source": "(R) anchored on the person the spot is named for: Grosh in npcs/wilds.json; radius (R)"
   },
   {
+   "entry_id": 1850,
+   "name": "Forest Troll Camp",
+   "position": [-435.0, 0.4, 1317.0],
+   "radius": 34.0,
+   "source": "(R) Fanbyte Forest Troll Village: camp between the mountains. Vergosh, bw_campfire_01.adr 1254794263 and the troll huts by Forest Troll Fort. Radius inferred."
+  },
+  {
+   "entry_id": 1851,
+   "name": "The Mystic Circle",
+   "position": [-601.478, 1.3, 1218.913],
+   "radius": 19.0,
+   "source": "(R) Fanbyte Forest Troll Village: Voggun stands inside the circle southwest of camp. npcs/wilds.json and smoldering fire 1254793796. Radius inferred."
+  },
+  {
    "entry_id": 1852,
    "name": "Burgl's Quarry",
-   "position": [
-    -991.93,
-    -6.471,
-    438.372
-   ],
-   "radius": 30.0,
-   "source": "(R) anchored on the person the spot is named for: Burgl in npcs/wilds.json; radius (R)"
+   "position": [-540.86, 0.089, 1358.897],
+   "radius": 22.0,
+   "source": "(R) Fanbyte Forest Troll Village: southeast of camp against the mountainside. Burgl 9500001007 between mine barrels 1254793988-91 and crates 1254794002-3. Radius inferred."
   },
   {
    "entry_id": 1853,
    "name": "Wuga's Well",
-   "position": [
-    -590.684,
-    1.562,
-    1290.378
-   ],
-   "radius": 30.0,
-   "source": "(R) anchored on the person the spot is named for: Wuga in npcs/wilds.json; radius (R)"
+   "position": [-574.0, 2.7, 1289.0],
+   "radius": 20.0,
+   "source": "(R) Fanbyte Forest Troll Village: south of Broogle. Include both sg_well_01.adr 1254793976 and Wuga's position in npcs/wilds.json. Radius inferred."
   },
   {
    "entry_id": 1854,
@@ -158,6 +195,13 @@
    ],
    "radius": 30.0,
    "source": "(R) anchored on the person the spot is named for: Jacque in npcs/sanctuary.json; radius (R)"
+  },
+  {
+   "entry_id": 1860,
+   "name": "Sanctuary Pet Adoption Center",
+   "position": [-1397.0, -29.45, 275.0],
+   "radius": 24.0,
+   "source": "(R) Fanbyte Queensfields: west of the bridge into Sanctuary. sg_pet_adoption_center_01.adr on the path between the moat and Greyli's Mansion. Radius inferred."
   },
   {
    "entry_id": 1861,
@@ -215,15 +259,53 @@
    "source": "(R) anchored on the person the spot is named for: Oberyn Duskshine in npcs/blackspore_swamp.json; radius (R)"
   },
   {
+   "entry_id": 1870,
+   "name": "Gardener's Hutch",
+   "position": [126.082, 37.785, 1035.708],
+   "radius": 15.0,
+   "source": "(R) Touring the Glade 3958177 stop 1, Edvard Leafsnipper outside the greenhouse, EkNbw2nCVQc 12-14s. Use the quest approach."
+  },
+  {
+   "entry_id": 1871,
+   "name": "Druid Academy",
+   "position": [115.0, 69.0, 1222.0],
+   "radius": 26.0,
+   "source": "(R) Fanbyte Shrouded Glade: courtyard between the wings of gl_academy.adr 1345843504; includes Touring the Glade's approach by Arestol. Radius inferred."
+  },
+  {
+   "entry_id": 1872,
+   "name": "The Wishing Well",
+   "position": [66.49, 40.19, 1052.05],
+   "radius": 18.0,
+   "source": "(R) sg_well_01.adr 1345842515, by Leeli at Touring the Glade stop 3. l7dWE7ImZ8w 126s shows credit on the path, not just at the well. Radius inferred."
+  },
+  {
    "entry_id": 1873,
    "name": "Headmaster's Hut",
-   "position": [
-    482.148,
-    65.424,
-    1747.054
-   ],
-   "radius": 30.0,
-   "source": "(R) anchored on the person the spot is named for: Headmaster Merk in npcs/shrouded_glade.json; radius (R)"
+   "position": [19.69, 59.42, 1260.51],
+   "radius": 19.0,
+   "source": "(R) Shrouded Glade, collections.json: second building off the academy steps, sg_house_01.adr 1345843439 beside Assistant Headmaster Tov. Not Merk's later Sunstone camp (658173465). Radius inferred."
+  },
+  {
+   "entry_id": 1874,
+   "name": "Daybreak Falls",
+   "position": [101.0, 34.7, 1008.0],
+   "radius": 19.0,
+   "source": "(R) Fanbyte Shrouded Glade: dirt fork before the Hutch down to the river steps. gl_stone_bridge_02.adr facing waterfall 1345842302 and area 1732; radius inferred."
+  },
+  {
+   "entry_id": 1875,
+   "name": "Lakeshore Docks",
+   "position": [-774.07, -6.13, 783.85],
+   "radius": 16.0,
+   "source": "(R) Fanbyte Lakeshore and collections.json: the pier with Waterwings on it. npcs/lakeshore.json, dock deck rather than the lake floor. Radius inferred."
+  },
+  {
+   "entry_id": 1876,
+   "name": "The Little Kitchen",
+   "position": [-751.0, 0.3, 843.0],
+   "radius": 19.0,
+   "source": "(R) Fanbyte Lakeshore: lake side of the southeast house, among Bry, Merri De'Flor and Chaz Strongarm in npcs/lakeshore.json. Radius inferred."
   },
   {
    "entry_id": 1877,
@@ -248,6 +330,48 @@
    "source": "Sanctuary@10f129e PointOfInterests.json Id=84 'Cray Caves' Position, the map point of the same name; (R) radius"
   },
   {
+   "entry_id": 1888,
+   "name": "The Merry Vale Mainstage",
+   "position": [-1077.0, -38.58, -435.0],
+   "radius": 24.0,
+   "source": "(R) Fanbyte Merry Vale: seating facing the Ever Rainbow. Benches 1254767686/7/90/96 on the approach to the fountain island. Radius inferred."
+  },
+  {
+   "entry_id": 1889,
+   "name": "The Brawler's Pit",
+   "position": [-1872.0, -46.55, 453.0],
+   "radius": 17.0,
+   "source": "(R) Fanbyte Crossroads: the old pit became a corral southeast of the crossroads. sg_sign_post_02.adr 1254768681 in the enclosed ring, not the broken kart farther south. Radius inferred."
+  },
+  {
+   "entry_id": 1890,
+   "name": "Cobblestone Village Cafe",
+   "position": [-1836.44, -42.71, 408.94],
+   "radius": 24.0,
+   "source": "(R) Fanbyte Crossroads Cafe: northwest of the crossroads. sh_tavern_01.adr 1254768786 by Roosey and cooking table 1254768785. Radius inferred."
+  },
+  {
+   "entry_id": 1891,
+   "name": "Cobblestone Village Animal Park",
+   "position": [-1811.0, -38.2, 498.0],
+   "radius": 20.0,
+   "source": "(R) Fanbyte Crossroads: park behind adoption center 1254768843, by benches 1254768849/52/57 inside the fence. Radius inferred."
+  },
+  {
+   "entry_id": 1907,
+   "name": "The Midway",
+   "position": [-1017.0, -39.2, -314.0],
+   "radius": 18.0,
+   "source": "(R) Fanbyte Merry Vale: the eastern pair of campfires, 1254767768 and 1254785841 with roast 1254785842, not the cookout west of the lake. Radius inferred."
+  },
+  {
+   "entry_id": 1908,
+   "name": "The Sunflower Patch",
+   "position": [-1063.0, -21.65, -268.0],
+   "radius": 20.0,
+   "source": "(R) Fanbyte Merry Vale: uphill ring of sunflowers and houses, between mv_fairyhouse_01.adr 1254767795 and 1254767735. Radius inferred."
+  },
+  {
    "entry_id": 1910,
    "name": "Singing Crystal Mines",
    "position": [
@@ -257,6 +381,20 @@
    ],
    "radius": 30.0,
    "source": "Sanctuary@10f129e PointOfInterests.json Id=30 'Singing Crystal Mines' Position, the map point of the same name; (R) radius"
+  },
+  {
+   "entry_id": 1917,
+   "name": "The Party Tent",
+   "position": [59.76, 24.71, -464.77],
+   "radius": 25.0,
+   "source": "(R) Wugachug, wc_tents_festival_01.adr 1254787243. OHuwchqU5V0 240-248s passes the open side about 21-23 m from the center as the book opens; radius inferred."
+  },
+  {
+   "entry_id": 1918,
+   "name": "The Sasparilla Brewery",
+   "position": [133.02, 33.95, -430.26],
+   "radius": 25.0,
+   "source": "(R) Wugachug, wc_brewery_01.adr 1254787516. OHuwchqU5V0 170-176s uphill past the vats to the brewery. Radius inferred, not the 150 m music area."
   },
   {
    "entry_id": 1919,
@@ -270,6 +408,27 @@
    "source": "Sanctuary@10f129e PointOfInterests.json Id=21 'Chugaroot Farm' Position, the map point of the same name; (R) radius"
   },
   {
+   "entry_id": 1921,
+   "name": "The Thoroughfare",
+   "position": [29.0, 24.7, -404.0],
+   "radius": 23.0,
+   "source": "(R) Fanbyte The Thoroughfare: market in central Wugachug. Vendor tents 1254787285/6; locale 45947 and 46577 place Postchug Runalug here. Radius includes his stall and Glugalot's, not the farm approach."
+  },
+  {
+   "entry_id": 1924,
+   "name": "Pet Center",
+   "position": [-408.0, 1.7, 162.0],
+   "radius": 23.0,
+   "source": "(R) Fanbyte Highroad Junction update: former pet center in the park behind Cillian. Wagons 1274422020/21 and bench 1254789232 before Raina Rush's car. Radius inferred."
+  },
+  {
+   "entry_id": 1925,
+   "name": "Dance Party",
+   "position": [-518.0, -5.1, 158.0],
+   "radius": 18.0,
+   "source": "(R) Fanbyte Highroad Junction: picnic past Auguste Frydaze's cooking table. Between tables 1374881739/40/78 by the tavern. Radius inferred."
+  },
+  {
    "entry_id": 1926,
    "name": "Hewey's Escape",
    "position": [
@@ -281,6 +440,13 @@
    "source": "Sanctuary@10f129e PointOfInterests.json Id=89 'Hewey's Escape' Position, the map point of the same name; (R) radius"
   },
   {
+   "entry_id": 1927,
+   "name": "Pet Center",
+   "position": [-1316.62, -56.15, 821.26],
+   "radius": 23.0,
+   "source": "(R) Fanbyte Stillwater Crossing: south of town center, sg_pet_adoption_center_01.adr 1254775631 and the fenced pet pen. Radius inferred."
+  },
+  {
    "entry_id": 1928,
    "name": "Cursed Graveyard",
    "position": [
@@ -290,6 +456,13 @@
    ],
    "radius": 30.0,
    "source": "Sanctuary@10f129e PointOfInterests.json Id=121 'Cursed Graveyard!' Position, the map point of the same name; (R) radius"
+  },
+  {
+   "entry_id": 1929,
+   "name": "Stillwater Party",
+   "position": [-1219.0, -57.05, 936.0],
+   "radius": 18.0,
+   "source": "(R) Fanbyte Stillwater Crossing: take the northeast road, then turn east to the party past the benches. Eastern seating 1254775996-98 by the rose topiaries; radius inferred."
   },
   {
    "entry_id": 82,
@@ -468,6 +641,28 @@
    "source": "Sanctuary@10f129e PointOfInterests.json Id=6 'Greenwood Forest' SpawnPosition, where the warpstone lands a traveller; (R) radius"
   },
   {
+   "entry_id": 2180,
+   "name": "Rough Rider Raceway",
+   "position": [
+    345.42,
+    72.772,
+    1726.99
+   ],
+   "radius": 30.0,
+   "source": "(R) FabledRealms hsg_checkpoint_track_03.adr 1347415706 at the Rumble Ridge end of the checkpoint circuit behind The Rumbledome (FR Place:Rough Rider Raceway). Ground from zone 0; radius inferred."
+  },
+  {
+   "entry_id": 2181,
+   "name": "Sunstone Valley Approach",
+   "position": [
+    516.36,
+    74.19,
+    1740.04
+   ],
+   "radius": 8.0,
+   "source": "(R) fMOGHMuA2Hc 44-48s: Approach discovery on the green ledge beside the mine. Center from the minimap at 46s and zone 0 ground. Radius inferred to exclude the earlier ridge and the separate Abandoned Mine coin below (68s)."
+  },
+  {
    "entry_id": 2182,
    "name": "The Rumbledome",
    "position": [
@@ -521,51 +716,20 @@
    ],
    "radius": 30.0,
    "source": "(R) anchored on the person the spot is named for: Whirly Willis in npcs/wilds.json; radius (R)"
+  },
+  {
+   "entry_id": 2187,
+   "name": "Glimmerdeep Hydropower Dam",
+   "position": [
+    955.56,
+    17.76,
+    2325.6
+   ],
+   "radius": 30.0,
+   "source": "(R) FR Place:Glimmerdeep Hydropower Dam, east of the warpstone. Use the road at sv_cave_entrance_01.adr 1345847306 on the west bank of FabledRealms_36_12, not the sv_river_dam_01.adr 1345847379 pivot over the water or the separate dam instance. Zone 0 ground; radius inferred."
   }
  ],
  "gaps": [
-  {
-   "collection_id": 244,
-   "entry_id": 1834,
-   "name": "The Hidden Gate",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 244,
-   "entry_id": 1835,
-   "name": "Thistlerow Maw",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 245,
-   "entry_id": 1837,
-   "name": "Briarheart Palace",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 246,
-   "entry_id": 1842,
-   "name": "Soldier's Outpost",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 247,
-   "entry_id": 1848,
-   "name": "The Quarry",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 248,
-   "entry_id": 1850,
-   "name": "Forest Troll Camp",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 248,
-   "entry_id": 1851,
-   "name": "The Mystic Circle",
-   "reason": "no sourced position yet"
-  },
   {
    "collection_id": 249,
    "entry_id": 1855,
@@ -597,12 +761,6 @@
    "reason": "no sourced position yet"
   },
   {
-   "collection_id": 250,
-   "entry_id": 1860,
-   "name": "Sanctuary Pet Adoption Center",
-   "reason": "no sourced position yet"
-  },
-  {
    "collection_id": 251,
    "entry_id": 1865,
    "name": "Relic Excavation Site",
@@ -624,42 +782,6 @@
    "collection_id": 251,
    "entry_id": 1868,
    "name": "The Sinking Cemetery",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 252,
-   "entry_id": 1870,
-   "name": "Gardener's Hutch",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 252,
-   "entry_id": 1871,
-   "name": "Druid Academy",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 252,
-   "entry_id": 1872,
-   "name": "The Wishing Well",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 252,
-   "entry_id": 1874,
-   "name": "Daybreak Falls",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 253,
-   "entry_id": 1875,
-   "name": "Lakeshore Docks",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 253,
-   "entry_id": 1876,
-   "name": "The Little Kitchen",
    "reason": "no sourced position yet"
   },
   {
@@ -705,42 +827,6 @@
    "reason": "no sourced position yet"
   },
   {
-   "collection_id": 255,
-   "entry_id": 1888,
-   "name": "The Merry Vale Mainstage",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 255,
-   "entry_id": 1907,
-   "name": "The Midway",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 255,
-   "entry_id": 1908,
-   "name": "The Sunflower Patch",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 256,
-   "entry_id": 1889,
-   "name": "The Brawler's Pit",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 256,
-   "entry_id": 1890,
-   "name": "Cobblestone Village Cafe",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 256,
-   "entry_id": 1891,
-   "name": "Cobblestone Village Animal Park",
-   "reason": "no sourced position yet"
-  },
-  {
    "collection_id": 260,
    "entry_id": 1909,
    "name": "Snowhill Stage",
@@ -780,66 +866,6 @@
    "collection_id": 260,
    "entry_id": 1916,
    "name": "Penguin Training Institute",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 261,
-   "entry_id": 1917,
-   "name": "The Party Tent",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 261,
-   "entry_id": 1918,
-   "name": "The Sasparilla Brewery",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 261,
-   "entry_id": 1921,
-   "name": "The Thoroughfare",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 262,
-   "entry_id": 1924,
-   "name": "Pet Center",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 262,
-   "entry_id": 1925,
-   "name": "Dance Party",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 263,
-   "entry_id": 1927,
-   "name": "Pet Center",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 263,
-   "entry_id": 1929,
-   "name": "Stillwater Party",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 310,
-   "entry_id": 2180,
-   "name": "Rough Rider Raceway",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 310,
-   "entry_id": 2181,
-   "name": "Sunstone Valley Approach",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 310,
-   "entry_id": 2187,
-   "name": "Glimmerdeep Hydropower Dam",
    "reason": "no sourced position yet"
   }
  ]

@@ -682,6 +682,99 @@ fn every_album_pays_only_on_its_last_entry_and_stays_paid_after_reload() {
 }
 
 #[test]
+fn sunstone_explorer_pays_the_ride_once_from_actual_coins_and_walks_in_either_order() {
+    let release = bundled().with_file_name("release");
+    let rare = coins_of(311);
+    let elite = coins_of(312);
+    let stops = [
+        (2181, [516.38, 74.19, 1739.93]), // fMOGHMuA2Hc 48s
+        (2180, [344., 72.75, 1723.]),     // approach to the first track gate
+        (2182, [428., 71.5, 1840.]),
+        (2184, [579., 88.84, 1975.]),
+        (2185, [632., 81.35, 1761.]),
+        (2186, [892., -1.4, 1944.]),
+        (2183, [420., 8.1, 2223.]),
+        (2187, [955., 17.3, 2310.]),      // still on the road, before the dam gate
+    ];
+    let updates = |out: &Outcome| out.replies.iter().filter(|p| p.starts_with(&[38, 0, 10, 0]))
+        .map(|p| i32::from_le_bytes(p[4..8].try_into().unwrap())).collect::<Vec<_>>();
+    for walk_first in [true, false] {
+        let mut game = Gameplay::load(&release, None).unwrap();
+        let start = game.state();
+        for pos in [[518.9, 76.55, 1747.8], [506.35, 68.94, 1716.], [955., 11.6, 2270.]] {
+            assert!(updates(&game.on_location(&at(pos), 0).unwrap()).is_empty());
+        }
+        let mut instance = at(stops[0].1);
+        instance.zone_id = 1235;
+        assert!(updates(&game.on_location(&instance, 100).unwrap()).is_empty());
+        for walk in [walk_first, !walk_first] {
+            if walk {
+                let before = game.inventory_state().coins;
+                for (i, &(entry, pos)) in stops.iter().enumerate() {
+                    let out = game.on_location(&at(pos), (i as u64 + 1) * 1000).unwrap();
+                    let mut expected = vec![entry];
+                    if entry == 2187 { expected.push(2204); }
+                    assert_eq!(updates(&out), expected);
+                    assert_eq!(completed(&game, 310), entry == 2187);
+                }
+                assert_eq!(game.inventory_state().coins, before + if walk_first { 20 } else { 32 });
+            } else {
+                for (route, item, token) in [(&rare, 38817, 2205), (&elite, 38816, 2206)] {
+                    let (last, rest) = route.split_last().unwrap();
+                    for &(guid, pos, entry) in rest {
+                        assert_eq!(updates(&click(&mut game, guid, pos)), [entry as i32]);
+                    }
+                    assert_eq!(held(&game.state(), item), held(&start, item));
+                    let out = click(&mut game, last.0, last.1);
+                    assert_eq!(updates(&out), [last.2 as i32, token]);
+                    assert_eq!(held(&game.state(), item), held(&start, item) + 1);
+                }
+            }
+            let done = walk != walk_first;
+            assert_eq!(completed(&game, 313), done);
+            assert_eq!(held(&game.state(), 79446), held(&start, 79446) + u32::from(done));
+            let bytes = serde_json::to_vec(&game.state()).unwrap();
+            game = Gameplay::load(&release, Some(serde_json::from_slice(&bytes).unwrap())).unwrap();
+        }
+        let paid = game.state();
+        assert!((310..=313).all(|id| completed(&game, id)));
+        assert_eq!(held(&paid, 79446), held(&start, 79446) + 1);
+        for (_, pos) in stops {
+            assert!(updates(&game.on_location(&at(pos), 20_000).unwrap()).is_empty());
+        }
+        for &(guid, pos, _) in rare.iter().chain(&elite) {
+            assert!(!click(&mut game, guid, pos).changed);
+        }
+        assert_eq!(game.inventory_state(), &paid.inventory);
+        assert_eq!(game.state().progression_extras.unwrap().collections, paid.progression_extras.as_ref().unwrap().collections);
+        // A saved ride must be summonable by the earned inventory instance, not the
+        // captured collection ID, a store listing with the same name, or a test grant.
+        let who = at(stops[0].1);
+        game.initialize_world(&who, 21_000).unwrap();
+        let row = paid.inventory.items.iter().find(|i| i.definition_id == 79446).unwrap();
+        let mut summon = vec![168, 0, 6];
+        summon.extend(row.id.to_le_bytes());
+        let spawned = game.handle_in_world(&summon, &who, 22_000).unwrap();
+        let guid = osfr_tools::mounts::MountService::ride_guid(who.guid);
+        for packets in [&spawned.replies, &spawned.nearby] {
+            let spawn = packets.iter().find(|p| p.starts_with(&[35, 0, 2, 0])
+                && p[4..12] == guid.to_le_bytes()).expect("earned T-Rex missing");
+            let ride = osfr_tools::startup_world::parse_add_npc(spawn).unwrap();
+            assert_eq!((ride.name_string_id, ride.model_id), (19042, 728));
+        }
+        let mut board = vec![168, 0, 1];
+        board.extend(guid.to_le_bytes());
+        board.extend([1, 0, 0, 0, 0, 0]);
+        game.handle_in_world(&board, &who, 22_100).unwrap();
+        assert!(game.is_mounted());
+        game.handle_in_world(&[168, 0, 3], &who, 22_200).unwrap();
+        assert!(!game.is_mounted() && game.ride_view(who.guid).is_none());
+        assert_eq!(held(&game.state(), 79446), held(&paid, 79446));
+        println!("Sunstone walk_first={walk_first}: +{} coins, lamp, tent and boarded T-Rex", paid.inventory.coins - start.inventory.coins);
+    }
+}
+
+#[test]
 fn every_exploration_coin_records_its_own_entry_and_stays_hidden_on_relog() {
     let release = bundled().with_file_name("release");
     let mut game = Gameplay::load(&release, None).unwrap();

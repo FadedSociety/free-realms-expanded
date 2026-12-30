@@ -121,13 +121,8 @@ fn every_reward_item_has_a_definition_in_the_shipped_item_tables() {
             defined.insert(row[0].as_i64().unwrap() as i32);
         }
     }
-    // The Skeletal T-Rex (79446, captured as 12410) is defined by the mounts piece's supplement
-    // row, so it may be absent here until both have merged; nothing else may be.
     let unpayable = catalogue().unpayable_reward_items(|id| defined.contains(&id));
-    assert!(
-        unpayable.iter().all(|row| *row == (313, 12410)),
-        "a collection reward names an item no table defines: {unpayable:?}"
-    );
+    assert!(unpayable.is_empty(), "undefined collection rewards: {unpayable:?}");
     // With no table at all, the rows that only carry a captured id are among the unpayable.
     let none = catalogue().unpayable_reward_items(|_| false);
     assert!(none.contains(&(311, 38817)) && none.contains(&(312, 38816)));
@@ -199,6 +194,115 @@ fn arriving_at_each_crop_farm_discovers_its_journal_entry_once() {
         assert!(!again.replies.iter().any(|p| p.starts_with(&[38, 0, 10, 0])));
     }
 }
+
+fn discover(game: &mut Gameplay, now: u64, position: [f32; 3], expected: &[i32]) {
+    let out = game.on_location(&at(position), now).unwrap();
+    let entries: Vec<_> = out.replies.iter()
+        .filter(|p| p.starts_with(&[38, 0, 10, 0]))
+        .map(|p| i32::from_le_bytes(p[4..8].try_into().unwrap()))
+        .collect();
+    assert_eq!(entries, expected, "discovery at {position:?}");
+    assert!(expected.is_empty() || out.changed);
+}
+
+#[test]
+fn briarwood_explorer_requires_the_lower_quarry_and_the_tunnel_not_the_dungeon() {
+    let fixture = PickupFixture::new("briarwood-explorer");
+    let mut game = fixture.load(None);
+    discover(&mut game, 0, [-860., -50., 1697.], &[1835]);
+    discover(&mut game, 1_000, [-901.38, -49.96, 1835.92], &[1834]);
+    discover(&mut game, 2_000, [-714.59, -49.96, 1749.88], &[1836, 1892]);
+    discover(&mut game, 3_000, [-644., -70.6, 2283.], &[1843]);
+    discover(&mut game, 4_000, [-708., -44.85, 2069.], &[1844]);
+    discover(&mut game, 5_000, [-561., -68.7, 2042.], &[1845]);
+    discover(&mut game, 6_000, [-471., -55.55, 2074.], &[1846]);
+    discover(&mut game, 7_000, [-773., -69.9, 2361.], &[1847]);
+    discover(&mut game, 8_000, [-868., 74.65, 2483.], &[]);
+    assert!(!completed(&game, 247));
+    discover(&mut game, 9_000, [-871., -82.61, 2480.], &[1848, 1895]);
+    game = fixture.load(Some(game.state()));
+    discover(&mut game, 10_000, [-447., -88.3, 2300.], &[1840]);
+    discover(&mut game, 11_000, [-550., -79.4, 2407.], &[1841]);
+    discover(&mut game, 12_000, [-567., -53.21, 2555.], &[1839]);
+    discover(&mut game, 13_000, [-238.3, -89.82, 2412.7], &[1842, 1894]);
+    discover(&mut game, 14_000, [-37.41, -0.51, 2902.98], &[]);
+    discover(&mut game, 15_000, [-176., -90.62, 2586.], &[1838]);
+    discover(&mut game, 16_000, [44.49, -30.92, 2804.61], &[901]);
+    assert!(!completed(&game, 257));
+    let doorstep = [54., -30.2, 2827.];
+    discover(&mut game, 17_000, doorstep, &[1837, 1893, 1933]);
+    game = fixture.load(Some(game.state()));
+    assert!([244, 245, 246, 247, 257].into_iter().all(|id| completed(&game, id)));
+    assert!(collected(&game, 1933) && !completed(&game, 259));
+    discover(&mut game, 18_000, doorstep, &[]);
+}
+
+#[test]
+fn wilds_explorer_chains_newbie_villages_and_six_regions_from_real_visits() {
+    let fixture = PickupFixture::new("wugachug-explorer");
+    let mut game = fixture.load(None);
+    // OHuwchqU5V0 156-248s. The rider skirts both landmarks without crossing their pivots.
+    discover(&mut game, 156_000, [27.4, 26.89, -365.], &[]);
+    discover(&mut game, 158_000, [42.7, 29.07, -364.], &[1919]);
+    discover(&mut game, 170_000, [127.4, 33.9, -391.2], &[]);
+    discover(&mut game, 174_000, [142.1, 33.06, -419.3], &[1918]);
+    discover(&mut game, 240_000, [87.7, 30.96, -455.1], &[]);
+    discover(&mut game, 242_000, [74.3, 24.7, -447.4], &[1917]);
+    assert!(!completed(&game, 261));
+    game = fixture.load(Some(game.state()));
+    discover(&mut game, 260_000, [20.4, 24.75, -387.93], &[1921, 1902]);
+    game = fixture.load(Some(game.state()));
+    assert!(completed(&game, 261) && collected(&game, 1902) && !completed(&game, 258));
+    discover(&mut game, 261_000, [17.88, 24.75, -411.58], &[]);
+
+    // Each village must pay its own token before Newbie Explorer contributes to Wilds.
+    discover(&mut game, 262_000, [-1904.46, -39.79, 413.32], &[84]);
+    discover(&mut game, 263_000, [-1871., -46.55, 454.], &[1889]);
+    discover(&mut game, 264_000, [-1830., -41.35, 431.], &[1890]);
+    discover(&mut game, 265_000, [-1812., -38.2, 497.], &[1891, 1930]);
+    discover(&mut game, 266_000, [-444.47, -3.89, 186.24], &[1922]);
+    discover(&mut game, 267_000, [-410., 1.7, 157.], &[1924]);
+    discover(&mut game, 268_000, [-513., -5.33, 161.], &[1925]);
+    discover(&mut game, 269_000, [-447.58, -0.68, 326.01], &[1926, 1931]);
+    discover(&mut game, 270_000, [-1264.57, -49.04, 784.91], &[1923]);
+    discover(&mut game, 271_000, [-1312., -56.35, 813.], &[1927]);
+    discover(&mut game, 272_000, [-1160.37, -40.69, 744.35], &[1928]);
+    discover(&mut game, 273_000, [-1218., -56.95, 939.], &[1929, 1932, 1901]);
+    assert!(completed(&game, NEWBIE_EXPLORER));
+    game = fixture.load(Some(game.state()));
+
+    // A moved NPC is not a landmark. Neither the obsolete Burgl position nor
+    // Merk's Sunstone posting should unlock the distant quarry or hut.
+    discover(&mut game, 274_000, [-992., 5.51, 438.], &[]);
+    discover(&mut game, 275_000, [482.15, 65.42, 1747.05], &[]);
+    discover(&mut game, 276_000, [-496.79, 1.44, 1072.], &[1849]);
+    discover(&mut game, 277_000, [-434., 0.4, 1316.], &[1850]);
+    discover(&mut game, 278_000, [-601., 1.3, 1219.], &[1851]);
+    discover(&mut game, 279_000, [-541., 0.05, 1359.], &[1852]);
+    discover(&mut game, 280_000, [-560., 3.3, 1289.], &[1853, 1896]);
+    discover(&mut game, 281_000, [-1396., -29.4, 280.], &[1860]);
+    discover(&mut game, 282_000, [-1312., -32.9, 104.], &[1861]);
+    discover(&mut game, 283_000, [-1359., -35.35, 552.], &[1862, 1897]);
+    discover(&mut game, 284_000, [70.28, 40.28, 1048.47], &[1872]);
+    discover(&mut game, 285_000, [126.08, 37.78, 1035.71], &[1870]);
+    discover(&mut game, 286_000, [102., 36., 1009.], &[1874]);
+    discover(&mut game, 287_000, [135., 69., 1212.], &[1871]);
+    discover(&mut game, 288_000, [26.48, 61., 1250.6], &[1873, 1898]);
+    discover(&mut game, 289_000, [-774., -6.17, 784.], &[1875]);
+    discover(&mut game, 290_000, [-750., 0.8, 845.], &[1876]);
+    discover(&mut game, 291_000, [-710., -6.28, 795.], &[1877, 1899]);
+    discover(&mut game, 292_000, [-1080., -38.8, -431.], &[1888]);
+    discover(&mut game, 293_000, [-1012., -39.25, -315.], &[1907]);
+    assert!(!completed(&game, 258));
+    let flowers = [-1065., -22., -271.];
+    discover(&mut game, 294_000, flowers, &[1908, 1900, 1934]);
+    game = fixture.load(Some(game.state()));
+    assert!([248, 250, 252, 253, 255, 256, 258, 261, 262, 263, 264]
+        .into_iter().all(|id| completed(&game, id)));
+    assert!(collected(&game, 1934) && !completed(&game, 259));
+    discover(&mut game, 295_000, flowers, &[]);
+}
+
 #[test]
 fn every_spot_names_a_catalogue_entry_on_the_exploration_tab() {
     let catalogue = catalogue();
