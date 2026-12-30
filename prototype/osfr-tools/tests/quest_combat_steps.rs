@@ -758,6 +758,106 @@ fn vickis_bow_can_be_recovered_before_the_last_archer_but_is_not_a_report() {
     assert_eq!(q.state().pending_turnin, None);
 }
 
+#[test]
+fn oakhearts_heart_keeps_four_shaman_kills_across_unfinished_trails_and_pays_once() {
+    use npc_quest_chain::{
+        ZoneQuest, ZoneQuests, assert_packet_changes_nothing, enemy_hp, offer, pending_turnin,
+        profile_xp, quest_end_reply, seed_active_profile,
+    };
+    use osfr_tools::encounter::director;
+
+    const HEART: u32 = 3_958_562;
+    const OAKHEART: u64 = 9_500_000_188;
+    let map = ZoneQuests { default_file: "briarwood.json", files: &[], runtime: &[] };
+    let quest = ZoneQuest {
+        id: HEART, giver: OAKHEART, card: [16593, 24803, 16671], steps: &[],
+        turnin: OAKHEART, end_text: 16676, coins: 45, xp: 0, profile_xp: 0,
+    };
+    let fixture = Fixture::new().with_bulk_quests();
+    quest_battle::add_battles(&fixture);
+    for file in ["weapon_kits.json", "combat_wire.json", "power_ups.json"] {
+        fixture.copy_content(file);
+    }
+    let mut state = fixture.game(None).state();
+    seed_active_profile(&mut state, BRAWLER, &[]);
+    state.profiles.as_mut().unwrap().experience.insert(BRAWLER, 1_400);
+    quest_loadout::equip_weapon(&mut state, BRAWLER);
+    let mut game = fixture.game(Some(state));
+    let oak = map.at(A, OAKHEART);
+    let mut now = 1_000;
+    game.initialize_world(&oak, now).unwrap();
+    now += 10;
+    map.accept(&mut game, A, &quest, &mut now);
+    let trail = director::load_dir(&content_dir()).unwrap().into_iter()
+        .find(|f| f.id == 13050).unwrap();
+    let door = character_at_for(A, OPEN_WORLD, [-546.12, -39.05, 2591.94]);
+    let shaman = trail.guid(Some(trail.roster.iter().position(|s| s.key == "ramp_1").unwrap()));
+    for visit in 1..=4 {
+        let mut arena = quest_battle::enter(&mut game, &door, 100_003_000_050, HEART, &mut now);
+        let mut defeat = |game: &mut Gameplay, guid| {
+            let enemy = game.state().encounter.unwrap().active.unwrap().enemies.into_iter()
+                .find(|e| e.guid == guid && e.health > 0 && !e.dormant).unwrap();
+            let lethal = quest_battle::kill_target(game, &mut arena, &mut now, &enemy);
+            assert_eq!(enemy_hp(&lethal.replies, guid), Some(0));
+        };
+        if visit == 1 {
+            // Summoners have the same model as the Shaman, not the same pouch.
+            for key in ["south_1", "west_1", "spur_1", "ridge_1", "rise_1"] {
+                let i = trail.roster.iter().position(|s| s.key == key).unwrap();
+                defeat(&mut game, trail.guid(Some(i)));
+                assert_eq!(counts(&game, HEART), [0, 0], "{key} is a Summoner");
+            }
+        }
+        defeat(&mut game, shaman);
+        assert_eq!(counts(&game, HEART), [visit, 0]);
+        let run = game.state().encounter.unwrap().active.unwrap();
+        assert_eq!(run.phase, EncounterPhase::Fighting);
+        let balance = |game: &Gameplay| (game.inventory_state().coins, profile_xp(game, BRAWLER));
+        let before = balance(&game);
+        // LeaveMiniGameOrEncounter carries a zero encounter and the current instance.
+        // A partial hunt retains the pouch, not a victory or a wheel spin.
+        let mut leave = vec![41, 0, 109, 0, 0, 0, 0, 0];
+        leave.extend(run.instance_id.to_le_bytes());
+        now += 100;
+        let left = send(&mut game, &arena, &leave, now);
+        let over = left.replies.iter().position(|p| p.starts_with(&[39, 0, 18])).unwrap();
+        let remove = left.replies.iter().position(|p| p.starts_with(&[39, 0, 19])).unwrap();
+        let close = left.replies.iter().position(|p| p.starts_with(&[41, 0, 121, 0])).unwrap();
+        assert!(over < remove && remove < close);
+        assert_eq!(left.replies[over][15], 0);
+        assert!(!left.replies.iter().any(|p| p.starts_with(&[39, 0, 45])));
+        let back = left.zoning.unwrap();
+        assert_eq!((back.zone_id, back.position), (OPEN_WORLD, door.position));
+        assert!(game.state().encounter.unwrap().active.is_none());
+        assert_eq!(balance(&game), before);
+        now += 100;
+        game.initialize_world(&door, now).unwrap();
+        if visit == 3 {
+            game = fixture.save_and_reload(&game, &door);
+            now += 100;
+            game.initialize_world(&door, now).unwrap();
+            now += 10;
+            map.talk(&mut game, A, OAKHEART, now);
+            assert_eq!(pending_turnin(&game), None);
+            now += 10;
+            assert_packet_changes_nothing(&mut game, &oak, &quest_end_reply(HEART), now, "three pouches");
+        }
+        assert_eq!(counts(&game, HEART), [visit, 0]);
+    }
+    let potions = |game: &Gameplay| game.inventory_state().items.iter()
+        .filter(|item| item.definition_id == 3084).map(|item| item.count).sum::<u32>();
+    let before = potions(&game);
+    now += 10;
+    map.turn_in(&mut game, A, &quest, BRAWLER, &mut now);
+    assert_eq!(potions(&game), before + 5);
+    let paid = fixture.paid_save(&game, &oak, HEART, 1, "Oakheart");
+    let mut game = fixture.game(Some(paid));
+    game.initialize_world(&oak, now).unwrap();
+    assert_packet_changes_nothing(&mut game, &oak, &quest_end_reply(HEART), now + 10, "paid heart");
+    assert_eq!(potions(&game), before + 5);
+    offer(&mut game, &oak, OAKHEART, 3_958_563, now + 20);
+}
+
 const CONTRACT: u32 = 3_090_028;
 const TRAINING: u32 = 3_090_027;
 const BETH: u64 = 9_000_000_023;
