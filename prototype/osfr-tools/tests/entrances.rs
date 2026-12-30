@@ -835,10 +835,10 @@ fn said(replies: &[Vec<u8>], speaker: u64, text: i32) -> bool {
         .any(|p| p.len() >= 16 && p[4..12] == speaker.to_le_bytes() && p[12..16] == text.to_le_bytes())
 }
 
-/// Replay the observed entrance walk, then continue on the same floor through the ledge.
+/// Replay the observed entrance walk, then clear each pack on the way to the junction.
 /// Unlike the whole-route script below, this is a fresh player with no admin commands.
 #[test]
-fn hive_starter_brawler_walks_the_approach_and_fights_the_ledge_mages() {
+fn hive_starter_brawler_clears_each_pack_to_the_junction() {
     use osfr_tools::terrain::Terrain;
     use sha2::{Digest, Sha256};
     use std::sync::Arc;
@@ -889,18 +889,26 @@ fn hive_starter_brawler_walks_the_approach_and_fights_the_ledge_mages() {
     assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
     assert_eq!(g.gameplay().unwrap().consumable_effects().combat_buff(), None);
     let hive = director::load_dir(&content).unwrap().into_iter().find(|f| f.id == 13003).unwrap();
-    let keys = [
+    const KEYS: [&str; 16] = [
         "approach_1", "approach_2", "approach_3", "approach_4",
         "g1", "g2", "g3", "g4", "ledge_mage_1", "ledge_mage_2",
+        "g5", "g6", "junction_1", "junction_2", "g7", "junction_mage",
     ];
-    let guards = keys.map(|key| hive.guid(Some(hive.roster.iter().position(|a| a.key == key).unwrap())));
-    let mut hp = [0; 10];
-    let mut positions = std::array::from_fn::<_, 10, _>(|i| {
+    // Only advance once this group is dead. No resets, refills or fresh fixtures between pulls.
+    let packs = [
+        ("approach", 0..4, [309., 260.]),
+        ("ledge", 4..10, [274.5, 265.5]),
+        ("junction", 10..16, [254.5, 290.2]),
+    ];
+    let mage = KEYS.map(|k| matches!(k, "g4" | "ledge_mage_1" | "ledge_mage_2" | "g7" | "junction_mage"));
+    let guards = KEYS.map(|key| hive.guid(Some(hive.roster.iter().position(|a| a.key == key).unwrap())));
+    let mut hp = [0; KEYS.len()];
+    let mut positions = std::array::from_fn::<_, { KEYS.len() }, _>(|i| {
         let guid = guards[i];
         let add = packets(&ready.replies, [35, 0, 2, 0]).into_iter()
             .find(|p| p[4..12] == guid.to_le_bytes()).unwrap();
         let npc = parse_add_npc(add).unwrap();
-        let identity = if i < 7 { (16348, 220) } else { (16347, 211) };
+        let identity = if mage[i] { (16347, 211) } else { (16348, 220) };
         assert_eq!((npc.name_string_id, npc.model_id), identity);
         assert_eq!(npc.hide_nameplate, 0);
         let bar = packets(&ready.replies, [35, 0, 5, 0]).into_iter()
@@ -913,7 +921,7 @@ fn hive_starter_brawler_walks_the_approach_and_fights_the_ledge_mages() {
     assert_eq!(hp[..4], [260; 4]);
     let home = positions;
     let distance = |a: [f32; 3], b: [f32; 3]| (a[0]-b[0]).hypot(a[2]-b[2]).hypot(a[1]-b[1]);
-    // Native .54 waypoints end at frame 32. Both pulls below are server exercises.
+    // Native .54 waypoints end at frame 32. Subsequent pulls are server exercises.
     let observed = [
         [358.94128, 84.74055, 233.95297], [357.50696, 84.32204, 237.05998],
         [356.19003, 83.655365, 239.89444], [354.96844, 82.597786, 242.55237],
@@ -924,25 +932,22 @@ fn hive_starter_brawler_walks_the_approach_and_fights_the_ledge_mages() {
         [330.0031, 80.08692, 252.12196],
     ];
     let mut now = 700;
-    let mut barks = [None; 7];
-    let mut chased = [false; 10];
-    let mut casts = [None; 3];
-    let mut hits = [0; 10];
+    let mut barks = [None; KEYS.len()];
+    let mut chased = [false; KEYS.len()];
+    let mut casts = [None; KEYS.len()];
+    let mut hits = [0; KEYS.len()];
     let mut landed = 0;
     let mut knockouts = 0u32;
     let mut next_swing = now;
     let mut waypoint = 0;
-    let mut ledge = false;
+    let mut pack = 0;
     for _ in 0..900 {
         now += 100;
+        let (name, group, [x, z]) = &packs[pack];
         let from = g.state().position;
         let mut replies = Vec::new();
-        if waypoint <= observed.len() + usize::from(ledge) {
-            let to = observed.get(waypoint).copied().unwrap_or(if ledge {
-                [274.5, from[1], 265.5]
-            } else {
-                [309., from[1], 260.]
-            });
+        if waypoint <= observed.len() + pack {
+            let to = observed.get(waypoint).copied().unwrap_or([*x, from[1], *z]);
             let remaining = (from[0] - to[0]).hypot(from[2] - to[2]);
             let t = (0.8 / remaining).min(1.);
             let mut step = [from[0] + (to[0]-from[0])*t, from[1], from[2] + (to[2]-from[2])*t];
@@ -956,7 +961,7 @@ fn hive_starter_brawler_walks_the_approach_and_fights_the_ledge_mages() {
                 }
                 waypoint += 1;
                 if waypoint == observed.len() {
-                    assert_eq!(barks, [None; 7]);
+                    assert!(barks.iter().all(Option::is_none));
                     assert_eq!(positions, home);
                     assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
                     println!("frame32 {now}ms {step:?} ranges={:?}", home.map(|p| distance(step, p)));
@@ -964,7 +969,7 @@ fn hive_starter_brawler_walks_the_approach_and_fights_the_ledge_mages() {
             }
         }
         let here = g.state().position;
-        if now >= next_swing && let Some(i) = (0..guards.len())
+        if now >= next_swing && let Some(i) = group.clone()
             .find(|&i| hp[i] > 0 && distance(here, positions[i]) <= 4.)
         {
             replies.extend(send(&mut g, &melee(guards[i]), now).replies);
@@ -973,11 +978,13 @@ fn hive_starter_brawler_walks_the_approach_and_fights_the_ledge_mages() {
         replies.extend(g.tick_at(now).unwrap().replies);
         for p in replies.iter().map(|r| unframe(r)) {
             let id = |at: usize| u64::from_le_bytes(p[at..at+8].try_into().unwrap());
-            if p.starts_with(&[15, 0, 4, 0]) && let Some(i) = guards[..7].iter().position(|&g| g == id(4)) {
+            if p.starts_with(&[15, 0, 4, 0])
+                && let Some(i) = guards.iter().position(|&g| g == id(4)) && !mage[i]
+            {
                 let text = i32_at(p, 12);
                 if barks[i].is_none() {
                     let range = distance(home[i], here);
-                    println!("{} at {:?}: {text} at {now}ms, {range:.2}m from {here:?}", keys[i], home[i]);
+                    println!("{} at {:?}: {text} at {now}ms, {range:.2}m from {here:?}", KEYS[i], home[i]);
                     assert!(matches!(text, 38279..=38281) && range <= 15.01);
                     barks[i] = Some(text);
                 }
@@ -987,22 +994,21 @@ fn hive_starter_brawler_walks_the_approach_and_fights_the_ledge_mages() {
             } else if p.starts_with(&[35, 0, 5, 0]) && let Some(i) = guards.iter().position(|&g| g == id(4)) {
                 hp[i] = i32_at(p, 20);
             } else if p.starts_with(&[35, 0, 8, 0]) && i32_at(p, 12) == 1113
-                && let Some(i) = guards[7..].iter().position(|&g| g == id(4))
+                && let Some(i) = guards.iter().position(|&g| g == id(4)) && mage[i]
             {
-                if casts[i].is_none() {
-                    println!("{} first 1113 at {now}ms from {:?}", keys[7+i], positions[7+i]);
-                }
+                println!("{} cast 1113 at {now}ms from {:?}", KEYS[i], positions[i]);
                 casts[i] = Some(now);
             } else if p.starts_with(&[32, 0, 7, 0]) && i32_at(p, 28) > 0 {
                 if id(20) == me {
                     let i = guards.iter().position(|&g| g == id(4)).expect("unexpected attacker");
-                    if i >= 7 {
-                        let cast = casts[i-7].take().expect("mage must wind up before contact");
+                    assert!(group.contains(&i), "{} joined {name} unexpectedly", KEYS[i]);
+                    if mage[i] {
+                        let cast = casts[i].take().expect("mage must wind up before contact");
                         assert!(now >= cast + 500);
                         if p[41] == 0 {
                             assert_eq!(i32_at(p, 36), 5409);
                         }
-                        println!("{} hit after {}ms, damage {}", keys[i], now-cast, i32_at(p, 28));
+                        println!("{} hit after {}ms, damage {}", KEYS[i], now-cast, i32_at(p, 28));
                     }
                     hits[i] += 1;
                     knockouts += u32::from(p[41] != 0);
@@ -1023,34 +1029,38 @@ fn hive_starter_brawler_walks_the_approach_and_fights_the_ledge_mages() {
             assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
             assert_eq!(g.gameplay().unwrap().inventory_state().coins, coins);
         }
-        if !ledge && hp[..4] == [0; 4] {
-            assert_eq!(waypoint, observed.len() + 1);
-            assert!(barks[..4].iter().all(Option::is_some) && chased[..4] == [true; 4]);
-            assert!(landed > 0 && hits[..4].iter().any(|&n| n > 0));
-            assert!(hits[4..].iter().all(|&n| n == 0));
-            println!("approach {now}ms: {health:?} landed={landed} received={hits:?} KO={knockouts}");
-            ledge = true;
-        }
-        if hp == [0; 10] {
-            break;
+        if group.clone().all(|i| hp[i] == 0) {
+            assert_eq!(waypoint, observed.len() + pack + 1);
+            for i in group.clone().filter(|&i| !mage[i]) {
+                assert!(barks[i].is_some() && chased[i], "{} never called and chased", KEYS[i]);
+            }
+            assert!(group.clone().any(|i| hits[i] > 0));
+            if group.clone().any(|i| mage[i]) {
+                assert!(group.clone().any(|i| mage[i] && hits[i] > 0));
+            }
+            assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
+            println!("{name} {now}ms: {health:?} landed={landed} received={hits:?} KO={knockouts}");
+            pack += 1;
+            if pack == packs.len() {
+                break;
+            }
         }
     }
     let health = g.gameplay().unwrap().startup_health().unwrap();
     println!("{now}ms guards={hp:?} blows={hits:?} player={health:?} landed={landed} KO={knockouts}");
-    assert_eq!(waypoint, observed.len() + 2);
-    assert!(barks.iter().all(Option::is_some) && chased[..7] == [true; 7]);
-    assert!(hits[7..].iter().any(|&n| n > 0));
-    assert_eq!(hp, [0; 10], "fight stalled at {positions:?}");
+    assert_eq!(pack, packs.len(), "fight stalled at {positions:?}");
+    assert!(landed > 0);
+    assert_eq!(hp, [0; KEYS.len()]);
     assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
     let run = g.snapshot().gameplay.unwrap().encounter.unwrap().active.unwrap();
     let save = serde_json::to_value(run.run_save.unwrap()).unwrap();
     assert_eq!(save["knockouts"], knockouts);
-    assert_eq!(save["kills"], 10);
+    assert_eq!(save["kills"], KEYS.len());
     assert_eq!(save["exit_open"], false);
     drop(g);
     drop(fixture);
     assert!(!room.exists() && !content.exists());
-    println!("Hive ledge complete: .54 collision, 13 waypoints, ten enemies, starter 75030, fixture removed");
+    println!("Hive junction complete: .54 collision, 13 waypoints, sixteen enemies, starter 75030, fixture removed");
 }
 
 /// The Bixie Hive door, end to end: drawn at its point of interest, the click opens the hive's
