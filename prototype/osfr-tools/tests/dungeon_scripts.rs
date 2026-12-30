@@ -121,6 +121,20 @@ fn objective(replies: &[Vec<u8>], sub: u8) -> Vec<(i32, i32)> {
 }
 
 #[test]
+fn dedicated_dungeon_doors_match_direct_arrivals_and_exits() {
+    let table = Table::load(&content_dir()).unwrap().unwrap();
+    for fight in fights().values().filter(|f| f.kind == director::fight::Kind::Dungeon) {
+        let door = table.entrances.iter().find(|e| e.fight == Some(fight.id))
+            .unwrap_or_else(|| panic!("no door for {}", fight.id));
+        let scene = table.scene(door.scene.as_deref().unwrap()).unwrap();
+        assert_eq!(scene.scene, fight.place.arena, "{}", door.id);
+        assert_eq!(scene.zone_id, fight.place.zone, "{}", door.id);
+        assert_eq!(scene.arrive, fight.place.arrive, "{} arrival", door.id);
+        assert_eq!(scene.exit_door, fight.exit_spot(), "{} exit", door.id);
+    }
+}
+
+#[test]
 fn every_dungeon_record_runs_its_fight_or_says_why() {
     let fights = fights();
     let table = Table::load(&content_dir()).unwrap().unwrap();
@@ -3887,23 +3901,69 @@ fn briar_patch_azure_engages_before_the_last_two_bonus_targets_die() {
     }
     warrior_kill(&mut engine, guardian, &mut now);
     now += 500;
-    engine.tick(fight.points["bridge"][0], WARRIOR, now).unwrap();
+    let bridge = fight.points["bridge"][0];
+    let caster = actor(&fight, "azure_channel").0;
+    let beam = actor(&fight, "cauldron_beam").0;
+    let stir = osfr_tools::encounter::wire::animation(caster, 1131, false);
+    let arc = |p: &Vec<u8>| p.starts_with(&[35, 0, 41, 0]) && p[4..12] == beam.to_le_bytes();
+    let rise = engine.tick(bridge, WARRIOR, now).unwrap().replies;
+    assert!(rise.contains(&osfr_tools::encounter::wire::animation(caster, 1114, false)));
+    assert!(!rise.contains(&stir) && !rise.iter().any(arc));
+    let mut disrupted = engine.clone();
+    let mut disrupted_at = now;
+    let broken = warrior_kill_packets(&mut disrupted, actor(&fight, "cauldron").0, &mut disrupted_at);
+    assert!(captions(&broken, caster, 3275).eq([true]));
+    let later = disrupted.tick(bridge, WARRIOR, disrupted_at + 5100).unwrap().replies;
+    assert!(!later.contains(&stir) && !later.iter().any(arc), "no channel without a cauldron");
+
+    now += 5000;
+    let channel = engine.tick(bridge, WARRIOR, now).unwrap().replies;
+    assert!(channel.contains(&stir));
+    let link = channel.iter().find(|p| arc(p)).expect("Azure to cauldron");
+    assert_eq!(link[16..20], 15372_i32.to_le_bytes());
+    assert_eq!(link[20..28], caster.to_le_bytes());
+    now += 5000;
+    let repeat = engine.tick(bridge, WARRIOR, now).unwrap().replies;
+    assert!(repeat.contains(&stir) && !repeat.iter().any(arc), "reuse the looping arc");
     let active = |e: &EncounterEngine| e.standing_enemies().iter().any(|a| a.0 == boss);
     for (i, slot) in fight.roster.iter().enumerate() {
         if slot.tags.iter().any(|s| s == "final_shepards") {
             assert!(!active(&engine));
-            warrior_kill(&mut engine, fight.guid(Some(i)), &mut now);
-            if active(&engine) { break; }
+            let death = warrior_kill_packets(&mut engine, fight.guid(Some(i)), &mut now);
+            if active(&engine) {
+                assert!(death.iter().any(|p| p.starts_with(&[35, 0, 42, 0]) && p[4..16] == link[4..16]));
+                assert!(spawned(&death).contains(&boss));
+                break;
+            }
         }
     }
     assert!(active(&engine));
     assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, 8);
+    let near_boss = [pos[0] + 5., pos[1], pos[2]];
+    let mut vulnerable = engine.clone();
+    assert!(!vulnerable.toggle_god());
+    let mut launches = 0;
     let mut burst = false;
-    for _ in 0..45 {
+    for step in 1..=55 {
         now += 100;
-        let tick = engine.tick(pos, WARRIOR, now).unwrap();
+        let tick = engine.tick(near_boss, WARRIOR, now).unwrap();
+        if step == 1 {
+            assert!(tick.replies.contains(&osfr_tools::encounter::wire::animation(boss, 1114, false)));
+        }
+        assert!(!tick.replies.contains(&stir) && !tick.replies.iter().any(arc));
         burst |= tick.replies.iter().any(|p| dome_effect(p, 15972));
+        assert!(!tick.replies.iter().any(|p| p.starts_with(&[35, 0, 4, 0])));
+        let hit = vulnerable.tick(near_boss, WARRIOR, now).unwrap();
+        for p in hit.replies.iter().filter(|p| p.starts_with(&[35, 0, 4, 0])) {
+            assert!(hit.replies.iter().any(|p| dome_effect(p, 15972)));
+            assert_eq!(p[4..12], 77_u64.to_le_bytes());
+            assert!(f32::from_le_bytes(p[16..20].try_into().unwrap()) > near_boss[0]);
+            assert!(vulnerable.has_status(77, "knock_down", now));
+            launches += 1;
+        }
     }
+    assert_eq!(launches, 1, "one outward push for the unguarded player");
+    assert!(!vulnerable.has_status(77, "knock_down", now));
     assert!(burst, "Azure's close-range lightning");
     let mut skip = engine.clone();
     let mut early = now;

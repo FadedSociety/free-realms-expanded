@@ -640,7 +640,7 @@
       "at": "cauldron",
       "dormant": true,
       "pose": {
-        "effect": 15193,
+        "effect": 15372,
         "effect_from": "azure_channel"
       }
     },
@@ -1294,14 +1294,9 @@
           }
         },
         {
-          "wake": {
-            "tag": "actor:cauldron_beam"
-          }
-        },
-        {
           "on": "actor:azure_channel",
           "animation": {
-            "id": 1113
+            "id": 1114
           }
         },
         {
@@ -1310,6 +1305,32 @@
             "text_id": 35517,
             "how": "red"
           }
+        },
+        {
+          "signal": { "name": "stir_cauldron" },
+          "wait_ms": 5000
+        }
+      ]
+    },
+    {
+      "id": "stir_cauldron",
+      "when": { "signal": { "name": "stir_cauldron" } },
+      "if": [
+        { "phase": 1 },
+        { "tag_alive": { "tag": "actor:cauldron", "min": 1 } },
+        { "tag_alive": { "tag": "actor:azure_channel", "min": 1 } }
+      ],
+      "do": [
+        {
+          "on": "actor:azure_channel",
+          "animation": { "id": 1131 }
+        },
+        {
+          "wake": { "tag": "actor:cauldron_beam" }
+        },
+        {
+          "signal": { "name": "stir_cauldron" },
+          "wait_ms": 5000
         }
       ]
     },
@@ -1347,6 +1368,11 @@
             "text_id": 35915,
             "how": "red"
           }
+        },
+        {
+          "on": "actor:boss",
+          "animation": { "id": 1114 },
+          "wait_ms": 100
         }
       ]
     },
@@ -1714,8 +1740,12 @@
       "evidence": "aqvZX0lVUhY 274–280 s: bridge, Shepards and Rise! 304–342 s: bonus 6/10 to 8/10, plants, purple arc to cauldron. Azure calls at 344 s, attacks by 358 s; 9/10 at 360 s. Cauldron down 384 s, bonus checked 404 s, Azure bar appears 410 s; blue burst and lock 418 s, burst 442 s. Zero bar 456–462 s, goal checked 458 s. M7GnE6cNlBc 40–70 s: bar rises while cauldron stands, levels off on destruction; cached FR_Place_Briar_Patch.html tips identify healing."
     },
     {
+      "kind": "reference",
+      "evidence": "Behavior Design Tool, 965 Briar Patch - Azure: Rise 1114 then 1131, Float Summon 1114 at stage 2, out-of-combat stir 1131 with composite 15372. Model 383 human_briarpatchboss_m maps 1114 and 1131 to human_m_briarwoodboss_cast_01 and _02 (5 s each); 15372 is PFX_beam-orbs_purple_p2p_loop_w."
+    },
+    {
       "kind": "reconstructed",
-      "evidence": "(R) Clear then approach, two-second reinforcement split, Nettalie after both groups and Azure at eight Shepards reflect the recorded route, not proven trigger predicates. Last two Shepards remain optional. Two missing final positions estimated from 280–284 s radar and 344–404 s side pulls; duplicate p.12 x132.268 separated along the same row. Heights sampled on the scene mesh. Vortex bounds, bridge trigger, plant variants, sizes, facings, pre-fight caster position, composite 5092 (vertical purple vortex), 15193 (purple energy beam) and cast slot 1113 approximate the frames."
+      "evidence": "(R) Clear then approach, two-second reinforcement split, Nettalie after both groups and Azure at eight Shepards reflect the recorded route, not proven trigger predicates. Last two Shepards remain optional. Two missing final positions estimated from 280–284 s radar and 344–404 s side pulls; duplicate p.12 x132.268 separated along the same row. Heights sampled on the scene mesh. Vortex bounds, bridge trigger, plant variants, sizes, facings, pre-fight caster position and composite 5092 approximate the frames. Repeat stir at clip length, keep one arc until interrupted, and allow one tick for the hostile actor to appear before Float Summon."
     },
     {
       "kind": "reconstructed",
