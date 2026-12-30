@@ -896,7 +896,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
     let [qx, qy, qz, _] = crowned.position;
     let mut queen_call = None;
     let mut outer_wave = None;
-    const KEYS: [&str; 74] = [
+    const KEYS: [&str; 77] = [
         "approach_1", "approach_2", "approach_3", "approach_4",
         "g1", "g2", "g3", "g4", "ledge_mage_1", "ledge_mage_2",
         "g5", "g6", "junction_1", "junction_2", "g7", "junction_mage",
@@ -913,6 +913,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
         "basin_guard_1", "g28", "basin_guard_2", "g29", "g31", "g30",
         "pass_guard_1", "g32", "pass_guard_2", "g33", "g34", "g35", "pass_mage_1", "pass_mage_2",
         "w1.0.0.0", "w1.0.1.0", "w1.0.2.0",
+        "g36", "g37", "g38",
     ];
     // Only advance once this group is dead. The side chamber requires a turn around the rock.
     let packs: &[(&str, std::ops::Range<usize>, &[[f32; 2]])] = &[
@@ -964,12 +965,17 @@ fn hive_starter_brawler_destroys_both_tunnels() {
         ("outer captors", 71..74, &[
             [114., 399.], [115., 395.], [117., 389.], [115., 380.], [114., 377.],
         ]),
+        // Pull the standing guards back through the pass. Closing directly on
+        // the stationary mage would trigger the Queen's next wave mid-fight.
+        ("royal guards", 74..77, &[
+            [114., 373.], [114., 369.5], [114., 373.], [114., 379.], [115., 384.], [117., 388.],
+        ]),
     ];
     let mage = KEYS.map(|k| matches!(k,
         "g4" | "ledge_mage_1" | "ledge_mage_2" | "g7" | "junction_mage"
         | "g11" | "g12" | "side_mage_1" | "side_mage_2"
         | "tunnel_2_mage_1" | "tunnel_2_mage_2" | "g27" | "bend_mage_1" | "bend_mage_2"
-        | "g35" | "pass_mage_1" | "pass_mage_2" | "w1.0.2.0"
+        | "g35" | "pass_mage_1" | "pass_mage_2" | "w1.0.2.0" | "g38"
     ));
     let slots = KEYS.map(|key| hive.roster.iter().position(|a| a.key == key).unwrap());
     let guards = slots.map(|i| hive.guid(Some(i)));
@@ -987,7 +993,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
             _ => (16348, 220),
         };
         assert_eq!((npc.name_string_id, npc.model_id), identity);
-        assert_eq!(npc.hide_nameplate, 0);
+        assert_eq!((npc.hide_nameplate, npc.unknown_flag_41), (0, 1), "{}", KEYS[i]);
         let bar = packets(replies, [35, 0, 5, 0]).into_iter()
             .find(|p| p[4..12] == guid.to_le_bytes()).unwrap();
         let full = i32_at(bar, 20);
@@ -1183,8 +1189,11 @@ fn hive_starter_brawler_destroys_both_tunnels() {
             if p.starts_with(&[15, 0, 4, 0]) && id(4) == queen {
                 assert_eq!(i32_at(p, 12), 14787, "the defense must not start at the outer ring");
                 assert_eq!(&p[16..23], &[0, 1, 1, 3, 0, 0, 0]);
-                assert_eq!(*name, "outer captors");
-                assert!(queen_call.replace(now).is_none());
+                if let Some(last) = queen_call.replace(now) {
+                    assert_eq!(now - last, 16_500);
+                } else {
+                    assert_eq!(*name, "outer captors");
+                }
                 println!("Queen calls for help at {now}ms");
             } else if p.starts_with(&[15, 0, 4, 0])
                 && let Some(i) = guards.iter().position(|&g| g == id(4)) && !mage[i]
@@ -1306,7 +1315,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
                 assert!(knockouts <= 5);
                 check_progress(&g, now, knockouts, group.end + 10);
             }
-            if matches!(*name, "west tail" | "bend mages" | "basin rear" | "pass right" | "pass mages") {
+            if matches!(*name, "west tail" | "bend mages" | "basin rear" | "pass right" | "pass mages" | "outer captors") {
                 check_progress(&g, now, knockouts, group.end + 10);
                 now = rest_in_hive(&mut g, now);
             }
@@ -1356,7 +1365,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
     drop(g);
     drop(fixture);
     assert!(!room.exists() && !content.exists());
-    println!("Hive outer captors clear: .54 collision, 74 defenders, 8 drones, 2 mounds, +56 coins, fixture removed");
+    println!("Hive royal guards clear: .54 collision, 77 defenders, 8 drones, 2 mounds, +56 coins, fixture removed");
 }
 
 // Spend real encounter ticks out of reach. Never inject a heal or skip the pickup/AI clock.
