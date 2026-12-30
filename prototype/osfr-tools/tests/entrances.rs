@@ -835,10 +835,10 @@ fn said(replies: &[Vec<u8>], speaker: u64, text: i32) -> bool {
         .any(|p| p.len() >= 16 && p[4..12] == speaker.to_le_bytes() && p[12..16] == text.to_le_bytes())
 }
 
-/// Replay the observed entrance walk, then clear each pack on the way to the first worker.
+/// Replay the observed entrance walk, rescue the first worker and collect the first Elite's coins.
 /// Unlike the whole-route script below, this is a fresh player with no admin commands.
 #[test]
-fn hive_starter_brawler_clears_each_pack_to_the_first_worker() {
+fn hive_starter_brawler_rescues_the_first_worker_and_collects_the_elite_pile() {
     use osfr_tools::terrain::Terrain;
     use sha2::{Digest, Sha256};
     use std::sync::Arc;
@@ -889,18 +889,21 @@ fn hive_starter_brawler_clears_each_pack_to_the_first_worker() {
     assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
     assert_eq!(g.gameplay().unwrap().consumable_effects().combat_buff(), None);
     let hive = director::load_dir(&content).unwrap().into_iter().find(|f| f.id == 13003).unwrap();
-    const KEYS: [&str; 24] = [
+    const KEYS: [&str; 25] = [
         "approach_1", "approach_2", "approach_3", "approach_4",
         "g1", "g2", "g3", "g4", "ledge_mage_1", "ledge_mage_2",
         "g5", "g6", "junction_1", "junction_2", "g7", "junction_mage",
         "side_guard", "g8", "g9", "g10", "g11", "g12", "side_mage_1", "side_mage_2",
+        "g13",
     ];
     // Only advance once this group is dead. The side chamber requires a turn around the rock.
-    let packs: [(&str, std::ops::Range<usize>, &[[f32; 2]]); 4] = [
+    let packs: [(&str, std::ops::Range<usize>, &[[f32; 2]]); 5] = [
         ("approach", 0..4, &[[309., 260.]]),
         ("ledge", 4..10, &[[274.5, 265.5]]),
         ("junction", 10..16, &[[254.5, 290.2]]),
         ("side", 16..24, &[[266., 305.], [292., 308.]]),
+        // Stay on the low-Z side of the raised ridge at (249, 307) before turning toward g13.
+        ("elite", 24..25, &[[292., 308.], [266., 305.], [245., 303.5], [240., 308.5]]),
     ];
     let mage = KEYS.map(|k| matches!(k,
         "g4" | "ledge_mage_1" | "ledge_mage_2" | "g7" | "junction_mage"
@@ -913,7 +916,11 @@ fn hive_starter_brawler_clears_each_pack_to_the_first_worker() {
         let add = packets(&ready.replies, [35, 0, 2, 0]).into_iter()
             .find(|p| p[4..12] == guid.to_le_bytes()).unwrap();
         let npc = parse_add_npc(add).unwrap();
-        let identity = if mage[i] { (16347, 211) } else { (16348, 220) };
+        let identity = match KEYS[i] {
+            "g13" => (16346, 218),
+            _ if mage[i] => (16347, 211),
+            _ => (16348, 220),
+        };
         assert_eq!((npc.name_string_id, npc.model_id), identity);
         assert_eq!(npc.hide_nameplate, 0);
         let bar = packets(&ready.replies, [35, 0, 5, 0]).into_iter()
@@ -958,6 +965,45 @@ fn hive_starter_brawler_clears_each_pack_to_the_first_worker() {
         assert!(distance(g.state().position, step) < 0.01, "rejected {step:?} at {now}");
         (replies, t == 1.)
     };
+    let rescue_worker = |g: &mut Gateway, mut now: u64| {
+        let worker = hive.roster.iter().position(|a| a.key == "captive_1").unwrap();
+        let guid = hive.guid(Some(worker));
+        let at = hive.roster[worker].spot;
+        let stars = |replies: &[Vec<u8>], op| packets(replies, [35, 0, op, 0]).iter()
+            .any(|p| p[4..12] == guid.to_le_bytes());
+        assert!(stars(&ready.replies, 41));
+        let rise = |replies: &[Vec<u8>]| packets(replies, [35, 0, 8, 0]).iter()
+            .any(|p| p[4..12] == guid.to_le_bytes() && i32_at(p, 12) == 1403 && p[20] == 0);
+        assert!(distance(g.state().position, at) > 12.);
+        let far = send(g, &interact(guid), now + 50);
+        assert!(!stars(&far.replies, 42) && !rise(&far.replies) && panel_twins(&far.replies) == 0);
+        for _ in 0..50 {
+            now += 100;
+            step_toward(g, at, now);
+            g.tick_at(now).unwrap();
+            if distance(g.state().position, at) < 2. {
+                break;
+            }
+        }
+        assert!(distance(g.state().position, at) < 2.);
+        now += 100;
+        let freed = send(g, &interact(guid), now);
+        assert!(stars(&freed.replies, 42) && rise(&freed.replies) && panel_twins(&freed.replies) > 0);
+        assert!(!said(&freed.replies, guid, 130474));
+        let replay = send(g, &interact(guid), now + 100);
+        assert!(!stars(&replay.replies, 42) && !rise(&replay.replies) && panel_twins(&replay.replies) == 0);
+        assert!(!said(&g.tick_at(now + 999).unwrap().replies, guid, 130474));
+        assert!(said(&g.tick_at(now + 1000).unwrap().replies, guid, 130474));
+        // RemovePlayer carries a two-byte removal mode before the GUID, unlike animation packets.
+        let gone = |replies: &[Vec<u8>]| packets(replies, [35, 0, 3, 0]).iter()
+            .any(|p| p[4..6] == 1u16.to_le_bytes() && p[6..14] == guid.to_le_bytes());
+        assert!(!gone(&g.tick_at(now + 17999).unwrap().replies));
+        assert!(gone(&g.tick_at(now + 18000).unwrap().replies));
+        println!("worker 1 at {now}ms: 1403, thanks at +1000, departed at +18000, duplicate inert");
+        now + 18000
+    };
+    let mut pile = None;
+    let before = g.gameplay().unwrap().inventory_state().coins;
     for _ in 0..900 {
         now += 100;
         let (name, group, path) = &packs[pack];
@@ -1005,7 +1051,11 @@ fn hive_starter_brawler_clears_each_pack_to_the_first_worker() {
                 if barks[i].is_none() {
                     let range = distance(home[i], here);
                     println!("{} at {:?}: {text} at {now}ms, {range:.2}m from {here:?}", KEYS[i], home[i]);
-                    assert!(matches!(text, 38279..=38281) && range <= 15.01);
+                    if KEYS[i] == "g13" {
+                        assert!(matches!(text, 38287 | 38288));
+                    } else {
+                        assert!(matches!(text, 38279..=38281) && range <= 15.01);
+                    }
                     barks[i] = Some(text);
                 }
             } else if p.starts_with(&[125, 0]) && let Some(i) = guards.iter().position(|&g| g == id(2)) {
@@ -1013,6 +1063,13 @@ fn hive_starter_brawler_clears_each_pack_to_the_first_worker() {
                 chased[i] |= distance(positions[i], here) < distance(home[i], here);
             } else if p.starts_with(&[35, 0, 5, 0]) && let Some(i) = guards.iter().position(|&g| g == id(4)) {
                 hp[i] = i32_at(p, 20);
+            } else if p.starts_with(&[35, 0, 2, 0]) {
+                let actor = parse_add_npc(p).unwrap();
+                if actor.name_string_id == 139649 {
+                    assert_eq!(actor.model_id, 841);
+                    assert_eq!(*name, "elite");
+                    assert!(pile.replace(actor.actor_id).is_none());
+                }
             } else if p.starts_with(&[35, 0, 8, 0]) && i32_at(p, 12) == 1113
                 && let Some(i) = guards.iter().position(|&g| g == id(4)) && mage[i]
             {
@@ -1060,6 +1117,34 @@ fn hive_starter_brawler_clears_each_pack_to_the_first_worker() {
             }
             assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
             println!("{name} {now}ms: {health:?} landed={landed} received={hits:?} KO={knockouts}");
+            if *name == "side" {
+                now = rescue_worker(&mut g, now);
+            }
+            if *name == "elite" {
+                let coin = pile.expect("elite should drop one personal pile");
+                let burst = packets(&replies, [35, 0, 41, 0]).into_iter()
+                    .find(|p| p[4..12] == coin.to_le_bytes()).unwrap();
+                assert_eq!(i32_at(burst, 16), 15093);
+                assert_eq!(burst[20..28], guards[group.start].to_le_bytes());
+                let click = interact(coin);
+                let early = send(&mut g, &click, now + 499);
+                assert!(packets(&early.replies, [38, 0, 19, 0]).is_empty());
+                assert_eq!(g.gameplay().unwrap().inventory_state().coins, before);
+                let claimed = send(&mut g, &click, now + 500);
+                let mut inner = claimed.replies.iter().map(|r| unframe(r));
+                assert!(inner.any(|p| p.starts_with(&[35, 0, 42, 0]) && p[4..16] == burst[4..16]));
+                let removed = inner.find(|p| p.starts_with(&[35, 0, 3, 0, 1, 0])
+                    && p[6..14] == coin.to_le_bytes()).expect("stop burst before pickup");
+                assert_eq!(i32_at(removed, 23), 15094);
+                let wallet = packets(&claimed.replies, [38, 0, 19, 0]);
+                assert_eq!(wallet.len(), 1);
+                assert_eq!(i32_at(wallet[0], 4), (before + 28) as i32);
+                let repeat = send(&mut g, &click, now + 600);
+                assert!(packets(&repeat.replies, [38, 0, 19, 0]).is_empty());
+                assert_eq!(g.gameplay().unwrap().inventory_state().coins, before + 28);
+                println!("elite {now}ms: burst 15093, +499 early, +500 pickup 15094, +28 only once");
+                now += 600;
+            }
             pack += 1;
             leg = 0;
             if pack == packs.len() {
@@ -1073,40 +1158,7 @@ fn hive_starter_brawler_clears_each_pack_to_the_first_worker() {
     assert!(landed > 0);
     assert_eq!(hp, [0; KEYS.len()]);
 
-    let worker = hive.roster.iter().position(|a| a.key == "captive_1").unwrap();
-    let guid = hive.guid(Some(worker));
-    let at = hive.roster[worker].spot;
-    let stars = |replies: &[Vec<u8>], op| packets(replies, [35, 0, op, 0]).iter()
-        .any(|p| p[4..12] == guid.to_le_bytes());
-    assert!(stars(&ready.replies, 41));
-    let rise = |replies: &[Vec<u8>]| packets(replies, [35, 0, 8, 0]).iter()
-        .any(|p| p[4..12] == guid.to_le_bytes() && i32_at(p, 12) == 1403 && p[20] == 0);
-    assert!(distance(g.state().position, at) > 12.);
-    let far = send(&mut g, &interact(guid), now + 50);
-    assert!(!stars(&far.replies, 42) && !rise(&far.replies) && panel_twins(&far.replies) == 0);
-    for _ in 0..50 {
-        now += 100;
-        step_toward(&mut g, at, now);
-        g.tick_at(now).unwrap();
-        if distance(g.state().position, at) < 2. {
-            break;
-        }
-    }
-    assert!(distance(g.state().position, at) < 2.);
-    now += 100;
-    let freed = send(&mut g, &interact(guid), now);
-    assert!(stars(&freed.replies, 42) && rise(&freed.replies) && panel_twins(&freed.replies) > 0);
-    assert!(!said(&freed.replies, guid, 130474));
-    let replay = send(&mut g, &interact(guid), now + 100);
-    assert!(!stars(&replay.replies, 42) && !rise(&replay.replies) && panel_twins(&replay.replies) == 0);
-    assert!(!said(&g.tick_at(now + 999).unwrap().replies, guid, 130474));
-    assert!(said(&g.tick_at(now + 1000).unwrap().replies, guid, 130474));
-    // RemovePlayer carries a two-byte removal mode before the GUID, unlike animation packets.
-    let gone = |replies: &[Vec<u8>]| packets(replies, [35, 0, 3, 0]).iter()
-        .any(|p| p[4..6] == 1u16.to_le_bytes() && p[6..14] == guid.to_le_bytes());
-    assert!(!gone(&g.tick_at(now + 17999).unwrap().replies));
-    assert!(gone(&g.tick_at(now + 18000).unwrap().replies));
-    println!("worker 1 at {now}ms: 1403, thanks at +1000, departed at +18000, duplicate inert");
+    assert!(pile.is_some());
     assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
     let run = g.snapshot().gameplay.unwrap().encounter.unwrap().active.unwrap();
     let save = serde_json::to_value(run.run_save.unwrap()).unwrap();
@@ -1116,7 +1168,7 @@ fn hive_starter_brawler_clears_each_pack_to_the_first_worker() {
     drop(g);
     drop(fixture);
     assert!(!room.exists() && !content.exists());
-    println!("Hive side room complete: .54 collision, 13 waypoints, 24 enemies, first worker, fixture removed");
+    println!("Hive elite complete: .54 collision, 13 waypoints, 25 enemies, worker and coin pile, fixture removed");
 }
 
 /// The Bixie Hive door, end to end: drawn at its point of interest, the click opens the hive's
