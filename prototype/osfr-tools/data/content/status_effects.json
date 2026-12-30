@@ -144,6 +144,7 @@
    ]
   },
   "root": {
+   "native_player": {"state_ms": 100, "effect_ms": 200},
    "bit": 5,
    "effect_id": 15,
    "blocks": [
@@ -153,11 +154,12 @@
    "source": [
     {
      "kind": "client",
-     "evidence": "composite effect 15 root; orb root 7 s (wiki)"
+     "evidence": "ActorCompositeEffectDefinitions.xml: 15 PFX_root_loop, particle 15 and sounds 8269/8080."
     },
+    {"kind": "capture", "evidence": "client-baseline-20261219T122445Z: player state 0x21 stops movement, not attacks. See bone_root for the separate bone particle and timing."},
     {
      "kind": "reconstructed",
-     "evidence": "(R) bit 5 from the design's table, unproven; 4 s"
+     "evidence": "(R) One combat tick from hit to hold, one more to the loop. Four seconds unless the attack specifies a duration."
     }
    ]
   },

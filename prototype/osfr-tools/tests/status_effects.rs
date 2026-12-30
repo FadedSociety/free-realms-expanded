@@ -102,6 +102,42 @@ fn unproven_packets_stay_off_until_switched_on() {
 }
 
 #[test]
+fn a_refreshed_stomp_holds_movement_but_not_attacks_and_releases_one_loop() {
+    use osfr_tools::{character_store::CharacterState, encounter::wire};
+    let f = Fixture::new(100_000, 0, false);
+    for end in ["expiry", "exit", "knockout"] {
+        let mut e = f.load(43, 1);
+        e.begin(411, CharacterState { guid: PLAYER, zone_id: 0, position: ORIGIN, rotation: [0.; 3] }, 43).unwrap();
+        e.on_zone_ready(43, 1000).unwrap();
+        let mut out = EncounterOutcome::default();
+        assert!(e.apply_status(PLAYER, "root", 1500, 1100, &mut out));
+        assert!(states(&out).is_empty());
+        let hold = e.tick(ORIGIN, 43, 1200).unwrap();
+        assert_eq!(states(&hold), [(PLAYER, 0x21)]);
+        assert_eq!(has(&hold, 35, 41), 0);
+        let loop_start = e.tick(ORIGIN, 43, 1300).unwrap();
+        assert_eq!(has(&loop_start, 35, 41), 1);
+        let add = loop_start.replies.iter().find(|p| p.starts_with(&[35, 0, 41, 0])).unwrap();
+        let tag = i32::from_le_bytes(add[12..16].try_into().unwrap());
+        assert_eq!(*add, wire::attach(PLAYER, tag, 15, PLAYER));
+        assert!(!dealt(&e.attack(200, ORIGIN, 43, 0, 1700).unwrap()).is_empty());
+        assert!(e.apply_status(PLAYER, "root", 1500, 1900, &mut out));
+        assert_eq!(has(&out, 35, 41), 0);
+        let original_end = e.tick(ORIGIN, 43, 2700).unwrap();
+        assert!(e.has_status(PLAYER, "root", 2700));
+        assert_eq!(has(&original_end, 35, 41) + has(&original_end, 35, 42), 0);
+        let clear = match end {
+            "expiry" => e.tick(ORIGIN, 43, 3500).unwrap().replies,
+            "exit" => e.exit().unwrap().replies,
+            _ => e.receive_arena_damage(u32::MAX, 2800).replies,
+        };
+        assert!(clear.contains(&wire::state(PLAYER, 1)), "{end}");
+        assert_eq!(clear.iter().filter(|p| **p == wire::detach(PLAYER, tag)).count(), 1, "{end}");
+        assert!(!e.has_status(PLAYER, "root", 3500));
+    }
+}
+
+#[test]
 fn a_player_root_never_exposes_other_bits_or_follows_the_player_out() {
     use osfr_tools::{character_store::CharacterState, encounter::wire};
     let f = Fixture::new(100_000, 0, false);

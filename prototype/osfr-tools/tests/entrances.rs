@@ -914,6 +914,193 @@ fn walk_step(g: &mut Gateway, terrain: &Terrain, to: [f32; 3], now: u64) -> (Vec
 }
 
 #[test]
+fn rumbledome_starter_brawler_survives_the_traps_and_goldcrusher() {
+    let table = table();
+    let door = row(&table, "the_rumbledome");
+    let Some(StarterArena { mut g, ready, terrain, entry_rotation, fixture }) = starter_brawler(door, 256670, &[
+        ("obs", "4d0beaa7a6577b504b56e5987721213a62a2c40f97227ae81a73ba7332f00dbd"),
+        ("hgt", "cdb7e74691f70319335c7a134da76f8df00627bbfa7f640346065fa333146ea2"),
+    ]) else { return };
+    let fight = shipped_fight(13078);
+    let me = g.state().guid;
+    let actor = |key: &str| fight.guid(Some(fight.roster.iter().position(|a| a.key == key).unwrap()));
+    let speaker = actor("speaker");
+    let gold = actor("boss");
+    let coins = |g: &Gateway| g.gameplay().unwrap().inventory_state().coins;
+    let before = coins(&g);
+    let mut now = 700;
+    let mut replies = ready.replies;
+    let mut live = std::collections::BTreeMap::new();
+    let mut names = Vec::new();
+    let mut announcements = Vec::new();
+    let mut traps = BTreeSet::new();
+    let mut piles = BTreeSet::new();
+    let mut paid = Vec::new();
+    let mut root_tag = None;
+    let mut released = 0;
+    let mut combo = false;
+    let mut held = false;
+    let mut slams = 0;
+    let mut killed = 0;
+    let mut recoveries = 0;
+    let mut loot = None;
+    let mut opened = false;
+    let mut next_attack = now;
+    let mut stunned_until = 0;
+    let mut corner = 0;
+    let corners = [[160., 72., 316.], [148., 72., 316.], [148., 72., 329.], [160., 72., 329.]];
+    loop {
+        for p in replies.iter().map(|r| unframe(r)) {
+            let id = |at: usize| u64::from_le_bytes(p[at..at + 8].try_into().unwrap());
+            if p.starts_with(&[35, 0, 2, 0]) {
+                let guid = id(4);
+                if guid == fight.guid(None) {
+                    assert!(!opened && killed == 8);
+                    opened = true;
+                    continue;
+                }
+                let npc = parse_add_npc(p).unwrap();
+                if npc.model_id == 4011 {
+                    assert_eq!((npc.hide_nameplate, npc.unknown_flag_41), (0, 1));
+                    names.push(npc.name_string_id);
+                    let [x, y, z, _] = npc.position;
+                    assert!(live.insert(guid, [x, y, z]).is_none());
+                } else if matches!(npc.model_id, 1635 | 1637) {
+                    assert_eq!((npc.hide_nameplate, npc.unknown_flag_41), (1, 0));
+                } else if npc.model_id == 841 {
+                    assert!(piles.insert(guid));
+                }
+            } else if p.starts_with(&[50, 0, 1, 1]) && i32_at(p, 4) > 0 {
+                assert!(piles.remove(&id(40)), "unknown or already collected pile");
+                assert_eq!(id(48), me);
+                paid.push(i32_at(p, 4) as u32);
+            } else if p.starts_with(&[125, 0]) {
+                if let Some(at) = live.get_mut(&id(2)) {
+                    *at = [10, 14, 18].map(|i| f32::from_le_bytes(p[i..i+4].try_into().unwrap()));
+                }
+            } else if p.starts_with(&[35, 0, 5, 0]) && i32_at(p, 20) == 0 {
+                if let Some(at) = live.remove(&id(4)) {
+                    killed += 1;
+                    if killed == 1 || killed == 8 { loot = Some((at, now)); }
+                    println!("Dome {now}ms: kill {killed}, HP {:?}, coins +{}", g.gameplay().unwrap().startup_health(), coins(&g)-before);
+                }
+            } else if p.starts_with(&[15, 0, 4, 0]) && id(4) == speaker {
+                announcements.push(i32_at(p, 12));
+            } else if p.starts_with(&[35, 0, 16, 0]) {
+                let fx = i32_at(p, 20);
+                match fx {
+                    16893 | 16895 => assert!(killed >= 1),
+                    16894 | 16896 => assert!(killed >= 4),
+                    16981 => assert!(killed >= 7),
+                    _ => continue,
+                }
+                traps.insert(fx);
+            } else if p.starts_with(&[35, 0, 20, 0]) && id(4) == me {
+                held = i32_at(p, 12) & 0x20 != 0;
+            } else if p.starts_with(&[35, 0, 41, 0]) && id(4) == me && i32_at(p, 16) == 15 {
+                assert!(held && killed == 7 && root_tag.is_none());
+                root_tag = Some(i32_at(p, 12));
+            } else if p.starts_with(&[35, 0, 42, 0]) && id(4) == me && root_tag == Some(i32_at(p, 12)) {
+                root_tag = None;
+                released += 1;
+            } else if p.starts_with(&[35, 0, 8, 0]) && id(4) == me {
+                match i32_at(p, 12) {
+                    1401 => stunned_until = now + 1500,
+                    1402 => stunned_until = now + if killed < 7 { 1200 } else { 2000 },
+                    _ => {}
+                }
+            } else if p.starts_with(&[32, 0, 7, 0]) && id(4) == gold && id(20) == me {
+                // Ordinary critical swings also use 5622, but set the special-hit flag.
+                if i32_at(p, 36) == 5622 && p[40] == 0 {
+                    slams += 1;
+                    combo |= held && root_tag.is_some();
+                }
+                if !combo || slams == 1 {
+                    println!("Gold {now}ms: damage {} effect {} held {held} tag {root_tag:?}", i32_at(p, 28), i32_at(p, 36));
+                }
+            }
+        }
+        assert_eq!(won_flag(&replies), None);
+        assert!(now < 240_000, "stalled at {:?}, {killed} dead, live {live:?}", g.state().position);
+        if opened && loot.is_none() && !held && root_tag.is_none() && now >= stunned_until {
+            let exit = fight.exit_spot();
+            if distance(g.state().position, exit) <= 1. { break; }
+            now += 100;
+            replies = walk_step(&mut g, &terrain, exit, now).0;
+            replies.extend(g.tick_at(now).unwrap().replies);
+            continue;
+        }
+        now += 100;
+        replies.clear();
+        let here = g.state().position;
+        if g.gameplay().unwrap().startup_health().unwrap().0 == 0 {
+            recoveries += 1;
+            assert!(recoveries <= 3, "out of lives after {killed} kills, {slams} slams");
+            replies.extend(send(&mut g, &[41, 0, 122, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], now).replies);
+            assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
+            assert_eq!(g.state().position, here);
+        } else if now >= stunned_until {
+            if let Some((at, when)) = loot {
+                if !held && distance(here, at) > 0.8 {
+                    replies = walk_step(&mut g, &terrain, at, now).0;
+                } else if !held && now > when + 500 {
+                    assert!(paid.contains(&if killed == 1 { 4 } else { 22 }));
+                    loot = None;
+                }
+            } else if let Some((&guid, &at)) = live.iter()
+                .min_by(|(_, a), (_, b)| distance(here, **a).total_cmp(&distance(here, **b)))
+            {
+                let range = distance(here, at);
+                // Circle inside the rim at hammer reach. Let Goldcrusher land the
+                // full combo once without interrupting his wind-up with Glancing Blow.
+                let face_gold = guid == gold && !combo;
+                if !held && !face_gold && range < 4.2 {
+                    let reached;
+                    (replies, reached) = walk_step(&mut g, &terrain, corners[corner], now);
+                    if reached {
+                        corner = (corner + 1) % corners.len();
+                    }
+                } else if !held && range > 5. {
+                    replies = walk_step(&mut g, &terrain, at, now).0;
+                }
+                if !face_gold && distance(g.state().position, at) <= 5. && now >= next_attack {
+                    replies.extend(send(&mut g, &melee(guid), now).replies);
+                    next_attack = now + 700;
+                }
+            } else if !held && distance(here, corners[0]) > 1. {
+                replies = walk_step(&mut g, &terrain, corners[0], now).0;
+                corner = 1;
+            }
+        }
+        replies.extend(g.tick_at(now).unwrap().replies);
+    }
+    assert_eq!(names, [410341, 412569, 412569, 410342, 412569, 412569, 412569, 410353]);
+    assert_eq!(announcements, [438818, 438819, 438820, 438821, 438822, 438823, 438824, 438826]);
+    assert_eq!(traps, BTreeSet::from([16893, 16894, 16895, 16896, 16981]));
+    assert!(combo && released > 0 && live.is_empty(), "{released} roots, {slams} slams");
+    assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
+    // Each of the five gladiators can also roll a small or large tier-one pile.
+    let mut guaranteed: Vec<_> = paid.iter().copied().filter(|v| !matches!(v, 2 | 6)).collect();
+    guaranteed.sort_unstable();
+    assert_eq!(guaranteed, [4, 22]);
+    assert!(paid.len() <= 7);
+    let collected = paid.iter().sum::<u32>();
+    assert_eq!(coins(&g), before + collected);
+    let results = send(&mut g, &interact(fight.guid(None)), now + 500);
+    assert_eq!(won_flag(&results.replies), Some(1));
+    assert!(said(&results.replies, speaker, 438828));
+    assert!(send(&mut g, &[26, 0, 42, 0], now + 1500).began_zoning);
+    send(&mut g, &13_u16.to_le_bytes(), now + 1600);
+    send(&mut g, &10_u16.to_le_bytes(), now + 1700);
+    assert_eq!((g.state().zone_id, g.state().position, g.state().rotation), (0, door.at, entry_rotation));
+    assert_eq!(g.snapshot().gameplay.unwrap().profiles.unwrap().experience[&BRAWLER], 50);
+    assert_eq!(coins(&g), before + collected);
+    println!("Dome clear {now}ms: 8 fighters, {released} roots, {slams} slams, {recoveries} recoveries, +{collected} coins {paid:?}, +50 XP");
+    drop(g);
+    drop(fixture);
+}
+
+#[test]
 fn sheep_watch_starter_brawler_herds_the_flock_and_faces_both_alphas() {
     let table = table();
     let door = row(&table, "sheep_watch");
