@@ -19,6 +19,10 @@
 mod combat_scale;
 #[path = "support/npc_quest_chain.rs"]
 mod npc_quest_chain;
+#[path = "support/quest_battle.rs"]
+mod quest_battle;
+#[path = "support/quest_loadout.rs"]
+mod quest_loadout;
 
 use npc_quest_chain::{
     CHARACTER, Fixture, character_at_for, content_dir, counts, has_family, interact,
@@ -754,20 +758,21 @@ fn vickis_bow_can_be_recovered_before_the_last_archer_but_is_not_a_report() {
     assert_eq!(q.state().pending_turnin, None);
 }
 
-#[test]
-fn cheap_clients_requires_the_referral_and_only_pays_for_hatched_spiders() {
-    use osfr_tools::{inventory::Inventory, rewards::RewardState};
+const CONTRACT: u32 = 3_090_028;
+const TRAINING: u32 = 3_090_027;
+const BETH: u64 = 9_000_000_023;
+const MEDIC: u32 = 11;
 
-    const CONTRACT: u32 = 3_090_028;
-    const TRAINING: u32 = 3_090_027;
-    const BETH: u64 = 9_000_000_023;
-    const MEDIC: u32 = 11;
+fn cheap_clients_fixture() -> Fixture {
     let fixture = Fixture::new().with_bulk_quests();
-    // Global.Text 388377–381, 388677, 388281; ZAM 5011ef2b and ae517db5.
+    // Global.Text 388377–381, 388676–679, 388281; ZAM 5011ef2b and ae517db5.
     // The repeat interval isn't documented. Simulate a day here, not in shipped content.
     fixture.patch_quest("medic.json", CONTRACT, |q| {
         q["enabled"] = json!(true);
         q["title_string_id"] = json!(388677);
+        q["intro_text_string_id"] = json!(388676);
+        q["description_string_id"] = json!(388377);
+        q["end_text_string_id"] = json!(388679);
         q["members_only"] = json!(true);
         q["job"] = json!(MEDIC);
         q["min_level"] = json!(15);
@@ -782,6 +787,14 @@ fn cheap_clients_requires_the_referral_and_only_pays_for_hatched_spiders() {
             goal(3, json!({"kind":"talk_to_npc","text_string_id":388281,"npc_id":BETH}))
         ]);
     });
+    fixture
+}
+
+#[test]
+fn cheap_clients_requires_the_referral_and_only_pays_for_hatched_spiders() {
+    use osfr_tools::{inventory::Inventory, rewards::RewardState};
+
+    let fixture = cheap_clients_fixture();
     let load = |state, member, level| {
         let mut who = eligibility();
         who.member = member;
@@ -845,6 +858,180 @@ fn cheap_clients_requires_the_referral_and_only_pays_for_hatched_spiders() {
     assert!(!q.can_offer(CONTRACT, BETH));
     q.set_clock(Some(186_400));
     assert!(q.can_offer(CONTRACT, BETH));
+}
+
+#[test]
+fn cheap_clients_from_callahan_through_both_fights_to_beths_paid_report() {
+    use npc_quest_chain::{
+        ZoneQuest, ZoneQuests, accept, assert_no_offer, assert_packet_changes_nothing,
+        enemy_hp, npc_interact, npc_select, offer, pending_turnin, quest_end_reply, seed_active_profile,
+    };
+    use osfr_tools::{encounter::director, game_rules::{GameRuleSet, MembershipState}};
+
+    const CALLAHAN: u64 = 9_000_000_072;
+    const BETHS_TASKS: u32 = 3_090_014;
+    let map = ZoneQuests {
+        default_file: "seaside.json", files: &[(BETH, "sanctuary.json")], runtime: &[],
+    };
+    let contract = ZoneQuest {
+        id: CONTRACT, giver: BETH, card: [388677, 388676, 388377], steps: &[],
+        turnin: BETH, end_text: 388679, coins: 30, xp: 350, profile_xp: 350,
+    };
+    let fixture = cheap_clients_fixture();
+    quest_battle::add_battles(&fixture);
+    for file in ["weapon_kits.json", "combat_wire.json", "power_ups.json"] {
+        fixture.copy_content(file);
+    }
+    // A rank-15 save through Omitted Admission. Neither Beth contract has been taken.
+    let mut state = fixture.game(None).state();
+    seed_active_profile(&mut state, 11, &[]);
+    state.profiles.as_mut().unwrap().experience.insert(11, 1_400);
+    quest_loadout::equip_weapon(&mut state, 11);
+    seed_quest(&mut state, 3_090_013, QuestStatus::Completed, &[1, 1, 1]);
+    seed_quest(&mut state, 3_090_026, QuestStatus::Completed, &[1, 1]);
+    let doctor = map.at(A, CALLAHAN);
+    let beth = map.at(A, BETH);
+    let mut game = fixture.game(Some(state));
+    let mut now = 1_000;
+    game.initialize_world(&doctor, now).unwrap();
+    offer(&mut game, &doctor, CALLAHAN, TRAINING, now + 10);
+    accept(&mut game, &doctor, TRAINING, now + 20);
+    // Two fresh contracts: Beth offers the earlier one first without taking the rank report.
+    offer(&mut game, &beth, BETH, BETHS_TASKS, now + 30);
+    accept(&mut game, &beth, BETHS_TASKS, now + 40);
+    assert_eq!(counts(&game, TRAINING), [1, 0]);
+    now += 50;
+    game.set_game_rules(GameRuleSet::new(MembershipState::new(false, None), Default::default()));
+    assert_no_offer(&mut game, &beth, BETH, &mut now, "members only");
+    game.set_game_rules(GameRuleSet::default());
+    now += 10;
+    map.accept(&mut game, A, &contract, &mut now);
+    assert_eq!(counts(&game, CONTRACT), [0, 0, 0]);
+
+    let fights = director::load_dir(&content_dir()).unwrap();
+    let mines = fights.iter().find(|f| f.id == 14072).unwrap();
+    let door = character_at_for(A, OPEN_WORLD, [-2590.25, -15.13, 1031.75]);
+    let mut arena = quest_battle::enter(&mut game, &door, 100_003_000_065, CONTRACT, &mut now);
+    // Injure can kill several spiders per swing. Classify by the opening roster,
+    // not the quest's tag, and reconcile every lethal HP packet with the arena.
+    let brood: std::collections::HashMap<_, _> = mines.roster.iter().enumerate()
+        .filter(|(_, s)| s.definition_id == 1407202)
+        .map(|(i, s)| (mines.guid(Some(i)), s.start))
+        .collect();
+    let mut deaths = std::collections::HashSet::new();
+    let mut hatched = 0u32;
+    let eggs = mines.roster.iter().filter(|s| s.key.ends_with("_egg1")).map(|s| Some(s.spot));
+    for spot in std::iter::once(None).chain(eggs) {
+        if let Some(at) = spot {
+            arena.position = at;
+            for delay in [100, 1200, 600] {
+                now += delay;
+                game.tick(&arena, now).unwrap();
+                assert_eq!(counts(&game, CONTRACT), [0, hatched.min(25), 0], "hatching is not a kill");
+            }
+        }
+        let mut active = game.state().encounter.unwrap().active.unwrap();
+        while let Some(target) = active.enemies.iter()
+            .find(|e| !e.dormant && e.health > 0 && brood.contains_key(&e.guid))
+        {
+            let guid = target.guid;
+            arena.position = target.position;
+            now += 100;
+            send(&mut game, &arena, &npc_interact(guid), now);
+            let attack = npc_select(guid, 103);
+            for _ in 0..100 {
+                now += 700;
+                let hit = send(&mut game, &arena, &attack, now);
+                let after = game.state().encounter.unwrap().active.unwrap();
+                for enemy in active.enemies.iter().filter(|e| !e.dormant && e.health > 0) {
+                    let Some(&standing) = brood.get(&enemy.guid) else { continue };
+                    let dead = after.enemies.iter().any(|e| e.guid == enemy.guid && e.health == 0);
+                    assert_eq!(enemy_hp(&hit.replies, enemy.guid) == Some(0), dead, "{}", enemy.guid);
+                    if dead {
+                        assert!(deaths.insert(enemy.guid));
+                        if !standing { hatched += 1; }
+                    }
+                }
+                assert_eq!(counts(&game, CONTRACT), [0, hatched.min(25), 0], "swing at {guid}");
+                active = after;
+                if deaths.contains(&guid) { break; }
+            }
+            assert!(deaths.contains(&guid), "no lethal packet for {guid}");
+            if hatched > 25 { break; }
+        }
+        if spot.is_none() {
+            assert_eq!(deaths.len(), 4);
+            assert_eq!(hatched, 0);
+        }
+        if hatched > 25 { break; }
+    }
+    assert!(hatched > 25, "a further kill must leave the counter capped");
+    quest_battle::leave(&mut game, &arena, &mut now);
+    game = fixture.reload_serialized(&game);
+    now += 10;
+    game.initialize_world(&beth, now).unwrap();
+    assert_eq!(counts(&game, CONTRACT), [0, 25, 0]);
+    now += 10;
+    npc_quest_chain::talk(&mut game, &beth, BETH, now);
+    assert_eq!(pending_turnin(&game), None);
+
+    let grave = fights.iter().find(|f| f.id == 14026).unwrap();
+    let gate = character_at_for(A, OPEN_WORLD, [-2337.7, -32.4, 1253.7]);
+    let mut arena = quest_battle::enter(&mut game, &gate, 100_003_000_062, CONTRACT, &mut now);
+    for point in ["first", "second", "third"] {
+        arena.position = grave.points[point][0];
+        for delay in [100, 1800, 400] {
+            now += delay;
+            game.tick(&arena, now).unwrap();
+        }
+    }
+    let actor = |game: &Gameplay, guid| {
+        game.state().encounter.unwrap().active.unwrap().enemies.into_iter()
+            .find(|e| e.guid == guid).unwrap()
+    };
+    let mut bones = std::collections::HashSet::new();
+    for (i, _) in grave.roster.iter().enumerate().filter(|(_, s)| s.definition_id == 1402601) {
+        let bone = actor(&game, grave.guid(Some(i)));
+        assert!(!bone.dormant && bone.health > 0 && bones.insert(bone.guid));
+        let lethal = quest_battle::kill_target(&mut game, &mut arena, &mut now, &bone);
+        assert_eq!(enemy_hp(&lethal.replies, bone.guid), Some(0));
+        assert_eq!(counts(&game, CONTRACT), [0, 25, 0], "bones are not the lord");
+    }
+    assert_eq!(bones.len(), 9);
+    assert!(bones.into_iter().all(|guid| actor(&game, guid).health == 0));
+
+    // No bone remains to shield or heal the elemental. A full boss can outlast
+    // kill_target's 100 attacks; require measurable progress on every hit instead.
+    let lord = grave.guid(Some(grave.roster.iter().position(|s| s.key == "lord").unwrap()));
+    let boss = actor(&game, lord);
+    assert!(!boss.dormant && boss.health > 0);
+    arena.position = boss.position;
+    now += 100;
+    send(&mut game, &arena, &npc_interact(lord), now);
+    let attack = npc_select(lord, 103);
+    let mut hp = boss.health;
+    while hp > 0 {
+        now += 700;
+        let hit = send(&mut game, &arena, &attack, now);
+        let remaining = actor(&game, lord).health;
+        assert_eq!(enemy_hp(&hit.replies, lord), Some(remaining), "lord at {hp} HP");
+        assert!(remaining < hp, "lord did not lose HP: {hp} -> {remaining}");
+        assert_eq!(counts(&game, CONTRACT), [u32::from(remaining == 0), 25, 0]);
+        hp = remaining;
+    }
+    arena.position = grave.exit_spot();
+    now += 500;
+    send(&mut game, &arena, &npc_interact(grave.guid(None)), now);
+    quest_battle::leave(&mut game, &arena, &mut now);
+    assert_eq!(counts(&game, CONTRACT), [1, 25, 0], "exit cannot report to Beth");
+    now += 10;
+    map.turn_in(&mut game, A, &contract, 11, &mut now);
+    let paid = fixture.paid_save(&game, &beth, CONTRACT, 1, "Medic");
+    let mut game = fixture.game(Some(paid));
+    game.initialize_world(&beth, now).unwrap();
+    assert_packet_changes_nothing(&mut game, &beth, &quest_end_reply(CONTRACT), now + 10, "duplicate Beth report");
+    assert_eq!(counts(&game, BETHS_TASKS), [0, 0, 0]);
+    assert_eq!(quest_status(&game, TRAINING), QuestStatus::Active);
 }
 
 #[test]
