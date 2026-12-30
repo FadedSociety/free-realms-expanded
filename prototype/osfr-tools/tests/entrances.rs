@@ -835,10 +835,10 @@ fn said(replies: &[Vec<u8>], speaker: u64, text: i32) -> bool {
         .any(|p| p.len() >= 16 && p[4..12] == speaker.to_le_bytes() && p[12..16] == text.to_le_bytes())
 }
 
-/// Replay the observed entrance walk, rescue the first worker and collect the first Elite's coins.
+/// Replay the observed entrance walk and fight up to the first tunnel without skipping the side room.
 /// Unlike the whole-route script below, this is a fresh player with no admin commands.
 #[test]
-fn hive_starter_brawler_rescues_the_first_worker_and_collects_the_elite_pile() {
+fn hive_starter_brawler_clears_the_first_tunnel_defenders() {
     use osfr_tools::terrain::Terrain;
     use sha2::{Digest, Sha256};
     use std::sync::Arc;
@@ -889,21 +889,29 @@ fn hive_starter_brawler_rescues_the_first_worker_and_collects_the_elite_pile() {
     assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
     assert_eq!(g.gameplay().unwrap().consumable_effects().combat_buff(), None);
     let hive = director::load_dir(&content).unwrap().into_iter().find(|f| f.id == 13003).unwrap();
-    const KEYS: [&str; 25] = [
+    const KEYS: [&str; 33] = [
         "approach_1", "approach_2", "approach_3", "approach_4",
         "g1", "g2", "g3", "g4", "ledge_mage_1", "ledge_mage_2",
         "g5", "g6", "junction_1", "junction_2", "g7", "junction_mage",
         "side_guard", "g8", "g9", "g10", "g11", "g12", "side_mage_1", "side_mage_2",
         "g13",
+        "g14", "g15", "tunnel_1_guard_2",
+        "tunnel_1_guard_3", "tunnel_1_guard_5", "tunnel_1_guard_6",
+        "tunnel_1_guard_1", "tunnel_1_guard_4",
     ];
     // Only advance once this group is dead. The side chamber requires a turn around the rock.
-    let packs: [(&str, std::ops::Range<usize>, &[[f32; 2]]); 5] = [
+    let packs: [(&str, std::ops::Range<usize>, &[[f32; 2]]); 9] = [
         ("approach", 0..4, &[[309., 260.]]),
         ("ledge", 4..10, &[[274.5, 265.5]]),
         ("junction", 10..16, &[[254.5, 290.2]]),
         ("side", 16..24, &[[266., 305.], [292., 308.]]),
         // Stay on the low-Z side of the raised ridge at (249, 307) before turning toward g13.
         ("elite", 24..25, &[[292., 308.], [266., 305.], [245., 303.5], [240., 308.5]]),
+        // Let the sentries come to the player instead of entering all eight alert radii at once.
+        ("bridge", 25..26, &[[238., 315.], [247., 320.5]]),
+        ("near sentries", 26..28, &[[251., 324.]]),
+        ("west sentries", 28..31, &[[248., 328.]]),
+        ("last sentries", 31..33, &[[252., 332.]]),
     ];
     let mage = KEYS.map(|k| matches!(k,
         "g4" | "ledge_mage_1" | "ledge_mage_2" | "g7" | "junction_mage"
@@ -1002,9 +1010,10 @@ fn hive_starter_brawler_rescues_the_first_worker_and_collects_the_elite_pile() {
         println!("worker 1 at {now}ms: 1403, thanks at +1000, departed at +18000, duplicate inert");
         now + 18000
     };
+    let tunnel = hive.guid(Some(hive.roster.iter().position(|a| a.key == "tunnel_1").unwrap()));
     let mut pile = None;
     let before = g.gameplay().unwrap().inventory_state().coins;
-    for _ in 0..900 {
+    for _ in 0..1500 {
         now += 100;
         let (name, group, path) = &packs[pack];
         let from = g.state().position;
@@ -1027,7 +1036,8 @@ fn hive_starter_brawler_rescues_the_first_worker_and_collects_the_elite_pile() {
             let reached;
             (replies, reached) = step_toward(&mut g, [x, from[1], z], now);
             leg += usize::from(reached);
-        } else if let Some(i) = group.clone().filter(|&i| hp[i] > 0)
+        } else if group.clone().all(|i| mage[i] || hp[i] == 0)
+            && let Some(i) = group.clone().filter(|&i| hp[i] > 0)
             .min_by(|&a, &b| distance(from, positions[a]).total_cmp(&distance(from, positions[b])))
             && distance(from, positions[i]) > 4.
         {
@@ -1049,6 +1059,7 @@ fn hive_starter_brawler_rescues_the_first_worker_and_collects_the_elite_pile() {
             {
                 let text = i32_at(p, 12);
                 if barks[i].is_none() {
+                    assert!(group.contains(&i), "{} alerted during {name}", KEYS[i]);
                     let range = distance(home[i], here);
                     println!("{} at {:?}: {text} at {now}ms, {range:.2}m from {here:?}", KEYS[i], home[i]);
                     if KEYS[i] == "g13" {
@@ -1065,11 +1076,14 @@ fn hive_starter_brawler_rescues_the_first_worker_and_collects_the_elite_pile() {
                 hp[i] = i32_at(p, 20);
             } else if p.starts_with(&[35, 0, 2, 0]) {
                 let actor = parse_add_npc(p).unwrap();
+                assert_ne!(actor.name_string_id, 421147, "tunnel released a drone during {name}");
                 if actor.name_string_id == 139649 {
                     assert_eq!(actor.model_id, 841);
                     assert_eq!(*name, "elite");
                     assert!(pile.replace(actor.actor_id).is_none());
                 }
+            } else if p.starts_with(&[35, 0, 8, 0]) && id(4) == tunnel {
+                assert_ne!(i32_at(p, 12), 2001, "tunnel summoned during {name}");
             } else if p.starts_with(&[35, 0, 8, 0]) && i32_at(p, 12) == 1113
                 && let Some(i) = guards.iter().position(|&g| g == id(4)) && mage[i]
             {
@@ -1168,7 +1182,7 @@ fn hive_starter_brawler_rescues_the_first_worker_and_collects_the_elite_pile() {
     drop(g);
     drop(fixture);
     assert!(!room.exists() && !content.exists());
-    println!("Hive elite complete: .54 collision, 13 waypoints, 25 enemies, worker and coin pile, fixture removed");
+    println!("Hive approach to tunnel complete: .54 collision, 33 enemies, worker and coin pile, fixture removed");
 }
 
 /// The Bixie Hive door, end to end: drawn at its point of interest, the click opens the hive's
