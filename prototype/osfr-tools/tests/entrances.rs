@@ -835,7 +835,7 @@ fn said(replies: &[Vec<u8>], speaker: u64, text: i32) -> bool {
         .any(|p| p.len() >= 16 && p[4..12] == speaker.to_le_bytes() && p[12..16] == text.to_le_bytes())
 }
 
-/// Replay the observed entrance walk and clear both tunnels' defenders in order.
+/// Replay the observed entrance walk, clear both tunnels and earn the Hive results.
 /// Unlike the whole-route script below, this is a fresh player with no admin commands.
 #[test]
 fn hive_starter_brawler_destroys_both_tunnels() {
@@ -882,6 +882,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
         .find(|e| e.profile_id == BRAWLER && e.slot == 7).unwrap();
     assert!(fresh.inventory.items.iter().any(|i| i.id == weapon.item_id && i.definition_id == 75030));
 
+    let entry_rotation = g.state().rotation;
     let screen = send(&mut g, &interact(door.guid), 400);
     assert!(send(&mut g, &client_go(details(&screen).unwrap()), 500).began_zoning);
     let ready = arena_spawned(&mut g, 600);
@@ -903,6 +904,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
     let worker = hive.guid(Some(fourth));
     let mut freed_at = None;
     let mut thanked = false;
+    let mut departed = false;
     let mut third_wave = None;
     let mut betrayal = None;
     let party = ["boss", "fauzz_guard", "fauzz_mage"].map(|key| {
@@ -1252,6 +1254,10 @@ fn hive_starter_brawler_destroys_both_tunnels() {
                     }
                     _ => panic!("unexpected Queen line {line} during {name}"),
                 }
+            } else if p.starts_with(&[35, 0, 3, 0, 1, 0]) && id(6) == worker {
+                assert_eq!(now, freed_at.unwrap() + 18_000);
+                assert!(!departed);
+                departed = true;
             } else if p.starts_with(&[15, 0, 4, 0]) && id(4) == worker {
                 assert_eq!((i32_at(p, 12), now), (130474, freed_at.unwrap() + 1000));
                 assert!(!thanked);
@@ -1483,7 +1489,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
     assert_eq!(hp, [0; KEYS.len()]);
 
     assert!(queen_call.is_some());
-    assert!(thanked && promised.is_some());
+    assert!(thanked && departed && promised.is_some());
     assert!(arrivals.iter().all(Option::is_some));
     assert_eq!(hearts.len(), 4);
     for expected in [(4000, 116.61, 356.62), (4000, 115.1, 361.1),
@@ -1492,10 +1498,141 @@ fn hive_starter_brawler_destroys_both_tunnels() {
     }
     assert_eq!(g.gameplay().unwrap().inventory_state().coins, initial_coins + 56);
     check_progress(&g, now, knockouts, KEYS.len() + 10, 4);
+
+    let gear = |bag: &osfr_tools::inventory::InventoryState| bag.items.iter()
+        .filter(|item| (75853..=75858).contains(&item.definition_id))
+        .map(|item| item.count).sum::<u32>();
+    let earned = gear(&fresh.inventory) + 1;
+    assert_eq!(gear(g.gameplay().unwrap().inventory_state()), earned, "fourth rescue pays immediately");
+    let mut foes = arrivals.map(Option::unwrap);
+    let mut remaining = [5320, 260, 260];
+    let mut warning = None;
+    let mut dodges = 0;
+    let mut shown = false;
+    let mut saved = false;
+    let mut opened = false;
+    let start = now;
+    let mut back_at_queen = false;
+    for _ in 0..700 {
+        now += 100;
+        let mut replies = Vec::new();
+        let from = g.state().position;
+        // Pass through the nearer heart on the way back to the Queen. Stand our
+        // ground until the party arrives; don't fetch a stuck boss from the basin.
+        if !back_at_queen {
+            let (step, reached) = step_toward(&mut g, [115.1, 80.51, 361.1], now);
+            replies = step;
+            back_at_queen = reached;
+        } else if warning.is_some_and(|at| (1800..=3500).contains(&(now - at))) {
+            if distance(from, foes[0]) < 7. {
+                replies = step_toward(&mut g, [116.6, 81., 347.], now).0;
+            }
+        } else if let Some(i) = [2, 1, 0].into_iter().find(|&i| remaining[i] > 0
+            && (4.0..=12.0).contains(&distance(from, foes[i])))
+            && !(1..=2).any(|j| remaining[j] > 0 && distance(from, foes[j]) <= 4.)
+        {
+            replies = step_toward(&mut g, foes[i], now).0;
+        }
+        let here = g.state().position;
+        if now >= next_swing && let Some(i) = [2, 1, 0].into_iter()
+            .find(|&i| remaining[i] > 0 && distance(here, foes[i]) <= 4.)
+        {
+            replies.extend(send(&mut g, &melee(party[i]), now).replies);
+            next_swing = now + 700;
+        }
+        replies.extend(g.tick_at(now).unwrap().replies);
+        for p in replies.iter().map(|r| unframe(r)) {
+            let actor = |offset: usize| u64::from_le_bytes(p[offset..offset + 8].try_into().unwrap());
+            if p.starts_with(&[125, 0]) && let Some(i) = party.iter().position(|&id| id == actor(2)) {
+                foes[i] = [10, 14, 18].map(|at| f32::from_le_bytes(p[at..at + 4].try_into().unwrap()));
+            } else if p.starts_with(&[35, 0, 5, 0]) && let Some(i) = party.iter().position(|&id| id == actor(4)) {
+                remaining[i] = i32_at(p, 20);
+                println!("boss party {now}ms: {remaining:?}");
+            } else if p.starts_with(&[15, 0, 4, 0]) && actor(4) == party[0] && i32_at(p, 12) == 38640 {
+                assert!(warning.replace(now).is_none());
+                println!("Fauzz slam warning at {now}ms from {:?}", foes[0]);
+            } else if p.starts_with(&[32, 0, 7, 0]) && actor(4) == party[0] && actor(20) == me {
+                assert_ne!(i32_at(p, 36), 5622, "failed to dodge the warned slam");
+            } else if p.starts_with(&[32, 0, 9, 0]) && actor(4) == party[0] {
+                assert_eq!(p[12], 1);
+                assert!(!shown);
+                shown = true;
+            } else if p.starts_with(&[15, 0, 4, 0]) && actor(4) == queen {
+                assert!(!saved);
+                match i32_at(p, 12) {
+                    14787 => assert_eq!(now - queen_call.replace(now).unwrap(), 16_500),
+                    38629 => saved = true,
+                    line => panic!("unexpected Queen line {line} during boss"),
+                }
+            } else if p.starts_with(&[35, 0, 2, 0]) && actor(4) == hive.guid(None) {
+                assert!(!opened);
+                opened = true;
+            }
+        }
+        if warning.is_some_and(|at| now == at + 3500) && remaining[0] > 0 {
+            let range = distance(here, foes[0]);
+            assert!(range > 6., "inside slam at {range}m");
+            dodges += 1;
+            warning = None;
+            println!("Fauzz slam avoided at {range:.2}m at {now}ms");
+        }
+        assert_eq!(shown, remaining[0] < 5320);
+        assert_eq!(saved, remaining[0] == 0);
+        assert_eq!(opened, saved);
+        assert!(g.gameplay().unwrap().startup_health().unwrap().0 > 0, "sixth KO at {now}: {remaining:?}");
+        if now >= start + 25_000 {
+            assert!((0..3).all(|i| remaining[i] == 0 || distance(here, foes[i]) < 20.),
+                "boss party stalled: {foes:?} vs {here:?}, {remaining:?}");
+        }
+        assert_eq!(won_flag(&replies), None);
+        if remaining == [0; 3] {
+            break;
+        }
+    }
+    assert_eq!(remaining, [0; 3]);
+    assert!(dodges > 0);
+    assert!(standing(&g).is_empty());
+    let exit = hive.exit_spot();
+    now = follow(&mut g, now, &[[exit[0], exit[2]]]);
+    assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
+    let before_exit = g.snapshot().gameplay.unwrap();
+    let stars = before_exit.profiles.unwrap().experience.get(&BRAWLER).copied().unwrap_or(0);
+    let cleared_coins = initial_coins + 56 + 126; // Two piles, then the member grant on clear.
+    assert_eq!(before_exit.inventory.coins, cleared_coins);
+    assert_eq!(gear(&before_exit.inventory), earned);
+    // Pick the coin landing so the guaranteed rescue item is accounted for separately.
+    now = (now + 500).next_multiple_of(6) + 5;
+    let use_exit = interact(hive.guid(None));
+    let results = send(&mut g, &use_exit, now);
+    assert_eq!(won_flag(&results.replies), Some(1));
+    let landings = rows(&results.replies, 39, 45);
+    assert_eq!(landings.len(), 1);
+    let prize = encounter_card::read_landing(landings[0]);
+    assert!(prize.items.is_empty());
+    assert_eq!(prize.coins, 68);
+    assert_eq!(rows(&results.replies, 39, 47).len(), 1);
+    assert_eq!(packets(&results.replies, [32, 0, 9, 0]).into_iter()
+        .filter(|p| p[4..12] == party[0].to_le_bytes()).map(|p| p[12]).collect::<Vec<_>>(), [0]);
+    let paid = |g: &Gateway| {
+        let state = g.snapshot().gameplay.unwrap();
+        assert_eq!(gear(&state.inventory), earned);
+        assert_eq!(state.inventory.coins, cleared_coins + 68);
+        assert_eq!(state.profiles.unwrap().experience[&BRAWLER], stars + 228);
+    };
+    paid(&g);
+    assert_eq!(won_flag(&send(&mut g, &use_exit, now + 500).replies), None);
+    paid(&g);
+    assert!(send(&mut g, &[26, 0, 42, 0], now + 1000).began_zoning);
+    send(&mut g, &13_u16.to_le_bytes(), now + 1100);
+    send(&mut g, &10_u16.to_le_bytes(), now + 1200);
+    assert_eq!((g.state().zone_id, g.state().position, g.state().rotation), (0, door.at, entry_rotation));
+    assert!(g.snapshot().gameplay.unwrap().encounter.unwrap().active.is_none());
+    paid(&g);
+    println!("exit {now}ms: {dodges} slams avoided, +228 stars, +126 member +68 wheel coins, one rescue item, returned");
     drop(g);
     drop(fixture);
     assert!(!room.exists() && !content.exists());
-    println!("Hive defense clear: .54 collision, 82 defenders, 8 drones, 2 mounds, 4 workers, +56 coins, fixture removed");
+    println!("Hive clear: .54 collision, 82 defenders, 8 drones, 2 mounds, Fauzz and escorts, 4 workers, fixture removed");
 }
 
 // Spend real encounter ticks out of reach. Never inject a heal or skip the pickup/AI clock.
