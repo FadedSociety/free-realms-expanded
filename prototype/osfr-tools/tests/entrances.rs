@@ -2963,8 +2963,13 @@ fn trove_transfers_only_after_each_clear_and_recovers_in_the_current_chamber() {
         now += 700;
         send(&mut gateway, &melee(boss), now);
     }
-    let won = walk_to(&mut gateway, fight.exit_spot(), &mut now);
-    assert_eq!(won_flag(&won), Some(1));
+    assert!(standing(&gateway).iter().all(|(g, _)| *g != boss), "Hildegarde survived");
+    let approach = walk_to(&mut gateway, fight.exit_spot(), &mut now);
+    assert_eq!(won_flag(&approach), None, "approach must not claim the Trove reward");
+    let exit = interact(fight.guid(None));
+    now += 500;
+    assert_eq!(won_flag(&send(&mut gateway, &exit, now).replies), Some(1));
+    assert_eq!(won_flag(&send(&mut gateway, &exit, now + 500).replies), None);
     assert!(send(&mut gateway, &[26, 0, 42, 0], now + 1000).began_zoning);
     send(&mut gateway, &13_u16.to_le_bytes(), now + 1100);
     send(&mut gateway, &10_u16.to_le_bytes(), now + 1200);
