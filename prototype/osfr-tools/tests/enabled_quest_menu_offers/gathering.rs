@@ -366,21 +366,62 @@ fn score_rows(replies: &[Vec<u8>]) -> BTreeMap<&str, [i32; 5]> {
     rows
 }
 
-#[test]
-fn queensfields_wildtiles_follow_surviving_tiles_after_refills() {
-    // Two chains, two dynamites and consecutive Wildtile clicks on the PC.
-    // Only the first blast's tiles have landed at the first Wildtile press.
-    let instance = harvesting::FIRST_INSTANCE_ID + 6;
+fn queensfields(instance: i32) -> Type8Engine {
     let state = mining::Type8State { next_instance_id: instance, ..Default::default() };
     let mut game = Type8Engine::load(
         &content_dir(), harvesting::CONTENT_FILE, 111, harvesting::FIRST_INSTANCE_ID, Some(state),
     ).unwrap();
     game.begin_game(Some(109), harvesting::CHEF_PROFILE_ID).unwrap();
     game.handle(&type8_frame(5, instance)).unwrap();
-    let movie = |msg: &str| type8_payload(instance, msg);
     for msg in ["OnConnectMsg", "OnStartGameMsg", "OnStartLevelMsg"] {
-        game.handle(&movie(msg)).unwrap();
+        game.handle(&type8_payload(instance, msg)).unwrap();
     }
+    game
+}
+
+#[test]
+fn queensfields_whirlwind_keeps_the_visible_chain_and_refills_the_queue() {
+    let instance = harvesting::FIRST_INSTANCE_ID + 1;
+    let mut game = queensfields(instance);
+    let movie = |msg: &str| type8_payload(instance, msg);
+    let b = &BOARDS[&109];
+    // On this board the whirlwind draws 410, 410, locked 410, 415, 415, ...
+    // Grid.startShuffle skips all three like-coloured tiles, lock or no lock.
+    game.handle(&movie("OnActionMsg\t953\t7,6,2,8,12,2,2,3,4,10,10,1,3,7,9,6,1,4,12,6,3,5,11,6,")).unwrap();
+    let run = game.state().active.as_ref().unwrap();
+    assert_eq!(run.board[7 * b.spec.width + 3], 510, "the lock travels with the fruit");
+    game.handle(&movie(&b.idle(run).unwrap())).unwrap();
+    game.handle(&movie("OnChainMsg\t2,3,2,4,3,4,")).unwrap();
+    assert_eq!(game.state().active.as_ref().unwrap().collected, [0, 0, 3, 0]);
+
+    // Grid.addToChain stops the drag when the local queue runs short.
+    // Keep playing past the initial supply using the movie's refill packets.
+    let mut refills = 0;
+    for _ in 0..40 {
+        let run = game.state().active.as_ref().unwrap();
+        if let Some(idle) = b.idle(run) {
+            game.handle(&movie(&idle)).unwrap();
+        }
+        let msg = b.short_chain(game.state().active.as_ref().unwrap());
+        let result = game.handle(&movie(&msg)).unwrap();
+        for reply in result.replies.iter().filter(|r| r.starts_with(&[39, 0, 14])) {
+            if let Some(list) = reply[19..].strip_prefix(b"OnTileQueueMsg\t-1\t") {
+                refills += list.split(|&c| c == b',').count();
+            }
+        }
+    }
+    let run = game.state().active.as_ref().unwrap();
+    let picked = run.collected.iter().sum::<u32>() as usize;
+    assert!(picked > 70 && refills >= picked - 70 + 3, "picked {picked}, refilled {refills}");
+}
+
+#[test]
+fn queensfields_wildtiles_follow_surviving_tiles_after_refills() {
+    // Two chains, two dynamites and consecutive Wildtile clicks on the PC.
+    // Only the first blast's tiles have landed at the first Wildtile press.
+    let instance = harvesting::FIRST_INSTANCE_ID + 6;
+    let mut game = queensfields(instance);
+    let movie = |msg: &str| type8_payload(instance, msg);
     let settle = |game: &mut Type8Engine| {
         let idle = BOARDS[&109].idle(game.state().active.as_ref().unwrap()).unwrap();
         game.handle(&movie(&idle)).unwrap();

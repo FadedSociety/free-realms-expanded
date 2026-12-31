@@ -2741,17 +2741,18 @@ pub fn shuffle_placements(
         return Vec::new();
     };
     let mut destinations = vec![first; n];
-    // `aCurrentGrid` is only refreshed after the loop (`updateCurrentGridArray`,
-    // 1247), so slot values always come from the drawn snapshot.
+    // Grid.startShuffle compares getValue(), not getNetworkValue(): a lock
+    // moves with the tile but does not make it a different colour. The movie
+    // refreshes aCurrentGrid only after the entire placement walk.
     let grid_value = |at: (usize, usize)| -> Option<u16> {
         positions
             .iter()
             .position(|position| *position == at)
-            .map(|index| drawn_values[index])
+            .map(|index| unlocked_value(drawn_values[index]))
     };
     let mut slots = positions.to_vec();
     for index in 0..n {
-        let value = drawn_values[(index + n - 1) % n];
+        let value = unlocked_value(drawn_values[(index + n - 1) % n]);
         let mut destination = slots[index];
         let mut look = 0usize;
         let mut destination_value = grid_value(destination).unwrap_or(value);
