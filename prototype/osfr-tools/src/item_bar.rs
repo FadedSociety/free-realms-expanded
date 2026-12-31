@@ -1108,7 +1108,7 @@ impl ItemBar {
         }
     }
 
-    fn activate(
+    pub(crate) fn activate(
         &mut self,
         request: use_wire::ActivateRequest,
         inventory: &mut Inventory,

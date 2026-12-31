@@ -33,6 +33,65 @@ fn resource(out: &Outcome, sub: u8) -> Option<u32> {
 }
 
 #[test]
+fn personal_health_potions_heal_the_drinker_with_mongo_selected() {
+    let scratch = scratch::Scratch::new("ring-potions");
+    let root = scratch.path();
+    content_copy::copy_release(root);
+    let mut game = Gameplay::load(root, None).unwrap();
+    let mut player = CharacterState { position: [-1898.61, -43.63, 473.92], ..PLAYER };
+    game.handle_in_world(&[26, 0, 13, 0, 43, 0, 0, 0], &player, 100).unwrap();
+    game.initialize_world(&player, 200).unwrap();
+    let mut bag = Inventory::load(root, Some(game.inventory_state().clone())).unwrap();
+    let mut ids = Vec::new();
+    for def in [3021, 2591, 77417] {
+        ids.push(bag.grant(0, def, 2).unwrap().granted[0].0);
+    }
+    game.adopt_trade_inventory(bag.state().clone()).unwrap();
+    for (slot, &id) in ids.iter().enumerate() {
+        let assign = use_wire::encode_item_action_bar_assign(slot as i32, id);
+        game.handle_in_world(&assign, &player, 300).unwrap();
+    }
+    let gate = [&[26, 0, 8, 0][..], &100_000_124_000_u64.to_le_bytes(), &[0]].concat();
+    let screen = game.handle_in_world(&gate, &player, 500).unwrap();
+    let details = screen.replies.iter().find(|p| p.starts_with(&[41, 0, 114, 0])).unwrap();
+    let go = [&[41, 0, 108, 0][..], &details[4..12], &[0; 8]].concat();
+    let zone = game.handle_in_world(&go, &player, 600).unwrap().zoning.unwrap();
+    player.zone_id = zone.zone_id;
+    player.position = zone.position;
+    game.initialize_world(&player, 1000).unwrap();
+    let max = game.startup_health().unwrap().1;
+    game.receive_arena_damage(max * 4 / 5, 1200).unwrap();
+    let hurt = game.startup_health().unwrap().0;
+    for (slot, id) in ids.into_iter().enumerate() {
+        let mut run = game.clone();
+        let before = held(&run, id);
+        let press = |guid| use_wire::encode_client_request_start_ability(2, slot as i32, Target::Guid(guid));
+        let foreign = run.handle_in_world(&press(999), &player, 1220).unwrap();
+        assert!(!foreign.changed && held(&run, id) == before);
+        let cast = press(100_000_124_001);
+        let used = run.handle_in_world(&cast, &player, 1250).unwrap();
+        assert!(used.changed && used.group_heal.is_none());
+        assert_eq!(held(&run, id), before - 1);
+        let replay = run.handle_in_world(&cast, &player, 1300).unwrap();
+        assert!(!replay.changed);
+        assert_eq!(held(&run, id), before - 1);
+        // Compare to an undosed run so passive regeneration can't hide a missed dose.
+        let mut control = game.clone();
+        for sec in 1..=5 {
+            let time = 1250 + sec * 1000;
+            let step = run.tick(&player, time).unwrap();
+            control.tick(&player, time).unwrap();
+            let undosed = control.startup_health().unwrap().0;
+            let gain = if slot == 0 { max * 2 / 100 + max * 48 * sec as u32 / 500 } else { max * 15 * sec as u32 / 100 };
+            let expected = (undosed + gain).min(max);
+            assert!(expected > hurt);
+            assert_eq!(resource(&step, 1), Some(expected), "slot {slot}, second {sec}");
+            assert_eq!(run.startup_health().unwrap().0, expected);
+        }
+    }
+}
+
+#[test]
 fn all_release_restores_reach_the_hud_and_spend_only_on_success() {
     let scratch = scratch::Scratch::new("release-restores");
     let root = scratch.path();

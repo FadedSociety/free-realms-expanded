@@ -477,9 +477,13 @@ fn accept_second(game: &mut Gameplay, character: &CharacterState, at: &mut u64) 
     accept_first(game, character, at);
     pay_first(game, character, at);
     *at += 100;
-    chain::offer(game, character, CARLOS, SECOND, *at);
+    let offer = chain::offer(game, character, CARLOS, SECOND, *at);
+    let card = offer.replies.iter().find_map(|p| osfr_tools::npc_interaction::decode_quest_offer_49_1(p).ok()).unwrap();
+    assert_eq!(card.description_string_id, 6_200_026, "Carlos offers the combat tutorial");
     *at += 100;
     let accepted = accept(game, character, SECOND, *at);
+    let journal = accepted.replies.iter().find(|p| has_family(p, 49, 3, Some(SECOND))).unwrap();
+    assert_eq!(journal[14..18], card.description_string_id.to_le_bytes(), "the journal keeps the tutorial");
     let activated: Vec<u32> = accepted
         .replies
         .iter()

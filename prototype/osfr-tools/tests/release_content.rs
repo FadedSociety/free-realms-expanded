@@ -1192,6 +1192,12 @@ fn the_opening_labels_bind_and_carry_their_locale_rows() {
         let hash = u64::from(osfr_tools::world_text::locale_hash(id));
         assert_eq!(rows.remove(&hash), Some(text), "locale text id {id}");
     }
+    let brawler = read_json(&content().join("quests/brawler.json"));
+    let ring = brawler["records"].as_array().unwrap().iter().find(|q| q["id"] == 3030005).unwrap();
+    let summary = ring["journal_description_string_id"].as_i64().unwrap();
+    assert_eq!(ring["description_string_id"], summary);
+    let text = rows.remove(&u64::from(osfr_tools::world_text::locale_hash(summary as i32))).unwrap();
+    assert!(text.contains("tutorial") && text.contains("Mongo") && text.contains("Flame Wave"));
     // gm-panel G2: the mail rows are the mail module's own, each under its text id's hash.
     for (id, text) in osfr_tools::mail::chat::LOCALE_ROWS {
         let hash = u64::from(osfr_tools::world_text::locale_hash(id as i32));

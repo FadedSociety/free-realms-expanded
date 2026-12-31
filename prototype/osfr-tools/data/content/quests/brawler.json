@@ -341,9 +341,14 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) T252: keep server key 3030005, Brawler gate 43, prerequisite 3030004 and Carlos 9000000042 as giver. The two combat counters are entry and victory in a single run, not two clears."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Tutorial summary for the offer and journal, based on Global.Text 94284, 94585 and the ring's basic attack, super attack and Flame Wave lessons."
         }
       ],
-      "description_string_id": 94284,
+      "description_string_id": 6200026,
+      "journal_description_string_id": 6200026,
       "intro_text_string_id": 94282,
       "end_text_string_id": 94285,
       "enabled": true

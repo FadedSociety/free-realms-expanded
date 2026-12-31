@@ -443,11 +443,24 @@ impl Gameplay {
             transformed: self.consumable_effects.has_transform(),
             can_strike: target.is_some() || placement.is_some(),
         };
-        let Some(reply) = self
-            .item_bar
-            .handle(inner, &mut self.inventory, &player, now_ms)?
-        else {
-            return Ok(None);
+        let reply = if let Some(mut request) = press {
+            // A selected opponent is not the recipient of a personal health drink.
+            // Keep unrelated GUIDs, ground casts and targeted items on their normal checks.
+            if let Some(guid) = aimed
+                && matches!(row.map(|r| r.effect),
+                    Some(EffectKind::Heal { .. } | EffectKind::Restore { health_percent: 1.., shared: false, .. }))
+                && let Some(run) = self.encounter.as_ref().and_then(|e| e.state().active.as_ref())
+                && run.phase == crate::encounter::EncounterPhase::Fighting
+                && run.enemies.iter().any(|e| e.guid == guid && !e.dormant && e.health > 0)
+            {
+                request.target = use_wire::Target::Guid(character.guid);
+            }
+            self.item_bar.activate(request, &mut self.inventory, &player, now_ms)?
+        } else {
+            let Some(reply) = self.item_bar.handle(inner, &mut self.inventory, &player, now_ms)? else {
+                return Ok(None);
+            };
+            reply
         };
         let cast_effect_id = self.item_bar.cast_effect_id(&reply);
         let mut out = Outcome {
