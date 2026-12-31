@@ -1206,6 +1206,60 @@ fn equipped_chain_impacts_follow_the_victims_not_the_wizard() {
 }
 
 #[test]
+fn brawler_resilience_never_refunds_a_whole_enemy_hit() {
+    for (level, raw) in [(19, 40), (20, 1), (20, 40), (20, 800), (20, 1000)] {
+        let f = Fixture::new(100_000, raw, false);
+        f.patch("field_enemies.json", |field| {
+            field["enemies"].as_array_mut().unwrap().truncate(1);
+            field["enemies"][0]["behaviour"] = serde_json::json!({
+                "mode": "stationary", "reach": 3, "attack_ms": 1000
+            });
+        });
+        let mut e = f.load(43, level);
+        let max = e.player_health().1;
+        let lethal = raw == 1000;
+        if lethal {
+            e.receive_arena_damage(max - 1, 1000);
+        }
+        let mut swings = 0;
+        for now in (1000..=8000).step_by(250) {
+            let before = e.player_health().0;
+            let out = e.tick([0.; 3], 43, now).unwrap();
+            let hits = kit_fixture::taken(&out);
+            if hits.is_empty() {
+                continue;
+            }
+            let &[damage] = hits.as_slice() else { panic!("unexpected hits: {hits:?}") };
+            let heal = match (level, raw) {
+                (20, 40) => damage / 2,
+                (20, 800) => max / 100,
+                _ => 0,
+            };
+            let after = e.player_health().0;
+            assert!(after < before, "level {level}, raw {raw}: {damage} damage was refunded");
+            assert_eq!(after, before.saturating_sub(damage) + heal);
+            let mut heals = out.replies.iter().filter(|p| p.starts_with(&[35, 0, 35, 0])
+                && p[4..12] == 1_u64.to_le_bytes() && p[12..20] == 1_u64.to_le_bytes());
+            if heal > 0 {
+                let expected = wire::hitpoints(1, 1, true, max as i32, after as i32, heal as i32, false);
+                assert_eq!(heals.next(), Some(&expected));
+            }
+            assert!(heals.next().is_none());
+            swings += 1;
+            if swings == 3 || after == 0 {
+                break;
+            }
+        }
+        if lethal {
+            assert_eq!(swings, 1);
+            assert_eq!(e.player_health().0, 0, "a lethal hit must still knock the Brawler out");
+        } else {
+            assert_eq!(swings, 3, "expected repeated attacks at level {level}, raw {raw}");
+        }
+    }
+}
+
+#[test]
 fn traits_come_with_the_job_level() {
     // Warrior 15, High Morale: one more energy per step.
     let f = Fixture::new(100_000, 0, false);

@@ -617,8 +617,6 @@ fn venomous_frogs_island_starter_credits_only_the_two_hostile_kinds() {
 #[test]
 fn venomous_frogs_croaker_stops_only_the_nearby_clickers_current_poison() {
     let mut host = venomous_frogs();
-    // Level 20 Resilience heals 1% on every hit, masking the initial toxin damage.
-    host.set_player_job(BRAWLER, 19);
     let arrival = enter(&mut host, 14106, 0);
     let def = host.fight_run().unwrap().definition();
     let actor = |key: &str| {

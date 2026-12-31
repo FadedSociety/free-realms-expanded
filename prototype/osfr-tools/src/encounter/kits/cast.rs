@@ -4,6 +4,13 @@ use super::status::ME;
 use super::*;
 use crate::abilities::{build_energy, build_failure};
 
+enum TraitEvent {
+    Hit(u64),
+    Crit,
+    Kill(u64),
+    Struck { attacker: u64, damage: u32 },
+}
+
 /// The passive part of the job's traits at its level, folded into the damage, mitigation and
 /// crit of `SkillEffects`.
 #[derive(Clone, Debug, PartialEq)]
@@ -524,7 +531,7 @@ impl EncounterEngine {
         // Pay the ability cost first, then grant each earned proc, including multi-KOs.
         for guid in landed {
             self.item_hit(guid, now_ms, &mut out)?;
-            self.fire_traits("hit", Some(guid), now_ms, &mut out)?;
+            self.fire_traits(TraitEvent::Hit(guid), now_ms, &mut out)?;
         }
         self.reward_traits(crits, 0, now_ms, &mut out)?;
         out.changed = true;
@@ -539,10 +546,10 @@ impl EncounterEngine {
         out: &mut EncounterOutcome,
     ) -> io::Result<()> {
         for _ in 0..self.skills.kit.crits.wrapping_sub(crits) {
-            self.fire_traits("crit", None, now_ms, out)?;
+            self.fire_traits(TraitEvent::Crit, now_ms, out)?;
         }
         for index in kills..out.kills.len() {
-            self.fire_traits("kill", Some(out.kills[index].guid), now_ms, out)?;
+            self.fire_traits(TraitEvent::Kill(out.kills[index].guid), now_ms, out)?;
         }
         Ok(())
     }
@@ -562,14 +569,18 @@ impl EncounterEngine {
         Ok(())
     }
 
-    /// Run the job's traits that trigger on `on`. `focus` is the enemy the event is about.
     fn fire_traits(
         &mut self,
-        on: &str,
-        focus: Option<u64>,
+        event: TraitEvent,
         now_ms: u64,
         out: &mut EncounterOutcome,
     ) -> io::Result<()> {
+        let (on, focus) = match event {
+            TraitEvent::Hit(guid) => ("hit", Some(guid)),
+            TraitEvent::Crit => ("crit", None),
+            TraitEvent::Kill(guid) => ("kill", Some(guid)),
+            TraitEvent::Struck { attacker, .. } => ("struck", Some(attacker)),
+        };
         let (Some(table), Ok(job)) = (self.skills.kit.table.clone(), u32::try_from(self.player_profile))
         else {
             return Ok(());
@@ -591,7 +602,13 @@ impl EncounterEngine {
             }
             if t.heal_pct > 0 {
                 let amount = (u64::from(self.max_health) * u64::from(t.heal_pct) / 100) as u32;
-                self.kit_heal_self(amount, now_ms, out);
+                // Resilience keeps its max-HP benefit on big hits, but cannot erase
+                // a weak hit. Use this strike after mitigation, not the tick total.
+                let heal = match event {
+                    TraitEvent::Struck { damage, .. } => amount.min(damage / 2),
+                    _ => amount,
+                };
+                self.kit_heal_self(heal, now_ms, out);
                 if t.group && let Some(origin) = self.skills.kit.position {
                     let group = out.group_heal.get_or_insert_with(|| GroupHeal {
                         percent: 0,
@@ -675,7 +692,7 @@ impl EncounterEngine {
         }
         self.skills.kit.position = Some(position);
         self.item_struck(attacker, now_ms, out);
-        self.fire_traits("struck", Some(attacker), now_ms, out)
+        self.fire_traits(TraitEvent::Struck { attacker, damage }, now_ms, out)
     }
 
     /// Each world tick: statuses that ran out and summoned helpers.
