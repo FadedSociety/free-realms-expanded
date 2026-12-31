@@ -95,6 +95,10 @@ fn gameplay_content() -> &'static Path {
         let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("brawler-mongo-content");
         let reference = manifest_dir().join("../../../lab/reports/round70-native-20261016T061000Z/content");
         chain::copy_tree(&reference, &root);
+        // The opening capture predates the release battle rounds and weapon bar.
+        for name in ["instance_pacing.json", "weapon_kits.json", "status_effects.json"] {
+            fs::copy(content_dir().join(name), root.join(name)).unwrap();
+        }
         let mut table = read_json(&manifest_dir().join("data/release/mystery_chests.json"));
         table["chests"].as_array_mut().unwrap().clear();
         table["gifts"].as_array_mut().unwrap().retain(|g| g["definition_id"] == MYSTERY_PACK);
@@ -773,6 +777,35 @@ fn mongo_teaches_flame_wave_before_the_knockout() {
     let next = game.tick(&character, at).unwrap();
     assert!(!notice(&next, 436827));
     assert_eq!(game.held_power_up(), None, "no second lesson drop");
+}
+
+#[test]
+fn charged_brawler_super_hits_mongo_and_one_knockout_ends_the_ring() {
+    let (mut game, mut character, mut at) = brawler_at(carlos_position());
+    accept_second(&mut game, &character, &mut at);
+    let details = open_gate(&mut game, &character, at);
+    enter_arena(&mut game, &mut character, &details, &mut at);
+    let before = mongo_health(&game).unwrap();
+    let cast = encode_client_request_start_ability(1, 1, Target::Guid(character.guid));
+    character.position = mongo_position(&game);
+    character.position[2] -= 12.0;
+    at += 1000;
+    let hit = send(&mut game, &character, &cast, at);
+    let after = mongo_health(&game).unwrap();
+    assert!(after < before, "key 2 hits inside the bar range but outside the splash");
+    assert!(hit.replies.iter().any(|p| p.starts_with(&[38, 0, 13, 0, 0, 0, 0, 0])));
+    at += 1500;
+    send(&mut game, &character, &cast, at);
+    assert_eq!(mongo_health(&game), Some(after), "no second hit on an empty bar");
+
+    win_mongo(&mut game, &mut character, &mut at);
+    let won = economy(&game);
+    at += 16_000;
+    game.tick(&character, at).unwrap();
+    assert_eq!(active_phase(&game), Some(EncounterPhase::Won));
+    assert_eq!(mongo_health(&game), Some(0));
+    assert_eq!(counts(&game, SECOND), [1, 1, 0]);
+    assert_eq!(economy(&game), won);
 }
 
 #[test]
@@ -1719,8 +1752,10 @@ fn a_failed_quest_event_for_one_player_does_not_stop_the_other() {
 /// tick until the player is knocked out.
 fn lose_mongo(game: &mut Gameplay, character: &mut CharacterState, at: &mut u64) {
     character.position = mongo_position(game);
+    // Allow a full paced swing (2.3 s) per step, below the idle heal delay (5 s).
+    // At two damage per hit a fresh Brawler needs at least 250 swings to fall.
     for _ in 0..400 {
-        *at += 1_000;
+        *at += 3_000;
         game.tick(character, *at).expect("the arena tick runs");
         if active_phase(game) == Some(EncounterPhase::Lost) {
             return;

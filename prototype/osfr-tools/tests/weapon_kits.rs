@@ -597,6 +597,23 @@ fn a_radius_hits_around_the_caster() {
 }
 
 #[test]
+fn leg_sweep_reaches_one_primary_at_bar_range_without_widening_the_splash() {
+    let k = kit("brawler/glancing_blow+leg_sweep");
+    let me = caster(43, 1, 1, 5);
+    let enemies = [body(100, 0., 4.), body(101, 0., 15.), body(102, 0., 12.)];
+    let mut targets = Targets { selected: Some(101), enemies: &enemies, allies: &[] };
+    let hit = resolve(k, 1, &me, &targets).unwrap();
+    assert_eq!(hit.hits, [(101, 889), (100, 889)]);
+    assert_eq!(hit.statuses.len(), 2);
+    targets.selected = None;
+    targets.enemies = &enemies[1..];
+    assert_eq!(resolve(k, 1, &me, &targets).unwrap().hits, [(102, 889)]);
+    let distant = [body(103, 0., 15.1)];
+    targets.enemies = &distant;
+    assert_eq!(resolve(k, 1, &me, &targets).unwrap_err(), 288);
+}
+
+#[test]
 fn a_chain_jumps_enemy_to_enemy_without_repeats() {
     let k = kit("archer/cover_fire+ricochet");
     assert_eq!(k.slot(1).unwrap().shape, Shape::Chain { jumps: 3, jump_range: 8.0 });

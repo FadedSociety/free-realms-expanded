@@ -532,6 +532,19 @@ fn every_overworld_instance_fight_takes_one_to_two_and_a_half_minutes_solo() {
     let fights = overworld_fights();
     assert!(fights.len() >= 20, "{} overworld instance fights", fights.len());
     for (id, name, level) in fights {
+        if id == 12400 {
+            // Honor Lost ends at the first knockout, even if faster than the pack budget.
+            let mut ring = engine.clone();
+            ring.set_player_job(BRAWLER, level);
+            ring.begin(id, home(), BRAWLER).unwrap();
+            ring.on_zone_ready(BRAWLER, 0).unwrap();
+            let mongo = &ring.state().active.as_ref().unwrap().enemies[0];
+            let sim = engine.simulate_clear(id, level, BRAWLER, &bar(&abilities, BRAWLER, level), home()).unwrap();
+            assert_eq!(sim.end, SimEnd::Won, "{name}");
+            assert_eq!(sim.dealt, i64::from(mongo.health), "one health bar must win the ring");
+            assert!(sim.seconds <= BAND.1, "{name}: {}s", sim.seconds);
+            continue;
+        }
         if id == 14112 {
             // This quest duel is on film from arrival at 14s to victory by 34s
             // (vokALCeGZqY). The ordinary multi-pack band would stretch it 3–7x.

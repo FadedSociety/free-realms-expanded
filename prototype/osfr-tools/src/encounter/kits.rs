@@ -382,14 +382,17 @@ fn resolve_with_radius<'a>(
             vec![b]
         }
         Shape::Circle { radius, targets: cap } => {
-            // Refuse a blocked hostile aim before tracing bystanders. Self and
-            // group support need no victim.
-            if !helps && targets.selected.is_some() {
+            // The charged strike reaches one victim at the equipped bar's range.
+            // Only bystanders use the shorter circle around the caster.
+            if ability.kind == Kind::Super && ability.damage[tier] > 0 {
+                let victim = aimed(ability.range);
+                primary = if helps { victim.ok().map(|b| b.guid) } else { Some(victim?.guid) };
+            } else if !helps && targets.selected.is_some() {
                 primary = Some(aimed(radius)?.guid);
             }
-            lead_with(&mut alive, targets.selected);
+            lead_with(&mut alive, primary.or(targets.selected));
             let hit: Vec<_> = alive.into_iter()
-                .filter(|b| primary == Some(b.guid) || within(b, radius) && visible(caster.position, b.position))
+                .filter(|b| primary == Some(b.guid) || within(b, radius))
                 .take(cap)
                 .collect();
             primary = hit.first().map(|b| b.guid);
