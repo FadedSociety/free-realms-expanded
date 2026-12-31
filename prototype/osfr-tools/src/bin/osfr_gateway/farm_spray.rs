@@ -99,7 +99,7 @@ fn cast(
     world.players.set_consumable_visual(id, game.consumable_effects().visual());
     owner.gateway.gameplay_mut()?.note_farm_spray(now_ms);
     send(owner, &wire::cast(caster, caster, spray.ability));
-    let motion = wire::animation(caster, spray.animation, false);
+    let motion = osfr_tools::farming::action_animation(caster, spray.animation);
     send(owner, &motion);
     let motions = world.ride_fanout(owner.id, &[motion]);
     let personal = effect.replies.iter().map(|packet| Delivery { recipient: id, bytes: wrap_application(packet) });
@@ -200,6 +200,8 @@ mod tests {
         let mut table = Table::new(scratch, &content, &reference, &players).unwrap();
         table.tick(1_000);
         let viewer = table.server.sessions[&table.keys[0]].id;
+        let original_bar = table.seen[0].iter().rposition(|p| p.starts_with(&[36, 0, 5, 0]) && word(p, 4) == 1)
+            .expect("Adventurer toolbar at login");
         let snapshot = |t: &Table| t.server.sessions[&t.keys[1]].gateway.snapshot().gameplay.unwrap();
         let look = |t: &Table| {
             let p = t.server.world.players.presentation_of(viewer, 2).unwrap();
@@ -228,10 +230,12 @@ mod tests {
         let before = snapshot(&table);
         let receipt = table.send(0, &press(0, 2), 1_300);
         let zombie = encode_temporary_appearance(71, 2);
-        assert!(has(&receipt, 36, 3) && has(&receipt, 35, 8));
+        let water = osfr_tools::farming::action_animation(1, 3_900_004);
+        assert!(has(&receipt, 36, 3) && receipt.contains(&water));
         assert!(receipt.contains(&zombie) && !has(&receipt, 38, 16));
         let affected = table.drain(1, 1_301);
         assert!(affected.contains(&zombie) && has(&affected, 38, 16));
+        assert!(affected.contains(&water));
         assert_eq!(look(&table), (1.0, 71));
         assert_eq!(before, snapshot(&table), "a spray is never a save edit");
         assert!(has(&table.send(1, &press(1, 0), 1_350), 36, 1));
@@ -264,10 +268,11 @@ mod tests {
         equip(&mut table, 1, 62_100);
         assert!(has(&table.send(1, &press(1, 0), 62_200), 36, 1));
         assert!(tick_player(&mut table, 1, 92_100).contains(&encode_update_scale(2, 1.0)));
-        assert!(has(&table.send(0, &press(0, 2), 92_200), 36, 3));
+        let again = table.send(0, &press(0, 2), 92_200);
+        assert!(has(&again, 36, 3) && again.contains(&water));
         assert!(look(&table).0 < 1.0);
         let off = table.send(0, &msg(42, 2, &[7, 1]), 92_300);
-        assert!(off.iter().any(|p| p.starts_with(&[36, 0, 5, 0]) && word(p, 12) == 0));
+        assert!(off.contains(&table.seen[0][original_bar]), "removing the sprayer restores the original job keys");
         assert!(tick_player(&mut table, 1, 122_000).contains(&encode_update_scale(2, 1.0)));
         assert!(!has(&table.send(0, &press(0, 2), 122_100), 36, 3));
         assert_eq!(look(&table), (1.0, 0));

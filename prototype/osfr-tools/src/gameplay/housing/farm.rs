@@ -171,16 +171,6 @@ impl Visit {
         }
         self.focus = None;
     }
-    fn cancel_work(&mut self, out: &mut Outcome) {
-        if self.work.is_some() {
-            let mut stop = vec![36, 0, 18, 0];
-            stop.extend(self.actor.to_le_bytes());
-            stop.extend(0_u32.to_le_bytes());
-            out.replies.push(stop);
-            self.work = None;
-        }
-    }
-
 
     // The enclosing transaction publishes the inventory delta for edits, harvests
     // and exit. A direct switch publishes this delta itself.
@@ -203,7 +193,7 @@ impl Visit {
         }
         self.tool = tool;
         self.seed = seed;
-        self.cancel_work(out);
+        self.end_work(out);
         out.replies.push(browser::equip_tool(true, tool));
         self.update_tool_image(bag, out);
         Ok(updates)
@@ -241,7 +231,7 @@ impl Visit {
         editing: bool,
         out: &mut Outcome,
     ) -> io::Result<()> {
-        self.cancel_work(out);
+        self.end_work(out);
         self.shamblers.leave(out);
         self.dismiss_pests(out);
         self.route_blocked = false;

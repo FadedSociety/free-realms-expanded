@@ -1874,7 +1874,7 @@ fn a_gummyfruit_pick_retires_one_plant_and_its_tutorial_twin_for_one_viewer() {
     assert!(game.npc_model(plant).is_none());
     assert!(game.npc_model(plant + 1).is_some(), "neighbor stays");
     assert!(other.npc_model(plant).is_some());
-    let motion = osfr_tools::encounter::animation(who.guid, 3_900_000, false);
+    let motion = osfr_tools::farming::action_animation(who.guid, 3_900_000);
     assert!(picked.replies.contains(&motion) && picked.nearby.contains(&motion));
     let again = game.handle_in_world(&request, &who, 2_001).unwrap();
     assert!(pickup_packets::said(&again.replies, "grow back soon"));
@@ -1888,6 +1888,47 @@ fn a_gummyfruit_pick_retires_one_plant_and_its_tutorial_twin_for_one_viewer() {
     assert!(quest_marker_packets::cursors(&due.replies).iter()
         .any(|(id, cursor, _)| *id == plant && cursor.is_some()));
     assert!(!pickup_packets::added(&game.tick(&who, 302_001).unwrap().replies, plant));
+    let _ = fs::remove_dir_all(dir);
+}
+
+#[test]
+fn gummyfruit_replays_the_kneel_for_a_second_plant_without_restarting_on_a_spent_one() {
+    let (dir, mut game) = shipped_world();
+    let first = 100_000_002_546;
+    let who = CharacterState {
+        guid: 1,
+        zone_id: 0,
+        position: game.npc_table().unwrap().actor_position(first).unwrap(),
+        rotation: [1.0, 0.0, 0.0],
+    };
+    game.initialize_world(&who, 1_000).unwrap();
+    game.update_npc_visibility(&who).unwrap();
+    for (target, now, replay) in [(first, 2_000, false), (first + 1, 2_500, true)] {
+        let request = NpcInteractRequest { target, trailing_flag: false }.encode();
+        let pick = game.handle_in_world(&request, &who, now).unwrap();
+        assert!(pickup_packets::removed(&pick.replies, target));
+        for packets in [&pick.replies, &pick.nearby] {
+            let mut actions = packets.iter().filter(|p| {
+                matches!(p.get(..4), Some([35, 0, 8, 0] | [36, 0, 18, 0]))
+                    && p[4..12] == who.guid.to_le_bytes()
+            });
+            if replay {
+                let release = actions.next().expect("release the previous kneel first");
+                assert!(release.starts_with(&[36, 0, 18, 0]));
+                assert_eq!(&release[12..], &3_900_000i32.to_le_bytes());
+            }
+            let play = actions.next().expect("play the new kneel");
+            assert!(play.starts_with(&[35, 0, 8, 0]));
+            assert_eq!(&play[12..16], &3_900_000i32.to_le_bytes());
+            assert_eq!(&play[16..], &[1, 0, 0, 0, 0], "once, not a base pose");
+            assert!(actions.next().is_none());
+        }
+        let spent = game.handle_in_world(&request, &who, now + 1).unwrap();
+        assert!(!spent.replies.iter().chain(&spent.nearby).any(|p| {
+            matches!(p.get(..4), Some([35, 0, 8, 0] | [36, 0, 18, 0]))
+                && p[4..12] == who.guid.to_le_bytes()
+        }));
+    }
     let _ = fs::remove_dir_all(dir);
 }
 

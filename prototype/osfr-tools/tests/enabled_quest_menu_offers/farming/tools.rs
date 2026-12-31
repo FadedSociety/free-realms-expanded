@@ -11,7 +11,7 @@ fn timer(run: &mut FarmRun, crop: &NpcSpawn) -> f32 {
 
 fn cast(run: &mut FarmRun, actor: &NpcSpawn, slot: u32) {
     let start = run.use_actor(actor);
-    assert_eq!(word(response(&start, 36, 3), 24), 3_900_000 + slot);
+    assert_cast(&start, slot);
 }
 
 // Resume ordinary growing crops, not Chug's private lesson actors. The
@@ -275,7 +275,7 @@ fn scything_does_not_harvest_or_open_a_vault_and_the_same_bed_can_be_tilled() {
         r.equip(11);
         let soil = r.held(SOIL);
         let till = r.use_actor(&spent);
-        assert_eq!(word(response(&till, 36, 3), 24), 3_900_002);
+        assert_cast(&till, 2);
         let shovel = b"tool_ar_ag_weapon_shovel.adr";
         assert!(!till.replies.iter().any(|p| p.windows(shovel.len()).any(|w| w == shovel)));
         let tilled = r.tick(2_000);
@@ -911,7 +911,7 @@ fn the_starter_can_waters_three_beds_then_needs_a_refill() {
             assert_eq!(word(response(&dry, 188, 20), 4), 434893);
             assert_eq!(timer(&mut r, crop), -1.);
             let reach = r.use_actor(&well);
-            assert_eq!(word(response(&reach, 36, 3), 24), 3_900_001);
+            assert_cast(&reach, 1);
             let prop = response(&reach, 35, 6);
             assert!(prop.windows(model.len()).any(|v| v == model));
             assert!(reach.nearby.iter().any(|p| p.as_slice() == prop));
@@ -920,13 +920,15 @@ fn the_starter_can_waters_three_beds_then_needs_a_refill() {
             assert_eq!(r.held(WATER), 3);
         }
         let start = r.use_actor(crop);
-        assert_eq!(word(response(&start, 36, 3), 24), 3_900_004);
+        assert_cast(&start, 4);
         assert_eq!(f32::from_bits(word(response(&start, 36, 3), 32)), 3.);
         let mid = r.tick(2_999);
+        assert!(!mid.replies.iter().chain(&mid.nearby).any(|p| p.starts_with(&[36, 0, 18, 0])));
         assert_eq!(r.held(WATER), remaining + 1);
         assert_eq!(r.client.game.farm_visuals(&r.client.at).hand, Some(1));
         assert!(!start.replies.iter().chain(&mid.replies).any(|p| p.starts_with(&[35, 0, 6, 0])));
         let pour = r.tick(1);
+        assert_release(&pour, 4);
         assert_eq!(r.client.game.inventory_state().equipment, before);
         if remaining == 0 {
             transition(&pour, 258, 331);
@@ -962,7 +964,7 @@ fn leaving_tool_mode_or_entering_planning_stops_the_cast_without_a_receipt() {
     cast(&mut r, &well, 1);
     r.client.at.position[0] += 20.;
     let interrupted = r.tick(1_000);
-    response(&interrupted, 36, 18);
+    assert_release(&interrupted, 1);
     assert_eq!(r.client.game.farm_visuals(&r.client.at).hand, Some(0));
     assert_eq!(r.held(WATER), 0);
     for cancel in [vec![188, 0, 7, 0, 0, 0, 0, 0], vec![127, 0, 6, 0, 1]] {
@@ -974,8 +976,7 @@ fn leaving_tool_mode_or_entering_planning_stops_the_cast_without_a_receipt() {
         assert_eq!(r.client.game.inventory_state().equipment, before);
         let restored = response(&stopped, 35, 6);
         assert!(stopped.nearby.iter().any(|p| p.as_slice() == restored));
-        assert_eq!(&response(&stopped, 36, 18)[4..12], &r.client.at.guid.to_le_bytes());
-        assert_eq!(stopped.replies.iter().filter(|p| p.starts_with(&[36, 0, 18, 0])).count(), 1);
+        assert_release(&stopped, 1);
         let later = r.tick(10_000);
         assert_eq!(r.held(WATER), 0);
         assert!(!later.replies.iter().any(|p| p.starts_with(&[50, 0, 1])));

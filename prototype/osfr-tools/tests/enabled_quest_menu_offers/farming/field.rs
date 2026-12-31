@@ -18,6 +18,29 @@ fn played(packets: &[Vec<u8>], actor: u64, slot: u32) -> usize {
         && p[4..12] == actor.to_le_bytes() && word(p, 12) == slot).count()
 }
 
+fn assert_cast(out: &Outcome, slot: u32) {
+    let progress = response(out, 36, 3);
+    assert_eq!(word(progress, 24), 0, "the progress bar must not queue a second clip");
+    assert_eq!(progress[36], 1);
+    for packets in [&out.replies, &out.nearby] {
+        let mut plays = packets.iter().filter(|p| p.starts_with(&[35, 0, 8, 0])
+            && p[4..12] == CHARACTER.to_le_bytes());
+        let play = plays.next().expect("missing farm animation");
+        assert_eq!((word(play, 12), word(play, 16), play[20]), (3_900_000 + slot, 1, 0));
+        assert!(plays.next().is_none());
+    }
+}
+
+fn assert_release(out: &Outcome, slot: u32) {
+    for packets in [&out.replies, &out.nearby] {
+        let mut stops = packets.iter().filter(|p| p.starts_with(&[36, 0, 18, 0]));
+        let stop = stops.next().expect("missing farm animation release");
+        assert_eq!(&stop[4..12], &CHARACTER.to_le_bytes());
+        assert_eq!(word(stop, 12), 3_900_000 + slot);
+        assert!(stops.next().is_none());
+    }
+}
+
 fn response(out: &Outcome, family: u8, sub: u8) -> &[u8] {
     out.replies.iter().find(|p| p.starts_with(&[family, 0, sub, 0]))
         .unwrap_or_else(|| panic!("missing {family}/{sub}"))
@@ -330,9 +353,9 @@ fn ten_different_weeds_pay_two_beds_and_two_seeds() {
 fn pull_weeds(r: &mut FarmRun) {
     let weeds: Vec<_> = spawns(&r.loaded).filter(|s| s.model_id == 3424).take(10).collect();
     for (i, weed) in weeds.iter().enumerate() {
-        r.use_actor(weed);
+        assert_cast(&r.use_actor(weed), 0);
         assert_eq!(r.progress(), [i as u32, 0]);
-        r.tick(10_000);
+        assert_release(&r.tick(10_000), 0);
         assert_eq!(r.progress(), [i as u32 + 1, 0]);
     }
 }
@@ -525,14 +548,17 @@ fn hunt(r: &mut FarmRun, bugs: bool, now: u64) {
         r.equip(7);
     }
     let start = r.use_actor(&targets[0]);
-    assert_eq!(mining_quest_chain::word(response(&start, 36, 3), 24), if bugs { 3900007 } else { 3900008 });
+    let slot = if bugs { 7 } else { 8 };
+    assert_cast(&start, slot);
     r.pose([1404., BED[1], 755.]);
-    r.tick(10_000);
+    assert_release(&r.tick(10_000), slot);
     assert_eq!(r.progress(), [0, 0]);
     for (index, actor) in targets.iter().take(3).enumerate() {
-        r.use_actor(actor);
+        assert_cast(&r.use_actor(actor), slot);
         assert!(!removed(&r.tick(1_000), actor.actor_id));
-        tools::assert_exit(&r.tick(1_000), actor);
+        let done = r.tick(1_000);
+        assert_release(&done, slot);
+        tools::assert_exit(&done, actor);
         r.click(actor.actor_id);
         r.tick(10_000);
         assert_eq!(r.progress(), [index as u32 + 1, 0]);
@@ -894,11 +920,11 @@ fn first_harvest_also_requires_clearing_spent_soil() {
                 let dig = r.tick(3_000);
                 let action = response(&dig, 36, 3);
                 assert_eq!(&action[12..20], &bed.actor_id.to_le_bytes());
-                assert_eq!(word(action, 24), 3_900_003);
+                assert_cast(&dig, 3);
                 assert_eq!(r.progress(), [1, 0, 0]);
             }
         } else {
-            assert_eq!(word(response(&start, 36, 3), 24), 3_900_003);
+            assert_cast(&start, 3);
         }
         if attempt < 2 {
             r.client.at.position[0] += 20.;
@@ -925,8 +951,12 @@ fn first_harvest_also_requires_clearing_spent_soil() {
         assert!(!hand.windows(model.len()).any(|w| w == model));
         assert!(end.nearby.iter().any(|p| p.as_slice() == hand));
         assert_eq!(r.client.game.farm_visuals(&r.client.at).hand, None);
+        if attempt == 0 {
+            assert!(!end.replies.iter().any(|p| p.starts_with(&[36, 0, 18, 0])));
+        } else {
+            assert_release(&end, 3);
+        }
         if attempt < 2 {
-            response(&end, 36, 18);
             assert_eq!(r.progress(), [1, 0, 0]);
         } else {
             response(&end, 127, 41);

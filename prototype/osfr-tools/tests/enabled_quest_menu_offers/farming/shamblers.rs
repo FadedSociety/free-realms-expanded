@@ -78,7 +78,7 @@ pub(super) fn madness(run: &mut FarmRun) {
     for n in 1..=needed {
         run.pose(pos);
         let hit = run.click(reginald);
-        assert!(hit.replies.contains(&animation(CHARACTER, 3_900_004, false)));
+        assert!(hit.replies.contains(&osfr_tools::farming::action_animation(CHARACTER, 3_900_004)));
         // 35/16: the water effect must land at the moving actor, not his home.
         assert!(hit.replies.iter().any(|p| p.starts_with(&[35, 0, 16, 0])
             && le::u64(p, 4) == Some(reginald) && le::i32(p, 20) == Some(16298)

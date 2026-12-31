@@ -1442,7 +1442,8 @@ fn bumbleberry_spends_on_completion_and_pays_once_across_a_relog() {
     assert_eq!(spent.actor_id, fallow.actor_id);
     again.click(&spent);
     let digging = again.finish();
-    assert_eq!(&packet(&digging, 36, 3)[24..28], &3_900_003u32.to_le_bytes());
+    assert_eq!(&packet(&digging, 36, 3)[24..28], &0u32.to_le_bytes());
+    assert_eq!(&packet(&digging, 35, 8)[12..16], &3_900_003u32.to_le_bytes());
     assert_eq!(again.held(SOIL), 0);
     let cleared = again.finish();
     let removed = FixtureRemove::decode(&packet(&cleared, 127, 41)[2..]).unwrap();

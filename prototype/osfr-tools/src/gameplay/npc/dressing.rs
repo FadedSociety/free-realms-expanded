@@ -179,8 +179,13 @@ impl Gameplay {
     ) -> io::Result<()> {
         // All four player ADRs bind farm_pick to mining. Use the empty-handed kneel.
         // The outdoor pick has no Work timer. Use the farm kneel's two-second window.
-        self.plant_pick_until = Some(now_ms.saturating_add(2_000));
-        let motion = crate::encounter::animation(player, 3_900_000, false);
+        const KNEEL: i32 = 3_900_000;
+        if self.plant_pick_until.replace(now_ms.saturating_add(2_000)).is_some() {
+            // A second nearby plant can pay before the previous kneel finishes.
+            // Release that track first without briefly re-equipping the weapon.
+            out.stop_farm_action(player, KNEEL);
+        }
+        let motion = crate::farming::action_animation(player, KNEEL);
         out.nearby.push(motion.clone());
         out.replies.push(motion);
         if let (Some(seconds), Some(view)) = (regrow_seconds, self.npc_visibility.as_mut()) {

@@ -307,8 +307,13 @@ impl Challenge {
         if ms < self.ready {
             return false;
         }
+        // A second hit is legal halfway through farm_water's three seconds.
+        // Only interrupt our previous douse, and only on a successful hit.
+        if self.ready != 0 && ms - self.ready < 1_500 {
+            out.replies.push(stop_action(at.guid, 3_900_004));
+        }
         self.ready = ms.saturating_add(1_500);
-        out.replies.push(animation(at.guid, 3900004, false));
+        out.replies.push(farming::action_animation(at.guid, 3_900_004));
         if actor.guid == FARM_REGINALD {
             out.replies
                 .push(encode_play_composite_effect(actor.guid, 16298, actor.pos));
@@ -555,7 +560,7 @@ impl Gameplay {
                 lanes,
                 actors: Vec::with_capacity(8),
                 last: ms,
-                ready: ms,
+                ready: 0,
                 barrel: 0,
                 marker: None,
                 game: None,
@@ -900,7 +905,13 @@ mod tests {
 
         c.task = Task::Shower;
         c.actors.push(Walker::new(83, player.position, 0));
-        assert!(c.douse(0, &player, 5000, &mut out));
+        out.replies.clear();
+        assert!(!c.douse(0, &player, 4699, &mut out));
+        assert!(out.replies.is_empty());
+        assert!(c.douse(0, &player, 4700, &mut out));
+        assert_eq!(out.replies[0], stop_action(player.guid, 3_900_004));
+        assert_eq!(out.replies[1], farming::action_animation(player.guid, 3_900_004));
+        assert!(out.nearby.is_empty());
         assert!(
             c.actors.is_empty(),
             "the same Raging Shambler cannot count twice"

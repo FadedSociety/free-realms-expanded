@@ -33,8 +33,9 @@ impl Visit {
         } else if pest.bugs && held(bag, 15963) == 0 {
             out.replies.push(browser::add_failure(434897));
         } else {
-            let end = cast(at, pest.guid, if pest.bugs { 7 } else { 8 }, 0, 2, ms, out);
-            self.work = Some(Work::Pest { guid: pest.guid, end });
+            let action = if pest.bugs { 7 } else { 8 };
+            let end = cast(at, pest.guid, action, 0, 2, ms, out);
+            self.work = Some(Work::Pest { guid: pest.guid, action, end });
         }
     }
 }
@@ -86,7 +87,7 @@ impl Gameplay {
             }
         }
         if let Some(Work::Pest { guid, .. }) = v.work && v.pest(guid).is_none() {
-            v.cancel_work(out);
+            v.end_work(out);
         }
         Ok(())
     }
@@ -95,19 +96,22 @@ impl Gameplay {
         &mut self, at: &CharacterState, guid: u64, done: bool, out: &mut Outcome,
     ) -> io::Result<()> {
         let Some((v, field)) = self.current_farm(at) else { return Ok(()) };
-        let Some(pest) = v.pest(guid) else { return Ok(()) };
+        let Some(pest) = v.pest(guid) else {
+            self.farm_visit_mut()?.end_work(out);
+            return Ok(());
+        };
         let member = self.game_rules.membership.is_active_at(self.farm_time());
         if !member && v.locked(field, field.working_rank(member)) {
             let v = self.housing.as_mut().unwrap().farm.as_mut().unwrap();
             return v.release_locked(&mut self.inventory, out);
         }
         if self.busy_outside_housing() || !near(at.position, pest.at, REACH) {
-            self.farm_visit_mut()?.cancel_work(out);
+            self.farm_visit_mut()?.end_work(out);
             out.replies.push(chat::system("Farm action interrupted."));
             return Ok(());
         }
         if !done { return Ok(()); }
-        self.farm_visit_mut()?.work = None;
+        self.farm_visit_mut()?.end_work(out);
         if pest.bugs {
             let Ok(spent) = spend_one(&mut self.inventory, 15963) else {
                 out.replies.push(browser::add_failure(434897));

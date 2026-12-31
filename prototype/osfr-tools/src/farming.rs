@@ -29,6 +29,16 @@ pub struct FarmVisuals {
     pub hand: Option<u32>,
 }
 
+/// Play a farm action once, without changing the actor's base pose. The farm
+/// slots are doNotInterrupt emotes (AnimationTypes.xml). In 0096c780 a zero
+/// 35/8 count becomes -1 and relies on a transition rule for a finite lifetime;
+/// 00787860 can then reject a replay while the old track is active.
+pub fn action_animation(actor: u64, clip: i32) -> Vec<u8> {
+    let mut packet = crate::encounter::animation(actor, clip, false);
+    packet[16..20].copy_from_slice(&1_i32.to_le_bytes());
+    packet
+}
+
 pub(crate) const WILDS_TRACTOR: i32 = 910_380;
 // Vending Machine, rev 46940 (retail video, 0–12s): display order and
 // minimum *farm* ranks. The two hat definitions share a slot in the list.

@@ -90,11 +90,13 @@ fn a_wild_plant_gives_its_harvest_once_per_regrow() {
     );
     assert_eq!(held(&table, BUNDLE), before + 1, "a Bundle of Bumbleberry is in the bag");
     assert_eq!(held(&table, SAMPLE), samples + 3, "a field plant gives three samples");
-    assert!(picked.contains(&osfr_tools::encounter::animation(1, 3_900_000, false)));
+    let kneel = osfr_tools::farming::action_animation(1, 3_900_000);
+    assert!(picked.contains(&kneel));
     table.tick(2_001);
     assert!(!visible(&table), "the plant and its prompt leave shared interest");
     let spent = table.send(0, &click, 3_000);
     assert!(said(&spent, "grow back soon"), "a picked plant waits for its regrow");
+    assert!(!spent.contains(&kneel));
     assert_eq!(held(&table, BUNDLE), before + 1, "and pays nothing meanwhile");
     assert_eq!(held(&table, SAMPLE), samples + 3);
     // Session timers change the passive table; the shared writer then diffs it.
@@ -106,6 +108,7 @@ fn a_wild_plant_gives_its_harvest_once_per_regrow() {
     assert!(visible(&table), "regrowth redraws the plant without movement");
     let regrown = table.send(0, &click, 2_000 + 300_000);
     assert!(said(&regrown, "You gathered"), "after 300 s it gives again");
+    assert!(regrown.contains(&kneel));
     assert_eq!(held(&table, BUNDLE), before + 2);
     assert_eq!(held(&table, SAMPLE), samples + 6);
 }
@@ -121,7 +124,7 @@ fn late_viewer_sees_bare_hands_only_during_an_armed_wild_pick() {
     let equipped = equipment(&table);
     let clear = osfr_tools::inventory::equip_change_packet(1, 0, None, 7, 43);
     let picked = table.send(0, &npc(8, BUMBLEBERRY, None), 2_000);
-    let motion = osfr_tools::encounter::animation(1, 3_900_000, false);
+    let motion = osfr_tools::farming::action_animation(1, 3_900_000);
     let index = |packet: &[u8]| picked.iter().position(|p| p == packet).unwrap();
     assert!(index(&clear) < index(&motion));
 

@@ -106,7 +106,23 @@ fn needs(kind: Kind, tool: u32, now: u64) -> Result<i32, u32> {
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Work {
     Field(Job),
-    Pest { guid: u64, end: u64 },
+    Pest { guid: u64, action: i32, end: u64 },
+}
+
+// 36/18 hides local progress but only eases out the named animation
+// (00958740 -> 00770270). Private douses have no viewer track to release.
+pub(super) fn stop_action(actor: u64, clip: i32) -> Vec<u8> {
+    let mut stop = Vec::with_capacity(16);
+    stop.extend([36, 0, 18, 0]);
+    stop.extend(actor.to_le_bytes());
+    stop.extend(clip.to_le_bytes());
+    stop
+}
+
+impl Outcome {
+    pub(in crate::gameplay) fn stop_farm_action(&mut self, actor: u64, clip: i32) {
+        show_action(self, stop_action(actor, clip));
+    }
 }
 
 // Noninterruptible farm_dig lasts 5.83–5.93s across the player ADRs.
@@ -116,18 +132,27 @@ const CLEAR_SECONDS: u64 = 6;
 pub(super) fn cast(
     at: &CharacterState, target: u64, anim: i32, ability: i32, seconds: u64, ms: u64, out: &mut Outcome,
 ) -> u64 {
-    // Tool progress bar 36/3 (00a2fc70), one-shot animations from AnimationTypes.xml.
+    // 36/3 times the progress bar, not the clip. Leave its animation zero:
+    // a positive ID queues another play with no explicit loop count (00a35cc0).
     let mut packet = crate::encounter::wire::cast(at.guid, target, ability);
-    packet[24..28].copy_from_slice(&(3900000 + anim).to_le_bytes());
     packet[32..36].copy_from_slice(&(seconds as f32).to_le_bytes());
     packet[36] = 1;
     out.replies.push(packet);
-    out.nearby
-        .push(crate::encounter::animation(at.guid, 3900000 + anim, false));
+    show_action(out, farming::action_animation(at.guid, 3_900_000 + anim));
     ms.saturating_add(seconds * 1000)
 }
 
 impl Visit {
+    pub(super) fn end_work(&mut self, out: &mut Outcome) {
+        let action = match self.work.take() {
+            // A cold shovel draw only attached the prop; no cast started yet.
+            Some(Work::Field(Job { kind: Fallow, tool: 0, .. })) if !self.shovel_drawn => return,
+            Some(Work::Field(Job { action, .. }) | Work::Pest { action, .. }) => action,
+            None => return,
+        };
+        out.stop_farm_action(self.actor, 3_900_000 + action);
+    }
+
     // 009e5800 changes the button and 00a724d0 the charge count. The
     // overhead bubble is separate. R: pair FactoryTools/FactoryBlueprints
     // notification types with their named NotificationImages rows.
@@ -485,7 +510,7 @@ impl Job {
 }
 
 impl Gameplay {
-    // Select the prop before the first cast: a cold 35/6 issued alongside 36/3
+    // Select the prop before the first cast: a cold 35/6 issued alongside 35/8
     // leaves the old weapon in hand until the mesh loads. Never change the bag.
     pub(in crate::gameplay) fn sync_farm_visuals(
         &mut self, actor: u64, ms: u64, out: &mut Outcome,
@@ -558,7 +583,7 @@ impl Gameplay {
         if outfit_changed {
             show_action(out, packet);
         } else {
-            // Bare hands must precede the local cast and the nearby one-shot.
+            // Bare hands must precede the one-shot for both owner and viewers.
             out.nearby.insert(0, packet.clone());
             out.replies.insert(0, packet);
         }
@@ -603,7 +628,7 @@ impl Gameplay {
             return Ok(());
         };
         let now = self.farm_time();
-        if let Some(Work::Pest { guid, end }) = visit.work {
+        if let Some(Work::Pest { guid, end, .. }) = visit.work {
             return self.tick_pest(at, guid, ms >= end, out);
         }
         if let Some(Work::Field(job)) = visit.work {
@@ -620,7 +645,7 @@ impl Gameplay {
                     cancelled.release_locked(&mut self.inventory, out)?;
                     *self.farm_visit_mut()? = cancelled;
                 } else {
-                    self.farm_visit_mut()?.cancel_work(out);
+                    self.farm_visit_mut()?.end_work(out);
                     out.replies.push(chat::system("Farm action interrupted."));
                 }
                 return Ok(());
@@ -631,7 +656,7 @@ impl Gameplay {
             // Ripe and wilted states are clock-derived: the stored Kind can
             // still match while a bare-handed scare has become a harvest.
             if needs(job.kind, job.tool, now) != Ok(job.action) {
-                self.farm_visit_mut()?.cancel_work(out);
+                self.farm_visit_mut()?.end_work(out);
                 return Ok(());
             }
             if job.kind == Fallow && job.tool == 0 && !visit.shovel_drawn {
@@ -644,7 +669,7 @@ impl Gameplay {
             }
             let mut field = field.clone();
             let mut visit = visit.clone();
-            visit.work = None;
+            visit.end_work(out);
             let mut bag = self.inventory.clone();
             let mut events = vec![];
             let result = job.complete(&mut field, &mut bag, now, self.gender, member, &mut events);
@@ -718,7 +743,7 @@ impl Gameplay {
         }
         for id in scares {
             let actor = crate::housing_service::fixture_actor_guid(id);
-            show_action(out, crate::encounter::animation(actor, 3900008, false));
+            show_action(out, farming::action_animation(actor, 3_900_008));
         }
         self.apply_farm(at.guid, visit.clone(), next, None, vec![], out)
     }

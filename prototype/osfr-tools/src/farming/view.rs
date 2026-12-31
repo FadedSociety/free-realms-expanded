@@ -795,7 +795,7 @@ impl Farm {
             if obj.kind == Scarecrow(true)
                 && old.objects.values().any(|row| obj.covers(*row) && row.animal(now).is_some())
             {
-                out.push(wire::animation(fixture_actor_guid(id), 3900008, false)); // farm_scare
+                out.push(action_animation(fixture_actor_guid(id), 3_900_008)); // farm_scare
             }
         }
         if snapshot {
