@@ -911,9 +911,9 @@ fn earth_shard_stuns_an_enemy_and_the_stun_expires() {
 
 #[test]
 fn speed_actions_accelerate_the_client_and_movement_allowance_only_while_active() {
-    for (kind, duration, clip, effect) in [
-        ("super_shield", 5000, 1114, 15521),
-        ("speed_boost", 8000, 1111, 15049),
+    for (kind, duration, clip, effect, multiplier) in [
+        ("super_shield", 5000, 1114, 15521, 3.0),
+        ("speed_boost", 8000, 1111, 15049, 1.3),
     ] {
         let fixture = Fixture::with_drop(kind);
         fs::copy(
@@ -925,7 +925,9 @@ fn speed_actions_accelerate_the_client_and_movement_allowance_only_while_active(
         let kill = kill_target(&mut game, &location, 1000);
         let picked = game.tick(&location, kill + 200).unwrap();
         let attach = wire::attach(location.guid, tag, effect, location.guid);
+        let foot_fire = wire::attach(location.guid, -tag, 12, location.guid);
         assert!(!picked.replies.contains(&attach));
+        assert!(!picked.replies.contains(&foot_fire));
         assert_eq!(game.held_power_up(), Some(kind));
         assert_eq!(speed_update(&mut game, &location), None);
         let started = kill + 1000;
@@ -933,22 +935,28 @@ fn speed_actions_accelerate_the_client_and_movement_allowance_only_while_active(
         let used = game.handle_in_world(&cast(2, 1), &at_enemy, started).unwrap();
         assert!(used.replies.contains(&animation(location.guid, clip, false)));
         assert!(used.replies.contains(&attach));
-        assert_eq!(speed_update(&mut game, &at_enemy), Some(10.4));
-        assert!((Gameplay::speed_modifiers(Some(&game)).buff_multiplier - 1.3).abs() < 1e-5);
+        assert_eq!(used.replies.contains(&foot_fire), kind == "super_shield");
+        assert_eq!(speed_update(&mut game, &at_enemy), Some(8.0 * multiplier));
+        assert!((Gameplay::speed_modifiers(Some(&game)).buff_multiplier - multiplier).abs() < 1e-5);
         let hp = player_health(&game);
         let swing = game.tick(&at_enemy, started + 1200).unwrap();
         assert!(attacked(&swing, SECOND));
         assert_eq!(player_health(&game) == hp, kind == "super_shield");
         let clear = at(CLEAR_AT);
         let detach = wire::detach(location.guid, tag);
+        let stop_fire = wire::detach(location.guid, -tag);
         let active = game.tick(&clear, started + duration - 1).unwrap();
         assert!(!active.replies.contains(&detach));
+        assert!(!active.replies.contains(&stop_fire));
         assert_eq!(speed_update(&mut game, &clear), None);
         let ended = game.tick(&clear, started + duration).unwrap();
         assert!(ended.replies.contains(&detach));
+        assert_eq!(ended.replies.contains(&stop_fire), kind == "super_shield");
         assert_eq!(speed_update(&mut game, &clear), Some(8.0));
         assert_eq!(Gameplay::speed_modifiers(Some(&game)).buff_multiplier, 1.0);
-        assert!(!game.tick(&clear, started + duration + 100).unwrap().replies.contains(&detach));
+        let after = game.tick(&clear, started + duration + 100).unwrap();
+        assert!(!after.replies.contains(&detach));
+        assert!(!after.replies.contains(&stop_fire));
     }
 }
 

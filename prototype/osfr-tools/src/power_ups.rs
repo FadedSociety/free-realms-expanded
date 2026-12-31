@@ -68,6 +68,7 @@ pub struct Kind {
     pub effect_id: Option<i32>,
     pub hit_effect_id: Option<i32>,
     pub loop_effect_id: Option<i32>,
+    pub foot_loop_effect_id: Option<i32>,
     /// A coin pile: the coins it pays on pickup, by battle tier 1..5 (automatic kinds only).
     pub coins_by_tier: Option<Vec<u32>>,
     /// A personal dungeon bag: one equally likely item definition, one unit, on walk-over.
@@ -300,13 +301,16 @@ impl Kind {
             && self.energy.is_none_or(|v| (1..=100).contains(&v))
             && self.stun_ms.is_none_or(|v| (500..=10_000).contains(&v))
             && self.duration_ms.is_none_or(|v| (500..=30_000).contains(&v))
-            && self.speed_pct.is_none_or(|v| v <= 100)
+            && self.speed_pct.is_none_or(|v| v <= 200)
             && (!(self.invulnerable || self.speed_pct.is_some())
                 || (!self.auto && self.duration_ms.is_some()))
             && self.animation_id.is_none_or(|id| id > 0 && !self.auto)
             && self.effect_id.is_none_or(|id| id > 0)
             && self.hit_effect_id.is_none_or(|id| id > 0 && self.area.is_some())
             && self.loop_effect_id.is_none_or(|id| id > 0 && (self.invulnerable || self.speed_pct.is_some()))
+            && self.foot_loop_effect_id.is_none_or(|id| {
+                id > 0 && self.loop_effect_id.is_some_and(|main| main != id)
+            })
             && area
             && burn
             && tiers

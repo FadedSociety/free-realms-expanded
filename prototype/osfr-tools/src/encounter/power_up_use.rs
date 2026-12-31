@@ -157,9 +157,17 @@ impl EncounterEngine {
             out.replies.push(crate::abilities::build_effect_tag(
                 tag, u64::from(duration), slot.icon_id, slot.name_id,
             ));
-            if let Some(effect) = kind.loop_effect_id && !self.skills.power_up_loops.contains(&tag) {
-                self.skills.power_up_loops.push(tag);
+            if let Some(effect) = kind.loop_effect_id
+                && !self.skills.power_up_loops.iter().any(|&(main, _)| main == tag)
+            {
                 out.replies.push(wire::attach(me, tag, effect, me));
+                // Each attachment needs a distinct key. Definitions are positive;
+                // the opposite signed key keeps the foot loop off the HUD tag.
+                let feet = kind.foot_loop_effect_id.map(|effect| {
+                    out.replies.push(wire::attach(me, -tag, effect, me));
+                    -tag
+                });
+                self.skills.power_up_loops.push((tag, feet));
             }
         }
         Ok(Some(out))
@@ -169,12 +177,15 @@ impl EncounterEngine {
     pub(super) fn settle_power_up_loops(&mut self, now_ms: u64, replies: &mut Vec<Vec<u8>>) {
         let me = self.me();
         let buffs = &mut self.skills.caster_buffs;
-        self.skills.power_up_loops.retain(|tag| {
+        self.skills.power_up_loops.retain(|(tag, feet)| {
             if buffs.get(tag).is_some_and(|buff| now_ms < buff.until_ms) {
                 return true;
             }
             buffs.remove(tag);
             replies.push(wire::detach(me, *tag));
+            if let Some(foot_tag) = feet {
+                replies.push(wire::detach(me, *foot_tag));
+            }
             replies.push(wire::tag_remove(*tag));
             false
         });

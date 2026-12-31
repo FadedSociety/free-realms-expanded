@@ -49,8 +49,8 @@ pub(super) struct SkillEffects {
     /// L089: battle-item holds, shared like stuns.
     pub(super) holds: BTreeMap<u64, Hold>,
     pub(super) caster_buffs: BTreeMap<i32, SkillBuff>,
-    /// Tags still visible on the client. A strike can expire a buff before the next tick.
-    pub(super) power_up_loops: Vec<i32>,
+    /// Main and optional foot tags still visible after a strike expires the buff.
+    pub(super) power_up_loops: Vec<(i32, Option<i32>)>,
     pub(super) target_buffs: BTreeMap<(u64, i32), SkillBuff>,
     /// The weapon kits and the status book (`kits.rs`).
     pub(super) kit: kits::KitRun,
