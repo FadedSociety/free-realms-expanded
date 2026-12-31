@@ -399,6 +399,18 @@ fn npc_spawn_models_names_positions_and_capture_matches_are_valid() {
 }
 
 #[test]
+fn seaside_overlook_draws_one_luau_drum_with_the_installed_mesh() {
+    let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let mut world = world::NpcVisibility::load(&content).unwrap();
+    let packets = world.update(0, [-451.7426, -3.577682, -1209.92]).unwrap();
+    let drums: Vec<_> = packets.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]))
+        .map(|p| startup_world::parse_add_npc(p).unwrap().model_id)
+        .filter(|model| matches!(model, 1788 | 1789))
+        .collect();
+    assert_eq!(drums, [1788]);
+}
+
+#[test]
 fn highroad_grove_has_one_disguised_queen_and_no_town_twins() {
     let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
     let mut world = world::NpcVisibility::load(&content).unwrap();

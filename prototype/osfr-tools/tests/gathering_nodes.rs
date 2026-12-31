@@ -1468,6 +1468,35 @@ fn patch_plants_pay_one_sample_without_starting_a_chef_game() {
     let _ = fs::remove_dir_all(dir);
 }
 
+/// W5NLGqGVa0E 01:10: the purple hedge at Brambleback is Stainberry, not
+/// the Spiralmint listed among the bushel game's four produce types.
+#[test]
+fn brambleback_bush_shows_its_name_and_pays_stainberry_not_spiralmint() {
+    let (dir, mut game) = shipped_world();
+    let target = 100_000_002_606;
+    let [x, y, z] = game.npc_table().unwrap().actor_position(target).unwrap();
+    let who = CharacterState {
+        guid: 7, zone_id: 0, position: [x + 2.0, y, z], rotation: [-1.0, 0.0, 0.0],
+    };
+    let mut view = game.initialize_world(&who, 1_000).unwrap().replies;
+    view.extend(game.update_npc_visibility(&who).unwrap());
+    let at = quest_marker_packets::spawn_index(&view, target).unwrap();
+    let bush = parse_add_npc(&view[at]).unwrap();
+    assert_eq!((bush.model_id, bush.name_string_id), (3666, 5_100_854));
+    assert_eq!((bush.hide_nameplate, bush.is_interactable), (0, 1));
+    assert!(quest_marker_packets::cursors(&view).contains(&(target, Some(17), false)));
+    let held = |g: &Gameplay, id| g.inventory_state().items.iter()
+        .filter(|i| i.definition_id == id).map(|i| i.spendable()).sum::<u32>();
+    let before = (held(&game, 2887), held(&game, 2877), held(&game, 38_735));
+    let request = NpcInteractRequest { target, trailing_flag: false }.encode();
+    let pick = game.handle_in_world(&request, &who, 2_000).unwrap();
+    assert!(pickup_packets::removed(&pick.replies, target));
+    assert!(pickup_packets::said(&pick.replies, "Stainberry Plant"));
+    assert_eq!((held(&game, 2887), held(&game, 2877), held(&game, 38_735)),
+               (before.0 + 1, before.1, before.2));
+    let _ = fs::remove_dir_all(dir);
+}
+
 #[test]
 fn a_bundle_and_sample_need_room_for_both_or_the_plant_stays() {
     let (dir, base) = shipped_world();
@@ -2291,7 +2320,9 @@ fn shipped_world() -> (PathBuf, Gameplay) {
 fn farm_atlas_arrivals_face_a_bushel_that_starts_the_local_game() {
     let fixture = Fixture::new(PLOT).with_shipped_harvesting().with_release_items();
     let content = node_content::content_dir();
-    fs::copy(content.join("travel.json"), fixture.directory.join("travel.json")).unwrap();
+    for file in ["travel.json", "harvest_nodes.json"] {
+        fs::copy(content.join(file), fixture.directory.join(file)).unwrap();
+    }
     let nodes = GatheringNodes::load(&content).unwrap().unwrap();
     let state = fixture.state(true, true);
     for (point, region) in [(20, 115), (21, 113), (22, 117), (23, 111), (24, 109), (25, 119)] {
@@ -2299,7 +2330,8 @@ fn farm_atlas_arrivals_face_a_bushel_that_starts_the_local_game() {
         let travel = send(&mut gateway, &[90, 0, point, 0, 0, 0], 6_000);
         let visible = tick(&mut gateway, 6_100);
         let at = gateway.snapshot().character;
-        let bushel = inners(&travel).into_iter().chain(inners(&visible))
+        let packets = travel.replies.iter().chain(&visible.replies).map(|r| inner(r));
+        let bushel = packets.clone()
             .filter_map(|packet| parse_add_npc(packet).ok())
             .find(|npc| {
                 let dx = npc.position[0] - at.position[0];
@@ -2311,8 +2343,17 @@ fn farm_atlas_arrivals_face_a_bushel_that_starts_the_local_game() {
                     && dx * at.rotation[0] + dz * at.rotation[2] > distance * 0.99
             })
             .unwrap_or_else(|| panic!("{point}: no local bushel ahead at {:?}", at.position));
-        let offered = click(&mut gateway, bushel.actor_id, 6_200);
         let game = harvesting::region(region).unwrap();
+        assert_eq!((bushel.name_string_id, bushel.hide_nameplate), (game.name_id, 0));
+        let presentation: Vec<_> = packets
+            .filter(|p| matches!(p, [35, 0, 10 | 12, 0, ..]))
+            .map(<[u8]>::to_vec)
+            .collect();
+        assert!(quest_marker_packets::markers(&presentation).0.iter().any(|m| {
+            m.guid == bushel.actor_id && (m.kind, m.state, m.image, m.name) == (6, 36, 61, game.name_id)
+        }), "missing regional Harvesting marker at Atlas {point}");
+        assert!(quest_marker_packets::cursors(&presentation).contains(&(bushel.actor_id, Some(18), false)));
+        let offered = click(&mut gateway, bushel.actor_id, 6_200);
         assert_eq!(started_game(&offered), (region, game.name_id, game.description_id));
     }
 }

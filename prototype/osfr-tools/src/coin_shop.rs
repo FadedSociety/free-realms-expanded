@@ -862,11 +862,16 @@ impl CoinShop {
                 && self.sc_all.earn_only_price(offer.item_id).is_none()
                 && !self.sc_all.config().pack_contents.contains_key(&offer.item_id))
             .filter_map(|offer| offer.resolve(&self.inventory, self.catalogue.pet_items.contains_key(&offer.item_id)))
+            // NpcMerchantV2 refreshes the full store on open. Keep the display
+            // definitions in that same catalogue and its 66/27 content lookup.
+            .chain(self.sc_all.luau_offers())
             .collect();
     }
 
     fn travelling_rows(&self) -> &[station_cash::VisitRow] {
-        &self.visit_stock[..self.visit_stock.partition_point(|row| row.seller.is_none())]
+        &self.visit_stock[..self.visit_stock.partition_point(|row| {
+            row.seller.is_none() && !crate::world_events::luau::display_sku(row.listing.item_id)
+        })]
     }
 
     pub(crate) fn fixed_rows(&self, actor: u64) -> impl Iterator<Item = &station_cash::VisitRow> {

@@ -1187,9 +1187,10 @@ fn the_opening_labels_bind_and_carry_their_locale_rows() {
     for (id, text) in [
         (6_100_201, "Confetti Conditioner"),
         (6_100_202, "Fits the conditioner slot in your pet's care kit."),
+        (6_100_301, "Visit this warpstone first."),
     ] {
         let hash = u64::from(osfr_tools::world_text::locale_hash(id));
-        assert_eq!(rows.remove(&hash), Some(text), "pet care text id {id}");
+        assert_eq!(rows.remove(&hash), Some(text), "locale text id {id}");
     }
     // gm-panel G2: the mail rows are the mail module's own, each under its text id's hash.
     for (id, text) in osfr_tools::mail::chat::LOCALE_ROWS {

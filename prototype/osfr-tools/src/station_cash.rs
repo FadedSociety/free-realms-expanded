@@ -1376,7 +1376,7 @@ impl Catalogue {
                 let discounted = ((u64::from(sc_price) * 9 + 5) / 10).max(1) as u32;
                 party_offers.push(VisitRow {
                     seller: None,
-                    listing,
+                    listing: if merchant_only { Listing { group: MERCHANT, ..listing } } else { listing },
                     member_sc: config.scaled_price(discounted)?,
                     available: 0,
                 });
@@ -1426,6 +1426,12 @@ impl Catalogue {
     pub(crate) fn party_offer(&self, sku: i32) -> Option<VisitRow> {
         if !self.config.enabled { return None; }
         self.party_offers.iter().find(|row| row.listing.item_id == sku).copied()
+    }
+
+    /// Winter outfits already have regular seasonal listings. Luau packs only
+    /// exist on the hidden merchant shelf, never in ordinary order lookup.
+    pub(crate) fn luau_offers(&self) -> impl Iterator<Item = VisitRow> + '_ {
+        self.party_offers.iter().copied().filter(|row| row.listing.group == MERCHANT)
     }
 
     pub fn listings(&self) -> &[Listing] {
@@ -2039,7 +2045,11 @@ fn price<'a>(
             .is_some_and(|listed| listed.item_id == row.item_id);
         if detail.quantity != 1 || row.bundle_id != detail.bundle_id
             || (catalogue.listing(row.bundle_id).is_some() && !same_listing)
-            || catalogue.config.pack_contents.contains_key(&row.item_id)
+            // Only live Luau displays sell multi-piece merchant packs. The
+            // window has already authorized this SKU; still check the buyer.
+            || (catalogue.config.pack_contents.contains_key(&row.item_id)
+                && !(crate::world_events::luau::display_sku(row.item_id)
+                    && catalogue.pack_eligible(row.item_id, buyer)))
             || row.deed
             || row.ride
             || !(1..=MAX_PRICE_SC).contains(&row.price)

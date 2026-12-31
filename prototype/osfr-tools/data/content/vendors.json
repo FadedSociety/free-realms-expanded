@@ -69,8 +69,8 @@
     }
   },
   "coverage": {
-    "vendor_keys_total": 214,
-    "vendors_with_item_ids": 186,
+    "vendor_keys_total": 249,
+    "vendors_with_item_ids": 221,
     "vendors_without_item_ids": 28,
     "wiki_npc_pages_with_sells_lists": 99,
     "unique_wiki_stock_names": 1173,
@@ -98479,6 +98479,169 @@
       "npc_name": "Frostwing",
       "npc_content_file": "snowhill.json",
       "reason": "_2XWsYd9BaM 03:38–56 shows a merchant coin, not a shop window. The rod is a chest reward. No item or price is confirmed for Frostwing."
+    }
+  ],
+  "counter_stock": [
+    {
+      "actors": [
+        {"spawn_guid": 100000001793, "name_string_id": 116039, "name": "Pinky Punchytoes"},
+        {"spawn_guid": 100000001792, "name_string_id": 116036, "name": "Panoply Flakywings"},
+        {"spawn_guid": 100000002466, "name_string_id": 383021, "name": "Geedus"},
+        {"spawn_guid": 100000004048, "name_string_id": 46946, "name": "Glurpie"},
+        {"spawn_guid": 100000033731, "name_string_id": 46947, "name": "Holly Singsong"}
+      ],
+      "item_ids": [175, 176, 2173],
+      "source": "(R) Fanbyte fr_mob:Pinky_Punchytoes and fr_mob:Panoply_Flakywings: Potions on the Seaside boardwalk. -KuE-ZQYjh0 5:38, LZEeoBddkY4 8:52, GJkV9bWP-vw 1:08 and Na683n5YGj8 1:54 show the potion trade, not exact shelves. Use the Health, Mana and Small Health Potions already sold by Burps and Duana, not the Marketplace Large potions."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000001797, "name_string_id": 45796, "name": "Mystic Glint"}
+      ],
+      "item_ids": [36030, 36031, 36032, 36033, 36034, 36035, 36036, 36037, 36038, 36039, 36040, 36041],
+      "source": "Fanbyte fr_mob:Mystic_Glint (2009-11-21): Butterfly, Decadent, Autumn, Winter, Mayfly, Phoenix; Creepy, Fan, Leaf, Magma, Petal, Striped. Current gender only, 270 coins. -KuE-ZQYjh0 5:44 shows Wing Patterns and coin. (R) Restore that shelf using the coin series (NameId 415205–415216, type 12, slot 7, category 146). Follow the later client definitions without the 2009 membership flag; not the 68977 variants or Marketplace two-packs 68997–69008."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000001355, "name_string_id": 116859, "name": "Ilona"},
+        {"spawn_guid": 100000001773, "name_string_id": 116869, "name": "Raith"},
+        {"spawn_guid": 100000002971, "name_string_id": 116865, "name": "Jillian"}
+      ],
+      "item_ids": [34711, 34713, 34726, 34714, 35413, 35426, 35414, 35411],
+      "source": "Fanbyte fr_mob:Jillian and fr_mob:Ilona list the four Kitty and four Doggy Leather Collars. (R) Same color definitions as Walker; fr_mob:Raith also identifies a collar merchant, eyC471gB4pY 4:28 shows Pet Clothing."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000001774, "name_string_id": 116841, "name": "Aimee"}
+      ],
+      "item_ids": [37062, 37061, 37042, 37041, 37028, 11, 19, 20, 26],
+      "source": "(R) Fanbyte fr_mob:Aimee and eyC471gB4pY 4:28: Pet Supplies by the adoption gate. Use Twiggi Truespirit's existing pet supplies shelf, no adoption items."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000001783, "name_string_id": 139449, "name": "Winnie"}
+      ],
+      "item_ids": [34288, 34393, 34498, 34918, 35023, 35163],
+      "source": "(R) Fanbyte fr_mob:Winnie: Fancy Pet Sweaters. The six Kitty and Doggy sweaters from Brent's stock."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000001761, "name_string_id": 382928, "name": "Cierci"},
+        {"spawn_guid": 100000001762, "name_string_id": 382924, "name": "Michelle Oceanflutter"},
+        {"spawn_guid": 100000002392, "name_string_id": 382926, "name": "Kenny"}
+      ],
+      "item_ids": [75196, 75256, 75321, 75386, 75451, 75511],
+      "source": "(R) Fanbyte fr_mob:Cierci, fr_mob:Michelle_Oceanflutter and fr_mob:Kenny: Accessories. Ring or necklace from each Seaside combat job's existing shelf: Marian, Lingan, Gaius, Twisting Hornet, Jet and Merhione."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000001892, "name_string_id": 382905, "name": "Saul Powers"},
+        {"spawn_guid": 100000001893, "name_string_id": 382920, "name": "Paul Powers"}
+      ],
+      "item_ids": [75214, 75290, 75355, 75420, 75485, 75539],
+      "source": "(R) Fanbyte fr_mob:Paul_Powers and fr_mob:Saul_Powers: Shards at 3 Sandy Lane. Power Shard II from each of the same six Seaside combat job shelves."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000001944, "name_string_id": 116044, "name": "Amai"}
+      ],
+      "item_ids": [76214, 76215, 76216, 76217, 76218, 76219],
+      "source": "(R) Fanbyte fr_mob:Amai: Ninja Clothing; e3wg_eoqAN0 2:30 shows her coin and prompt. The Nokizaru set from Seaside's Twisting Hornet, without the blades and accessories."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000001325, "name_string_id": 46930, "name": "Bubby"}
+      ],
+      "item_ids": [2862, 2859, 2896, 2898, 2906, 2895, 2861, 2860, 2899, 2902, 2897, 2900],
+      "source": "Fanbyte fr_mob:Bubby, Robgoblin Camp: twelve named cooking supplies from Bat Meat through Spice. Same definitions as Belches. GJkV9bWP-vw 1:58 shows Crafting Supplies."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000002519, "name_string_id": 46927, "name": "Tonk"}
+      ],
+      "item_ids": [30914, 10271, 10339],
+      "source": "Fanbyte fr_mob:Tonk: Shimmering Sun Triangle Shard 866, Shining Spectral Triangle Shard 1236, Shining Sun Triangle Shard 1236. No substitutions for the historical jewelry."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000002681, "name_string_id": 5102702, "name": "Click"},
+        {"spawn_guid": 100000002984, "name_string_id": 5102702, "name": "Click"},
+        {"spawn_guid": 100000003023, "name_string_id": 5102702, "name": "Click"}
+      ],
+      "item_ids": [76052, 76053, 76054, 76055, 76060, 76061, 76062, 76063],
+      "source": "(R) Click opposite Clack (rR7-yf8dZJ8 1:20), model 4614 human_m_merchant_demolition, subtitle 5102703: Derby, not Kart. The rank 12 and 16 Derby equivalents of Clack's two driver equipment sets."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000002888, "name_string_id": 5102436, "name": "Alaric"}
+      ],
+      "item_ids": [75120, 75121, 76318, 76319, 76320, 76321, 76322, 76323],
+      "source": "(R) NsI9gVOLMFE 0:34 Warrior Gear, model 4554. Starter cudgels and Standard Action Warrior set from Claudia."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000002191, "name_string_id": 5102514, "name": "Tetherhex"}
+      ],
+      "item_ids": [75151, 76386, 76387, 76388, 76389, 76390, 76391, 76392, 76393],
+      "source": "(R) 5kJgid-XlGM 2:16 Wizard Gear, model 4589. Starter Sparkle Twig and Novice Wizard set from Linraist."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000004049, "name_string_id": 78995, "name": "Clervus"}
+      ],
+      "item_ids": [102, 104, 1639, 1694, 1664, 1714, 12156, 12037, 12243, 12565, 12389, 12682],
+      "source": "(R) Fanbyte fr_mob:Clervus: Power Charmed in pink and black including both shoe variants. Use the client's explicitly colored sets and current rank requirement, not the guide's older level 20."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000001515, "name_string_id": 382887, "name": "Figwort"}
+      ],
+      "item_ids": [21695, 21152, 21550, 21327, 20975, 1404, 1393, 1399, 1408],
+      "source": "Fanbyte fr_mob:Figwort: black Blaze Branded apron, boots, goggleguard, gloves and shirt; pink gloves, shirt, boots and apron. Client level 20 and 9453 coins, not the level 17 plain set."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000001481, "name_string_id": 385669, "name": "Tinker Smolderings"}
+      ],
+      "item_ids": [75584, 75585],
+      "source": "(R) Fanbyte fr_mob:Tinker_Smolderings: advanced Blacksmith Forge Blowers. Use the current rank 16 Forgeblowers stocked by Keller and Fry, not a claimed match to the four older rank 17 colors."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000002411, "name_string_id": 141375, "name": "Dasher Fancypants"},
+        {"spawn_guid": 100000033447, "name_string_id": 79006, "name": "Yia"}
+      ],
+      "item_ids": [200, 205, 391, 394, 413, 416],
+      "source": "(R) vijdqjgQVvQ 3:02 and 5:02, subtitle 5102739: Freestyle shirts. Dyeable shirt styles named on Fanbyte fr_mob:Dasher_Fancypants and fr_mob:Sassy_Fancypants; use the newer shirt/pants split instead of the older men's/women's stalls."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000002412, "name_string_id": 141376, "name": "Sassy Fancypants"},
+        {"spawn_guid": 100000002430, "name_string_id": 139539, "name": "Pinke"}
+      ],
+      "item_ids": [14951, 29010, 29041, 29044],
+      "source": "(R) vijdqjgQVvQ 1:38 and 5:02, subtitle 5102740: Freestyle Pants. Boot-Cut Pants, Stitched Capris, Striped Baggy Pants and Baggy Jeans from the same two Fanbyte stock lists."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000002415, "name_string_id": 139536, "name": "Ribbons"}
+      ],
+      "item_ids": [75586, 75587, 75590, 75591],
+      "source": "(R) Fanbyte fr_mob:Ribbons: Chef tools, spatulas and skillets. Use Giggles' spatulas and Tatounbor's skillets with the current tint groups."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000033430, "name_string_id": 46931, "name": "Jyn Warbletune"}
+      ],
+      "item_ids": [55, 56, 879],
+      "source": "(R) PgAnSFoUk9U 2:38 Supplies. Use Bruno Battlerock's basic supply shelf: Wooden Plank, Thorny Fasteners and Singing Coal."
+    },
+    {
+      "actors": [
+        {"spawn_guid": 100000003290, "name_string_id": 382807, "name": "Brann Dirtwings"},
+        {"spawn_guid": 100000033725, "name_string_id": 385662, "name": "Freddy MacIsaac"}
+      ],
+      "item_ids": [175, 176, 2173],
+      "source": "(R) UQNUNJ8mn6k 1:12 and Og-juPzCe08 1:36: generic merchants, subtitle 3227. No identified specialty; reuse Duana's general stall without adding new offers."
     }
   ],
   "vendor_counters": {

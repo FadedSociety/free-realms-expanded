@@ -17,6 +17,28 @@
   },
   "records": [
     {
+      "spawn_guid": 100000004765,
+      "legacy_npc_id": 4765,
+      "model_id": 1789,
+      "model_file_name": "evnt_world_party_luau_chug_drum_02.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [-451.7426, -3.577682, -1209.92],
+      "heading": -0.947512,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3332; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4765 (ModelId=1789, ModelFileName=evnt_world_party_luau_chug_drum_02.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Exact XYZ duplicate of drum 4764, facing only 0.022 radians apart. Keep a single drum with the installed mesh rather than overlapping two bodies."
+      }
+    },
+    {
       "spawn_guid": 100000031513,
       "legacy_npc_id": 31513,
       "model_id": 1057,

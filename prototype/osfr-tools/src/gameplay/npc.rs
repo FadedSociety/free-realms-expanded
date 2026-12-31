@@ -1758,9 +1758,20 @@ impl Gameplay {
         Ok(None)
     }
 
+    // Fanbyte Mystic Glint: the wing shelf shows the current gender only. Type 12,
+    // slot 7 is the client's wing style card. Apply the same rule to forged orders.
+    fn vendor_card_fits(&self, item: i32) -> bool {
+        self.inventory.reward_fits_gender(item, self.gender)
+            || self.inventory.definition_slot(item) != Some(7)
+            || !self.inventory.presentation(item).is_ok_and(|row| row.item_type == 12)
+    }
+
     /// (R) Check the same unlocked job for both class and minimum rank, even if another
     /// job is active. Content without progression follows the permissive equip route.
     pub(super) fn vendor_rank_eligible(&self, item: i32) -> bool {
+        if !self.vendor_card_fits(item) {
+            return false;
+        }
         if let Some(rank) = crate::farming::gear_rank(item) {
             return self.farm_rank(3).max(self.farm_rank(5)) >= rank
                 && self.inventory.reward_fits_gender(item, self.gender)
@@ -2839,7 +2850,7 @@ pub(super) fn coin_merchant_packets(
         let Some(price) = item.purchase_price_coins else {
             continue;
         };
-        if !inventory.has_definition(item.item_id) {
+        if !inventory.has_definition(item.item_id) || !game.vendor_card_fits(item.item_id) {
             continue;
         }
         // T529: do not advertise a row the coin store refuses (an unbound pet item, a ride, a

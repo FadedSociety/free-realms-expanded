@@ -111,6 +111,8 @@ fn world_entry_sends_the_whole_atlas_and_walking_to_a_stone_finds_it() {
     let entry = game.initialize_world(&at(START), 500).unwrap();
     let rows = atlas(&entry);
     assert!(!rows.iter().any(|r| matches!(r.id, 140 | 163)));
+    // Thorny Tillage's bushel is a game entrance, not the Highroad Spiralmint patch.
+    assert_eq!(rows.iter().find(|r| r.id == 25).unwrap().sub_name_id, 100_869);
     let year_round = points().iter().filter(|p| p.get("live_event").is_none()).count();
     assert_eq!(rows.len(), year_round);
     assert!(entry.changed);
@@ -227,6 +229,31 @@ fn moving_merchant_updates_the_pin_and_announces_the_same_town_once() {
         let denied = game.handle_in_world(&op90(155), &here, now + 3_200).unwrap();
         assert!(denied.relocation.is_none());
     }
+}
+
+#[test]
+fn seaside_teleport_is_offered_only_after_visiting_the_stone() {
+    let mut game = game();
+    let seaside = |out: &Outcome| {
+        let row = atlas(out).into_iter().find(|r| r.id == 13).unwrap();
+        (row.notification_type, row.sub_name_id)
+    };
+    // The Launch Pads are in Seaside, but still about 100 m from the stone.
+    let pads = game.handle_in_world(&op90(123), &at(START), 1_000).unwrap();
+    let here = at(pads.relocation.unwrap().position);
+    let before = game.handle_in_world(&[56, 0], &here, 7_000).unwrap();
+    assert_eq!(seaside(&before), (8, 6_100_301));
+    let denied = game.handle_in_world(&op90(13), &here, 7_001).unwrap();
+    assert!(denied.relocation.is_none() && text(&denied).contains("not attuned"));
+
+    let stone = game.npc_table().unwrap().actor_position(100_000_002_164).unwrap();
+    let found = game.on_location(&at(stone), 30_000).unwrap();
+    assert_eq!(seaside(&found), (7, 382845));
+    let mut relogged = Gameplay::load(&content(), Some(game.state())).unwrap();
+    let again = relogged.handle_in_world(&[56, 0], &here, 31_000).unwrap();
+    assert_eq!(seaside(&again), (7, 382845));
+    let trip = relogged.handle_in_world(&op90(13), &here, 31_001).unwrap();
+    assert_eq!(trip.relocation.unwrap().position, [-636.96, 9.31, -1041.615]);
 }
 
 #[test]

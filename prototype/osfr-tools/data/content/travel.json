@@ -611,13 +611,13 @@
       "heading": -0.938,
       "icon_id": 7555,
       "notification_type": 6,
-      "sub_name_id": 382867,
+      "sub_name_id": 100869,
       "unknown_11": 0,
       "breadcrumb_quest_id": 1810,
       "teleport_location_id": 210039,
       "atlas": "sacredgrove",
       "unknown_15": 0,
-      "spawn_source": "(R) Face the thorny-tillage Harvesting bushel (terrain object 1254797420) from ground clear of the surrounding crops."
+      "spawn_source": "(R) Face the thorny-tillage Harvesting bushel (terrain object 1254797420). Use its game 119 title (W5NLGqGVa0E 00:54) rather than the board crop list 382867 so this is not mistaken for the Spiralmint Patch (134)."
     },
     {
       "id": 28,

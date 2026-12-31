@@ -1,6 +1,11 @@
 //! A public Luau is paid for on the wire, not by installing a run in the test.
 use super::*;
-use osfr_tools::{npc_interaction::{NpcAction, NpcInteraction}, world_events::{WorldEvents, luau}};
+use osfr_tools::{
+    npc_interaction::{MerchantBuyRequestV2, NpcAction, NpcInteraction, decode_merchant_list_66_42, encode_merchant_buy_66_43},
+    world_events::{WorldEvents, luau},
+};
+#[path = "../../../tests/common/adventurer.rs"]
+mod adventurer;
 #[path = "../../../tests/common/gateway_vendor.rs"]
 mod packets;
 #[path = "../../../tests/common/luau_content.rs"]
@@ -51,8 +56,14 @@ fn luau_checkout_commit_draw_order_merchant_replay_and_expiry() {
     let gateway = &mut server.sessions.get_mut(&buyer).unwrap().gateway;
     let mut state = gateway.gameplay().unwrap().state();
     state.inventory.coins = 60_000;
-    state.sc_wallet.get_or_insert_with(Default::default).balance = 500;
+    let wallet = state.sc_wallet.get_or_insert_with(Default::default);
+    wallet.balance = 500;
+    wallet.welcomed = true;
     gateway.enable_gameplay(&package.0, Some(state)).unwrap();
+    let mut identity = adventurer::identity(&package.0);
+    identity.gender = 1;
+    identity.guid = gateway.state().guid;
+    gateway.set_identity(identity).unwrap();
     let snapshot = |server: &Server| server.sessions[&buyer].gateway.gameplay().unwrap().state();
     let initial = snapshot(&server);
     let click = packets::interact(host);
@@ -122,11 +133,38 @@ fn luau_checkout_commit_draw_order_merchant_replay_and_expiry() {
     send(&mut server, buyer, &ticket, 2200).unwrap();
     assert_eq!(snapshot(&server).inventory.coins, 40_000);
     assert_eq!(server.world.world_events.parties().run(site), run);
-    let display = packets::interact(scene[2].actor_id);
-    let window = send(&mut server, buyer, &display, 2300).unwrap();
-    assert!(window.iter().any(|p| p.starts_with(&[66, 0, 5, 0])));
-    assert!(window.iter().any(|p| p.starts_with(&[66, 0, 42, 0])));
-    let order = packets::vendor_buy_packet(3000, 910234, 1);
+    // Select another outfit first. Opening an SC window triggers a wallet
+    // request, which replaces the client's store before the buyer clicks Buy.
+    let open = |server: &mut Server, index: usize, now| {
+        let guid = scene[index].actor_id;
+        let window = send(server, buyer, &packets::interact(guid), now).unwrap();
+        let list = window.iter().find_map(|p| decode_merchant_list_66_42(p).ok()).unwrap();
+        let [row] = list.group.entries.as_slice() else { panic!("expected one outfit") };
+        let [stamp, _, _, low, high, _, _] = list.group.fields;
+        assert_eq!(u64::from(low) | (u64::from(high) << 32), guid);
+        assert_eq!(row.item_id, 910232 + index as u32);
+        [low, high, stamp]
+    };
+    let stale = open(&mut server, 0, 2290);
+    let current = open(&mut server, 2, 2300);
+    let refresh = send(&mut server, buyer, &[66, 0, 10, 0], 2301).unwrap();
+    let store = refresh.iter().find(|p| p.starts_with(&[66, 0, 5, 0])).unwrap();
+    for sku in 910232u32..=910239 {
+        let key = (u64::from(sku) * 0x1_0000_0001).to_le_bytes();
+        assert_eq!(store.windows(8).filter(|w| *w == key).count(), 1, "missing or duplicate pack {sku}");
+    }
+    let mut details = vec![66, 0, 27, 0];
+    for n in [1u32, 1, 910234, 0] { details.extend(n.to_le_bytes()); }
+    let definitions = send(&mut server, buyer, &details, 2302).unwrap();
+    assert!(definitions.iter().any(|p| p.starts_with(&[35, 0, 37, 0])));
+    assert!(definitions.iter().any(|p| p.starts_with(&[66, 0, 28, 0]) && p[12..16] == 910234u32.to_le_bytes()));
+    let buy = |context, sku, tracking| encode_merchant_buy_66_43(&MerchantBuyRequestV2 {
+        initial_dwords: [sku, 1], context_dwords: context, context_bytes: b"en_US".to_vec(),
+        trailing_dwords: [0, 0, tracking],
+    }).unwrap();
+    send(&mut server, buyer, &buy(stale, 910232, 2999), 2303).unwrap();
+    assert_eq!(snapshot(&server).sc_wallet.unwrap().balance, 500);
+    let order = buy(current, 910234, 3000);
     // The film's shop gives the member discount. Apply it before the realm's price scale.
     let game = server.sessions[&buyer].gateway.gameplay().unwrap();
     let mut member = game.clone();
@@ -160,7 +198,7 @@ fn luau_checkout_commit_draw_order_merchant_replay_and_expiry() {
     assert_eq!(removed(&expired), scene.len());
     assert_eq!(removed(&last), scene.len());
     assert_eq!(server.world.world_events.parties().run(site), 0);
-    send(&mut server, buyer, &packets::vendor_buy_packet(3001, 910234, 1), start + luau::DURATION_MS + 1).unwrap();
+    send(&mut server, buyer, &buy(current, 910234, 3001), start + luau::DURATION_MS + 1).unwrap();
     assert_eq!(snapshot(&server).sc_wallet, dressed.sc_wallet);
     drop(server);
     fs::remove_dir_all(scratch).unwrap();

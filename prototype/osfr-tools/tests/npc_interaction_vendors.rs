@@ -316,6 +316,18 @@ fn vendor_stock_is_loadable_and_supported_by_content_evidence() {
         }
     }
     assert!(vendor_keys.is_subset(&stocked), "coin and fixed SC vendors must be indexed");
+    for shelf in vendor_data["counter_stock"].as_array().unwrap() {
+        assert!(!shelf["source"].as_str().unwrap().is_empty());
+        for id in shelf["item_ids"].as_array().unwrap() {
+            let item = id.as_i64().unwrap();
+            assert!(inventory.has_definition(item as i32), "unknown counter item {item}");
+            assert!(prices[&item]["purchase_price_coins"].as_u64().unwrap() > 0);
+        }
+        for actor in shelf["actors"].as_array().unwrap() {
+            let guid = actor["spawn_guid"].as_u64().unwrap();
+            assert!(vendor_keys.insert(guid) && stocked.contains(&guid), "counter {guid}");
+        }
+    }
     let stops = stocked.len() - vendor_keys.len();
     assert_eq!(stops, 6);
     for id in stocked.difference(&vendor_keys) {

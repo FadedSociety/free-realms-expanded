@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "locale": "en_US",
-  "notice": "Text our server shows that the stock client locale lacks (opening objective labels; the town mailbox's Read mail, text id 6100101). The launcher adds these rows to the player's own locale; row hash = Jenkins lookup2 of \"Global.Text.<id>\"; rc-0136 quest offer lines the stock locale lacks, from the wiki (R), text ids 6200001 and up). Reconstructed pet conditioner name and tooltip: 6100201 and 6100202.",
+  "notice": "Text our server shows that the stock client locale lacks (opening objective labels; the town mailbox's Read mail, text id 6100101). The launcher adds these rows to the player's own locale; row hash = Jenkins lookup2 of \"Global.Text.<id>\"; rc-0136 quest offer lines the stock locale lacks, from the wiki (R), text ids 6200001 and up). Reconstructed pet conditioner name and tooltip: 6100201 and 6100202. Undiscovered warpstone hint: 6100301.",
   "rows": [
     {
       "hash": 244584014,
@@ -52,6 +52,11 @@
       "hash": 673841104,
       "tag": "ucdt",
       "text": "I am the mighty Mekaletaliki! Do you take the Mighty Mekaletaliki Question Challenge?<BR>Find my brother and speak to him."
+    },
+    {
+      "hash": 974249728,
+      "tag": "ucdt",
+      "text": "Visit this warpstone first."
     },
     {
       "hash": 976387914,

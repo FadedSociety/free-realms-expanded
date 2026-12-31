@@ -21,6 +21,10 @@ fn within_reach(at: [f32; 3], character: &CharacterState) -> bool {
 impl Gameplay {
     pub(super) fn display_in_reach(&self, context: [u32; 3], character: &CharacterState) -> bool {
         let target = u64::from(context[0]) | (u64::from(context[1]) << 32);
+        if crate::world_events::WorldEvents::is_event_guid(target) {
+            // Timed mannequins belong to this viewer's live event, not the static NPC table.
+            return self.party_display(target, character).is_some();
+        }
         self.npc_visibility.as_ref()
             .and_then(|v| v.model_location(target))
             .is_some_and(|(_, zone, at)| zone == character.zone_id && within_reach(at, character))
@@ -47,13 +51,17 @@ impl Gameplay {
                 && (sku != 910_233 || self.look().is_some_and(|look| look.model == 1));
             let Some(shop) = self.npc_coin_shop.as_mut() else { return Ok(None); };
             let Some(offer) = shop.sc_catalogue().party_offer(sku) else { return Ok(None); };
-            let store = crate::station_cash::store_packet(shop.sc_catalogue(), &[offer]);
+            let mut out = Outcome::default();
+            if winter {
+                out.replies.push(crate::station_cash::store_packet(shop.sc_catalogue(), &[offer]));
+            }
             let rows = std::iter::once((&offer.listing, (!fits).then_some(0)));
             let context = [request.target as u32, (request.target >> 32) as u32, now_ms as u32];
             let window = sc_window(shop, context, u32::MAX, rows)?;
             shop.open_sc_merchant(context, Vec::new());
             if fits { shop.party_display = Some((request.target, offer)); }
-            return Ok(Some(Outcome { replies: vec![store, window], ..Outcome::default() }));
+            out.replies.push(window);
+            return Ok(Some(out));
         }
         // Seasonal displays outside their party window stay closed.
         if winter { return Ok(Some(Outcome::default())); }

@@ -1067,6 +1067,8 @@ pub enum Undiscovered {
 /// Notification type of a warpstone row, and of one the Atlas draws disabled.
 pub const WARPSTONE_NOTIFICATION: i32 = 7;
 pub const DISABLED_WARPSTONE_NOTIFICATION: i32 = 8;
+/// “Visit this warpstone first.” in the launcher's locale-additions.json.
+const VISIT_WARPSTONE_FIRST: i32 = 6_100_301;
 /// Notification types the client's Atlas offers no teleport for (atlas movie
 /// `rollOutTeleportConfirm` returns for 8, 10 and 11), so the server honours none.
 const NO_TELEPORT_NOTIFICATIONS: [i32; 3] = [8, 10, 11];
@@ -1207,13 +1209,14 @@ impl WarpRegistry {
             None => (listed.filter(|row| self.attuned.contains(&row.id)).cloned()).collect(),
             Some(Undiscovered::Hidden) => (listed.filter(|row| found(row)).cloned()).collect(),
             Some(Undiscovered::Disabled) => listed
-                .map(|row| PointOfInterestDefinition {
-                    notification_type: if found(row) {
-                        row.notification_type
-                    } else {
-                        DISABLED_WARPSTONE_NOTIFICATION
-                    },
-                    ..row.clone()
+                .cloned()
+                .map(|mut row| {
+                    // Type 8 disables the click but the Atlas still renders the row's subtitle.
+                    if !found(&row) {
+                        row.notification_type = DISABLED_WARPSTONE_NOTIFICATION;
+                        row.sub_name_id = VISIT_WARPSTONE_FIRST;
+                    }
+                    row
                 })
                 .collect(),
         };

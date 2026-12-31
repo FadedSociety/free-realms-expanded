@@ -1078,14 +1078,15 @@ fn add_sites(
         // T553: only the Chef harvest file starts regional games, and only ones the client names.
         // P-quest-games: a Miner pool may start one of the client's ore rows (the rich veins 92-100
         // beside the Games window's 91-99); `mining.json` must offer it or the click is refused.
-        let starts = |game: i32| match source {
-            NodeSource::Gather(Gather::Harvesting) => region(game).is_some(),
-            NodeSource::Gather(Gather::Mining) => crate::mining::is_ore_row(game),
-            _ => false,
+        let regional_name = match (source, pool.game_id) {
+            (_, None) => None,
+            (NodeSource::Gather(Gather::Harvesting), Some(game)) => {
+                Some(region(game).ok_or_else(|| bad("a node pool names a game it cannot start"))?.name_id)
+            }
+            (NodeSource::Gather(Gather::Mining), Some(game)) if crate::mining::is_ore_row(game) => None,
+            _ if materials => None,
+            _ => return Err(bad("a node pool names a game it cannot start")),
         };
-        if !materials && pool.game_id.is_some_and(|game| !starts(game)) {
-            return Err(bad("a node pool names a game it cannot start"));
-        }
         // T547: a model scale or alias the client cannot draw is refused at load, not sent.
         if !node_type.scale.is_finite()
             || node_type.scale <= 0.0
@@ -1172,12 +1173,21 @@ fn add_sites(
         }
         presentation.scale = Some(node_type.scale);
         presentation.cursor = cursor.map(|id| Cursor { id, flag: false });
-        presentation.name_id = node_type.name_id;
+        presentation.name_id = node_type.name_id.or(regional_name);
         presentation.texture_alias = alias(&node_type.texture_alias)?;
         presentation.tint_alias = alias(&node_type.tint_alias)?;
         presentation
             .notifications
             .clone_from(&node_type.notifications);
+        // The farms share one plot type. Its unnamed marker and X prompt identify
+        // the local Harvesting game, not a plant that gives a sample on click.
+        if let Some(name) = regional_name {
+            for marker in &mut presentation.notifications {
+                if marker.name_id == 0 {
+                    marker.name_id = name;
+                }
+            }
+        }
         let rows: Vec<_> = content
             .spawns
             .iter()

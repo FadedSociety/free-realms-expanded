@@ -657,6 +657,79 @@ fn stock_ids(group: &MerchantGroupV2) -> BTreeSet<i32> {
     group.entries.iter().map(|e| i32::try_from(e.item_id).unwrap()).collect()
 }
 
+fn counter_window(game: &mut Gameplay, guid: u64, player: &CharacterState, now: u64) -> MerchantGroupV2 {
+    let menu = npc_quest_chain::interact(game, player, guid, now);
+    let choice = npc_quest_chain::menu_option(&menu, 30_139);
+    let packet = menu.replies.iter().find(|p| p.starts_with(&[26, 0, 9, 0])).unwrap();
+    assert_eq!(packet[12], 1, "single Coin Shop action should auto-select for {guid}");
+    let opened = game.handle_in_world(&select(guid, choice as u32), player, now + 1).unwrap();
+    let window = opened.replies.iter().find(|p| p.starts_with(&[165, 0, 10, 0]))
+        .unwrap_or_else(|| panic!("no merchant window for {guid}"));
+    let group = decode_coin_merchant_list_165_10(window).unwrap();
+    assert_eq!(u64::from(group.fields[3]) | (u64::from(group.fields[4]) << 32), guid);
+    group
+}
+
+#[test]
+fn seaside_coin_counters_route_the_drawn_actor_and_sell_only_their_own_stock() {
+    const PINKY: u64 = 100_000_001_793;
+    const MYSTIC: u64 = 100_000_001_797;
+    let release = content_dir().with_file_name("release");
+    let mut state = Gameplay::load(&release, None).unwrap().state();
+    state.inventory.coins = 1_000;
+    let mut base = Gameplay::load(&release, Some(state)).unwrap();
+    base.set_game_rules(GameRuleSet::new(MembershipState::new(false, None), RulePolicy::default()));
+    let mut identity = adventurer::identity(&release);
+    identity.attachments.clear();
+    for (gender, first, other) in [(2, 36_030, 36_036), (1, 36_036, 36_030)] {
+        let mut game = base.clone();
+        identity.gender = gender;
+        game.apply_identity(&identity).unwrap();
+        for (guid, name_id, item, price, foreign, now) in [
+            (PINKY, 116_039, 175, 5, first, NOW),
+            (MYSTIC, 45_796, first, 270, other, NOW + 10),
+        ] {
+            let (shown, position) = game.npc_table().unwrap().actor_name_at(guid).unwrap();
+            assert_eq!(shown, name_id);
+            let player = npc_greetings::character_at(position);
+            let group = counter_window(&mut game, guid, &player, now);
+            let expected = if guid == PINKY {
+                BTreeSet::from([175, 176, 2173])
+            } else {
+                (first..first + 6).collect()
+            };
+            assert_eq!(stock_ids(&group), expected);
+            assert!(group.entries.iter().all(|row| row.can_buy));
+
+            // Neither a different shop's stock nor a hidden wing card can be ordered by ID.
+            let before = game.inventory_state().clone();
+            for forged in [
+                coin_buy_packet(guid, group.fields[0], foreign, 1),
+                gateway_vendor::vendor_buy_packet(123, foreign, 1),
+            ] {
+                game.handle_in_world(&forged, &player, now + 2).unwrap();
+                assert_eq!(game.inventory_state(), &before);
+            }
+            check_sale(&mut game, &player, &group, item, price, false, now + 3);
+        }
+    }
+}
+
+#[test]
+fn named_coin_counters_open_nonempty_windows_at_their_own_world_positions() {
+    let mut game = buyer_at_rank(&content_dir().with_file_name("release"), 20);
+    let vendors = read_json(&content_dir().join("vendors.json"));
+    for shelf in vendors["counter_stock"].as_array().unwrap() {
+        for actor in shelf["actors"].as_array().unwrap() {
+            let guid = actor["spawn_guid"].as_u64().unwrap();
+            let position = game.npc_table().unwrap().actor_position(guid).unwrap();
+            let player = npc_greetings::character_at(position);
+            let group = counter_window(&mut game, guid, &player, NOW);
+            assert!(group.entries.iter().any(|row| row.can_buy), "no eligible stock for {guid}");
+        }
+    }
+}
+
 #[test]
 fn callahan_sells_the_diploma_only_while_the_debt_is_unpaid() {
     use npc_quest_chain as q;

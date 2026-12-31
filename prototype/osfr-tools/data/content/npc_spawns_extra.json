@@ -20705,6 +20705,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -703.8281,
         -45.12302,
@@ -20715,7 +20716,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) rc-0136 F4 gather 2: the Legacy row has no NameId; it takes its kind's client name 5100854 'Stainberry Plant' so the name-keyed npc_presentation.json row gives it the 35/12 cursor and the click answer every other Stainberry Plant has."
+          "evidence": "(R) W5NLGqGVa0E 01:10–01:12 and 0mJBW1a0EIc 05:44 show the Stainberry Plant prompt on the purple bush. Use Global.Text 5100854 for the prompt and also show its name above the bush; unlike Spiralmint it has no wild sample marker."
         },
         {
           "kind": "legacy-data",
@@ -20731,6 +20732,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -707.0765,
         -44.97206,
@@ -20741,7 +20743,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) rc-0136 F4 gather 2: the Legacy row has no NameId; it takes its kind's client name 5100854 'Stainberry Plant' so the name-keyed npc_presentation.json row gives it the 35/12 cursor and the click answer every other Stainberry Plant has."
+          "evidence": "(R) W5NLGqGVa0E 01:10–01:12 and 0mJBW1a0EIc 05:44 show the Stainberry Plant prompt on the purple bush. Use Global.Text 5100854 for the prompt and also show its name above the bush; unlike Spiralmint it has no wild sample marker."
         },
         {
           "kind": "legacy-data",
@@ -20757,6 +20759,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -710.9586,
         -45.11017,
@@ -20767,7 +20770,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) rc-0136 F4 gather 2: the Legacy row has no NameId; it takes its kind's client name 5100854 'Stainberry Plant' so the name-keyed npc_presentation.json row gives it the 35/12 cursor and the click answer every other Stainberry Plant has."
+          "evidence": "(R) W5NLGqGVa0E 01:10–01:12 and 0mJBW1a0EIc 05:44 show the Stainberry Plant prompt on the purple bush. Use Global.Text 5100854 for the prompt and also show its name above the bush; unlike Spiralmint it has no wild sample marker."
         },
         {
           "kind": "legacy-data",
@@ -20783,6 +20786,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -713.847,
         -44.96101,
@@ -20793,7 +20797,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) rc-0136 F4 gather 2: the Legacy row has no NameId; it takes its kind's client name 5100854 'Stainberry Plant' so the name-keyed npc_presentation.json row gives it the 35/12 cursor and the click answer every other Stainberry Plant has."
+          "evidence": "(R) W5NLGqGVa0E 01:10–01:12 and 0mJBW1a0EIc 05:44 show the Stainberry Plant prompt on the purple bush. Use Global.Text 5100854 for the prompt and also show its name above the bush; unlike Spiralmint it has no wild sample marker."
         },
         {
           "kind": "legacy-data",
@@ -20809,6 +20813,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -716.5787,
         -45.15627,
@@ -20819,7 +20824,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) rc-0136 F4 gather 2: the Legacy row has no NameId; it takes its kind's client name 5100854 'Stainberry Plant' so the name-keyed npc_presentation.json row gives it the 35/12 cursor and the click answer every other Stainberry Plant has."
+          "evidence": "(R) W5NLGqGVa0E 01:10–01:12 and 0mJBW1a0EIc 05:44 show the Stainberry Plant prompt on the purple bush. Use Global.Text 5100854 for the prompt and also show its name above the bush; unlike Spiralmint it has no wild sample marker."
         },
         {
           "kind": "legacy-data",
@@ -21201,6 +21206,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -697.8428,
         -45.1312,
@@ -21211,7 +21217,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) rc-0136 F4 gather 2: the Legacy row has no NameId; it takes its kind's client name 5100854 'Stainberry Plant' so the name-keyed npc_presentation.json row gives it the 35/12 cursor and the click answer every other Stainberry Plant has."
+          "evidence": "(R) W5NLGqGVa0E 01:10–01:12 and 0mJBW1a0EIc 05:44 show the Stainberry Plant prompt on the purple bush. Use Global.Text 5100854 for the prompt and also show its name above the bush; unlike Spiralmint it has no wild sample marker."
         },
         {
           "kind": "legacy-data",
@@ -21227,6 +21233,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -700.8588,
         -44.94806,
@@ -21237,7 +21244,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) rc-0136 F4 gather 2: the Legacy row has no NameId; it takes its kind's client name 5100854 'Stainberry Plant' so the name-keyed npc_presentation.json row gives it the 35/12 cursor and the click answer every other Stainberry Plant has."
+          "evidence": "(R) W5NLGqGVa0E 01:10–01:12 and 0mJBW1a0EIc 05:44 show the Stainberry Plant prompt on the purple bush. Use Global.Text 5100854 for the prompt and also show its name above the bush; unlike Spiralmint it has no wild sample marker."
         },
         {
           "kind": "legacy-data",
@@ -21253,6 +21260,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -704.1153,
         -45.14088,
@@ -21263,7 +21271,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) rc-0136 F4 gather 2: the Legacy row has no NameId; it takes its kind's client name 5100854 'Stainberry Plant' so the name-keyed npc_presentation.json row gives it the 35/12 cursor and the click answer every other Stainberry Plant has."
+          "evidence": "(R) W5NLGqGVa0E 01:10–01:12 and 0mJBW1a0EIc 05:44 show the Stainberry Plant prompt on the purple bush. Use Global.Text 5100854 for the prompt and also show its name above the bush; unlike Spiralmint it has no wild sample marker."
         },
         {
           "kind": "legacy-data",
@@ -29801,6 +29809,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -2161.098,
         -31.96,
@@ -29811,7 +29820,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) rc-0136 F4 gather 2: the Legacy row has no NameId; it takes its kind's client name 5100854 'Stainberry Plant' so the name-keyed npc_presentation.json row gives it the 35/12 cursor and the click answer every other Stainberry Plant has."
+          "evidence": "(R) W5NLGqGVa0E 01:10–01:12 and 0mJBW1a0EIc 05:44 show the Stainberry Plant prompt on the purple bush. Use Global.Text 5100854 for the prompt and also show its name above the bush; unlike Spiralmint it has no wild sample marker."
         },
         {
           "kind": "legacy-data",
@@ -29827,6 +29836,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -2159.89,
         -31.96,
@@ -29837,7 +29847,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) rc-0136 F4 gather 2: the Legacy row has no NameId; it takes its kind's client name 5100854 'Stainberry Plant' so the name-keyed npc_presentation.json row gives it the 35/12 cursor and the click answer every other Stainberry Plant has."
+          "evidence": "(R) W5NLGqGVa0E 01:10–01:12 and 0mJBW1a0EIc 05:44 show the Stainberry Plant prompt on the purple bush. Use Global.Text 5100854 for the prompt and also show its name above the bush; unlike Spiralmint it has no wild sample marker."
         },
         {
           "kind": "legacy-data",
@@ -29853,6 +29863,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -2158.236,
         -31.96,
@@ -29863,7 +29874,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) rc-0136 F4 gather 2: the Legacy row has no NameId; it takes its kind's client name 5100854 'Stainberry Plant' so the name-keyed npc_presentation.json row gives it the 35/12 cursor and the click answer every other Stainberry Plant has."
+          "evidence": "(R) W5NLGqGVa0E 01:10–01:12 and 0mJBW1a0EIc 05:44 show the Stainberry Plant prompt on the purple bush. Use Global.Text 5100854 for the prompt and also show its name above the bush; unlike Spiralmint it has no wild sample marker."
         },
         {
           "kind": "legacy-data",
@@ -29879,6 +29890,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -2156.952,
         -31.96,
@@ -29889,7 +29901,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) rc-0136 F4 gather 2: the Legacy row has no NameId; it takes its kind's client name 5100854 'Stainberry Plant' so the name-keyed npc_presentation.json row gives it the 35/12 cursor and the click answer every other Stainberry Plant has."
+          "evidence": "(R) W5NLGqGVa0E 01:10–01:12 and 0mJBW1a0EIc 05:44 show the Stainberry Plant prompt on the purple bush. Use Global.Text 5100854 for the prompt and also show its name above the bush; unlike Spiralmint it has no wild sample marker."
         },
         {
           "kind": "legacy-data",
@@ -29905,6 +29917,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -2155.844,
         -31.96,
@@ -29915,7 +29928,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) rc-0136 F4 gather 2: the Legacy row has no NameId; it takes its kind's client name 5100854 'Stainberry Plant' so the name-keyed npc_presentation.json row gives it the 35/12 cursor and the click answer every other Stainberry Plant has."
+          "evidence": "(R) W5NLGqGVa0E 01:10–01:12 and 0mJBW1a0EIc 05:44 show the Stainberry Plant prompt on the purple bush. Use Global.Text 5100854 for the prompt and also show its name above the bush; unlike Spiralmint it has no wild sample marker."
         },
         {
           "kind": "legacy-data",
@@ -30425,6 +30438,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -2175.375,
         -31.96,
@@ -30435,7 +30449,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) rc-0136 F4 gather 2: the Legacy row has no NameId; it takes its kind's client name 5100854 'Stainberry Plant' so the name-keyed npc_presentation.json row gives it the 35/12 cursor and the click answer every other Stainberry Plant has."
+          "evidence": "(R) W5NLGqGVa0E 01:10–01:12 and 0mJBW1a0EIc 05:44 show the Stainberry Plant prompt on the purple bush. Use Global.Text 5100854 for the prompt and also show its name above the bush; unlike Spiralmint it has no wild sample marker."
         },
         {
           "kind": "legacy-data",
@@ -30451,6 +30465,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -2171.804,
         -31.96,
@@ -30461,7 +30476,7 @@
       "source": [
         {
           "kind": "reconstructed",
-          "evidence": "(R) rc-0136 F4 gather 2: the Legacy row has no NameId; it takes its kind's client name 5100854 'Stainberry Plant' so the name-keyed npc_presentation.json row gives it the 35/12 cursor and the click answer every other Stainberry Plant has."
+          "evidence": "(R) W5NLGqGVa0E 01:10–01:12 and 0mJBW1a0EIc 05:44 show the Stainberry Plant prompt on the purple bush. Use Global.Text 5100854 for the prompt and also show its name above the bush; unlike Spiralmint it has no wild sample marker."
         },
         {
           "kind": "legacy-data",
@@ -54268,8 +54283,8 @@
     {
       "spawn_guid": 100000004764,
       "legacy_npc_id": 4764,
-      "model_id": 1789,
-      "model_file_name": "evnt_world_party_luau_chug_drum_02.adr",
+      "model_id": 1788,
+      "model_file_name": "evnt_world_party_luau_chug_drum_01.adr",
       "name": null,
       "name_string_id": null,
       "position": [
@@ -54283,28 +54298,10 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3331; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4764 (ModelId=1789, ModelFileName=evnt_world_party_luau_chug_drum_02.adr, NameId=None)."
-        }
-      ],
-      "position_w": null
-    },
-    {
-      "spawn_guid": 100000004765,
-      "legacy_npc_id": 4765,
-      "model_id": 1789,
-      "model_file_name": "evnt_world_party_luau_chug_drum_02.adr",
-      "name": null,
-      "name_string_id": null,
-      "position": [
-        -451.7426,
-        -3.577682,
-        -1209.92
-      ],
-      "heading": -0.947512,
-      "capture_match": null,
-      "source": [
+        },
         {
-          "kind": "legacy-data",
-          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3332; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4765 (ModelId=1789, ModelFileName=evnt_world_party_luau_chug_drum_02.adr, NameId=None)."
+          "kind": "client",
+          "evidence": "(R) Seaside: ActorFailures reports drum_02_lod0.dme missing. Models.txt 1788 has the installed drum_01 mesh and uses the identical material (both DMA CRC 5d09334d), including the drum_01 texture."
         }
       ],
       "position_w": null
@@ -72983,6 +72980,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -74.92241,
         11.039873,
@@ -73013,6 +73011,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -72.52803,
         11.039895,
@@ -73043,6 +73042,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -70.327705,
         11.04,
@@ -73373,6 +73373,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -80.44289,
         11.04,
@@ -73403,6 +73404,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -78.644485,
         11.04,
@@ -73433,6 +73435,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -74.74168,
         11.04,
@@ -73523,6 +73526,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -76.85025,
         11.04,
@@ -73553,6 +73557,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -79.36209,
         11.04,
@@ -73673,6 +73678,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -82.37849,
         11.04,
@@ -73703,6 +73709,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -82.99314,
         11.04,
@@ -74093,6 +74100,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -84.48488,
         11.04,
@@ -74153,6 +74161,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -90.55875,
         11.093048,
@@ -74183,6 +74192,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -86.56303,
         11.091884,
@@ -74213,6 +74223,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -88.37566,
         11.074196,
@@ -74273,6 +74284,7 @@
       "model_file_name": "overworld_bush_stainberry_harvestable_01.adr",
       "name": "Stainberry Plant",
       "name_string_id": 5100854,
+      "hide_nameplate": false,
       "position": [
         -86.70835,
         11.04,

@@ -289,6 +289,35 @@ pub enum NpcSelection {
 }
 
 impl NpcContent {
+    fn bind_counter(
+        &mut self,
+        world: &mut crate::world::NpcVisibility,
+        counter: CounterActor,
+        stock: &Arc<BTreeSet<i32>>,
+        shop_only: bool,
+    ) -> io::Result<()> {
+        let guid = counter.spawn_guid;
+        let Some((name_id, position)) = world.actor_name_at(guid) else { return Ok(()) };
+        if name_id != counter.name_string_id || !world.has_world_prop(guid, |_| false)
+            || self.npcs.contains_key(&guid) || NpcInteraction::is_traveller(guid)
+        {
+            return Err(invalid("vendor counter conflicts with its world actor"));
+        }
+        let npc = NpcRecord {
+            npc_id: guid,
+            name: counter.name,
+            roles: vec!["vendor".to_owned()],
+            position: Some(position),
+            shop_only,
+            ..NpcRecord::default()
+        };
+        validate_npc(&npc)?;
+        self.npcs.insert(guid, npc);
+        self.vendor_items.insert(guid, Arc::clone(stock));
+        world.bind_content_keys([guid]);
+        Ok(())
+    }
+
     /// Props that answer a click: they are not people, so `npcs/` has no row for them.
     fn add_props(&mut self, props: &TableMenus) {
         for (&npc_id, prop) in props {
@@ -349,6 +378,9 @@ struct NpcRecord {
     /// AANbmfy98CE 1:26–2:04: highest IDs first at Hess. Do not reorder unrelated shops.
     #[serde(default)]
     vendor_descending_ids: bool,
+    /// A physical counter has no regional dialogue or quest giver of its own.
+    #[serde(skip)]
+    shop_only: bool,
     /// Locale id of the NPC's greeting, shown as the dialog body when nothing else
     /// speaks (e.g. Samantha 24940 = guide hash 1591220599, via lab/reports/locale-id-map.json).
     #[serde(default)]
@@ -414,6 +446,21 @@ struct VendorFile {
     vendors: Vec<VendorRecord>,
     #[serde(default)]
     vendor_counters: BTreeMap<u64, Vec<u64>>,
+    #[serde(default)]
+    counter_stock: Vec<CounterStock>,
+}
+
+#[derive(Clone, Deserialize)]
+struct CounterStock {
+    actors: Vec<CounterActor>,
+    item_ids: Vec<i32>,
+}
+
+#[derive(Clone, Deserialize)]
+struct CounterActor {
+    spawn_guid: u64,
+    name_string_id: i32,
+    name: String,
 }
 
 #[derive(Deserialize)]
@@ -542,6 +589,7 @@ struct NpcContent {
     /// which priced items an NPC may sell (see `load`).
     vendor_items: BTreeMap<u64, Arc<BTreeSet<i32>>>,
     vendor_counters: BTreeMap<u64, Vec<u64>>,
+    counter_stock: Vec<CounterStock>,
     sc_stock: Vec<crate::station_cash::VisitOffer>,
     travelling_stock: Vec<crate::station_cash::VisitOffer>,
     /// (R) NPCs whose menu lists the kart race, and the label's locale id.
@@ -738,6 +786,23 @@ impl NpcInteraction {
                 return Err(invalid("duplicate vendor stock mapping"));
             }
         }
+        // A presentation marker alone never authorizes commerce. These actors lack a
+        // regional speaker, so check the explicit shelf here and its world identity at bind.
+        let mut actors = BTreeSet::new();
+        for shelf in &vendor_file.counter_stock {
+            total_vendor_items = total_vendor_items.saturating_add(shelf.item_ids.len());
+            if total_vendor_items > MAX_VENDOR_ITEMS || shelf.item_ids.is_empty() || shelf.actors.is_empty()
+                || shelf.item_ids.iter().any(|id| {
+                    !prices.get(id).is_some_and(|row| row.purchase_price_coins.is_some_and(|p| p > 0))
+                })
+                || shelf.actors.iter().any(|actor| {
+                    actor.spawn_guid == 0 || actor.name_string_id <= 0 || !actors.insert(actor.spawn_guid)
+                })
+                || actors.len() + npcs.len() > MAX_NPCS
+            {
+                return Err(invalid("invalid named vendor counter"));
+            }
+        }
         Ok(Self {
             content: Arc::new(NpcContent {
                 npcs,
@@ -746,6 +811,7 @@ impl NpcInteraction {
                 vendor_items,
                 sc_stock,
                 vendor_counters: vendor_file.vendor_counters,
+                counter_stock: vendor_file.counter_stock,
                 travelling_stock,
                 race_gates: BTreeSet::new(),
                 race_string_id: 0,
@@ -896,21 +962,25 @@ impl NpcInteraction {
                 .ok_or_else(|| invalid("vendor counter source is not drawn"))?;
             let model = world.model_of(source);
             for guid in counters {
-                let Some((name, position)) = world.actor_name_at(guid) else { continue };
-                if name != name_id || world.model_of(guid) != model || !world.has_world_prop(guid, |_| false)
-                    || content.npcs.contains_key(&guid) || Self::is_traveller(guid)
-                {
+                if world.model_of(guid).is_some_and(|id| Some(id) != model) {
                     return Err(invalid("vendor counter conflicts with its world actor"));
                 }
-                content.npcs.insert(guid, NpcRecord {
-                    npc_id: guid,
+                let counter = CounterActor {
+                    spawn_guid: guid,
+                    name_string_id: name_id,
                     name: content.npcs[&source].name.clone(),
-                    roles: vec!["vendor".to_owned()],
-                    position: Some(position),
-                    ..NpcRecord::default()
-                });
-                content.vendor_items.insert(guid, Arc::clone(&stock));
-                world.bind_content_keys([guid]);
+                };
+                content.bind_counter(world, counter, &stock, false)?;
+            }
+        }
+        for shelf in std::mem::take(&mut content.counter_stock) {
+            let count = shelf.item_ids.len();
+            let stock = Arc::new(shelf.item_ids.into_iter().collect::<BTreeSet<_>>());
+            if stock.len() != count {
+                return Err(invalid("duplicate counter stock item"));
+            }
+            for actor in shelf.actors {
+                content.bind_counter(world, actor, &stock, true)?;
             }
         }
         Ok(())
@@ -1902,7 +1972,7 @@ impl NpcInteraction {
                 string_id,
             })
             // Keep the old IDs: a stale Talk selection must not start a challenge.
-            .filter(|option| !npc.challenge_prop || !matches!(option.action, NpcAction::Talk))
+            .filter(|option| !(npc.challenge_prop || npc.shop_only) || !matches!(option.action, NpcAction::Talk))
             // Filter after assigning IDs: replaying an old selection at a multi-job
             // trainer must never select the next lesson instead.
             .filter(|option| !matches!(
@@ -2179,6 +2249,11 @@ pub fn stocked_vendor_ids(content_dir: &Path) -> io::Result<BTreeSet<u64>> {
     for (source, counters) in file.vendor_counters {
         if ids.contains(&source) {
             ids.extend(counters);
+        }
+    }
+    for shelf in file.counter_stock {
+        if !shelf.item_ids.is_empty() {
+            ids.extend(shelf.actors.into_iter().map(|actor| actor.spawn_guid));
         }
     }
     if !file.travelling_stock.is_empty() {

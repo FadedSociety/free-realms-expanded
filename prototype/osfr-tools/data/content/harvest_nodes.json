@@ -145,6 +145,15 @@
     {
       "key": "farm-plot",
       "name": "Harvesting",
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 61,
+          "state": 36,
+          "name_id": 0,
+          "subtext_id": -1
+        }
+      ],
       "model_id": 274,
       "scale": 1.0,
       "composite_effect_id": 0,
@@ -154,11 +163,12 @@
       "drop_table": [],
       "source_tag": "Sanctuary-main-20261019",
       "source_tags": {
-        "name": "client MiniGameData rows 109, 115 and 117 (type 8) name the plots 'Queensfields/Perry's Pastures/Lakesfield Harvesting' (NAME_ID 100833, 100836, 100837); the node itself is called Harvesting",
+        "name": "Use the pool's regional MiniGameData title for the prompt and marker (name_id 0). W5NLGqGVa0E 00:52–00:56 shows Thorny Tillage Harvesting at Brambleback Farm. Fanbyte FR_Minigame:Thorny_Tillage_Harvesting lists Spiralmint among the game's tiles.",
+        "notifications": "Sanctuary-main-20261019 Npcs.json 33213, 33507, 33907: type 6, state 36, NotificationImages 61 (Harvesting 7555), regional name, subtext -1. (R) Same marker on the other farms' bushels.",
         "model_id": "client Resources/Models.txt 274 = sg_farming_node_common_01.adr ('Farming Node DPO - Common'); Sanctuary-main-20261019 src/Resources/Npcs.json ModelId 274 on all 13 plot rows",
         "scale": "Sanctuary-main-20261019 src/Resources/Npcs.json Scale 1 on all 13 plot rows (the captured template's own value)",
         "composite_effect_id": "0: the plot rows carry no CompositeEffectId, so the plot does not sparkle like a mushroom",
-        "cursor_id": "client Resources/Cursors.txt 18 = cursor_interaction_harvesting.cur; Sanctuary-main-20261019 src/Resources/Npcs.json CursorId 18. Loaded only: the AddNpc crosswalk (reader 00921a10) has no cursor field",
+        "cursor_id": "client Resources/Cursors.txt 18 = cursor_interaction_harvesting.cur; Sanctuary-main-20261019 src/Resources/Npcs.json CursorId 18, sent in 35/12",
         "interact_range": "(R) 12, same as the mushroom type; the server-side node reach",
         "placement_y_offset": "0.0: the recovered spawn heights already sit on the terrain",
         "drop_table": "empty: the Harvesting board (harvesting.json) pays the region's produce"
