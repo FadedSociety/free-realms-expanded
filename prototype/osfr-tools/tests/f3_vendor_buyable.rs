@@ -430,16 +430,15 @@ fn window_uses_store_cost_and_live_membership_not_the_old_captured_cost() {
     }
 }
 
-/// P-banking (L1161) stores banked units on the item record, so a record whose every unit is in
-/// the vault stays in the save but is not in the bag (`InventoryState::bag_stacks`). A player with
-/// 100 such records has an empty bag and must still be able to buy; with 100 shown stacks the bag
-/// is full and the buy is refused, as before.
+/// Banked stacks stay hidden, but neither 100 banked nor 100 visible stacks block a purchase.
 #[test]
 fn banked_stacks_do_not_fill_the_bag_for_a_vendor_buy() {
     let fixture = VendorFixture::for_vendor(&fixture_root(), "f3-banked", ANDREA, "briarwood.json");
     fixture.stock_price_coins(&[(PART, PRICE)]);
     for banked in [true, false] {
-        let mut state = fixture.state(100, true);
+        let mut state = fixture.state(100, false);
+        state.inventory.items.extend((2..=100).map(|id| vendor_fixture::bag_item(STATIC_ITEM, 0, id, 1)));
+        state.inventory.next_instance_id = Some(101);
         for item in &mut state.inventory.items {
             item.stored_count = if banked { item.count } else { 0 };
         }
@@ -453,8 +452,8 @@ fn banked_stacks_do_not_fill_the_bag_for_a_vendor_buy() {
         let before = inventory_of(&gateway);
         send(&mut gateway, &coin_buy_packet(ANDREA, list.fields[0], PART, 1));
         let after = inventory_of(&gateway);
-        let bought = count_definition(&after, PART) == count_definition(&before, PART) + 1;
-        assert_eq!(bought, banked, "banked {banked}: bought {bought}");
-        assert_eq!(after.coins, before.coins - if banked { PRICE } else { 0 });
+        assert_eq!(count_definition(&after, PART), count_definition(&before, PART) + 1);
+        assert_eq!(after.coins, before.coins - PRICE);
+        assert_eq!(after.bag_stacks(), if banked { 1 } else { 101 });
     }
 }

@@ -1788,7 +1788,7 @@ fn gateway_sc_full_bag_is_refused_atomically() {
         ..Wallet::default()
     });
     let mut next = 1_000_000i32;
-    while state.inventory.items.len() < 100 {
+    while state.inventory.items.len() < osfr_tools::inventory::MAX_ITEMS {
         state.inventory.items.push(InventoryItem {
             id: next,
             definition_id: 8,

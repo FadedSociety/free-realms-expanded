@@ -38,25 +38,19 @@ impl Gameplay {
             ));
         }
 
-        // Stage the entire bundle once, including its new instance IDs. Only
-        // shown stacks take bag space; banked items don't crowd out the prize.
+        // Stage the entire bundle once, including its new instance IDs.
         let (inventory, grant) = match self.inventory.staged_bundle(0, ITEMS.into_iter()) {
             Ok(result) => result,
+            Err(error) if crate::inventory::is_full_error(&error) => {
+                return refuse(chat::system(
+                    "Your bag is full. Make room before opening the treasure.",
+                ));
+            }
             Err(error) => {
                 eprintln!("Raven chest {target} payout refused: {error}");
                 return refuse(chat::system("You cannot open that treasure right now."));
             }
         };
-        let room = self
-            .inventory
-            .state()
-            .bag_stacks()
-            .max(crate::inventory::BAG_STACKS);
-        if inventory.state().bag_stacks() > room {
-            return refuse(chat::system(
-                "Your bag is full. Make room before opening the treasure.",
-            ));
-        }
 
         // Ordinary 50/1 item notifications, not the Mystery Chest panel. For
         // success=1 the base item row has one more i32 (reader 0103c5c0).
@@ -97,7 +91,7 @@ impl Gameplay {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::inventory::BAG_STACKS;
+    use crate::inventory::MAX_ITEMS;
 
     #[test]
     fn raven_chest_is_click_only_owner_bound_and_retryable_until_the_whole_bundle_fits() {
@@ -160,25 +154,16 @@ mod tests {
         bag.items.clear();
         bag.next_instance_id = None;
         game.inventory.adopt_state(bag).unwrap();
-        game.inventory.grant(0, 75_122, 1).unwrap();
-        let mut bag = game.inventory.state().clone();
-        let filler = bag.items[0].clone();
-        bag.next_instance_id = None;
-        bag.items = (1..=(BAG_STACKS - 2) as i32)
-            .map(|id| crate::inventory::InventoryItem {
-                id,
-                ..filler.clone()
-            })
-            .collect();
-        game.inventory.adopt_state(bag.clone()).unwrap();
+        game.inventory.fill_to(MAX_ITEMS - 2, 75_122);
+        let bag = game.inventory.state().clone();
         let denied = game.handle_in_world(&click, &owner, 104).unwrap();
         assert!(!denied.changed && denied.granted_items.is_empty());
         assert_eq!(game.inventory.state(), &bag);
-        game.inventory.consume(1, 1).unwrap();
+        game.inventory.consume(bag.items[0].id, 1).unwrap();
         let opened = game.handle_in_world(&click, &owner, 105).unwrap();
         assert!(opened.changed && opened.nearby.is_empty());
         let bag = game.inventory.state().clone();
-        assert_eq!(bag.bag_stacks(), BAG_STACKS);
+        assert_eq!(bag.items.len(), MAX_ITEMS);
         let toast = opened
             .replies
             .iter()

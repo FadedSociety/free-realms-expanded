@@ -34,13 +34,14 @@ impl Gameplay {
             // Stage the bag before spending the actor's receipt. A full bag keeps the
             // reaction and marker, so the same click can be retried after making room.
             let staged = if let Some(candy) = engine.treat_candy(guid) {
-                let mut bag = self.inventory.clone();
-                let grant = bag.grant(0, candy, 1)?;
-                if bag.state().items.len() > self.inventory.state().bag_capacity() {
-                    out.replies.push(crate::chat::system("Make room in your bag for the candy."));
-                    return Ok(Some(out));
+                match self.inventory.staged_bundle(0, std::iter::once((candy, 1))) {
+                    Ok(result) => Some(result),
+                    Err(error) if crate::inventory::is_full_error(&error) => {
+                        out.replies.push(crate::chat::system("Make room in your bag for the candy."));
+                        return Ok(Some(out));
+                    }
+                    Err(error) => return Err(error),
                 }
-                Some((bag, grant))
             } else {
                 None
             };

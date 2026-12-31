@@ -691,14 +691,14 @@ fn malformed_wheels_are_refused_at_load() {
 #[test]
 fn a_full_bag_refuses_the_spin_before_the_draw_whatever_it_would_have_paid() {
     let (mut game, _entry, scratch) = paying_session();
-    // Win one item, then fill the bag to its 100 rows with copies of it. The next day both
+    // Fill the remaining inventory records with copies of one prize. The next day both
     // wheels have their spin again.
     let (instance, _) = connected(&mut game);
     turn(&mut game, instance, 1, 0, 0);
     let mut state = game.state();
     let filler = (state.inventory.items.last().cloned()).expect("the shard just won");
     let mut id = state.inventory.items.iter().map(|item| item.id).max().unwrap() + 1;
-    while state.inventory.items.len() < 100 {
+    while state.inventory.items.len() < osfr_tools::inventory::MAX_ITEMS {
         let mut item = filler.clone();
         item.id = id;
         id += 1;

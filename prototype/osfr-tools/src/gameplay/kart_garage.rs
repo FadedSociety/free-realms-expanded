@@ -66,8 +66,7 @@ fn garage_frame(captured: &[u8], instance: i32, guid: u64) -> io::Result<Vec<u8>
 fn room_for_kit(inventory: &Inventory, vehicle: &Vehicle, held: bool) -> bool {
     let state = inventory.state();
     let needed = vehicle.kit.len() + usize::from(!held);
-    state.bag_stacks() + needed <= crate::inventory::BAG_STACKS
-        && state.items.len() + needed <= crate::inventory::MAX_ITEMS
+    state.items.len() + needed <= crate::inventory::MAX_ITEMS
 }
 
 /// Grants a vehicle's kit, and the vehicle itself unless the bag already holds it; returns the
@@ -849,13 +848,11 @@ mod tests {
         let fixture = Fixture::new("pending-kit");
         let mut game = fixture.game(&[]);
         game.inventory.grant(0, 56_983, 1).unwrap();
-        for _ in game.inventory.state().bag_stacks()..crate::inventory::BAG_STACKS - 7 {
-            game.inventory.grant(0, 60_920, 1).unwrap();
-        }
+        game.inventory.fill_to(crate::inventory::MAX_ITEMS - 7, 60_920);
         game.inventory.grant(0, 56_984, 1).unwrap();
         let mut out = Outcome::default();
         game.adopt_vehicles(&mut out, Some(56_984));
-        assert_eq!(game.inventory.state().bag_stacks(), crate::inventory::BAG_STACKS);
+        assert_eq!(game.inventory.state().items.len(), crate::inventory::MAX_ITEMS);
         assert_eq!(list(&game).cars.len(), 1);
         assert_eq!(list(&game).cars[0].item, 56_984);
 
@@ -863,7 +860,7 @@ mod tests {
         game.grant_first_car(49, &mut retry);
         game.adopt_vehicles(&mut retry, None);
         assert!(!retry.changed && retry.replies.is_empty());
-        assert_eq!(game.inventory.state().bag_stacks(), crate::inventory::BAG_STACKS);
+        assert_eq!(game.inventory.state().items.len(), crate::inventory::MAX_ITEMS);
         assert_eq!(list(&game).cars.len(), 1);
     }
 

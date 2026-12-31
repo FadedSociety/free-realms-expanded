@@ -26,6 +26,7 @@ use osfr_tools::{
     gameplay::{Gameplay, Outcome},
     gateway::Gateway,
     housing_native::InstanceList,
+    inventory::MAX_ITEMS,
     zone_transition::{self, ZoneTransition},
 };
 use serde_json::Value;
@@ -429,14 +430,17 @@ fn a_full_trophy_bag_keeps_the_fish_and_other_album_but_leaves_xl_retryable() {
     let (content, game) = album_game();
     let mut state = game.state();
     let filler = state.inventory.items[0].clone();
-    let needed = osfr_tools::inventory::BAG_STACKS - state.inventory.bag_stacks();
-    let fillers = 50_000..50_000 + needed as i32;
+    // The fish takes the last record; the XL trophy needs another.
+    let needed = MAX_ITEMS - 1 - state.inventory.items.len();
+    let first = state.inventory.items.iter().map(|item| item.id).max().unwrap() + 1;
+    let fillers = first..first + needed as i32;
     for id in fillers.clone() {
         let mut stack = filler.clone();
         stack.id = id;
         state.inventory.items.push(stack);
     }
-    assert_eq!(state.inventory.bag_stacks(), osfr_tools::inventory::BAG_STACKS);
+    state.inventory.next_instance_id = Some(i64::from(fillers.end));
+    assert_eq!(state.inventory.items.len(), MAX_ITEMS - 1);
     let mut extras = state.progression_extras.take().unwrap_or_default();
     extras.collections = serde_json::from_value(serde_json::json!({
         "collected": [2157, 2158, 2159, 2160, 2161, 2163], "completed": []
@@ -448,6 +452,7 @@ fn a_full_trophy_bag_keeps_the_fish_and_other_album_but_leaves_xl_retryable() {
     let landed = game.tick(&who, at + fishing_packets::landed_ms()).unwrap();
     assert_eq!(fish_entries(&landed.replies), [2124]);
     let mut saved = game.state();
+    assert_eq!(saved.inventory.items.len(), MAX_ITEMS);
     assert!(!saved.progression_extras.as_ref().unwrap().collections.is_collected(2162));
     assert_eq!(held(&game, 2735), 0);
     saved.inventory.items.retain(|item| !fillers.contains(&item.id));

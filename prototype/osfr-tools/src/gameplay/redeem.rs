@@ -38,21 +38,21 @@ impl Gameplay {
         self.game_rules.membership.is_active_at(current_unix_seconds())
     }
 
-    /// A gift's grant through mail's reward path (stacking, the item tables, pets settled), held
-    /// to the bag: no new shown stack past `BAG_STACKS` (or a legacy bag's own count). Run it on
-    /// a copy; an error leaves that copy to be dropped.
+    /// Grant through mail's reward path (stacking, the item tables, pets settled).
+    /// Run it on a copy; an error leaves that copy to be dropped.
     pub(crate) fn gift_grant(
         &mut self,
         coins: u32,
         items: &[(i32, u32)],
         now_ms: u64,
     ) -> io::Result<Vec<Vec<u8>>> {
-        let room = (self.inventory.state().bag_stacks()).max(crate::inventory::BAG_STACKS);
-        let granted = self.mail_grant(coins, items, now_ms)?;
-        if self.inventory.state().bag_stacks() > room {
-            return Err(io::Error::other("your bag is full, make room first"));
+        match self.mail_grant(coins, items, now_ms) {
+            Ok(granted) => Ok(granted.replies),
+            Err(error) if crate::inventory::is_full_error(&error) => {
+                Err(io::Error::other("your bag is full, make room first"))
+            }
+            Err(error) => Err(error),
         }
-        Ok(granted.replies)
     }
 
     pub(super) fn realm_redeem(

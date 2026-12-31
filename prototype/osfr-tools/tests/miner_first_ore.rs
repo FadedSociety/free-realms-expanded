@@ -2086,7 +2086,7 @@ fn a_non_miner_wrong_npc_or_forged_request_changes_nothing() {
     let (guid, position) = copper_nodes()[1];
     let at_node = character_at(position);
     full.tick(&at_node, later + 100).expect("node tick");
-    // A 4,096-stack bag exceeds the save envelope's 1 MiB cap, so compare the state (T300).
+    // Compare the full typed state independently of save formatting (T300).
     let before = saved(&full);
     let refused = send(&mut full, &at_node, &npc_interact(guid), later + 101);
     assert!(

@@ -244,10 +244,7 @@ fn public_defense_requires_a_real_hit_and_a_separate_claim_per_character() {
     again.on_location(&pile, 32_050).unwrap();
     send(&mut again, &mut field, &chest, 32_200, &claim);
     assert_eq!(prizes(&again), 0, "abandoned prompt");
-    for tint in 1..=crate::inventory::BAG_STACKS as i32 {
-        if again.inventory.state().bag_stacks() == crate::inventory::BAG_STACKS { break; }
-        again.inventory.grant_with_tint(0, 76_622, 1, tint).unwrap();
-    }
+    again.inventory.fill_to(crate::inventory::MAX_ITEMS, 76_622);
     let claim = prompt(&mut again, &mut field, &chest, 33_000, true);
     send(&mut again, &mut field, &chest, 33_010, &claim);
     assert_eq!(prizes(&again), 0);

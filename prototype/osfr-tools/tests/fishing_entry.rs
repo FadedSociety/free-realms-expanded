@@ -1500,7 +1500,7 @@ fn a_catch_that_cannot_be_stored_is_released_and_says_so() {
 
 #[test]
 fn a_large_existing_inventory_does_not_block_catches() {
-    // Fish stack without limit, so the bag floor is current stacks + every fish definition.
+    // A live catch uses the current inventory, not the slot allowance at entry.
     let mut round = Round::started(true);
     let some_id = *bound_item_ids().iter().next().unwrap();
     for _ in 0..300 {

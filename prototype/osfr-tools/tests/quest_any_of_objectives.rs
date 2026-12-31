@@ -670,13 +670,12 @@ fn fish_variant_catch_credits_any_of() {
     activate(&mut engine);
 
     let inventory_dir = Scratch::new("fish-inventory");
-    // One bag slot per loop attempt: a full bag releases the catch without a
-    // `CollectItem` event, which would make this a test of bag capacity.
-    let mut rewards = fishing_packets::fish_inventory_rewards(inventory_dir.path(), 500);
-    assert!(
-        rewards.bag_capacity >= 500,
-        "the loop casts up to 500 times; a smaller bag releases a catch and starves it"
-    );
+    // A live bag beyond the old slot limit must still receive catches and quest credit.
+    let mut rewards = fishing_packets::fish_inventory_rewards(inventory_dir.path(), 100);
+    let filler = fishing_packets::fish_item_ids().into_iter().find(|id| !CHEERY_SALMON.contains(id)).unwrap();
+    for tint in 1..=125 {
+        rewards.inventory.grant_with_tint(0, filler, 1, tint).unwrap();
+    }
     let spots = FishingSpots::load(&content_dir())
         .unwrap()
         .expect("the shipped fishing spots load");
@@ -741,6 +740,11 @@ fn fish_variant_catch_credits_any_of() {
             .expect("the reel belongs to the round");
         if caught.paid {
             rewards = service.reward_state(PLAYER).unwrap().clone();
+            // The next cast is not accepted until the paid catch finishes landing.
+            let reeled = now + 20 + hook_ms();
+            for delay in [fishing_packets::fight_ms(), fishing_packets::landed_ms()] {
+                service.tick(PLAYER, reeled + delay).unwrap();
+            }
         }
         for event in caught.quest_events {
             let matched = match &event {
@@ -752,6 +756,9 @@ fn fish_variant_catch_credits_any_of() {
                 assert!(outcome.changed);
                 assert_eq!(counts(&engine), [1]);
                 assert!(objective_completed(&outcome));
+                assert!(rewards.inventory.state().items.iter().any(|row| {
+                    CHEERY_SALMON.contains(&row.definition_id) && row.spendable() > 0
+                }));
                 return;
             }
             assert!(!outcome.changed, "a non-member catch credited the goal");

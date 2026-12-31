@@ -76,7 +76,7 @@ fn three_gift_types_lock_the_real_item_and_resume_without_duplicate_claims() {
 fn fill_bag(bag: &mut osfr_tools::inventory::InventoryState) -> u32 {
     let first = bag.next_instance_id.unwrap();
     let mut next = first;
-    for _ in bag.bag_stacks()..osfr_tools::inventory::BAG_STACKS {
+    for _ in bag.items.len()..MAX_ITEMS {
         bag.items.push(single(next as i32, TABLE_CHAIR));
         next += 1;
     }
@@ -125,7 +125,7 @@ fn check_full_bag_retry(content: &Content, item: i32) {
 
 #[test]
 fn only_the_pinata_owner_can_stack_a_release_shirt_in_a_full_bag() {
-    use osfr_tools::inventory::{BAG_STACKS, Inventory};
+    use osfr_tools::inventory::Inventory;
 
     let content = release_catalog();
     let (host, house, id) = install(&content, 911272);
@@ -159,7 +159,7 @@ fn only_the_pinata_owner_can_stack_a_release_shirt_in_a_full_bag() {
     let stack = owner.inventory_state().items.iter().find(|i| i.id == instance).unwrap();
     assert!(BIRTHDAY_SHIRTS.contains(&stack.definition_id));
     assert_eq!(stack.count, 2);
-    assert_eq!(owner.inventory_state().bag_stacks(), BAG_STACKS);
+    assert_eq!(owner.inventory_state().items.len(), MAX_ITEMS);
 }
 
 #[test]

@@ -3,7 +3,7 @@ use super::*;
 use crate::{
     gameplay::npc::{dialogue_packet_rows, patch_npc_actor},
     hash::mix64,
-    inventory::{BAG_STACKS, MAX_ITEMS},
+    inventory::is_full_error,
     world_events::snowfall::CHEST,
 };
 
@@ -106,14 +106,13 @@ impl Gameplay {
             1 => (76625, 2),
             _ => (76624, 1),
         };
-        let limit = self.inventory.state().bag_stacks().max(BAG_STACKS);
         let (bag, grant) = match self.inventory.staged_bundle(0, std::iter::once(prize)) {
-            Ok((bag, grant)) if bag.state().bag_stacks() <= limit => (bag, grant),
-            Err(error) if self.inventory.state().items.len() < MAX_ITEMS => return Err(error),
-            _ => {
+            Ok(result) => result,
+            Err(error) if is_full_error(&error) => {
                 out.replies.push(chat::system("Make room in your bag, then open Abominable's Treasure again."));
                 return Ok(Some(out));
             }
+            Err(error) => return Err(error),
         };
         let item = bag.presentation(prize.0)?;
         out.replies.extend(grant.replies);

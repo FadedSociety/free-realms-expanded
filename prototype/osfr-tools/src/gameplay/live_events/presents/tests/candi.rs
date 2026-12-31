@@ -114,6 +114,36 @@ fn gifting_tree_after_trinas_present_needs_the_wrapped_parcel_and_opens_present_
 }
 
 #[test]
+fn gifting_tree_pays_a_saved_pending_card_above_the_old_bag_limit_once() {
+    for stacks in [116, 125] {
+        let guid = 835_100 + stacks as u64;
+        let mut game = load_as(DEC_13, None, guid);
+        game.open_quests_directly();
+        let player = at_npc(&game, CANDI);
+        talk_to(&mut game, CANDI, 2_000);
+        reply_at(&mut game, &player, TREE, 2, 2_100);
+        let parcel = CharacterState { position: [240.5, 25.99, 403.2], ..player.clone() };
+        game.update_npc_visibility(&parcel).unwrap();
+        snow_click(&mut game, &parcel, WRAPPED, 3_000);
+        let bag = game.inventory.state();
+        let hidden = bag.items.len() - bag.bag_stacks();
+        game.inventory.fill_to(stacks + hidden, 76_624);
+        assert_eq!(game.inventory.state().bag_stacks(), stacks);
+        gift_screen(&talk_to(&mut game, CANDI, 4_000), TREE);
+        let before = (prizes(&game), game.inventory.state().coins);
+        let mut game = load_as(DEC_13, Some(game.state()), guid);
+        game.open_quests_directly();
+        gift_screen(&talk_to(&mut game, CANDI, 5_000), TREE);
+        for now in [5_100, 5_200] {
+            reply_at(&mut game, &player, TREE, 14, now);
+            assert_eq!(game.npc_quests.as_ref().unwrap().state().completions(TREE), 1);
+            assert_eq!((prizes(&game), game.inventory.state().coins), (before.0 + 1, before.1 + 5));
+            assert_eq!(count(&game, 1912), 0);
+        }
+    }
+}
+
+#[test]
 fn gifting_tree_recovers_beside_an_unclaimed_coal_trade_without_repaying_either() {
     const TRADE: u32 = 3_954_720;
     const EVERETT: u64 = 9_500_000_745;
@@ -215,10 +245,7 @@ fn candi_full_bag_defers_the_trophy_to_one_real_claim() {
         });
     }
     let mut game = enter(saved, 2, true);
-    for tint in 1..=crate::inventory::BAG_STACKS as i32 {
-        if game.inventory.state().bag_stacks() == crate::inventory::BAG_STACKS { break; }
-        game.inventory.grant_with_tint(0, 76_624, 1, tint).unwrap();
-    }
+    game.inventory.fill_to(crate::inventory::MAX_ITEMS, 76_624);
     game.sync_achievement_at_login(&mut Outcome::default()).unwrap();
     assert_eq!(count(&game, 911083), 0);
     let claim = game.achievement_bindings.claim_bindings().iter()

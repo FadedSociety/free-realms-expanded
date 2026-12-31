@@ -38,7 +38,7 @@ use npc_quest_chain::{
 use osfr_tools::{
     character_store::CharacterState,
     gameplay::{Gameplay, GameplayState, Outcome},
-    inventory::{Inventory, InventoryItem},
+    inventory::Inventory,
     npc_interaction::{NpcAction, NpcInteraction, NpcSelection, decode_coin_merchant_list_165_10},
     profiles::ProfileState,
     quest_engine::QuestStatus,
@@ -558,32 +558,14 @@ fn refusals_and_reconnect_change_nothing() {
         1
     );
 
-    // Full bag: 100 stacks refuse a new stack, but the open shop still merges a stack of the
-    // same item, proving the refusal did not consume it.
+    // At the record ceiling a new stack is refused, but the same shop can still merge a purchase.
     let mut full_state = blacksmith_state(&fixture, CHARACTER + 5, 100);
     full_state.inventory.items.clear();
     for entry in &mut full_state.inventory.equipment {
         entry.item_id = 0;
     }
-    for id in 100_000..100_100 {
-        full_state.inventory.items.push(InventoryItem {
-            id,
-            definition_id: if id == 100_000 {
-                THORNY_FASTENERS
-            } else {
-                21_496
-            },
-            tint: 0,
-            count: 1,
-            consumed_count: 0,
-            stored_count: 0,
-            last_cast_time: 0,
-            rental: None,
-            ability_count: 0,
-            activate_enabled: false,
-        });
-    }
-    full_state.inventory.next_instance_id = Some(100_100);
+    npc_quest_chain::fill_bag(&mut full_state);
+    full_state.inventory.items[0].definition_id = THORNY_FASTENERS;
     let mut full = fixture.game_as(CHARACTER + 5, Some(full_state));
     accept_merchandise(&mut full, &smitty, &mut now);
     full.on_location(&bruno, now).expect("location event");

@@ -72,13 +72,6 @@ fn discard_water(state: &mut InventoryState, water: i32) {
         item.count != 0
     });
 }
-fn bag_room(before: &Inventory, after: &Inventory) -> bool {
-    after.state().bag_stacks()
-        <= before
-            .state()
-            .bag_stacks()
-            .max(crate::inventory::BAG_STACKS)
-}
 fn message(text: &str) -> Outcome {
     Outcome {
         replies: vec![chat::system(text)],
@@ -253,7 +246,6 @@ impl Visit {
                 let mut next = bag.clone();
                 if farming::stock(bag, item).all(|(id, count)| next.consume(id, count).is_ok())
                     && next.grant(0, SOIL, total).is_ok()
-                    && bag_room(bag, &next)
                 {
                     *bag = next;
                     out.changed = true;
@@ -315,9 +307,7 @@ impl HousingSession {
             .farm
             .map_or_else(|| Farm::start(plot, house, now), |f| *f);
         if owner && !field.supplied && bag.has_definition(SOIL) && bag.has_definition(38715) {
-            if let Ok((next, _)) = bag.staged_bundle(0, [(SOIL, 1), (38715, 1)].into_iter())
-                && bag_room(bag, &next)
-            {
+            if let Ok((next, _)) = bag.staged_bundle(0, [(SOIL, 1), (38715, 1)].into_iter()) {
                 *bag = next;
                 field.supplied = true;
                 out.changed = true;

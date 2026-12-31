@@ -3,7 +3,7 @@ use osfr_tools::{
     character_store::CharacterState,
     game_store,
     gameplay::Gameplay,
-    inventory::{BAG_STACKS, Inventory},
+    inventory::{Inventory, MAX_ITEMS},
     mystery_chest::Request::{Check, Use},
     mystery_chest_loot::MysteryChests,
 };
@@ -72,12 +72,26 @@ fn banked_chests_and_keys_cannot_be_confirmed_or_spent() {
     }
 }
 
+fn fill_records(bag: &mut Inventory) {
+    let id = bag.grant(0, 60920, 1).unwrap().granted[0].0;
+    let mut state = bag.state().clone();
+    let filler = state.items.iter().find(|item| item.id == id).unwrap().clone();
+    let mut next = state.next_instance_id.unwrap();
+    while state.items.len() < MAX_ITEMS {
+        state.items.push(osfr_tools::inventory::InventoryItem {
+            id: i32::try_from(next).unwrap(),
+            ..filler.clone()
+        });
+        next += 1;
+    }
+    state.next_instance_id = Some(next);
+    *bag = Inventory::load(&release(), Some(state)).unwrap();
+}
+
 #[test]
 fn full_bag_rejects_only_net_growth() {
     let (chests, mut bag, chest, key) = chest_and_key();
-    for _ in bag.state().bag_stacks()..BAG_STACKS {
-        bag.grant(0, 60920, 1).unwrap();
-    }
+    fill_records(&mut bag);
     let before = bag.state().clone();
     let mut pending = None;
     chests.handle(&mut bag, &mut pending, Check(chest), 1, false, 1).unwrap();
@@ -87,12 +101,23 @@ fn full_bag_rejects_only_net_growth() {
     assert!(!denied.replies.iter().any(|p| p.starts_with(&[38, 0]) || p.starts_with(&[50, 0])));
     assert_eq!(bag.state(), &before, "both items and the allocator survive");
 
+    // One free record suffices even when both input stacks survive.
+    let mut roomy = bag.clone();
+    roomy.consume_definition(60920, 1).unwrap();
+    chests.handle(&mut roomy, &mut pending, Check(chest), 1, false, 1).unwrap();
+    let paid = chests.handle(&mut roomy, &mut pending, Use(chest), 1, false, 1).unwrap();
+    assert!(paid.changed && !paid.granted.is_empty());
+    assert_eq!(roomy.state().items.len(), MAX_ITEMS);
+    for id in [chest, key] {
+        assert!(roomy.state().items.iter().any(|row| row.id == id && row.count == 1));
+    }
+
     // With one key left the grant can use the stack that opening frees.
     bag.consume(key, 1).unwrap();
     chests.handle(&mut bag, &mut pending, Check(chest), 1, false, 1).unwrap();
     let opened = chests.handle(&mut bag, &mut pending, Use(chest), 1, false, 1).unwrap();
     assert!(opened.changed);
-    assert_eq!(bag.state().bag_stacks(), BAG_STACKS);
+    assert_eq!(bag.state().items.len(), MAX_ITEMS);
     assert!(!bag.state().items.iter().any(|item| item.id == key));
     assert!(bag.state().items.iter().any(|item| item.id == chest && item.count == 1));
     let panel = opened.replies.iter().find(|p| p.starts_with(&[50, 0, 1])).unwrap();
@@ -120,9 +145,7 @@ fn luau_party_favor_survives_a_full_bag_or_coin_overflow() {
     let table = MysteryChests::load(&dir, &bag).unwrap().unwrap();
     // A firework would grow the bag: opening one unit leaves the other in its stack.
     bag.grant(0, 450, 2).unwrap();
-    for _ in bag.state().bag_stacks()..BAG_STACKS {
-        bag.grant(0, 60920, 1).unwrap();
-    }
+    fill_records(&mut bag);
     bag.grant_coins(i32::MAX as u32 - 14 - bag.state().coins).unwrap();
     let before = bag.state().clone();
     for draw in [1, 0] {
@@ -131,6 +154,12 @@ fn luau_party_favor_survives_a_full_bag_or_coin_overflow() {
         assert!(!lines.is_empty());
         assert_eq!(bag.state(), &before, "both favors, coins and allocator survive");
     }
+
+    bag.consume_definition(60920, 1).unwrap();
+    let (replies, _) = table.open_gifts(&mut bag, 77, false, 0, &|_, _| 1);
+    assert_eq!(replies.iter().filter(|p| p.starts_with(&[50, 0, 1])).count(), 2);
+    assert!(!bag.state().items.iter().any(|row| row.definition_id == 450));
+    assert_eq!(bag.state().coins, before.coins);
 }
 
 fn content() -> PathBuf {

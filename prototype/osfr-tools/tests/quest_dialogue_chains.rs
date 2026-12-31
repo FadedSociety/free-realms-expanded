@@ -115,6 +115,42 @@ fn seaside_recipients_show_their_own_thanks_before_the_claim() {
 }
 
 #[test]
+fn petra_pays_gear_and_stars_once_with_a_large_bag_after_reconnect() {
+    use npc_quest_chain::{fill_inventory_to, quest_end_reply, talk, zone_player_unlocked};
+    const PETRA: u64 = 9_000_000_428;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let zone = ZoneQuests { default_file: "blackspore_swamp.json", files: &[], runtime: &[] };
+    let who = zone.at(CHARACTER, PETRA);
+    for (quest, items, stars, slots) in [
+        (3_030_020, &[75032, 75862, 75859][..], 63, 100),
+        (3_030_023, &[9568][..], 125, 125),
+        (3_030_023, &[9568][..], 125, osfr_tools::inventory::MAX_ITEMS - 1),
+    ] {
+        let mut state = zone_player_unlocked(&fixture, CHARACTER, 43, &[ADVENTURER, 43]).state();
+        seed_quest(&mut state, quest, QuestStatus::Active, &[12, 0]);
+        fill_inventory_to(&mut state, slots);
+        let mut game = fixture.game(Some(state));
+        game.open_quests_directly();
+        talk(&mut game, &who, PETRA, 1_000);
+        assert_eq!(pending_turnin(&game), Some(quest));
+        let mut game = fixture.save_and_reload(&game, &who);
+        game.open_quests_directly();
+        let xp = profile_xp(&game, 43);
+        let held = |game: &Gameplay, id| game.inventory_state().items.iter()
+            .filter(|row| row.definition_id == id).map(|row| row.count).sum::<u32>();
+        let before: Vec<_> = items.iter().map(|&id| held(&game, id)).collect();
+        for now in [2_000, 2_100] {
+            send(&mut game, &who, &quest_end_reply(quest), now);
+            assert_eq!(quest_status(&game, quest), QuestStatus::Completed);
+            assert_eq!(profile_xp(&game, 43), xp + stars);
+            for (&id, &count) in items.iter().zip(&before) {
+                assert_eq!(held(&game, id), count + 1, "item {id}");
+            }
+        }
+    }
+}
+
+#[test]
 fn petra_turns_the_referral_into_one_offer_then_asks_for_the_gems() {
     use npc_quest_chain::{TALK_LABEL, accept, interact, menu_option, npc_select, quest_end_reply, zone_player_unlocked};
     const PETRA: u64 = 9_000_000_428;

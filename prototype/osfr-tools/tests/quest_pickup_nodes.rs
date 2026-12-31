@@ -1208,7 +1208,7 @@ fn beautiful_butterflies_peacepetal_hands_over_nectar_but_ginger_pays_once() {
 
 #[test]
 fn keep_your_friends_close_pays_kudzu_only_on_a_successful_grosh_claim() {
-    use npc_quest_chain::{assert_packet_changes_nothing, fill_bag, quest_end_reply};
+    use npc_quest_chain::{assert_packet_changes_nothing, fill_inventory_to, quest_end_reply};
     const QUEST_ID: u32 = 3_956_071;
     const GROSH: u64 = 9_000_000_335;
     const BIGGINS: u64 = 9_500_000_879;
@@ -1255,7 +1255,7 @@ fn keep_your_friends_close_pays_kudzu_only_on_a_successful_grosh_claim() {
     assert_eq!(held(&last, 55_822), 1);
 
     let mut full = pending.state();
-    fill_bag(&mut full);
+    fill_inventory_to(&mut full, osfr_tools::inventory::MAX_ITEMS);
     let mut blocked = fixture.game(Some(full));
     assert_packet_changes_nothing(&mut blocked, &grosh, &receipt, now + 10, "no room for Kudzu");
     let mut room = fixture.save_and_reload(&blocked, &grosh).state();

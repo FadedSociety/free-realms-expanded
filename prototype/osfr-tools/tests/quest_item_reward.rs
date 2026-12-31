@@ -27,8 +27,8 @@
 mod npc_quest_chain;
 
 use npc_quest_chain::{
-    BAG_SLOTS, FILLER_ITEM, Fixture as ContentFixture, accept, active_job, character_at_for, coins,
-    content_dir, dialogue_choice, end_screen_reward, fill_bag, finish_quest, has_family, interact,
+    FILLER_ITEM, Fixture as ContentFixture, accept, active_job, character_at_for, coins,
+    content_dir, dialogue_choice, end_screen_reward, fill_inventory_to, finish_quest, has_family, interact,
     menu_option, npc_interact, npc_select, offer, pending_turnin, profile_xp, quest_end_reply,
     quest_reply, quest_status, read_json, release_end_screen, saved, select_job, send, talk,
 };
@@ -36,7 +36,7 @@ use osfr_tools::{
     character_store::CharacterState,
     game_store,
     gameplay::{Gameplay, GameplayState, Outcome},
-    inventory::{Inventory, InventoryItem},
+    inventory::{Inventory, InventoryItem, MAX_ITEMS},
     npc_interaction::{NpcInteraction, decode_quest_offer_49_1},
     quest_engine::{CharacterEligibility, QuestEngine, QuestStatus},
 };
@@ -513,9 +513,9 @@ fn a_full_bag_refuses_the_turn_in_without_partial_coins_or_xp() {
     open_end_screen(&mut game, A, QUEST, GIVER, GIVER_POSITION, &mut now);
 
     let mut full = game.state();
-    fill_bag(&mut full);
+    fill_inventory_to(&mut full, MAX_ITEMS);
     let mut game = fixture.game(A, Some(full));
-    assert_eq!(game.inventory_state().items.len(), BAG_SLOTS);
+    assert_eq!(game.inventory_state().items.len(), MAX_ITEMS);
     assert_eq!(pending_turnin(&game), Some(QUEST));
 
     assert_turn_in_refused(
@@ -542,7 +542,7 @@ fn a_full_bag_refuses_the_turn_in_without_partial_coins_or_xp() {
     sell_one_filler(&mut game, A, now);
     let sold = economy(&game);
     now += 10;
-    assert_eq!(game.inventory_state().items.len(), BAG_SLOTS - 1);
+    assert_eq!(game.inventory_state().items.len(), MAX_ITEMS - 1);
     turn_in(&mut game, A, now);
     assert_eq!(coins(&game), sold.coins + COINS);
     now += 10;
@@ -664,7 +664,7 @@ fn two_players_each_get_their_own_item_reward() {
     // A full bag on B does not block A's turn-in.
     open_end_screen(&mut second, B, QUEST, GIVER, GIVER_POSITION, &mut now);
     let mut full = second.state();
-    fill_bag(&mut full);
+    fill_inventory_to(&mut full, MAX_ITEMS);
     let mut second = fixture.game(B, Some(full));
     assert_turn_in_refused(
         &mut second,

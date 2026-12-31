@@ -1896,7 +1896,7 @@ pub fn preview(
     let (result, total) = match price(catalogue, wallet, inventory, order, buyer, None) {
         Ok((listing, detail, _, false)) if catalogue.config.pack_contents.contains_key(&listing.item_id)
             && !inventory.staged_tinted_bundle(0, catalogue.order_items(listing, detail))
-                .is_ok_and(|(bag, _)| bag.state().bag_stacks() <= buyer.bag_capacity) =>
+                .is_ok_and(|(bag, _)| bag.state().fits_bag_limit(buyer.bag_capacity)) =>
         {
             (ORDER_FAILURE, 0)
         }
@@ -1975,7 +1975,7 @@ pub(crate) fn place_offer(
         let Ok((staged, granted)) = inventory.staged_tinted_bundle(0, items) else {
             return refusal(order, ORDER_FAILURE);
         };
-        if staged.state().bag_stacks() > buyer.bag_capacity {
+        if !staged.state().fits_bag_limit(buyer.bag_capacity) {
             return refusal(order, ORDER_FAILURE);
         }
         *inventory = staged;

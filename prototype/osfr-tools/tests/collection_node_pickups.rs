@@ -230,7 +230,7 @@ fn entry_packet_index(outcome: &Outcome) -> Option<usize> {
 fn fill_inventory(state: &mut osfr_tools::gameplay::GameplayState) {
     let items = &mut state.inventory.items;
     let mut next = items.iter().map(|item| item.id).max().unwrap_or(0) + 1;
-    while items.len() < 4096 {
+    while items.len() < osfr_tools::inventory::MAX_ITEMS {
         items.push(InventoryItem {
             id: next,
             definition_id: FILLER,

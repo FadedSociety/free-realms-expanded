@@ -18,6 +18,8 @@ use osfr_tools::{
 };
 use std::path::PathBuf;
 
+#[path = "support/npc_quest_chain.rs"]
+mod npc_quest_chain;
 #[path = "support/scratch.rs"]
 mod scratch;
 use scratch::Scratch;
@@ -553,6 +555,9 @@ fn refuse_kart_order(buyer: &mut Gameplay, tracking: u32, bundle: u32) {
 #[test]
 fn station_cash_race_and_derby_karts_charge_once_and_keep_their_fitted_kits_on_relog() {
     let (scratch, mut buyer) = kart_buyer("sc-karts");
+    let mut saved = buyer.state();
+    npc_quest_chain::fill_inventory_to(&mut saved, 100);
+    buyer.adopt_trade_inventory(saved.inventory).unwrap();
     let at = character([0.; 3]);
     // Arrow Runner and Cutlass Wrecker: the derby's fourth part fits slot 5, not slot 3.
     let race = [(0, 60974), (1, 61020), (2, 61032), (3, 61044), (4, 61056), (5, 61068)];
@@ -628,7 +633,7 @@ fn kart_parts_are_independent_of_ownership_but_a_car_needs_a_working_garage() {
 
 #[test]
 fn station_cash_karts_require_an_unowned_car_and_room_for_the_whole_kit() {
-    use osfr_tools::inventory::{BAG_STACKS, Inventory};
+    use osfr_tools::inventory::{Inventory, MAX_ITEMS};
     let (scratch, mut buyer) = kart_buyer("sc-kart-refusals");
     let mut bag = Inventory::load(scratch.path(), Some(buyer.inventory_state().clone())).unwrap();
     // Splash Zipper acquired outside the store since login: no SC receipt or loadout yet.
@@ -636,11 +641,10 @@ fn station_cash_karts_require_an_unowned_car_and_room_for_the_whole_kit() {
     buyer.adopt_trade_inventory(bag.state().clone()).unwrap();
     refuse_kart_order(&mut buyer, 1, 911615);
 
-    // Four free stacks fit the Cutlass itself, but not the car plus its four parts.
-    for _ in bag.state().bag_stacks()..BAG_STACKS - 4 {
-        bag.grant(0, 60920, 1).unwrap();
-    }
-    buyer.adopt_trade_inventory(bag.state().clone()).unwrap();
+    // Four free records fit the Cutlass itself, but not the car plus its four parts.
+    let mut saved = buyer.state();
+    npc_quest_chain::fill_inventory_to(&mut saved, MAX_ITEMS - 4);
+    buyer.adopt_trade_inventory(saved.inventory).unwrap();
     refuse_kart_order(&mut buyer, 2, 911600);
 }
 

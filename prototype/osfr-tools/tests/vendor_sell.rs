@@ -25,7 +25,7 @@ use osfr_tools::{
     coin_shop::{self, CoinShop, CoinShopOutcome, StoreCatalogue},
     gameplay::{Gameplay, GameplayState},
     gateway::Gateway,
-    inventory::{Inventory, InventoryItem, InventoryState},
+    inventory::{Inventory, InventoryItem, InventoryState, MAX_ITEMS},
     npc_interaction::{
         NpcAction, NpcInteraction, NpcInteractionError, NpcSelection,
         decode_coin_merchant_list_165_10,
@@ -1112,7 +1112,8 @@ fn gateway_vendor_buy_full_bag_replies_and_changes_nothing() {
     for entry in &mut state.inventory.equipment {
         entry.item_id = 0;
     }
-    for id in 100_000..100_100 {
+    let next = 100_000 + i32::try_from(MAX_ITEMS).unwrap();
+    for id in 100_000..next {
         state.inventory.items.push(InventoryItem {
             definition_id: 75060,
             tint: 0,
@@ -1126,7 +1127,7 @@ fn gateway_vendor_buy_full_bag_replies_and_changes_nothing() {
             activate_enabled: false,
         });
     }
-    state.inventory.next_instance_id = Some(100_100);
+    state.inventory.next_instance_id = Some(i64::from(next));
     let (mut gateway, _) = fixture.at_open_shop_with(state);
     let before = gateway.snapshot();
 
@@ -1146,7 +1147,7 @@ fn gateway_vendor_buy_full_bag_replies_and_changes_nothing() {
     );
     let after = inventory_of(&gateway);
     assert_eq!(after.coins, 100 + 375 - 15);
-    assert_eq!(after.items.len(), 100);
+    assert_eq!(after.items.len(), MAX_ITEMS);
     assert_eq!(count_definition(&after, 8), 1);
 }
 

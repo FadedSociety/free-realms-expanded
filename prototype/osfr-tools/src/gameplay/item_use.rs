@@ -114,20 +114,8 @@ impl Gameplay {
                 {
                     return Err("That item is unavailable.");
                 }
-                let room = self.inventory.state().bag_stacks();
-                let full = "Make room in your bag first.";
-                let grant = if room < crate::inventory::BAG_STACKS {
-                    self.inventory.grant(0, item_id, 1).map_err(|_| full)?
-                } else {
-                    // A full bag may still accept another unit into a visible stack.
-                    let mut next = self.inventory.clone();
-                    let grant = next.grant(0, item_id, 1).map_err(|_| full)?;
-                    if next.state().bag_stacks() > room {
-                        return Err(full);
-                    }
-                    self.inventory = next;
-                    grant
-                };
+                let grant = self.inventory.grant(0, item_id, 1)
+                    .map_err(|_| "Make room in your bag first.")?;
                 Ok(Outcome { changed: true, replies: grant.replies, ..Outcome::default() })
             }
         }

@@ -362,11 +362,11 @@ fn gc_gifts_sent_from_the_panel_list_claim_once_and_a_full_bag_refuses() {
     assert!(has(&again, &answer(78, false)) && said(&again, "no longer waiting"));
     assert_eq!(rig.count(pip, DOMO_HAT), before + 1);
 
-    // A full bag: 100 shown stacks, and the hat needs a new one.
+    // The hat needs a new record, but every record is in use.
     let (_, id) = gift_admin::send(&rig.store(), hat, guid(PIP), "Ada Admin", "").unwrap();
     let mut full = rig.gameplay(pip).state();
     let first = full.inventory.items.iter().map(|item| item.id).max().unwrap_or(0) + 1;
-    let pad = osfr_tools::inventory::BAG_STACKS - full.inventory.bag_stacks();
+    let pad = osfr_tools::inventory::MAX_ITEMS - full.inventory.items.len();
     full.inventory.items.extend((0..pad).map(|n| InventoryItem {
         definition_id: STACKABLE,
         tint: 0,

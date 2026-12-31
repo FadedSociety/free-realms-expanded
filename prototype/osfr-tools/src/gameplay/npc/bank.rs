@@ -149,7 +149,6 @@ impl Gameplay {
         if !self.inventory.has_definition(vault)
             || state.items.iter().any(|item| item.definition_id == vault)
             || self.has_placed(vault)
-            || state.bag_stacks() >= crate::inventory::BAG_STACKS
         {
             return;
         }

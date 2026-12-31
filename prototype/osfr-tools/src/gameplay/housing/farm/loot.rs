@@ -85,8 +85,7 @@ impl Gameplay {
             let staged = match drop.prize {
                 Prize::Coins(amount) if !self.inventory.can_grant_coins(amount) => None,
                 Prize::Coins(amount) => self.inventory.staged_bundle(amount, std::iter::empty()).ok(),
-                Prize::Chest(item) => self.inventory.staged_bundle(0, std::iter::once((item, 1)))
-                    .ok().filter(|(bag, _)| bag_room(&self.inventory, bag)),
+                Prize::Chest(item) => self.inventory.staged_bundle(0, std::iter::once((item, 1))).ok(),
             };
             if staged.is_none() && clicked.is_some() {
                 out.replies.push(chat::system(match drop.prize {

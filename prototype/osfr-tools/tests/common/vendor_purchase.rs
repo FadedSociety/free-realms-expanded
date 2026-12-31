@@ -18,7 +18,7 @@ use crate::gateway_vendor::{
 };
 use osfr_tools::{
     character_store::CharacterState, gameplay::GameplayState, gateway::Gateway,
-    npc_interaction::decode_coin_merchant_list_165_10,
+    inventory::MAX_ITEMS, npc_interaction::decode_coin_merchant_list_165_10,
 };
 use vendor_fixture::{REPRESENTATIVE_ITEM, REPRESENTATIVE_VENDOR, SEEDED_ITEM, VendorFixture};
 
@@ -214,7 +214,7 @@ pub fn representative_new_stock_buys_once_and_refuses_atomically() {
             .iter()
             .filter(|item| item.count > 0)
             .count(),
-        100
+        MAX_ITEMS
     );
     let full_before = full.snapshot();
     let replies = send(
@@ -234,7 +234,7 @@ pub fn representative_new_stock_buys_once_and_refuses_atomically() {
         price + 1_000 + fixture.sell_price(),
         "the full-bag refusal consumed the open shop"
     );
-    assert_eq!(freed.items.len(), 99);
+    assert_eq!(freed.items.len(), MAX_ITEMS - 1);
     let replies = send(
         &mut full,
         &vendor_buy_packet(108_021, REPRESENTATIVE_ITEM, 1),
@@ -245,6 +245,6 @@ pub fn representative_new_stock_buys_once_and_refuses_atomically() {
     );
     let purchased = inventory_of(&full);
     assert_eq!(purchased.coins, freed.coins - price);
-    assert_eq!(purchased.items.len(), 100);
+    assert_eq!(purchased.items.len(), MAX_ITEMS);
     assert_eq!(count_definition(&purchased, REPRESENTATIVE_ITEM), 1);
 }

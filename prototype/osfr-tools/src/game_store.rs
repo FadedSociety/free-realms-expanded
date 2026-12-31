@@ -255,10 +255,9 @@ pub fn check_pair_member(path: &Path, snapshot: &Snapshot) -> io::Result<()> {
 }
 
 fn encode_document(document: &Document) -> io::Result<Vec<u8>> {
-    // A furnished house has deeply nested transforms. Save the same JSON
-    // schema without indentation rather than spend the byte limit on spaces.
-    let furnished = document.gameplay.as_ref().is_some_and(|g| g.housing.is_some());
-    let bytes = if furnished { serde_json::to_vec(document) } else { serde_json::to_vec_pretty(document) }
+    // Inventory records and furnished houses can exceed the save budget on
+    // indentation alone. Keep the same schema and byte limit for read and write.
+    let bytes = if document.gameplay.is_some() { serde_json::to_vec(document) } else { serde_json::to_vec_pretty(document) }
         .map_err(invalid)?;
     if bytes.len() > MAX_SNAPSHOT_BYTES {
         return Err(io::Error::new(io::ErrorKind::FileTooLarge, "gameplay snapshot exceeds 1 MiB"));

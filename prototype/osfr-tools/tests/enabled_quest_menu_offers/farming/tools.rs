@@ -304,7 +304,7 @@ fn watering_that_crosses_the_wither_deadline_keeps_the_charge() {
 
 #[test]
 fn full_bags_leave_ripe_crops_and_vaultberries_for_one_retry_after_reentry() {
-    use osfr_tools::inventory::BAG_STACKS;
+    use osfr_tools::inventory::MAX_ITEMS;
     for (seed, model, seconds, xp) in [(BERRY, 3445, 300, 30), (78_035, 3765, 86_400, 122)] {
         let mut r = FarmRun::from_save(3_960_006, &[(78_035, 1)], |h| {
             for lot in &mut h.lots {
@@ -314,11 +314,8 @@ fn full_bags_leave_ripe_crops_and_vaultberries_for_one_retry_after_reentry() {
         let crop = r.sow(seed, SOWING, BED);
         r.water(&crop);
         let mut save = r.client.game.state();
-        let mut bag = Inventory::load(r._fixture.path(), Some(save.inventory)).unwrap();
-        for _ in bag.state().bag_stacks()..BAG_STACKS {
-            bag.grant(0, 60920, 1).unwrap();
-        }
-        save.inventory = bag.state().clone();
+        npc_quest_chain::fill_bag(&mut save);
+        let before = save.inventory.clone();
         let now = SOWING + seconds * 1_000;
         r.client.game = r._fixture.game(Some(save));
         r.client.at.zone_id = 0;
@@ -326,13 +323,13 @@ fn full_bags_leave_ripe_crops_and_vaultberries_for_one_retry_after_reentry() {
         r.loaded = r.visit(CHUG);
         let ripe = r.fixture(model);
         assert_eq!(ripe.actor_id, crop.actor_id);
-        assert_eq!(r.client.game.inventory_state().bag_stacks(), BAG_STACKS);
+        assert_eq!(r.client.game.inventory_state().items.len(), MAX_ITEMS);
         cast(&mut r, &ripe, 1);
         let refused = r.tick(2_000);
         assert!(refused.granted_items.is_empty() && refused.house_broadcast.is_none());
         assert!(!removed(&refused, ripe.actor_id));
         assert_eq!(played(&refused.replies, ripe.actor_id, 2001), 0);
-        assert_eq!(r.client.game.inventory_state(), bag.state());
+        assert_eq!(r.client.game.inventory_state(), &before);
         assert_eq!((farm_xp(&r), r.progress()), (0, vec![0, 0, 0]));
 
         r.client.game = r._fixture.reload_serialized(&r.client.game);
@@ -341,7 +338,7 @@ fn full_bags_leave_ripe_crops_and_vaultberries_for_one_retry_after_reentry() {
         r.loaded = r.visit(CHUG);
         assert_eq!(r.fixture(model).actor_id, ripe.actor_id);
         r.place(SOIL, [1395., BED[1], 751.]);
-        assert_eq!(r.client.game.inventory_state().bag_stacks(), BAG_STACKS - 1);
+        assert_eq!(r.client.game.inventory_state().items.len(), MAX_ITEMS - 1);
         cast(&mut r, &ripe, 1);
         let received = r.tick(2_000);
         assert_eq!(received.granted_items.len(), 1);

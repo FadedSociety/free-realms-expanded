@@ -403,9 +403,7 @@ pub fn level(gateway: &Gateway, profile: i32) -> u32 {
 }
 
 pub fn saved_bytes(gateway: &Gateway) -> Vec<u8> {
-    // The typed snapshot payload the save envelope writes; the full-bag
-    // refusal fixture is larger than game_store's 1 MiB document limit, so
-    // compare the payload directly (as T282 does).
+    // Compare the typed snapshot payload directly, independently of save formatting.
     serde_json::to_vec(&gateway.snapshot()).unwrap()
 }
 

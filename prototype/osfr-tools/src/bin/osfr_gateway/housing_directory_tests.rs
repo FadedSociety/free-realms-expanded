@@ -387,7 +387,7 @@ fn housing_sessions(count: u64, full_bag: bool, creative: bool, legacy_plant: bo
             let bag = &mut saved.inventory;
             let chicken = bag.items.iter().rfind(|i| i.definition_id == 70_429).unwrap().clone();
             let mut id = bag.next_instance_id.unwrap();
-            for _ in bag.bag_stacks()..osfr_tools::inventory::BAG_STACKS {
+            for _ in bag.items.len()..osfr_tools::inventory::MAX_ITEMS {
                 let mut item = chicken.clone();
                 item.id = i32::try_from(id).unwrap();
                 bag.items.push(item);
@@ -888,7 +888,7 @@ fn refused_pickup_keeps_the_furniture_bag_listing_and_votes_for_both_native_deli
         assert!(!game.own_house_lot(house).unwrap().fixtures.is_empty());
         let before = host.snapshot().gameplay.unwrap();
         if full {
-            assert!(before.inventory.bag_stacks() >= osfr_tools::inventory::BAG_STACKS);
+            assert_eq!(before.inventory.items.len(), osfr_tools::inventory::MAX_ITEMS);
         }
         let state = table.server.options.state.clone();
         let directory = fs::read(path(&state)).unwrap();

@@ -46,7 +46,7 @@ use osfr_tools::{
     game_store::{self, Snapshot},
     gameplay::GameplayState,
     gateway::{Gateway, GatewayOutcome},
-    inventory::InventoryState,
+    inventory::{InventoryState, MAX_ITEMS},
     npc_interaction::{
         MerchantBuyRequestV2, decode_coin_merchant_list_165_10, encode_merchant_buy_66_43,
     },
@@ -544,7 +544,7 @@ fn buy_and_sell_refusals_change_nothing() {
             .iter()
             .filter(|item| item.count > 0)
             .count(),
-        100
+        MAX_ITEMS
     );
     refused_buy(
         &mut full,
@@ -562,7 +562,7 @@ fn buy_and_sell_refusals_change_nothing() {
         "the full-bag retry was refused"
     );
     let filled = inventory_of(&full);
-    assert_eq!(filled.items.len(), 100);
+    assert_eq!(filled.items.len(), MAX_ITEMS);
     assert_eq!(count_definition(&filled, REPRESENTATIVE_ITEM), 1);
     assert_eq!(filled.coins, price + 1_000 + fixture.sell_price() - price);
 

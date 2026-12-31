@@ -62,10 +62,7 @@ const QUEST_CHOICE: i32 = 301;
 /// Item the full-bag case stacks to the bag limit; also real and already in the inventory
 /// catalogue.
 const FILLER_ITEM: i32 = 75_060;
-/// (R) The pre-existing production bag floor for a turn-in: `gameplay/npc.rs` computes
-/// `items.len().max(100)`, not content data. If the lead moves that cap to content, this
-/// fixture must follow it or the bag is no longer full.
-const BAG_SLOTS: usize = 100;
+const BAG_SLOTS: usize = osfr_tools::inventory::MAX_ITEMS;
 
 /// The shared round70 content plus one giver NPC, one job row and two quests.
 struct Fixture {
@@ -1058,10 +1055,9 @@ fn a_full_bag_refuses_the_turn_in_and_changes_nothing() {
         .expect("a full bag is a refusal, not a save failure");
     let refused_replies = scene.drain(now);
     // T382: the refusal speaks one line telling the player to make room; nothing else changes.
-    let refusal = osfr_tools::chat::system(&format!(
-        "100/100 stacks. {}",
+    let refusal = osfr_tools::chat::system(
         osfr_tools::quest_engine::QuestDenial::NeedSpace.message().unwrap(),
-    ));
+    );
     assert_eq!(
         refused_replies
             .iter()

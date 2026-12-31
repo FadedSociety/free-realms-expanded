@@ -27,9 +27,24 @@ mod item_table;
 #[path = "inventory_v2_fixes.rs"]
 mod v2_fixes;
 
-/// Occupied stacks one player's bag may hold. `validate_state` rejects a save
-/// above it and `grant` refuses a new stack at it.
+/// Serialization guard for the character save and login packet, not a bag-slot
+/// allowance. Includes banked and applied records. Existing stacks can still merge.
 pub const MAX_ITEMS: usize = 4096;
+
+#[derive(Debug)]
+struct InventoryFull;
+
+impl std::fmt::Display for InventoryFull {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("inventory is full")
+    }
+}
+
+impl std::error::Error for InventoryFull {}
+
+pub(crate) fn is_full_error(error: &io::Error) -> bool {
+    error.get_ref().is_some_and(|cause| cause.is::<InventoryFull>())
+}
 const MAX_CONTENT: usize = 4 * 1024 * 1024;
 /// (R) Encounter content bounds a reward bundle by rows: dungeon `reward_items`
 /// at 16 (`src/encounter.rs:1011`) and field-battle `prizes` at 4
@@ -109,11 +124,6 @@ impl InventoryItem {
     }
 }
 
-/// (R) The bag holds 100 shown stacks. A record whose every unit is banked or applied is not in
-/// the bag: the client lists a record only while units are left after its stored and consumed
-/// ones (`00a6d9b0`).
-pub const BAG_STACKS: usize = 100;
-
 impl InventoryState {
     /// Records the bag shows (units left after the stored and consumed ones).
     pub fn bag_stacks(&self) -> usize {
@@ -123,11 +133,26 @@ impl InventoryState {
         self.items.iter().filter(shown).count()
     }
 
-    /// The record count a reward, a buy or a trade may reach: `BAG_STACKS` shown stacks (or as
-    /// many as a legacy save already shows) plus every record the bag does not show.
-    pub fn bag_capacity(&self) -> usize {
-        let shown = self.bag_stacks();
-        shown.max(BAG_STACKS) + (self.items.len() - shown)
+    /// Explicitly constrained transactions count visible stacks, not banked ones.
+    pub(crate) fn fits_bag_limit(&self, capacity: usize) -> bool {
+        self.items.len() <= capacity || self.bag_stacks() <= capacity
+    }
+
+    #[cfg(test)]
+    pub(crate) fn fill_to(&mut self, slots: usize, definition_id: i32) {
+        assert!((self.items.len()..=MAX_ITEMS).contains(&slots));
+        let mut next = self.next_instance_id.unwrap_or_else(|| {
+            i64::from(self.items.iter().map(|row| row.id).max().unwrap_or(0)) + 1
+        });
+        for tint in 1..=slots - self.items.len() {
+            self.items.push(InventoryItem {
+                definition_id, id: i32::try_from(next).unwrap(), tint: tint as i32,
+                count: 1, consumed_count: 0, stored_count: 0, last_cast_time: 0,
+                rental: None, ability_count: 0, activate_enabled: false,
+            });
+            next += 1;
+        }
+        self.next_instance_id = Some(next);
     }
 
     /// The instance in native Weapon slot 7 for `profile`, 0 when the slot is
@@ -616,6 +641,11 @@ fn shared_content(directory: &Path) -> io::Result<Arc<Content>> {
 }
 
 impl Inventory {
+    #[cfg(test)]
+    pub(crate) fn fill_to(&mut self, slots: usize, definition_id: i32) {
+        self.state.fill_to(slots, definition_id);
+    }
+
     pub fn load(directory: &Path, state: Option<InventoryState>) -> io::Result<Self> {
         let content = shared_content(directory)?;
         let state = state
@@ -995,7 +1025,7 @@ impl Inventory {
     /// packets are dropped. An empty list fits. A row `grant_bundle` refuses,
     /// or a list longer than `MAX_REWARD_BUNDLE`, is `false`, never a panic.
     pub fn accepts_reward_bundle(&self, items: &[(i32, u32)]) -> bool {
-        items.len() <= MAX_REWARD_BUNDLE && self.clone().grant_bundle(0, items).is_ok()
+        items.len() <= MAX_REWARD_BUNDLE && self.staged_bundle(0, items.iter().copied()).is_ok()
     }
 
     /// Whether the login 35/37 catalogue already carried this row to the client.
@@ -1833,7 +1863,7 @@ impl Inventory {
             outcome.replies.push(item_update(item));
         } else {
             if self.state.items.len() >= MAX_ITEMS {
-                return Err(invalid("inventory is full"));
+                return Err(invalid(InventoryFull));
             }
             let live_ids: Vec<_> = self.state.items.iter().map(|item| item.id).collect();
             let (id, next) =

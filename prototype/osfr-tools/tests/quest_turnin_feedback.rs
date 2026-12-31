@@ -77,8 +77,6 @@ const QUEST_COINS: u32 = 41;
 const QUEST_XP: u32 = 25;
 const STARTING_COINS: u32 = 1_000;
 const END_TEXT: u32 = 7_382_901;
-/// `(R)` The production turn-in floor in `gameplay/npc.rs`: `items.len().max(100)`.
-const BAG_SLOTS: usize = 100;
 /// `build_options` lists Talk first with id 1 (`npc_interaction.rs`).
 const TALK_OPTION: u32 = 1;
 /// Quest dialogue row that opens the offer or releases the held end screen (`009f5890`).
@@ -555,7 +553,7 @@ fn pending_offer(gateway: &Gateway) -> Option<u32> {
         .pending_offer
 }
 
-/// Fill the saved bag to `slots` stacks (the turn-in floor is `BAG_SLOTS`), one filler per slot.
+/// Fill the saved bag to `slots` records, one filler per slot.
 fn fill_bag(inventory: &mut InventoryState, slots: usize) {
     let base = 200_000;
     for offset in inventory.items.len()..slots {
@@ -617,7 +615,7 @@ fn a_full_bag_turn_in_is_a_chat_refusal_that_keeps_the_end_screen() {
     assert_eq!(pending_turnin(&gateway), Some(QUEST));
 
     let mut full = fixture.state_after(&gateway);
-    fill_bag(&mut full.inventory, BAG_SLOTS + 11);
+    fill_bag(&mut full.inventory, MAX_ITEMS);
     let mut gateway = fixture.entered(CHARACTER, Some(full), &mut now);
     let coins_before = coins(&gateway);
     let xp_before = profile_xp(&gateway, 1);
@@ -630,7 +628,7 @@ fn a_full_bag_turn_in_is_a_chat_refusal_that_keeps_the_end_screen() {
     let lines = chat_texts(&refused.replies);
     assert_eq!(
         lines,
-        ["111/100 stacks. Your bag is full. Bank whole stacks, then turn the quest in again."],
+        ["Your inventory is full. Sell or use up a whole stack, then turn the quest in again."],
         "a full bag is one player-facing refusal line"
     );
     assert!(
@@ -670,11 +668,12 @@ fn a_full_bag_turn_in_is_a_chat_refusal_that_keeps_the_end_screen() {
     let quests = fixed.npc_quests.as_ref().expect("the save has quest state");
     assert_eq!(quests.pending_turnin, Some(QUEST));
     assert_eq!(quests.pending_turnin_actor, Some(GIVER));
-    // Banking whole stacks leaves every owned record in the save.
-    for item in &mut fixed.inventory.items[BAG_SLOTS - 1..] {
-        item.stored_count = item.count;
-    }
-    assert_eq!(fixed.inventory.bag_stacks(), BAG_SLOTS - 1);
+    // A banked stack still owns its record. Only removing one makes room.
+    fixed.inventory.items.last_mut().unwrap().stored_count = 1;
+    let mut banked = fixture.entered(CHARACTER, Some(fixed), &mut now);
+    assert_eq!(chat_texts(&turn_in(&mut banked, QUEST, now).replies), lines);
+    let mut fixed = fixture.state_after(&banked);
+    fixed.inventory.items.pop().unwrap();
     let mut gateway = fixture.entered(CHARACTER, Some(fixed), &mut now);
     let screen = open_end_screen(&mut gateway, QUEST, &mut now);
     assert!(
@@ -953,8 +952,7 @@ fn grant_failures_are_typed_and_keep_their_wording() {
         },
         ..grant()
     };
-    // A bag at `Inventory::grant`'s `MAX_ITEMS` stack ceiling, with the quest path's capacity
-    // (`items.len().max(100)`) letting the pre-grant room check pass.
+    // At the record ceiling, a merge still fits but a new stack does not.
     let mut at_ceiling = fixture.state(|inventory| fill_bag(inventory, MAX_ITEMS));
     at_ceiling.bag_capacity = MAX_ITEMS;
     let cases = [
@@ -1178,7 +1176,7 @@ fn two_players_each_get_their_own_denial_and_payout() {
 
     // A's bag is full; B has room.
     let mut a_state = fixture.state_after(&a);
-    fill_bag(&mut a_state.inventory, BAG_SLOTS);
+    fill_bag(&mut a_state.inventory, MAX_ITEMS);
     let mut a = fixture.entered(CHARACTER, Some(a_state), &mut now);
     let b_before = b.snapshot();
     let b_save_before = saved_bytes(&b);
@@ -1186,7 +1184,7 @@ fn two_players_each_get_their_own_denial_and_payout() {
     let refused = turn_in(&mut a, QUEST, now);
     assert_eq!(
         chat_texts(&refused.replies),
-        [format!("100/100 stacks. {}", QuestDenial::NeedSpace.message().unwrap())]
+        [QuestDenial::NeedSpace.message().unwrap()]
     );
     assert_eq!(pending_turnin(&a), Some(QUEST));
     assert_eq!(quest_status(&a, QUEST), QuestStatus::Active);

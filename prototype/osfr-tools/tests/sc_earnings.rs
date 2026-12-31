@@ -12,7 +12,7 @@
 use osfr_tools::{
     chat,
     gateway::Gateway,
-    inventory::Inventory,
+    inventory::{Inventory, MAX_ITEMS},
     profiles::ProfileState,
     rewards::{GrantFailure, RewardDisplay, RewardGrant, RewardState, apply_grant},
     station_cash::{self, EarnSource, EarnTable, RideOffer, Wallet},
@@ -800,14 +800,14 @@ fn a_full_bag_defers_the_first_clear_ride_until_a_later_clear_has_room() {
     let clear = table.amount(EarnSource::DungeonClear { id: dungeon });
     let fixture = fb::Fixture::new();
     let seed = hardest_session(&fixture, 2_003);
-    // 99 stacks: the win's prize takes the 100th, so no stack is free when the clear pays.
+    // The win's prize takes the last record, leaving none for the first-clear ride.
     let mut gateway = fb::reopen_with(&fixture, &seed, "full.json", 400, |state| {
-        state.inventory = fb::full_bag(&state.inventory, 99, dungeon, fb::PrizeStacks::MakeRoom);
+        state.inventory = fb::full_bag(&state.inventory, MAX_ITEMS - 1, dungeon, fb::PrizeStacks::MakeRoom);
     });
     during_festival(&fixture, &mut gateway);
     assert_eq!(
         gateway.snapshot().gameplay.unwrap().inventory.items.len(),
-        99
+        MAX_ITEMS - 1
     );
 
     let (now, replies) = win_hardest_replies(&mut gateway, 500);

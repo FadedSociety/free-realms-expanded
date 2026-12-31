@@ -8,11 +8,7 @@
 //! A dig spawn opens its ordinary hunt through the Games window gates. Its bound NPC
 //! still owns quest dialogue and the named board when that objective is actually open.
 use super::*;
-use crate::{
-    farming::mixing::wild_sample,
-    harvest_nodes::Denied,
-    inventory::BAG_STACKS,
-};
+use crate::{farming::mixing::wild_sample, harvest_nodes::Denied};
 
 /// (R) Click reach for dressing, the gathering nodes' `interact_range`.
 const REACH_M: f32 = 12.0;
@@ -115,15 +111,11 @@ impl Gameplay {
             Some(row) => &[row],
             None => &[(item, 1)],
         };
-        let limit = self.inventory.state().bag_stacks().max(BAG_STACKS);
-        let (bag, reward) = match self.inventory.staged_bundle(0, grant.iter().copied()) {
-            Ok((bag, reward)) if bag.state().bag_stacks() <= limit => (bag, reward),
-            _ => {
-                out.replies.push(chat::system(
-                    "Your bag is full. Make room before gathering.",
-                ));
-                return Ok(Some(out));
-            }
+        let Ok((bag, reward)) = self.inventory.staged_bundle(0, grant.iter().copied()) else {
+            out.replies.push(chat::system(
+                "Your bag is full. Make room before gathering.",
+            ));
+            return Ok(Some(out));
         };
         out.replies.extend(reward.replies);
         out.granted_items = reward.granted;
@@ -137,12 +129,6 @@ impl Gameplay {
             let refused = chat::system("You cannot gather that right now.");
             return Ok(Some(Outcome {
                 replies: vec![refused],
-                ..Outcome::default()
-            }));
-        }
-        if staged.inventory.state().bag_stacks() > self.inventory.state().bag_stacks().max(BAG_STACKS) {
-            return Ok(Some(Outcome {
-                replies: vec![chat::system("Your bag is full. Make room before gathering.")],
                 ..Outcome::default()
             }));
         }
@@ -199,18 +185,14 @@ impl Gameplay {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::inventory::MAX_ITEMS;
 
     #[test]
     fn wild_leaf_samples_and_bundle_fit_and_pay_together_once_per_regrow() {
         let release = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
         let mut base = Gameplay::load(&release, None).unwrap();
         // Leave room for the bundle but not the second stack.
-        for tint in 1..BAG_STACKS as i32 {
-            if base.inventory.state().bag_stacks() == BAG_STACKS - 1 {
-                break;
-            }
-            base.inventory.grant_with_tint(0, 76_624, 1, tint).unwrap();
-        }
+        base.inventory.fill_to(MAX_ITEMS - 1, 76_624);
         for (target, bundle, sample, sample_name, icon) in [
             (100_000_033_495_u64, 2880, 38_751, 148540, 7196),
             (100_000_001_694, 2884, 38_738, 148527, 7182),
@@ -238,7 +220,7 @@ mod tests {
                 let paid = pick(&mut game, now);
                 let bag = game.inventory.state();
                 assert_eq!(bag.coins, before.coins);
-                assert_eq!(bag.bag_stacks(), BAG_STACKS);
+                assert_eq!(bag.items.len(), MAX_ITEMS);
                 for (id, units) in [(bundle, 1), (sample, 3)] {
                     let stack = bag.items.iter().find(|row| row.definition_id == id).unwrap();
                     assert_eq!(stack.count, picks * units);
@@ -246,7 +228,8 @@ mod tests {
                 let mut receipts = paid.replies.iter().filter(|p| p.starts_with(&[50, 0, 1, 1]));
                 let toast = receipts.next().expect("sample receipt");
                 let stack = bag.items.iter().find(|row| row.definition_id == sample).unwrap();
-                assert_eq!(le::i32(toast, 16), Some(3));
+                assert_eq!(le::u64(toast, 40), Some(target));
+                assert_eq!(le::u64(toast, 48), Some(player.guid));
                 assert_eq!(le::u32(toast, 85), Some(3));
                 assert_eq!(le::i32(toast, 89), Some(sample));
                 assert_eq!(le::i32(toast, 106), Some(stack.id));

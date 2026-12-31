@@ -171,20 +171,12 @@ fn acceptance_supplies_wait_for_bag_space_on_an_old_save_and_ignore_finished_que
     assert!(!finished.state().learned_recipes.contains(&STEAK));
 
     seed_quest(&mut state, LESSON, QuestStatus::Active, &[1, 0, 0]);
-    // An old player has spent the ingredients and filled every shown slot.
+    // An old player has spent the ingredients and filled every inventory record.
     state.inventory.items.retain(|item| !GROCERIES.contains(&item.definition_id));
     fill_bag(&mut state);
-    let mut next = state.inventory.next_instance_id.unwrap() as i32;
-    while state.inventory.bag_stacks() < BAG_SLOTS {
-        let mut filler = state.inventory.items.iter().find(|i| i.definition_id == FILLER_ITEM).unwrap().clone();
-        filler.id = next;
-        next += 1;
-        state.inventory.items.push(filler);
-    }
-    state.inventory.next_instance_id = Some(i64::from(next));
     let mut full = f.game(Some(state.clone()));
     let refused = full.initialize_world(&player, 2_000).unwrap();
-    assert!(said(&refused, "not enough room"));
+    assert!(said(&refused, "inventory is full"));
     assert_eq!(full.inventory_state(), &state.inventory);
     let mut retry = full.state();
     assert!(!retry.learned_recipes.contains(&STEAK));

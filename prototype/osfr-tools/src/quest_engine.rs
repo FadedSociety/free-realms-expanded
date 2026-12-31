@@ -990,7 +990,7 @@ impl QuestDenial {
     /// they were before T382.
     pub fn message(&self) -> Option<&'static str> {
         match self {
-            Self::NeedSpace => Some("Your bag is full. Bank whole stacks, then turn the quest in again."),
+            Self::NeedSpace => Some("Your inventory is full. Sell or use up a whole stack, then turn the quest in again."),
             Self::RewardData => {
                 Some("This quest's reward cannot be paid. You can abandon it from your journal.")
             }

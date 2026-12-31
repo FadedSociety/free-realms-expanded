@@ -36,7 +36,7 @@ use osfr_tools::{
         self, CHEF_PROFILE_ID, FARMING_LAUNCH_MOVIE, FARMING_PRELOAD_FILE,
         lifecycle::RECONSTRUCTED_CHEF_XP_PER_WIN,
     },
-    inventory::InventoryItem,
+    inventory::{InventoryItem, MAX_ITEMS},
     artifact_hunt, mail_sorting,
     mining::{
         self, MINER_PROFILE_ID, MINING_GAME_ID, Type8BoardSpec, Type8Goal, Type8Kind,
@@ -1208,7 +1208,7 @@ fn a_full_bag_refuses_the_start_instead_of_stranding_the_win() {
     for game in GAMES {
         let fixture = Fixture::new(game);
         let mut state = fixture.state(true, true);
-        fill_inventory(&mut state, osfr_tools::inventory::MAX_ITEMS);
+        fill_inventory(&mut state, MAX_ITEMS);
         let mut gateway = fixture.near(state);
         let before = gateway.snapshot();
         let before_bytes = serde_json::to_vec(&before).unwrap();
@@ -1508,9 +1508,7 @@ fn a_bundle_and_sample_need_room_for_both_or_the_plant_stays() {
         rotation: [1.0, 0.0, 0.0],
     };
     let mut saved = base.state();
-    let room = osfr_tools::inventory::BAG_STACKS - saved.inventory.bag_stacks();
-    let keep = saved.inventory.items.len() + room - 1;
-    fill_inventory(&mut saved, keep);
+    fill_inventory(&mut saved, MAX_ITEMS - 1);
     let mut game = Gameplay::load(&dir, Some(saved)).unwrap();
     game.initialize_world(&who, 1_000).unwrap();
     let before = game.state();
@@ -1679,9 +1677,7 @@ mod mae {
         let (dir, base) = shipped_world();
         let mut game = start(&dir, base.state());
         let fill = |mut saved: GameplayState, room: usize| {
-            let target = saved.inventory.items.len() + osfr_tools::inventory::BAG_STACKS
-                - saved.inventory.bag_stacks() - room;
-            fill_inventory(&mut saved, target);
+            fill_inventory(&mut saved, MAX_ITEMS - room);
             resume(&dir, saved)
         };
         let mut tight = fill(game.state(), 1);
@@ -4041,64 +4037,40 @@ fn coins_paid(run: &PiratesFinish) -> i64 {
     coins(&run.gateway) - run.coins_before
 }
 
-/// `stacks` stacks in the bag, filler added to the save's own.
-fn bag_of(fixture: &Fixture, stacks: usize) -> GameplayState {
+fn bag_of(fixture: &Fixture, records: usize) -> GameplayState {
     let mut state = fixture.state(false, true);
-    let items = &mut state.inventory.items;
-    let mut next = items.iter().map(|item| item.id).max().unwrap_or(0) + 1;
-    while state.inventory.bag_stacks() < stacks {
-        state.inventory.items.push(osfr_tools::inventory::InventoryItem {
-            id: next,
-            definition_id: FILLER,
-            tint: 0,
-            count: 1,
-            consumed_count: 0,
-            stored_count: 0,
-            last_cast_time: i64::from(i32::MAX),
-            rental: None,
-            ability_count: 0,
-            activate_enabled: false,
-        });
-        next += 1;
-    }
-    assert_eq!(state.inventory.bag_stacks(), stacks);
-    state.inventory.next_instance_id = Some(i64::from(next));
+    fill_inventory(&mut state, records);
+    assert_eq!(state.inventory.items.len(), records);
     state
 }
 
-/// The wheel always stops somewhere. With room for the prize (99 of the 100 stacks) it pays the
-/// item it stops on; with the bag at its 100 stacks, or past them (a save from before the cap), a
-/// spin that picks an item stops on the coin slot instead, pays its coins, and says why. Matches
-/// run until one picks an item on a full bag (eight of the nine slots are items).
+/// Item prizes still pay at and above the former limit. Only at the inventory record
+/// ceiling does an item spin stop on the coin slot instead, pay its coins and say why.
 #[test]
 fn a_full_bag_stops_a_pirates_wheel_on_its_coins() {
     let fixture = pirates_fixture();
     let content_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
     let content = osfr_tools::ship_combat::Content::load(&content_dir).unwrap().unwrap();
-    let room = finish_pirates_match(&fixture, bag_of(&fixture, 99), 2);
-    if let WheelStop::Item { item_id, .. } = wheel_stop(&room.end[room.packet(45).unwrap()]) {
-        assert_eq!(room.owned(item_id), 1, "the last stack takes the prize");
-    }
-    assert!(!room.chat.contains("bag is full"), "{}", room.chat);
-    for stacks in [100, 101] {
-        let mut told = false;
-        for _ in 0..20 {
-            let bag = bag_of(&fixture, stacks);
-            let records = bag.inventory.items.len();
-            let run = finish_pirates_match(&fixture, bag, 2);
-            let map = &content.arenas[run.arena];
-            let stop = wheel_stop(&run.end[run.packet(45).expect("a landing")]);
-            assert_eq!(stop, WheelStop::Coins(map.wheel_coins as i32), "{stacks} stacks: the coin slot");
-            assert_eq!(coins_paid(&run), i64::from(content.win_coins + map.wheel_coins));
-            let held: usize = gameplay_json(&run.gateway)["inventory"]["items"].as_array().unwrap().len();
-            assert_eq!(held, records, "{stacks} stacks: nothing added");
-            if run.chat.contains("Your bag is full, so the wheel stops on the") {
-                told = true;
-                break;
-            }
+    for records in [100, 101, MAX_ITEMS - 1] {
+        let room = finish_pirates_match(&fixture, bag_of(&fixture, records), 2);
+        if let WheelStop::Item { item_id, .. } = wheel_stop(&room.end[room.packet(45).unwrap()]) {
+            assert_eq!(room.owned(item_id), 1, "{records} records: the prize fits");
         }
-        assert!(told, "{stacks} stacks: a refused prize is said");
+        assert!(!room.chat.contains("bag is full"), "{}", room.chat);
     }
+    // Eight of the nine slots are items. A natural coin stop has no refusal notice.
+    for _ in 0..20 {
+        let run = finish_pirates_match(&fixture, bag_of(&fixture, MAX_ITEMS), 2);
+        let map = &content.arenas[run.arena];
+        let stop = wheel_stop(&run.end[run.packet(45).expect("a landing")]);
+        assert_eq!(stop, WheelStop::Coins(map.wheel_coins as i32));
+        assert_eq!(coins_paid(&run), i64::from(content.win_coins + map.wheel_coins));
+        assert_eq!(run.gateway.snapshot().gameplay.unwrap().inventory.items.len(), MAX_ITEMS);
+        if run.chat.contains("Your bag is full, so the wheel stops on the") {
+            return;
+        }
+    }
+    panic!("no refused prize was announced");
 }
 
 /// L962: Play on the Easy "Penguin Produce" row (532) offers Tower Defense game 350 with the movie's

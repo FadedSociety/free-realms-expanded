@@ -20,6 +20,7 @@ use osfr_tools::{
         FixtureAsset, FixtureItemList, FixtureRemove, FixtureUpdate, InstanceData, InstanceList,
         PlacementDenied,
     },
+    inventory::{InventoryItem, InventoryState, MAX_ITEMS},
     startup_world::{NpcSpawn, parse_add_npc},
 };
 use scratch::Scratch;
@@ -485,6 +486,26 @@ fn uncovered(dir: &Path) -> (Player, NpcSpawn) {
     (owner, find)
 }
 
+fn fill_inventory_to(bag: &mut InventoryState, records: usize) {
+    let mut next = bag.next_instance_id.unwrap();
+    for _ in bag.items.len()..records {
+        bag.items.push(InventoryItem {
+            id: next as i32,
+            definition_id: 60920,
+            tint: 0,
+            count: 1,
+            stored_count: 0,
+            consumed_count: 0,
+            last_cast_time: i64::from(i32::MAX),
+            rental: None,
+            ability_count: 0,
+            activate_enabled: false,
+        });
+        next += 1;
+    }
+    bag.next_instance_id = Some(next);
+}
+
 // Replay both kinds deterministically, independently of the live random roll.
 fn with_prize(owner: &Player, find: &NpcSpawn, prize: serde_json::Value) -> GameplayState {
     let mut saved = serde_json::to_value(owner.game.state()).unwrap();
@@ -606,11 +627,7 @@ fn overlapping_tree_and_stump_finds_do_not_block_each_other_or_redirect_a_click(
         if wallet_full {
             saved.inventory.coins = i32::MAX as u32;
         } else {
-            let mut bag = osfr_tools::inventory::Inventory::load(dir.path(), Some(saved.inventory)).unwrap();
-            for _ in bag.state().bag_stacks()..osfr_tools::inventory::BAG_STACKS {
-                bag.grant(0, 60920, 1).unwrap();
-            }
-            saved.inventory = bag.state().clone();
+            fill_inventory_to(&mut saved.inventory, MAX_ITEMS);
         }
         let (mut p, _) = Player::enter(dir.path(), Some(saved), START + 10_000);
         p.at.position = find.position[..3].try_into().unwrap();
@@ -635,19 +652,14 @@ fn farm_chest_sparkles_opens_and_closes_without_an_extra_coin_grant_or_replay() 
     let dir = content();
     let (owner, find) = uncovered(dir.path());
     let mut saved = with_prize(&owner, &find, serde_json::json!({"Chest": 51542}));
+    fill_inventory_to(&mut saved.inventory, MAX_ITEMS);
     let before = saved.inventory.clone();
-    let mut bag = osfr_tools::inventory::Inventory::load(dir.path(), Some(saved.inventory)).unwrap();
-    for _ in bag.state().bag_stacks()..osfr_tools::inventory::BAG_STACKS {
-        bag.grant(0, 60920, 1).unwrap();
-    }
-    assert_eq!(bag.state().bag_stacks(), osfr_tools::inventory::BAG_STACKS);
-    saved.inventory = bag.state().clone();
     let (mut full, loaded) = Player::enter(dir.path(), Some(saved), START);
     let chest = actor(&loaded, 151);
     assert!(!full.click(&chest).changed);
-    assert_eq!(full.game.inventory_state(), bag.state());
+    assert_eq!(full.game.inventory_state(), &before);
     let mut saved = full.game.state();
-    saved.inventory = before.clone();
+    saved.inventory.items.pop();
     let (mut p, loaded) = Player::enter(dir.path(), Some(saved), START + 5000);
     let chest = actor(&loaded, 151);
     assert_eq!((chest.name_string_id, chest.composite_effect_id), (435861, 5595));
@@ -748,7 +760,7 @@ fn single_topsoil_is_a_coin_shop_purchase_even_after_visiting_the_vending_machin
     use osfr_tools::{
         coin_shop::{RESULT_INSUFFICIENT_COINS, RESULT_SERVICE_UNAVAILABLE, RESULT_SUCCESS},
         game_rules::{GameRuleSet, MembershipState},
-        inventory::{BAG_STACKS, Inventory},
+        inventory::Inventory,
         startup_snapshot::StartupSnapshot,
     };
     let dir = content();
@@ -757,6 +769,7 @@ fn single_topsoil_is_a_coin_shop_purchase_even_after_visiting_the_vending_machin
     let mut bag = Inventory::load(dir.path(), Some(save.inventory)).unwrap();
     bag.consume_definition(SOIL, 1).unwrap(); // no starter tile to mask a failed delivery
     save.inventory = bag.state().clone();
+    fill_inventory_to(&mut save.inventory, 101);
     save.inventory.coins = 190;
     let mut snapshot = StartupSnapshot::load(
         &osfr_tools::content::bundled_content().join("startup/snapshot.json"),
@@ -800,9 +813,7 @@ fn single_topsoil_is_a_coin_shop_purchase_even_after_visiting_the_vending_machin
     actor(&p.send(&place(slot, BED)), 3416);
     assert_eq!(p.held(SOIL), 1);
 
-    for _ in bag.state().bag_stacks()..BAG_STACKS { bag.grant(0, 60920, 1).unwrap(); }
-    save.inventory = bag.state().clone();
-    save.inventory.coins = 190;
+    fill_inventory_to(&mut save.inventory, MAX_ITEMS);
     let (mut full, _) = Player::enter(dir.path(), Some(save), START);
     full.game.adopt_coin_store_lists(&mut snapshot.catalogues.coin_store);
     let before = full.game.inventory_state().clone();
@@ -1135,11 +1146,7 @@ fn planning_keeps_the_selected_dye_through_preview_move_reload_and_atomic_pickup
     assert_eq!(npc.tint_alias, "dyetint");
     let saved = p.game.state();
     let mut full = saved.clone();
-    let mut bag = osfr_tools::inventory::Inventory::load(dir.path(), Some(full.inventory)).unwrap();
-    for _ in bag.state().bag_stacks()..osfr_tools::inventory::BAG_STACKS - 1 {
-        bag.grant(0, 60920, 1).unwrap();
-    }
-    full.inventory = bag.state().clone();
+    fill_inventory_to(&mut full.inventory, MAX_ITEMS - 1);
     let (mut p, loaded) = Player::enter(dir.path(), Some(full), START + 5000);
     let sprinkler = actor(&loaded, 3777);
     assert_eq!((sprinkler.position[0], sprinkler.tint_id), (1401., 73));

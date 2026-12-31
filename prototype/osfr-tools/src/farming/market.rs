@@ -7,7 +7,7 @@ use super::{crops::CROPS, stock};
 use crate::{
     chat,
     consumable_effects::Boost,
-    inventory::{BAG_STACKS, Inventory, InventoryOutcome},
+    inventory::{Inventory, InventoryOutcome, MAX_ITEMS},
     minigame::{
         self, Activity, ActivityFinish, Goal, MinigameRuns, Prize, RunMode, RunSpec, RunState, Wheel,
         WheelSlice,
@@ -626,9 +626,7 @@ pub(crate) fn select(
             }
         }
     }
-    if staged.state().bag_stacks() >= inventory.state().bag_stacks().max(BAG_STACKS)
-        || staged.state().items.len() >= crate::inventory::MAX_ITEMS
-    {
+    if staged.state().items.len() >= MAX_ITEMS {
         return Ok(refused(menu, "Make room in your bag for the market prize."));
     }
     // Roll at Go, not from a predictable visible instance number. Only the
@@ -962,6 +960,33 @@ mod tests {
         let (_, refused, credit) = select(offer, &go(&out), 1, 2, Boost::default(), &mut bag).unwrap();
         assert!(!refused.changed && credit.is_none());
         assert_eq!(bag.state(), &state);
+    }
+
+    #[test]
+    fn market_reserves_a_prize_record_only_at_the_inventory_ceiling() {
+        let mut bag = inventory();
+        for (item, count) in WILDS[0].produce() {
+            bag.grant(0, item, count + 1).unwrap(); // No stack disappears at checkout.
+        }
+        bag.fill_to(MAX_ITEMS, 1195);
+        let before = bag.state().clone();
+        for full in [true, false] {
+            let (menu, choose) = browse(&bag, false, 1);
+            let (offer, out, _) = select(menu, &choose, 1, 1, Boost::default(), &mut bag).unwrap();
+            let (_, sale, credit) =
+                select(offer.unwrap(), &go(&out), 1, 1, Boost::default(), &mut bag).unwrap();
+            if full {
+                assert!(!sale.changed && credit.is_none());
+                assert_eq!(bag.state(), &before);
+                bag.consume(before.items.last().unwrap().id, 1).unwrap();
+            } else {
+                assert!(sale.changed);
+                assert_eq!(credit, Some(750));
+                for (item, _) in WILDS[0].produce() {
+                    assert_eq!(stock(&bag, item).next().unwrap().1, 1);
+                }
+            }
+        }
     }
 
     #[test]

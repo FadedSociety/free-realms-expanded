@@ -1,6 +1,6 @@
 //! Wild plants and the Farm-O-Matic. A chute holds a sample definition and a
 //! count, never an inventory instance or a client-selected result.
-use crate::inventory::{BAG_STACKS, Inventory, InventoryOutcome};
+use crate::inventory::{Inventory, InventoryOutcome};
 use std::io;
 
 const WILDROOT: i32 = 38_736;
@@ -97,8 +97,7 @@ fn pair(a: i32, b: i32, units: u32) -> io::Result<(i32, u32)> {
     }
 }
 
-/// Commit both debits and the seed grant together. Only the post-exchange
-/// bag needs to fit: the last sample may free the slot for its seeds.
+/// Commit both debits and the seed grant together.
 pub(crate) fn combine(
     inventory: &mut Inventory,
     first: (u32, u32),
@@ -147,9 +146,6 @@ pub(crate) fn combine(
         debit(a, first.1)?;
     }
     let mut grant = staged.grant(0, result, amount)?;
-    if staged.state().bag_stacks() > inventory.state().bag_stacks().max(BAG_STACKS) {
-        return Err(invalid("Make room in your bag for the seeds."));
-    }
     *inventory = staged;
     packets.append(&mut grant.replies);
     grant.replies = packets;
@@ -210,7 +206,8 @@ mod tests {
     }
 
     #[test]
-    fn a_full_bag_can_exchange_its_last_samples_but_not_spend_hidden_units() {
+    fn mixing_needs_a_record_for_new_seeds_and_never_spends_hidden_samples() {
+        use crate::inventory::MAX_ITEMS;
         let mut bag = bag();
         bag.grant(0, 38_735, 4).unwrap();
         let mut saved = bag.state().clone();
@@ -223,17 +220,22 @@ mod tests {
         samples.consumed_count = 1;
         let release = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
         let mut bag = Inventory::load(&release, Some(saved)).unwrap();
-        for tint in 1..BAG_STACKS {
-            bag.grant_with_tint(0, 1195, 1, tint as i32).unwrap();
-        }
+        bag.fill_to(MAX_ITEMS, 1195);
         let before = bag.state().clone();
-        for count in [1, 3] {
-            assert!(combine(&mut bag, (38_735, count), None, 1).is_err());
-            assert_eq!(bag.state(), &before);
-        }
-        combine(&mut bag, (38_735, 2), None, 1).unwrap();
-        assert_eq!(bag.state().bag_stacks(), BAG_STACKS);
+        assert!(combine(&mut bag, (38_735, 1), None, 1).is_err());
+        assert_eq!(bag.state(), &before);
+        bag.consume(before.items.last().unwrap().id, 1).unwrap();
+
+        let before = bag.state().clone();
+        assert!(combine(&mut bag, (38_735, 3), None, 1).is_err());
+        assert_eq!(bag.state(), &before);
+        combine(&mut bag, (38_735, 1), None, 1).unwrap();
+        assert_eq!(bag.state().items.len(), MAX_ITEMS);
+        assert_eq!(held(&bag, 38_716), 3);
+        combine(&mut bag, (38_735, 1), None, 1).unwrap();
         assert_eq!(held(&bag, 38_716), 6);
+        let samples = bag.state().items.iter().find(|r| r.definition_id == 38_735).unwrap();
+        assert_eq!((samples.count, samples.stored_count, samples.consumed_count), (2, 1, 1));
     }
 
     #[test]

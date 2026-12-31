@@ -306,8 +306,7 @@ impl Fixture {
         }
     }
 
-    /// A bare character: equipment and bag are empty so the 100-stack capacity cannot refuse a
-    /// purchase, and the trainer's starter grant is what first creates the Archer outfit.
+    /// A bare character: the trainer's starter grant first creates the Archer outfit.
     fn state(&self) -> GameplayState {
         let mut state = Gameplay::load(&self.content, None)
             .expect("the prepared content loads")

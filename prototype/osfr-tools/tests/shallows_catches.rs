@@ -4,7 +4,7 @@ mod npc_quest_chain;
 use npc_quest_chain::{CHARACTER, content_dir, seed_active_profile};
 use osfr_tools::{
     gameplay::Gameplay,
-    inventory::Inventory,
+    inventory::{Inventory, MAX_ITEMS},
     profiles::load_curves,
     quest_engine::{CharacterEligibility, QuestDenial, QuestEngine, QuestEvent, QuestOutcome, QuestStatus},
     rewards::RewardState,
@@ -83,11 +83,10 @@ fn interleaved_shallows_catches_survive_login_and_pay_once_after_each_report() {
     let mut quests = load(restored.npc_quests);
     assert_eq!(quests.progress(FISH).unwrap().counts, [0, 0, 1, 1, 1, 0]);
     assert_eq!(quests.progress(CLEAN).unwrap().counts, [0, 2, 0]);
-    let capacity = restored.inventory.bag_capacity();
     let mut rewards = RewardState::new(
         Inventory::load(&release, Some(restored.inventory)).unwrap(),
         restored.profiles.unwrap(),
-        capacity,
+        MAX_ITEMS,
     ).with_curves(curves.into());
     for item in [BAG, 68_064, CAN, BAG] {
         assert!(catch(&mut quests, &mut rewards.inventory, item).changed);

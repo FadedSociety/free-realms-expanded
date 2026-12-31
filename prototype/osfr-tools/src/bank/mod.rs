@@ -28,7 +28,7 @@
 //! Reconstructed (R), every value in `data/content/bank.json`: the slots and their order (the
 //! wiki's table), which NPCs bank, the Storage Vault item, and the refusal lines below.
 
-use crate::inventory::{BAG_STACKS, InventoryState};
+use crate::inventory::InventoryState;
 use serde::Deserialize;
 use std::{
     collections::BTreeSet,
@@ -51,7 +51,6 @@ pub const RENTAL: Refusal = "Rented items cannot go in the bank.";
 pub const TOO_MANY: Refusal = "You do not have that many to put in the bank.";
 pub const FULL: Refusal = "Your bank is full. Buy a bank upgrade in the Coin Shop for more room.";
 pub const TOO_FEW: Refusal = "Your bank holds fewer than that.";
-pub const BAG_FULL: Refusal = "Your bag is full. Make room before taking items out of the bank.";
 pub const OUT_OF_ORDER: Refusal = "Bank upgrades are bought in order: buy the one before it first.";
 pub const OWNED: Refusal = "You already own this bank upgrade.";
 
@@ -279,11 +278,11 @@ impl Bank {
         if record.rental.is_some() {
             return Err(RENTAL);
         }
-        let in_bag = (record.count)
-            .saturating_sub(record.consumed_count)
-            .saturating_sub(record.stored_count);
         let units = quantity.unsigned_abs();
         let stored_count = if quantity > 0 {
+            let in_bag = (record.count)
+                .saturating_sub(record.consumed_count)
+                .saturating_sub(record.stored_count);
             // The window lists an equipped record only while it keeps one in the bag (`00a6d9b0`).
             let equipped = state.equipment.iter().any(|entry| entry.item_id == id);
             if units > in_bag.saturating_sub(u32::from(equipped)) {
@@ -299,9 +298,6 @@ impl Bank {
         } else {
             if units > record.stored_count {
                 return Err(TOO_FEW);
-            }
-            if in_bag == 0 && state.bag_stacks() >= BAG_STACKS {
-                return Err(BAG_FULL);
             }
             record.stored_count - units
         };
@@ -443,21 +439,14 @@ mod tests {
     }
 
     #[test]
-    fn a_withdrawal_needs_bag_room_only_when_the_stack_comes_back() {
+    fn withdrawals_reuse_the_banked_record_even_at_the_save_limit() {
         let bank = bank();
-        let mut bag = state(Vec::new());
-        for id in 1..=i32::try_from(BAG_STACKS).unwrap() {
-            bag.items.push(record(id, 10_000 + id, 0, 1));
-        }
-        let mut banked = record(0, 10, 0, 2);
-        banked.stored_count = 2;
-        bag.items.push(banked);
-        assert_eq!(bank.moved(&bag, 0, -1), Err(BAG_FULL));
-        bag.items.last_mut().unwrap().stored_count = 1;
-        assert!(
-            bank.moved(&bag, 0, -1).is_ok(),
-            "the stack is already in the bag"
-        );
+        let mut bag = state(vec![record(1, 10, 0, 2)]);
+        bag.fill_to(crate::inventory::MAX_ITEMS, 20);
+        let stored = bank.moved(&bag, 1, 2).unwrap();
+        let partial = bank.moved(&stored, 1, -1).unwrap();
+        assert_eq!(partial.items[0].stored_count, 1);
+        assert_eq!(bank.moved(&partial, 1, -1).unwrap(), bag);
     }
 
     #[test]

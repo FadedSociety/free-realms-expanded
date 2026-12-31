@@ -26,7 +26,7 @@ use osfr_tools::{
     coin_shop,
     gameplay::{Gameplay, GameplayState},
     gateway::Gateway,
-    inventory::{InventoryItem, InventoryState},
+    inventory::{InventoryItem, InventoryState, MAX_ITEMS},
     npc_interaction::{
         MerchantBuyRequestV2, NpcAction, NpcInteraction, decode_coin_merchant_list_165_10,
         encode_merchant_buy_66_43,
@@ -549,8 +549,8 @@ fn insufficient_coins_full_bag_and_unknown_item_refuse_and_change_nothing() {
     assert_eq!(buy_result(&replies), 1, "buy after the refusal");
     assert_eq!(inventory_of(&poor).coins, topped_up - PRICE);
 
-    // Full bag: 100 occupied stacks is the local bag cap.
-    let full_stacks: Vec<(i32, i32, u32)> = (0..100)
+    // A new inventory record would exceed the save limit.
+    let full_stacks: Vec<(i32, i32, u32)> = (0..i32::try_from(MAX_ITEMS).unwrap())
         .map(|index| (100_000 + index, SEED_DEFINITION, 1))
         .collect();
     let mut full = player(1_000, &full_stacks);
@@ -567,7 +567,7 @@ fn insufficient_coins_full_bag_and_unknown_item_refuse_and_change_nothing() {
     let freed = inventory_of(&full);
     let replies = buy(&mut full, 6_004, INGREDIENTS[0].1, 1);
     assert_eq!(buy_result(&replies), 1, "buy after freeing a slot");
-    assert_eq!(inventory_of(&full).items.len(), 100);
+    assert_eq!(inventory_of(&full).items.len(), MAX_ITEMS);
     assert_eq!(
         inventory_of(&full).coins,
         freed.coins.saturating_sub(PRICE),

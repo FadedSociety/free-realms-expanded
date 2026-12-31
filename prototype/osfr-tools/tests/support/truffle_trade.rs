@@ -60,6 +60,7 @@ fn fenwink_does_not_spend_the_batch_or_lock_the_journal_on_a_full_bag() {
     game.adopt_trade_inventory(freed).unwrap();
     q::offer(&mut game, &at, FENWINK, QUEST, 120);
     q::accept(&mut game, &at, QUEST, 130);
+    assert_eq!(game.inventory_state().items.len(), osfr_tools::inventory::MAX_ITEMS);
     assert_eq!(BOX.map(|id| stock(&game, id)).iter().sum::<u32>(), 5);
 }
 

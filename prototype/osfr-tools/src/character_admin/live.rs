@@ -237,9 +237,8 @@ impl Gameplay {
             .ok_or_else(|| refused("this character has no regional quest data"))
     }
 
-    /// A grant's rules are a quest reward's: a known definition, one stack's worth, and no new
-    /// stack past the reward bag capacity (100 stacks, or more for an older full bag, R). An
-    /// adoption item is refused past the pet roster's room, as `realm give` refuses it.
+    /// A grant needs a known definition and a valid stack. Adoption items also
+    /// need room in the pet roster, as for `realm give`.
     fn admin_add(
         &mut self,
         item: i32,
@@ -260,12 +259,8 @@ impl Gameplay {
         if count as usize > room && self.pets.is_adoption_item(item) {
             return Err(refused(format!("the pet list has room for {room} more")));
         }
-        let capacity = self.reward_snapshot().bag_capacity;
         let before = self.inventory.state().clone();
         self.grant_reward(0, &[(item, count)], out)?;
-        if self.inventory.state().items.len() > capacity {
-            return Err(refused(format!("the bag is full ({capacity} stacks)")));
-        }
         self.settle_granted_pets(now_ms, out)?;
         if equip {
             let profile = self

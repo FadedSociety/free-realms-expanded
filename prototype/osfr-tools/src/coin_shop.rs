@@ -1150,12 +1150,11 @@ impl CoinShop {
     ) -> io::Result<Option<Self>> {
         let shop = if shop_enabled {
             let catalogue = StoreCatalogue::load(&npc_content.join("stores.json"))?;
-            // (R) Local bag capacity is 100 occupied stacks until an account capacity is wired.
             let mut shop = Self::new(
                 inventory_content,
                 inventory,
                 catalogue,
-                crate::inventory::BAG_STACKS,
+                usize::MAX,
                 profiles,
                 wallet.clone().unwrap_or_default(),
             )?;
@@ -1598,7 +1597,7 @@ impl CoinShop {
                 ));
             }
         };
-        if staged.state().bag_stacks() > self.bag_capacity {
+        if !staged.state().fits_bag_limit(self.bag_capacity) {
             return Ok(self.failure(
                 1,
                 RESULT_SERVICE_UNAVAILABLE,
@@ -2060,7 +2059,7 @@ impl CoinShop {
                 ));
             }
         };
-        if staged.state().bag_stacks() > self.bag_capacity {
+        if !staged.state().fits_bag_limit(self.bag_capacity) {
             return Ok(buy_back_result(
                 sale_transaction_id,
                 RESULT_SERVICE_UNAVAILABLE,

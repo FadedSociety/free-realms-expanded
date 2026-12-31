@@ -91,9 +91,6 @@ impl Gameplay {
                 let Ok((next, result)) = self.inventory.staged_bundle(0, std::iter::once((gift, 1))) else {
                     return Ok(Some(notice("Make room in your bag to collect your gift.")));
                 };
-                if next.state().bag_stacks() > self.inventory.state().bag_stacks().max(crate::inventory::BAG_STACKS) {
-                    return Ok(Some(notice("Make room in your bag to collect your gift.")));
-                }
                 let before = std::mem::replace(&mut self.inventory, next);
                 let mut out = notice("You received a gift! Come back in 24 hours.");
                 out.replies.extend(result.replies);

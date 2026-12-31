@@ -71,7 +71,13 @@ impl TradeInventory {
     }
 
     fn visible_limit(&self) -> usize {
-        self.bag_capacity - self.hidden_rows()
+        if self.bag_capacity == usize::MAX { usize::MAX } else { self.bag_capacity - self.hidden_rows() }
+    }
+
+    fn set_visible_limit(&mut self, limit: usize) {
+        if limit != usize::MAX {
+            self.bag_capacity = limit.saturating_add(self.hidden_rows());
+        }
     }
 
     /// Recheck the exact row the other player saw, including reservations made since the offer.
@@ -765,7 +771,7 @@ impl TradeService {
                     let inventory = &mut player.inventory;
                     let visible_limit = inventory.visible_limit();
                     inventory.state = side.after;
-                    inventory.bag_capacity = visible_limit.saturating_add(inventory.hidden_rows());
+                    inventory.set_visible_limit(visible_limit);
                 }
             }
         }
@@ -1416,7 +1422,7 @@ fn stage_swap(
     for source in 0..2 {
         let target = 1 - source;
         // An outgoing stack may have become fully banked. Its formerly visible slot is free.
-        staged[target].bag_capacity = visible_limit[target].saturating_add(staged[target].hidden_rows());
+        staged[target].set_visible_limit(visible_limit[target]);
         let total = staged[target]
             .state
             .coins
@@ -1435,7 +1441,7 @@ fn stage_swap(
     for source in 0..2 {
         // Merging into a fully banked stack can consume a bag slot without adding a row.
         if Inventory::validate_state(&staged[source].state).is_err()
-            || staged[source].state.bag_stacks() > visible_limit[source]
+            || !staged[source].state.fits_bag_limit(visible_limit[source])
         {
             // (R) No capacity-specific status exists; report the affected offer as invalid.
             return Err(invalid(1 - source));
@@ -1499,7 +1505,7 @@ fn receive_item(
         existing.count += incoming.count;
         return Ok(existing.id);
     }
-    if target.state.items.len() >= target.bag_capacity {
+    if target.state.items.len() >= target.bag_capacity.min(crate::inventory::MAX_ITEMS) {
         // No free row: if a same-definition stack exists, it is its max stack that blocks.
         let blocked_by_stack = target.state.items.iter().any(|item| {
             item.definition_id == incoming.definition_id

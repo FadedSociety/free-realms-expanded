@@ -384,10 +384,7 @@ fn all_twelve_earned_days_open_at_trina_once_even_after_trade_and_relog() {
     assert!(wallet(&owned).earned_rides.contains(&(BEAR as u32)));
 
     let mut full = game.clone();
-    for tint in 1..=crate::inventory::BAG_STACKS as i32 {
-        if full.inventory.state().bag_stacks() == crate::inventory::BAG_STACKS { break; }
-        full.inventory.grant_with_tint(0, 76_624, 1, tint).unwrap();
-    }
+    full.inventory.fill_to(crate::inventory::MAX_ITEMS, 76_624);
     let refused = visit(&mut full);
     assert!(refused.replies.iter().any(|p| String::from_utf8_lossy(p).contains("Make room")));
     assert_eq!(count(&full, BEAR), 0);

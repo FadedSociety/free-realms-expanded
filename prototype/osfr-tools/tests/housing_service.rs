@@ -2688,11 +2688,10 @@ fn leaving_removes_every_fixture_actor_the_visit_spawned() {
 }
 
 #[test]
-fn pickup_all_at_the_bag_limit_preserves_the_lot_until_every_tint_fits() {
+fn pickup_all_at_the_record_limit_preserves_the_lot_until_every_tint_fits() {
     let mut dyed = item((INSTANCE + 1) as i32, BLOCK_ITEM, 1);
     dyed.tint = 17;
-    let mut items = vec![item(INSTANCE as i32, BLOCK_ITEM, 1), dyed];
-    items.extend((0..inventory::BAG_STACKS as i32).map(|i| item(100 + i, BLOCK_ITEM, 1)));
+    let items = vec![item(INSTANCE as i32, BLOCK_ITEM, 1), dyed];
     let content = Content::new(items, &[BLOCK_ITEM]);
     let mut bag = content.inventory();
     let mut service = service_with_lot();
@@ -2703,8 +2702,10 @@ fn pickup_all_at_the_bag_limit_preserves_the_lot_until_every_tint_fits() {
     let frame = place_frame(SELECTION, &block_transform(at(12.0), ZERO_ROTATION, 1.0));
     service.handle(OWNER, &frame, &mut bag).unwrap();
     let lot = service.state();
-    let full = bag.state().clone();
-    assert_eq!(full.bag_stacks(), inventory::BAG_STACKS);
+    let mut full = bag.state().clone();
+    full.items.extend((0..inventory::MAX_ITEMS as i32).map(|i| item(100 + i, BLOCK_ITEM, 1)));
+    full.next_instance_id = Some(100 + inventory::MAX_ITEMS as i64);
+    bag = Inventory::load(&content.directory, Some(full.clone())).unwrap();
     assert!(matches!(
         service.handle(OWNER, &pickup_all_frame(), &mut bag),
         Err(ServiceError::StockRejected { operation: StockOperation::Return, .. })
@@ -2716,7 +2717,8 @@ fn pickup_all_at_the_bag_limit_preserves_the_lot_until_every_tint_fits() {
     service.handle(OWNER, &pickup_frame(plain), &mut bag).unwrap();
     let tinted = placed_guid(&service);
     let merged = bag.state().clone();
-    assert_eq!(merged.bag_stacks(), inventory::BAG_STACKS);
+    assert_eq!(merged.items.len(), inventory::MAX_ITEMS);
+    assert_eq!(units(&bag, BLOCK_ITEM), inventory::MAX_ITEMS as u32 + 1);
     assert!(service.handle(OWNER, &pickup_frame(tinted), &mut bag).is_err());
     assert_eq!(bag.state(), &merged);
     assert_eq!(placed_guid(&service), tinted);
@@ -2724,7 +2726,7 @@ fn pickup_all_at_the_bag_limit_preserves_the_lot_until_every_tint_fits() {
     service.handle(OWNER, &pickup_all_frame(), &mut bag).unwrap();
     assert!(service.lot(HOUSE).unwrap().fixtures.is_empty());
     assert!(bag.state().items.iter().any(|i| i.tint == 17 && i.count == 1));
-    assert_eq!(bag.state().bag_stacks(), inventory::BAG_STACKS);
+    assert_eq!(bag.state().items.len(), inventory::MAX_ITEMS);
 }
 
 #[test]

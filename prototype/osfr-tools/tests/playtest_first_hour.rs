@@ -61,9 +61,9 @@ mod combat_scale;
 mod npc_quest_chain;
 
 use npc_quest_chain::{
-    BAG_SLOTS, CHARACTER, Fixture as ContentFixture, QUEST_CHOICE, accept, active_job,
+    CHARACTER, Fixture as ContentFixture, QUEST_CHOICE, accept, active_job,
     character_at_for, coins, content_dir, counts, dialogue_choice, end_screen_reward, enemy_hp,
-    fill_bag, finish_quest, has_family, npc_interact, npc_select, objective_complete,
+    fill_inventory_to, finish_quest, has_family, npc_interact, npc_select, objective_complete,
     objective_update, offer, pending_offer, pending_turnin, profile_xp, quest_end_reply,
     quest_reply, quest_status, read_json, release_end_screen, saved, select_job, send, talk,
 };
@@ -710,13 +710,9 @@ fn a_full_bag_refuses_the_item_reward_without_paying_coins_or_xp() {
 
     // Fill the bag through a saved-state reload, so only the turn-in sees it.
     let mut full = game.state();
-    fill_bag(&mut full);
+    fill_inventory_to(&mut full, osfr_tools::inventory::MAX_ITEMS);
     let mut game = fixture.reload(full);
-    assert_eq!(
-        game.inventory_state().items.len(),
-        BAG_SLOTS,
-        "fixture setup: the bag is at the 100-stack production floor"
-    );
+    assert_eq!(game.inventory_state().items.len(), osfr_tools::inventory::MAX_ITEMS);
 
     open_end_screen(&mut game, &at, &mut now);
 
@@ -732,7 +728,7 @@ fn a_full_bag_refuses_the_item_reward_without_paying_coins_or_xp() {
     assert!(!refused.changed, "a full-bag refusal is not a change");
     assert_eq!(
         system_lines(&refused.replies),
-        [format!("100/100 stacks. {}", QuestDenial::NeedSpace.message().unwrap())],
+        [QuestDenial::NeedSpace.message().unwrap()],
         "the refusal is the production bag check's one line"
     );
     assert_eq!(

@@ -43,9 +43,7 @@ use crate::housing_native::{
     NotifyHouseAdded, PlaceFixture as WirePlaceFixture, PlacementDenied, PlayerHousingInstanceInfo,
     PositionUpdate, ZoneData,
 };
-use crate::inventory::{
-    BAG_STACKS, Inventory, InventoryItem, InventoryState, instance_ids::allocate_from_snapshot,
-};
+use crate::inventory::{Inventory, InventoryItem, InventoryState, instance_ids::allocate_from_snapshot};
 use crate::startup_world::{self, ActorLook, NpcSpawn};
 use crate::world;
 use serde::{Deserialize, Serialize};
@@ -725,26 +723,19 @@ impl FurnitureStock for Inventory {
         if items.is_empty() {
             return Ok(());
         }
-        let shown = self.state().bag_stacks();
         let grant = |bag: &mut Inventory, (definition, tint)| {
             bag.grant_with_tint(0, definition, 1, tint)
                 .map(|_| ())
                 .map_err(|_| return_refused())
         };
-        if let &[item] = items
-            && shown < BAG_STACKS
-        {
+        if let &[item] = items {
             return grant(self, item);
         }
 
-        // A full bag can merge into a visible stack, but even a merge into a fully
-        // banked record opens another visible slot. Check the whole batch before commit.
+        // A later tint may need a new record even if an earlier one merged.
         let mut staged = self.clone();
         for &item in items {
             grant(&mut staged, item)?;
-        }
-        if staged.state().bag_stacks() > shown.max(BAG_STACKS) {
-            return Err(return_refused());
         }
         *self = staged;
         Ok(())

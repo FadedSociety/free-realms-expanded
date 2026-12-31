@@ -22,7 +22,7 @@ use osfr_tools::{
     collection_catalogue::CollectionCatalogueContent,
     gameplay::{Gameplay, GameplayState, Outcome},
     identity::{Attachment, CharacterIdentity, NativeCreation},
-    inventory::{EquipContext, Inventory},
+    inventory::{EquipContext, Inventory, MAX_ITEMS},
     npc_interaction::NpcInteractRequest,
     profiles::ProfileState,
     progression_extras::{CollectionEvent, CollectionLedger, CollectionProgression},
@@ -425,7 +425,7 @@ fn gendered_collection_awards_pay_one_wearable_variant_per_recipient() {
         }
         for gender in [1, 2] {
             let mut progress = CollectionProgression::new(catalogue.catalogue().clone(), CollectionLedger::new());
-            let mut state = RewardState::new(inventory.clone(), profiles.clone(), inventory.state().bag_capacity())
+            let mut state = RewardState::new(inventory.clone(), profiles.clone(), MAX_ITEMS)
                 .with_gender(gender);
             let grant = catalogue.completion_grant(set.id, 77, gender, &profiles.unlocked, |id| {
                 inventory.has_definition(id)
@@ -497,15 +497,22 @@ fn a_misfitted_variant_does_not_spend_the_last_pickup() {
     assert_eq!(snapshot(&game), before);
 }
 
-/// 100 filler stacks: the bag capacity is 100 occupied stacks.
+fn fill_inventory(state: &mut GameplayState, records: usize) {
+    let items = &mut state.inventory.items;
+    let filler = items[0].clone();
+    let mut next = items.iter().map(|item| item.id).max().unwrap() + 1;
+    while items.len() < records {
+        let mut item = filler.clone();
+        item.id = next;
+        items.push(item);
+        next += 1;
+    }
+    state.inventory.next_instance_id = Some(i64::from(next));
+}
+
 fn full_bag(fixture: &Fixture) -> GameplayState {
     let mut state = fixture.load(None).state();
-    let filler = state.inventory.items[0].clone();
-    for id in 0..100 - state.inventory.items.len() as i32 {
-        let mut item = filler.clone();
-        item.id = 50_000 + id;
-        state.inventory.items.push(item);
-    }
+    fill_inventory(&mut state, MAX_ITEMS);
     state
 }
 
@@ -637,8 +644,7 @@ fn every_album_pays_only_on_its_last_entry_and_stays_paid_after_reload() {
     for set in content.collections() {
         profiles.unlocked.extend(set.reward.xp.iter().map(|xp| xp.profile_id));
     }
-    let capacity = inventory.state().bag_capacity();
-    let initial = RewardState::new(inventory, profiles, capacity).with_gender(1);
+    let initial = RewardState::new(inventory, profiles, MAX_ITEMS).with_gender(1);
     let count = |state: &RewardState, id| -> u32 {
         state.inventory.state().items.iter().filter(|i| i.definition_id == id).map(|i| i.count).sum()
     };
@@ -844,9 +850,9 @@ fn completing_all_elite_sets_pays_the_backpack_once() {
     assert_eq!(held(&relog.state(), ELITE_BACKPACK), 1);
 }
 
-/// T522/F694: at 99 stacks the eighth set's own 70348 fits, so its reward sets `changed` before
-/// 309's 70349 finds no room. The refusal must discard that staged change: the click records
-/// nothing, hides nothing and saves nothing; with one free slot the same click pays both once.
+/// T522/F694: the eighth set's 70348 fits the last record, but 309's 70349 does not.
+/// The refusal must discard the staged change: the click records nothing, hides nothing
+/// and saves nothing; with one more record free the same click pays both once.
 #[test]
 fn a_meta_reward_refusal_changes_nothing_and_the_retry_pays_once() {
     let fixture = Fixture::bundled();
@@ -857,16 +863,9 @@ fn a_meta_reward_refusal_changes_nothing_and_the_retry_pays_once() {
         }
         assert!(completed(&game, *set), "set {set} completes");
     }
-    // 99 stacks: the eighth set's 70348 is the hundredth, and 309's 70349 is the 101st.
     let mut state = game.state();
-    let filler = state.inventory.items[0].clone();
-    for id in 0..99 - state.inventory.items.len() as i32 {
-        let mut item = filler.clone();
-        item.id = 60_000 + id;
-        state.inventory.items.push(item);
-    }
-    state.inventory.next_instance_id = Some(70_000); // above the filler ids
-    assert_eq!(state.inventory.items.len(), 99);
+    fill_inventory(&mut state, MAX_ITEMS - 1);
+    assert_eq!(state.inventory.items.len(), MAX_ITEMS - 1);
     let mut game = fixture.load(Some(state));
     let coins = coins_of(ELITE_SETS[7]);
     let (last, rest) = coins.split_last().unwrap();
@@ -897,7 +896,7 @@ fn a_meta_reward_refusal_changes_nothing_and_the_retry_pays_once() {
     // The coin was not hidden: the next visibility update does not drop it.
     let next = game.update_npc_visibility(&at(last.1)).unwrap();
     assert!(!removed(&next, last.0));
-    // One free slot: the same click records both entries and pays both rewards once.
+    // Free a second record: the same click records both entries and pays both rewards once.
     let mut state = game.state();
     state.inventory.items.pop();
     let mut relog = fixture.load(Some(state));

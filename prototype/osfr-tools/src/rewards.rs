@@ -8,7 +8,7 @@
 
 use crate::{
     consumable_effects::Boost,
-    inventory::{Inventory, MAX_ITEMS},
+    inventory::Inventory,
     profiles::ProfileState,
     station_cash::{self, Wallet},
 };
@@ -321,12 +321,8 @@ pub fn apply_grant(
         outgoing.extend(
             next.inventory
                 .grant(0, item.definition_id, item.count)
-                .map_err(|_| {
-                    if next.inventory.state().items.len() >= MAX_ITEMS
-                        && next
-                            .inventory
-                            .accepts_reward(item.definition_id, item.count)
-                    {
+                .map_err(|error| {
+                    if crate::inventory::is_full_error(&error) {
                         GrantFailure::BagFull
                     } else {
                         GrantFailure::BadItem

@@ -2,7 +2,7 @@
 //! Presentation and inventory commits use the recovered chest protocol.
 use crate::{
     chat,
-    inventory::{BAG_STACKS, Inventory, InventoryOutcome},
+    inventory::{Inventory, InventoryOutcome, is_full_error},
     mystery_chest::{self, Request},
 };
 use serde::Deserialize;
@@ -284,12 +284,12 @@ impl MysteryChests {
                 continue;
             };
             match open_gift(inventory, instance, prize, player_guid) {
-                Ok(Some(staged)) => {
+                Ok((staged, packets)) => {
                     lines.push(format!("You open the {name}."));
-                    replies.extend(staged.1);
-                    *inventory = staged.0;
+                    replies.extend(packets);
+                    *inventory = staged;
                 }
-                Ok(None) => {
+                Err(error) if is_full_error(&error) => {
                     lines.push(format!("Make room in your bag to open your {name}."));
                     break;
                 }
@@ -300,14 +300,13 @@ impl MysteryChests {
     }
 }
 
-/// One gift instance opened on a staged copy; `None` when the prize would overfill the bag
-/// (`BAG_STACKS` shown stacks, or as many as the bag already shows).
+/// Spend the gift and grant its prize together on a staged copy.
 fn open_gift(
     inventory: &Inventory,
     instance: i32,
     prize: Prize,
     player_guid: u64,
-) -> io::Result<Option<(Inventory, Vec<Vec<u8>>)>> {
+) -> io::Result<(Inventory, Vec<Vec<u8>>)> {
     let mut staged = inventory.clone();
     let mut outcome = staged.consume(instance, 1)?;
     let source = u64::try_from(instance).unwrap_or(0);
@@ -316,15 +315,12 @@ fn open_gift(
         outcome.replies.push(crate::kart_rewards::reward_bundle_toast(
             source, player_guid, coins, 0,
         )?);
-        return Ok(Some((staged, outcome.replies)));
+        return Ok((staged, outcome.replies));
     }
     let (reward, count) = prize.item()?;
     let metadata = inventory.presentation(reward)?;
     let grant = staged.grant(0, reward, count)?;
     outcome.replies.extend(grant.replies);
-    if staged.state().bag_stacks() > inventory.state().bag_stacks().max(BAG_STACKS) {
-        return Ok(None);
-    }
     for (granted, quantity) in grant.granted {
         let tint = (staged.state().items.iter()).find(|row| row.id == granted).map_or(0, |row| row.tint);
         outcome.replies.push(mystery_chest::item_reward(
@@ -339,7 +335,7 @@ fn open_gift(
             metadata.name_id,
         )?);
     }
-    Ok(Some((staged, outcome.replies)))
+    Ok((staged, outcome.replies))
 }
 
 /// A gift's roll: unpredictable to the player, from the instance, its place in the call and the
@@ -443,15 +439,17 @@ impl MysteryChests {
         let mut staged = inventory.clone();
         let mut outcome = staged.consume(chest.id, 1)?;
         outcome.replies.extend(staged.consume(key.id, 1)?.replies);
-        let grant = staged.grant(0, reward, count)?;
-        // Only the final shown stacks matter: spending the last key or chest can
-        // make room, and a prize may merge into an existing stack.
-        if staged.state().bag_stacks() > inventory.state().bag_stacks().max(BAG_STACKS) {
-            return Ok(InventoryOutcome {
-                replies: vec![chat::system("Make room in your bag to open your Mystery Chest.")],
-                ..InventoryOutcome::default()
-            });
-        }
+        // Spending the last key or chest can free a record, and a prize may merge.
+        let grant = match staged.grant(0, reward, count) {
+            Ok(grant) => grant,
+            Err(error) if is_full_error(&error) => {
+                return Ok(InventoryOutcome {
+                    replies: vec![chat::system("Make room in your bag to open your Mystery Chest.")],
+                    ..InventoryOutcome::default()
+                });
+            }
+            Err(error) => return Err(error),
+        };
         let &[(item_id, _)] = grant.granted.as_slice() else {
             return Err(invalid("chest grant missing from inventory"));
         };

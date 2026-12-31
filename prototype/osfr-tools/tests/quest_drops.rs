@@ -23,7 +23,6 @@ use npc_quest_chain::{
 use osfr_tools::{
     encounter::{director, director::entrances::Table, is_pickup_guid},
     gameplay::{Gameplay, GameplayState, Outcome},
-    inventory::{InventoryItem, MAX_ITEMS},
     quest_engine::{CharacterEligibility, QuestEngine, QuestEvent, QuestStatus},
     startup_world::{NpcSpawn, parse_add_npc},
 };
@@ -273,16 +272,7 @@ fn a_full_bag_loses_the_drop_and_says_so_without_crediting() {
 
     let full = fixture(2, other, 100, QUEST);
     let mut saved = state(&full, true);
-    // The bag's own ceiling is `inventory::MAX_ITEMS` rows: fill every one.
     fill_bag(&mut saved);
-    let filler = saved.inventory.items.last().unwrap().clone();
-    for id in saved.inventory.items.len()..MAX_ITEMS {
-        saved.inventory.items.push(InventoryItem {
-            id: 200_000 + id as i32,
-            ..filler.clone()
-        });
-    }
-    saved.inventory.next_instance_id = Some(200_000 + MAX_ITEMS as i64);
     let mut game = play(&full, saved);
     let mut now = 0;
     kill(&mut game, 0, &mut now);

@@ -20,11 +20,7 @@ pub(super) fn give_quest_supplies(
         None
     } else {
         let items = grant.items.iter().map(|row| (row.definition_id, row.count));
-        let (next, updates) = inventory.staged_bundle(0, items)?;
-        if next.state().bag_stacks() > inventory.state().bag_stacks().max(crate::inventory::BAG_STACKS) {
-            return Err(invalid("not enough room in your bag"));
-        }
-        Some((next, updates))
+        Some(inventory.staged_bundle(0, items)?)
     };
     let mut packets = Vec::new();
     if !grant.recipe_ids.is_empty() {

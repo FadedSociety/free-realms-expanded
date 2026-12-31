@@ -431,7 +431,7 @@ mod tests {
 
     #[test]
     fn frx276_full_bag_does_not_spend_the_dispenser_window_or_mint_a_hidden_reward() {
-        use osfr_tools::inventory::BAG_STACKS;
+        use osfr_tools::inventory::MAX_ITEMS;
 
         let Some(mut rig) = Rig::with_files("full-dispenser", 76643, &RELEASE) else { return };
         rig.scene.world.cakes = load(&rig.options).unwrap();
@@ -439,7 +439,7 @@ mod tests {
         let game = rig.scene.session.gateway.gameplay_mut().unwrap();
         let mut bag = game.inventory_state().clone();
         let unit = bag.items.iter().find(|item| item.id == rig.instance).unwrap().clone();
-        for _ in bag.bag_stacks()..BAG_STACKS {
+        for _ in bag.items.len()..MAX_ITEMS {
             let next = bag.next_instance_id.unwrap();
             bag.items.push(osfr_tools::inventory::InventoryItem {
                 id: i32::try_from(next).unwrap(),

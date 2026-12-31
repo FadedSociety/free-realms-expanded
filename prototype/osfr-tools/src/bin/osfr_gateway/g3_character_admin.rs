@@ -446,8 +446,7 @@ fn g3_an_unknown_id_and_bad_counts_are_refused() {
     assert_eq!(rig.saved("Bravo"), before, "a refusal changes nothing");
 }
 
-/// A bag at the reward capacity (100 stacks, R) refuses a new stack, offline as a quest reward
-/// would; nothing is written and no backup is made.
+/// Offline grants respect the save's record ceiling without writing a backup on refusal.
 #[test]
 fn g3_a_full_bag_refuses() {
     let Some(mut rig) = rig("g3-full") else {
@@ -467,7 +466,7 @@ fn g3_a_full_bag_refuses() {
         "consumed_count": 0, "last_cast_time": i64::from(i32::MAX), "rental": null,
         "ability_count": 0, "activate_enabled": false});
     let mut next = 9_000_000;
-    while inventory.items.len() < 100 {
+    while inventory.items.len() < osfr_tools::inventory::MAX_ITEMS {
         let mut item: osfr_tools::inventory::InventoryItem =
             serde_json::from_value(template.clone()).unwrap();
         item.id = next;
@@ -481,7 +480,7 @@ fn g3_a_full_bag_refuses() {
     let result = add_items(&mut rig.host(), &admin, bravo, SINGLE, 1, false);
     assert_eq!(
         result,
-        Err(AdminError::Refused("the bag is full (100 stacks)".into()))
+        Err(AdminError::Refused("inventory is full".into()))
     );
     assert_eq!(fs::read(&path).unwrap(), full, "nothing was written");
     assert!(!path.parent().unwrap().join("admin-backups").exists());

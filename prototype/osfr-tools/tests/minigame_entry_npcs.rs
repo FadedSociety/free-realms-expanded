@@ -740,7 +740,7 @@ fn a_kart_bought_from_the_mechanic_is_a_loadout_at_once() {
 #[test]
 fn mechanic_reserves_the_whole_kit_before_charging_on_both_routes() {
     use gateway_vendor::{coin_buy_packet, completions, merchant_status, vendor_buy_packet};
-    use osfr_tools::inventory::{BAG_STACKS, Inventory};
+    use osfr_tools::inventory::{InventoryItem, MAX_ITEMS};
     use osfr_tools::npc_interaction::decode_coin_merchant_list_165_10;
 
     const ANDREA: u64 = 9_000_000_008;
@@ -748,16 +748,24 @@ fn mechanic_reserves_the_whole_kit_before_charging_on_both_routes() {
     let content = Content::new().with_release_items();
     let mut state = content.state();
     state.inventory.coins = 1_000;
-    let mut bag = Inventory::load(&content.0, Some(state.inventory)).unwrap();
-    for _ in bag.state().bag_stacks()..BAG_STACKS - 7 {
-        bag.grant(0, 60_920, 1).unwrap();
-    }
-
+    let mut next = state.inventory.items.iter().map(|item| item.id).max().unwrap_or(0) + 1;
     for free in [7, 6] {
-        if free == 6 {
-            bag.grant(0, 60_920, 1).unwrap();
+        while state.inventory.items.len() < MAX_ITEMS - free {
+            state.inventory.items.push(InventoryItem {
+                id: next,
+                definition_id: 60_920,
+                tint: 0,
+                count: 1,
+                consumed_count: 0,
+                stored_count: 0,
+                last_cast_time: 0,
+                rental: None,
+                ability_count: 0,
+                activate_enabled: false,
+            });
+            next += 1;
         }
-        state.inventory = bag.state().clone();
+        state.inventory.next_instance_id = Some(i64::from(next));
         let mut driver = gateway_at(&content, state.clone(), npc_position(ANDREA));
         let menu = bodies(&click(&mut driver, ANDREA, NOW));
         let option = menu_option(&menu, 30_139).unwrap();
@@ -765,7 +773,7 @@ fn mechanic_reserves_the_whole_kit_before_charging_on_both_routes() {
         let packet = window.iter().find(|p| p.starts_with(&[165, 0, 10, 0])).unwrap();
         let context = decode_coin_merchant_list_165_10(packet).unwrap().fields[0];
         let before = driver.snapshot().gameplay.unwrap();
-        assert_eq!(before.inventory.bag_stacks(), BAG_STACKS - free);
+        assert_eq!(before.inventory.items.len(), MAX_ITEMS - free);
         for native in [true, false] {
             let mut buyer = driver.clone();
             let request = if native {
@@ -788,7 +796,7 @@ fn mechanic_reserves_the_whole_kit_before_charging_on_both_routes() {
                 assert!(!reply.iter().any(|p| p.starts_with(&[137, 0, 3])));
             } else {
                 assert_eq!(after.inventory.coins, 940);
-                assert_eq!(after.inventory.bag_stacks(), BAG_STACKS);
+                assert_eq!(after.inventory.items.len(), MAX_ITEMS);
                 let car = garage.cars.iter().find(|c| c.item == BLAST).unwrap();
                 assert_eq!(car.slots.iter().filter(|&&id| id != 0).count(), 6);
                 let repeat = coin_buy_packet(ANDREA, context, BLAST, 1);

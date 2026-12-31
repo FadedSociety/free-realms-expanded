@@ -59,9 +59,6 @@ pub const ADVENTURER: i32 = 1;
 pub const TALK_LABEL: u32 = 3_300;
 /// First response row of the quest dialogue (client 26/6).
 pub const QUEST_CHOICE: i32 = 301;
-/// (R) The production turn-in floor in `gameplay/npc.rs`: the reward
-/// `bag_capacity` is `items.len().max(100)`.
-pub const BAG_SLOTS: usize = 100;
 /// A real inventory definition used to fill the bag; only the stack count matters.
 pub const FILLER_ITEM: i32 = 75_060;
 
@@ -619,12 +616,14 @@ pub fn visible_npcs(game: &mut Gameplay, character: &CharacterState) -> Vec<NpcS
         .collect()
 }
 
-/// Fill the bag to the production capacity floor (exactly [`BAG_SLOTS`] stacks), so
-/// the next new stack is refused. Existing opening items count toward the total; the
-/// filler rows are real inventory instances.
+/// Fill every serialized record, including banked and applied stacks.
 pub fn fill_bag(state: &mut GameplayState) {
+    fill_inventory_to(state, osfr_tools::inventory::MAX_ITEMS);
+}
+
+pub fn fill_inventory_to(state: &mut GameplayState, slots: usize) {
     let base = 100_000;
-    for offset in state.inventory.items.len()..BAG_SLOTS {
+    for offset in state.inventory.items.len()..slots {
         state.inventory.items.push(InventoryItem {
             definition_id: FILLER_ITEM,
             tint: 0,
@@ -638,7 +637,7 @@ pub fn fill_bag(state: &mut GameplayState) {
             activate_enabled: false,
         });
     }
-    state.inventory.next_instance_id = Some(i64::from(base) + BAG_SLOTS as i64);
+    state.inventory.next_instance_id = Some(i64::from(base) + slots as i64);
 }
 
 /// Follow the shipped marker for both the physical gate and its quest pins.

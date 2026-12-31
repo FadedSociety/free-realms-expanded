@@ -331,7 +331,6 @@ fn snowy_treats_earns_perrys_bordon_offer_from_a_fresh_chef() {
         wins += 1;
         assert!(coins(&c.game) >= before + 18);
         assert!(profile_xp(&c.game, 45) >= stars + 230);
-        assert!(c.game.inventory_state().bag_stacks() + 2 <= osfr_tools::inventory::BAG_STACKS);
         assert_eq!(counts(&c.game, MEET), [1, 1, 0, 0, 0]);
     }
     let earned = supplies(&c.game);

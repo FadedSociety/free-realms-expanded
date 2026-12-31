@@ -48,7 +48,6 @@ const FIXTURE_OUTPUTS: [i32; 4] = [2739, 879, 65834, 2436];
 const VALUES: [u16; 4] = [601, 602, 603, 604];
 /// An unrelated stackable definition present in the private campaign manifest.
 const FILLER: i32 = 1195;
-const PRODUCTION_MAX_ITEMS: usize = 4096;
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
@@ -417,7 +416,7 @@ fn fall(gateway: &mut Gateway, instance: i32, slot: usize, now_ms: u64) -> Gatew
 fn fill_inventory(state: &mut GameplayState) {
     let items = &mut state.inventory.items;
     let mut next = items.iter().map(|item| item.id).max().unwrap_or(0) + 1;
-    while items.len() < PRODUCTION_MAX_ITEMS {
+    while items.len() < osfr_tools::inventory::MAX_ITEMS {
         items.push(osfr_tools::inventory::InventoryItem {
             id: next,
             definition_id: FILLER,

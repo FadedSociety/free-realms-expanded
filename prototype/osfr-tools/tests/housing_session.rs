@@ -1071,8 +1071,7 @@ fn earned_shark_trophy_survives_placement_pickup_and_collection_replay() {
     let xp = save.profiles.as_ref().unwrap().experience.clone();
     let rewards = |state: &GameplayState| {
         let bag = Inventory::load(&content.0, Some(state.inventory.clone())).unwrap();
-        let capacity = bag.state().bag_capacity();
-        RewardState::new(bag, state.profiles.clone().unwrap(), capacity).with_gender(1)
+        RewardState::new(bag, state.profiles.clone().unwrap(), MAX_ITEMS).with_gender(1)
     };
     let reload = |state: &GameplayState| {
         assert_eq!(state.inventory.coins, coins);

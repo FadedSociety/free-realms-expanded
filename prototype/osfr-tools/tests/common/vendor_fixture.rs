@@ -13,7 +13,7 @@ use osfr_tools::{
     character_store::CharacterState,
     gameplay::{Gameplay, GameplayState},
     gateway::Gateway,
-    inventory::InventoryItem,
+    inventory::{InventoryItem, MAX_ITEMS},
     npc_interaction::{NpcAction, NpcInteraction},
     quest_engine::QuestState,
 };
@@ -275,10 +275,9 @@ impl VendorFixture {
         state.inventory.coins = coins;
         let item = |id: i32| bag_item(SEEDED_ITEM, 0, id, 1);
         if full_bag {
-            for id in 100_000..100_100 {
-                state.inventory.items.push(item(id));
-            }
-            state.inventory.next_instance_id = Some(100_100);
+            let next = 100_000 + i32::try_from(MAX_ITEMS).unwrap();
+            state.inventory.items.extend((100_000..next).map(item));
+            state.inventory.next_instance_id = Some(i64::from(next));
         } else {
             state.inventory.items.push(item(1));
             state.inventory.next_instance_id = Some(2);

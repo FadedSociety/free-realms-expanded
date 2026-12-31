@@ -673,7 +673,7 @@ impl Gameplay {
             let mut bag = self.inventory.clone();
             let mut events = vec![];
             let result = job.complete(&mut field, &mut bag, now, self.gender, member, &mut events);
-            let Some(completed) = result.ok().filter(|_| bag_room(&self.inventory, &bag)) else {
+            let Ok(completed) = result else {
                 out.replies.push(chat::system(
                     "Check your supplies and make room in your bag.",
                 ));

@@ -913,13 +913,7 @@ fn key_to_the_city_keeps_the_key_and_pays_sacred_keys_only_once() {
             serde_json::from_value(serde_json::json!({"collected":held,"completed":[]})).unwrap();
         if !known {
             // One free slot: the key fits, the album's reward does not.
-            let filler = state.inventory.items[0].clone();
-            for id in 0..99 - state.inventory.bag_stacks() as i32 {
-                let mut item = filler.clone();
-                item.id = 60_000 + id;
-                state.inventory.items.push(item);
-            }
-            state.inventory.next_instance_id = Some(70_000);
+            npc_quest_chain::fill_inventory_to(&mut state, osfr_tools::inventory::MAX_ITEMS - 1);
         }
         let open = |state| {
             let mut game = fixture.game(Some(state));

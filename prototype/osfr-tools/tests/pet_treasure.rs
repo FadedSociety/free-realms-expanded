@@ -33,7 +33,7 @@ use osfr_tools::{
     chat,
     gameplay::{Gameplay, GameplayState, Outcome},
     gateway::Gateway,
-    inventory::{Inventory, InventoryItem},
+    inventory::{Inventory, InventoryItem, MAX_ITEMS},
     npc_interaction::NpcInteractRequest,
     pets::{PetContent, PetService, TreasureRefusal, pet_removal_packet},
     startup_world::{NpcSpawn, parse_add_npc},
@@ -1690,46 +1690,36 @@ fn a_far_garbled_or_late_click_refuses_or_is_ignored_and_changes_nothing() {
     assert!(!late.changed && said(&late, TreasureRefusal::Gone.message()));
 }
 
-/// 100 filler stacks: the bag capacity is 100 occupied stacks.
+/// Pad with unrelated items, leaving no record for a new prize.
 fn full_bag(fixture: &Fixture) -> GameplayState {
     let mut state = Gameplay::load(fixture.path(), None).unwrap().state();
-    let filler = state.inventory.items[0].clone();
-    let mut id = 50_000;
-    while state.inventory.items.len() < 100 {
-        state.inventory.items.push(InventoryItem {
+    let prizes = reward_items();
+    let items = &mut state.inventory.items;
+    items.retain(|item| !prizes.contains(&i64::from(item.definition_id)));
+    let filler = items[0].clone();
+    let mut id = items.iter().map(|item| item.id).max().unwrap() + 1;
+    while items.len() < MAX_ITEMS {
+        items.push(InventoryItem {
             id,
             ..filler.clone()
         });
         id += 1;
     }
+    state.inventory.next_instance_id = Some(i64::from(id));
     state
 }
 
 #[test]
 fn a_full_bag_refuses_the_chest_and_keeps_it() {
     let fixture = fixture();
-    // A bag of 100 stacks that holds none of the reward items: the item needs a new stack.
-    let mut state = full_bag(&fixture);
-    state
-        .inventory
-        .items
-        .retain(|item| !reward_items().contains(&i64::from(item.definition_id)));
-    let filler = state.inventory.items[0].clone();
-    let mut id = 60_000;
-    while state.inventory.items.len() < 100 {
-        state.inventory.items.push(InventoryItem {
-            id,
-            ..filler.clone()
-        });
-        id += 1;
-    }
+    let state = full_bag(&fixture);
     let (mut game, pet) = session(&fixture, Some(state));
     let owner = who();
     let (at, _, spawn) = dig_up(&mut game, &owner, START);
     let guid = spawn.actor_id;
     let before = game.state();
     let saved = game.pets_document();
-    assert_eq!(before.inventory.items.len(), 100);
+    assert_eq!(before.inventory.items.len(), MAX_ITEMS);
     for step in 1..=3 {
         let refused = game
             .handle_in_world(&click(guid), &owner, at + step * 1_000)
@@ -1758,21 +1748,17 @@ fn a_full_bag_refuses_the_chest_and_keeps_it() {
 #[test]
 fn a_full_bag_still_takes_a_reward_that_stacks_onto_what_it_holds() {
     let fixture = fixture();
-    // 100 stacks, among them one of every reward item: no reward needs a new slot.
+    // Replace filler with one of every reward item so all prizes can merge.
     let mut state = full_bag(&fixture);
-    let template = state.inventory.items[0].clone();
-    state.inventory.items.truncate(100 - reward_items().len());
-    for (offset, definition) in reward_items().iter().enumerate() {
-        state.inventory.items.push(InventoryItem {
-            id: 70_000 + offset as i32,
-            definition_id: *definition as i32,
-            count: 1,
-            tint: 0,
-            rental: None,
-            ..template.clone()
-        });
+    for (row, definition) in state.inventory.items.iter_mut().rev().zip(reward_items()) {
+        row.definition_id = definition as i32;
+        row.count = 1;
+        row.tint = 0;
+        row.rental = None;
+        row.consumed_count = 0;
+        row.stored_count = 0;
     }
-    assert_eq!(state.inventory.items.len(), 100);
+    assert_eq!(state.inventory.items.len(), MAX_ITEMS);
     let (mut game, _) = session(&fixture, Some(state));
     let owner = who();
     let (at, _, spawn) = dig_up(&mut game, &owner, START);
@@ -1781,7 +1767,7 @@ fn a_full_bag_still_takes_a_reward_that_stacks_onto_what_it_holds() {
         .handle_in_world(&click(spawn.actor_id), &owner, at + 1_000)
         .unwrap();
     assert!(opened.changed, "{:?}", opened.replies);
-    assert_eq!(game.state().inventory.items.len(), 100);
+    assert_eq!(game.state().inventory.items.len(), MAX_ITEMS);
     assert_ne!(held(&game.state()), held(&before));
 }
 

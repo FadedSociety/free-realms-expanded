@@ -27,11 +27,10 @@ impl Gameplay {
         let mut roll = [0; 4];
         getrandom::getrandom(&mut roll).map_err(|_| invalid("truffle draw unavailable"))?;
         let flavor = FLAVORS[u32::from_le_bytes(roll) as usize % FLAVORS.len()];
-        let mut staged = self.inventory.clone();
-        let grant = staged.grant(0, flavor, 5)?;
-        if staged.state().items.len() > self.inventory.state().bag_capacity() {
-            return Ok(Batch::Full);
+        match self.inventory.staged_bundle(0, std::iter::once((flavor, 5))) {
+            Ok((staged, grant)) => Ok(Batch::Ready(staged, grant.replies, now)),
+            Err(error) if crate::inventory::is_full_error(&error) => Ok(Batch::Full),
+            Err(error) => Err(error),
         }
-        Ok(Batch::Ready(staged, grant.replies, now))
     }
 }

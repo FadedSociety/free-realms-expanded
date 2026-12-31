@@ -71,25 +71,15 @@ impl Gameplay {
             })
     }
 
-    /// The reward bag capacity: 100 shown stacks, or the current count when a legacy save already
-    /// exceeds it, plus the banked and applied records the bag does not show.
-    pub(super) fn reward_bag_capacity(&self) -> usize {
-        self.inventory.state().bag_capacity()
-    }
-
     /// Snapshot the inventory and profiles for a staged reward transaction. The Station Cash
     /// wallet is deliberately absent: a snapshot can outlive the request (fishing keeps one per
     /// round), and adopting a stale wallet would restore a spent balance. Only
     /// [`Self::pay_earned_station_cash`] stages the wallet, and it adopts in the same call. L087: the
     /// live boosters ride along (a fishing round keeps the ones live when it began).
     pub(super) fn reward_snapshot(&self) -> RewardState {
-        RewardState::new(
-            self.inventory.clone(),
-            self.reward_profiles(),
-            self.reward_bag_capacity(),
-        )
-        .with_boost(self.consumable_effects.boost())
-        .with_curves(self.profiles.as_ref().map(Profiles::curves).unwrap_or_default())
+        RewardState::new(self.inventory.clone(), self.reward_profiles(), crate::inventory::MAX_ITEMS)
+            .with_boost(self.consumable_effects.boost())
+            .with_curves(self.profiles.as_ref().map(Profiles::curves).unwrap_or_default())
     }
 
     /// Adopt the inventory, profiles and Station Cash wallet from a staged minigame transaction.
@@ -162,7 +152,7 @@ impl Gameplay {
         });
         let owned =
             ride.is_some_and(|(item, _)| station_cash::owns_item(self.inventory.state(), item));
-        let room = self.inventory.state().items.len() < self.reward_bag_capacity();
+        let room = self.inventory.state().items.len() < crate::inventory::MAX_ITEMS;
         let offer = ride.map(|(item_id, sc_equivalent)| RideOffer {
             item_id,
             sc_equivalent,

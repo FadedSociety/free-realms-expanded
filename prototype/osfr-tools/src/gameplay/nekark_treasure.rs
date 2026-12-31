@@ -76,10 +76,6 @@ impl Gameplay {
         };
         let before = self.inventory.state();
         let bag = next.inventory.state();
-        // Merging into a wholly banked stack can consume a visible slot too.
-        if bag.bag_stacks() > before.bag_stacks().max(crate::inventory::BAG_STACKS) {
-            return refuse(chat::system(FULL));
-        }
         let mut staged = self.clone();
         if !staged.progression_extras.record_world_claim(CHEST) {
             return refuse(chat::system(CANNOT));
@@ -210,7 +206,7 @@ impl Gameplay {
 mod tests {
     use super::*;
     use crate::encounter::SharedFieldAction;
-    use crate::inventory::BAG_STACKS;
+    use crate::inventory::MAX_ITEMS;
 
     fn release() -> PathBuf {
         crate::content::bundled_content().with_file_name("release")
@@ -367,15 +363,23 @@ mod tests {
             if !recorded.progression_extras.record_world_claim(guid) { break; }
         }
         refused(&mut recorded);
-        // One free slot: the first stack can fit, but the whole receipt cannot.
-        for tint in 1..BAG_STACKS as i32 {
-            if game.inventory_state().bag_stacks() == BAG_STACKS - 1 { break; }
-            game.inventory.grant_with_tint(0, 76624, 1, tint).unwrap();
-        }
+        // One free record: the first stack can fit, but the whole receipt cannot.
+        game.inventory.fill_to(MAX_ITEMS - 1, 76624);
         refused(&mut game);
-        game.inventory.consume_definition(76624, 5).unwrap();
+        let grant = receipt(who.guid, game.gender);
+        game.inventory.consume_definition(76624, grant.items.len() as u32 - 1).unwrap();
+        let before = game.inventory_state().clone();
         let paid = click(&mut game, &who, 200);
         assert!(paid.changed && game.progression_extras.has_world_claim(CHEST));
-        assert!(game.inventory_state().bag_stacks() <= BAG_STACKS);
+        let after = game.inventory_state();
+        assert_eq!(after.coins, before.coins + grant.coins);
+        // The NPC path consumes the transient grant list during pet settlement.
+        // Check that the retry actually put every item in the player's bag.
+        for award in grant.items {
+            let held = |bag: &crate::inventory::InventoryState| bag.items.iter()
+                .filter(|row| row.definition_id == award.definition_id)
+                .map(|row| row.count).sum::<u32>();
+            assert_eq!(held(after), held(&before) + award.count);
+        }
     }
 }

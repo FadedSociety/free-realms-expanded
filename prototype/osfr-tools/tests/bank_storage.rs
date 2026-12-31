@@ -242,7 +242,9 @@ fn update_of(replies: &[Vec<u8>], id: i32) -> (i32, i32, i32) {
 #[test]
 fn a_banker_click_opens_storage_and_counts_its_slots() {
     let content = Content::new();
-    let state = saved(&content, 0, vec![record(1, STACKABLE, 0, 5)]);
+    // The first-visit vault grant must also work beyond the old 100-stack bag limit.
+    let items = (1..=100).map(|id| record(id, STACKABLE, id, 5)).collect();
+    let state = saved(&content, 0, items);
     let mut gateway = at_bezzle(&content, state.clone());
     let replies = send(&mut gateway, &interact(BEZZLE));
     assert!(opens(&replies), "Bezzle opens storage: {replies:?}");

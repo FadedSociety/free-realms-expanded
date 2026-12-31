@@ -2206,7 +2206,6 @@ impl Gameplay {
             return Ok(out);
         }
         let level = self.job_level(FISHERMAN_PROFILE);
-        // (R) Same bag floor as quest turn-ins: never below what the player already holds.
         let rewards = self.reward_snapshot();
         match self.fishing.enter(
             &spots,

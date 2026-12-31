@@ -1592,11 +1592,7 @@ impl Gameplay {
             .is_some_and(|encounter| encounter.active())
     }
 
-    /// The inventory a trade validates offers against (W163): this character's items and
-    /// coins plus the trade flags of the definitions it owns. `None` when the inventory does
-    /// not validate, so such a character cannot trade. (R) The bag holds 100 stacks like the
-    /// reward bag (see `RewardState` below); T530 blocks items a pet wears from being offered.
-    /// The live inventory a trade commit compares with the settlement's `before` (lead).
+    /// The live inventory a trade commit compares with the settlement's `before`.
     pub fn inventory_state(&self) -> &crate::inventory::InventoryState {
         self.inventory.state()
     }
@@ -1633,7 +1629,7 @@ impl Gameplay {
             state.clone(),
             definitions,
             self.pets.equipped_instances(state),
-            state.bag_capacity(),
+            usize::MAX,
         )
         .ok()?;
         for binding in self.item_bar.bindings() {
@@ -2710,6 +2706,28 @@ impl Gameplay {
             }
             return self.handle(inner, character.guid, character.position, now_ms);
         };
+        // A refused NPC interaction can reply in chat. A failed minigame
+        // frame must still reach the gateway so it can roll the frame back.
+        match self.handle_opening_transaction(inner, character, now_ms, &before) {
+            Err(error) if crate::inventory::is_full_error(&error)
+                && matches!(inner, [26, 0, 6 | 8 | 10, 0, ..] | [49, 0, 2 | 14, 0, ..]) =>
+            {
+                Ok(Outcome {
+                    replies: vec![chat::system("Your bag is full. Use or sell a stack before trying again.")],
+                    ..Outcome::default()
+                })
+            }
+            result => result,
+        }
+    }
+
+    fn handle_opening_transaction(
+        &mut self,
+        inner: &[u8],
+        character: &CharacterState,
+        now_ms: u64,
+        before: &[crate::opening::OpeningJournalEntry],
+    ) -> io::Result<Outcome> {
         let accepted = |g: &Self, id: u32| {
             let stage = g.opening.as_ref().and_then(|o| o.state().stages.get(&id));
             stage.is_some_and(|s| s.accepted)
@@ -2791,17 +2809,9 @@ impl Gameplay {
                     mae, character.guid, 0, &mut out.replies)?;
                 staged.opening_mut()?.set_mae_stock(None);
             }
-            if staged.inventory.state().bag_stacks()
-                > self.inventory.state().bag_stacks().max(crate::inventory::BAG_STACKS)
-            {
-                return Ok(Outcome {
-                    replies: vec![chat::system("Your bag is full. Make room for the ingredients.")],
-                    ..Outcome::default()
-                });
-            }
         }
         staged.refresh_opening_pickups(self, character.zone_id, &mut out)?;
-        staged.append_journal_updates(&before, &mut out)?;
+        staged.append_journal_updates(before, &mut out)?;
         *self = staged;
         Ok(out)
     }

@@ -91,11 +91,6 @@ const MAX_PAID_CATCHES_PER_HOUR: u32 = 3_600;
 pub const HOUR_WINDOW_MS: u64 = 60 * 60 * 1_000;
 /// (R) Player-readable line when the optional cap refuses to pay a catch.
 const CATCH_CAP_NOTICE: &str = "The fishing reward limit has been reached, so the fish got away.";
-/// The most new inventory stacks fishing can ever add: fish stack without limit, so a bag gains
-/// at most one stack per fish definition (40 species x 4 sizes). The payout bag floor is the
-/// player's current stacks plus this, so a catch never fails for want of a slot (R: the bag limit
-/// itself is unrecovered, and this keeps a large existing inventory from blocking every catch).
-const MAX_FISH_STACKS: usize = 160;
 /// Sanity ceiling for a numeric client text id. The client resolves a fish name by formatting
 /// `Global.Text.<id>` and hashing it (`0x0097bca0`), so a raw locale hash (the old `name_id`
 /// values, all above 4x10^8) never resolves; the locale scanner covers ids up to 6,000,000.
@@ -801,7 +796,7 @@ impl FishingService {
         if inner.starts_with(&fishing::OPCODE.to_le_bytes()) {
             tracked.rewards.inventory = inventory.clone();
             tracked.rewards.profiles = profiles.clone();
-            tracked.rewards.bag_capacity = inventory.state().items.len() + MAX_FISH_STACKS;
+            tracked.rewards.bag_capacity = crate::inventory::MAX_ITEMS;
             return self.handle(inner, guid, now_ms).map(Some);
         }
         if !is_lifecycle(inner) {
