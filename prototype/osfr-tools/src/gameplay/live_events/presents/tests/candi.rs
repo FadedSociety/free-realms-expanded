@@ -4,6 +4,9 @@ use crate::game_rules::MembershipState;
 use crate::quest_engine::{QuestProgress, QuestRepeat};
 
 const CANDI: u64 = 9_500_000_733;
+const TREE: u32 = 3_951_040;
+const PROBLEMS: u32 = 3_951_995;
+const WRAPPED: u64 = 0x4e4f_4403_0000_0000 | 127;
 const RING: u32 = 3_958_673;
 const SNOWMEN: u32 = 3_958_674;
 const GIFT: u32 = 3_958_675;
@@ -49,6 +52,114 @@ fn turn_in(game: &mut Gameplay, id: u32, now: u64) -> Outcome {
 
 fn progress(game: &Gameplay, id: u32) -> u32 {
     game.npc_quests.as_ref().unwrap().progress(id).unwrap().counts[0]
+}
+
+fn prizes(game: &Gameplay) -> u32 {
+    [76620,76621,76622,76624,76625,76626,76627,76536,76537,76538]
+        .iter().map(|&id| count(game, id)).sum()
+}
+
+fn gift_choice(game: &mut Gameplay, title: u32, now: u64) -> Option<i32> {
+    let player = at_npc(game, CANDI);
+    game.update_npc_visibility(&player).unwrap();
+    let click = snow_click(game, &player, CANDI, now);
+    let menu = click.replies.iter().find(|p| p.starts_with(&[26, 0, 9, 0])).unwrap();
+    menu[17..].chunks_exact(28).take(crate::le::u32(menu, 13).unwrap() as usize)
+        .find(|row| crate::le::u32(row, 8) == Some(title))
+        .map(|row| i32::from_le_bytes(row[..4].try_into().unwrap()))
+}
+
+fn gift_screen(result: &Outcome, id: u32) {
+    let mut screens = result.replies.iter().filter(|p| p.starts_with(&[49, 0, 13, 0]));
+    let screen = screens.next().expect("Candi's hand-in");
+    assert_eq!(crate::le::u64(screen, 6), Some(CANDI));
+    assert_eq!(crate::le::u32(screen, 14), Some(id));
+    assert!(screens.next().is_none());
+}
+
+#[test]
+fn gifting_tree_after_trinas_present_needs_the_wrapped_parcel_and_opens_present_problems_once() {
+    let mut game = load_as(DEC_13, None, 835_001);
+    earn(&mut game, 1);
+    game.open_quests_directly();
+    let player = at_npc(&game, CANDI);
+    let parcel = CharacterState { position: [240.5, 25.99, 403.2], ..player.clone() };
+    game.update_npc_visibility(&parcel).unwrap();
+    snow_click(&mut game, &parcel, WRAPPED, 10_000);
+    let before = (prizes(&game), game.inventory.state().coins);
+    let offer = talk_to(&mut game, CANDI, 11_000);
+    assert!(offer.replies.iter().any(|p| p.starts_with(&[49, 0, 1, 0])));
+    assert_eq!(game.npc_quests.as_ref().unwrap().state().pending_offer, Some(TREE));
+    reply_at(&mut game, &player, TREE, 2, 11_100);
+    assert_eq!(gift_choice(&mut game, 419835, 11_200), None);
+    game.update_npc_visibility(&parcel).unwrap();
+    assert_eq!(game.npc_table().unwrap().actor_name_at(WRAPPED).unwrap().0, 419838);
+    snow_click(&mut game, &parcel, PRESENT, 12_000);
+    assert_eq!(progress(&game, TREE), 0);
+    snow_click(&mut game, &parcel, WRAPPED, 12_100);
+    snow_click(&mut game, &parcel, WRAPPED, 12_200);
+    assert_eq!(game.npc_quests.as_ref().unwrap().progress(TREE).unwrap().counts, [1, 0]);
+    gift_screen(&talk_to(&mut game, CANDI, 13_000), TREE);
+    assert_eq!((prizes(&game), game.inventory.state().coins), before);
+    let follow = reply_at(&mut game, &player, TREE, 14, 13_100);
+    assert!(follow.replies.iter().any(|p| p.starts_with(&[49, 0, 1, 0])));
+    reply_at(&mut game, &player, TREE, 14, 13_200);
+    assert_eq!((prizes(&game), game.inventory.state().coins), (before.0 + 1, before.1 + 5));
+    let engine = game.npc_quests.as_ref().unwrap();
+    assert_eq!(engine.state().completions(TREE), 1);
+    assert!(!engine.can_offer(TREE, CANDI));
+    assert_eq!(engine.state().pending_offer, Some(PROBLEMS));
+    reply_at(&mut game, &player, PROBLEMS, 2, 13_300);
+    assert_eq!(game.npc_quests.as_ref().unwrap().progress(PROBLEMS).unwrap().status, QuestStatus::Active);
+}
+
+#[test]
+fn gifting_tree_recovers_beside_an_unclaimed_coal_trade_without_repaying_either() {
+    const TRADE: u32 = 3_954_720;
+    const EVERETT: u64 = 9_500_000_745;
+    let mut game = load_as(DEC_13, None, 835_002);
+    game.open_quests_directly();
+    let player = at_npc(&game, CANDI);
+    let trader = at_npc(&game, EVERETT);
+    game.inventory.grant(0, 70454, 50).unwrap();
+    talk_to(&mut game, EVERETT, 2_000);
+    reply_at(&mut game, &trader, TRADE, 2, 2_100);
+    talk_to(&mut game, EVERETT, 2_200);
+    assert_eq!(game.npc_quests.as_ref().unwrap().state().pending_turnin, Some(TRADE));
+    assert_eq!(count(&game, 70454), 0);
+    talk_to(&mut game, CANDI, 3_000);
+    reply_at(&mut game, &player, TREE, 2, 3_100);
+    let parcel = CharacterState { position: [240.5, 25.99, 403.2], ..player.clone() };
+    game.update_npc_visibility(&parcel).unwrap();
+    snow_click(&mut game, &parcel, WRAPPED, 4_000);
+    assert_eq!(game.npc_quests.as_ref().unwrap().progress(TREE).unwrap().counts, [1, 0]);
+    let mut saved = game.state();
+    gift_screen(&talk_to(&mut game, CANDI, 5_000), TREE);
+
+    // Older Talk credited the final objective but left Everett's screen pending.
+    saved.npc_quests.as_mut().unwrap().quests.get_mut(&TREE).unwrap().counts[1] = 1;
+    let saved = serde_json::from_slice(&serde_json::to_vec(&saved).unwrap()).unwrap();
+    let mut game = load_as(DEC_13, Some(saved), player.guid);
+    game.open_quests_directly();
+    let option = gift_choice(&mut game, 419835, 6_000).unwrap();
+    let far = CharacterState { position: [0.; 3], ..player.clone() };
+    select_at(&mut game, &far, CANDI, option, 6_010);
+    assert_eq!(game.npc_quests.as_ref().unwrap().state().pending_turnin, Some(TRADE));
+    let option = gift_choice(&mut game, 419835, 6_100).unwrap();
+    gift_screen(&select_at(&mut game, &player, CANDI, option, 6_110), TREE);
+    let stale = reply_at(&mut game, &player, TRADE, 14, 6_120);
+    assert!(stale.replies.is_empty());
+    assert_eq!(game.npc_quests.as_ref().unwrap().state().pending_turnin, Some(TREE));
+    assert_eq!((prizes(&game), count(&game, 76634)), (0, 0));
+    reply_at(&mut game, &player, TREE, 14, 6_200);
+    talk_to(&mut game, EVERETT, 7_000);
+    assert_eq!(game.npc_quests.as_ref().unwrap().state().pending_turnin, Some(TRADE));
+    reply_at(&mut game, &trader, TREE, 14, 7_100);
+    reply_at(&mut game, &trader, TRADE, 14, 7_200);
+    reply_at(&mut game, &trader, TRADE, 14, 7_300);
+    assert_eq!((prizes(&game), count(&game, 76634)), (1, 1));
+    let journal = game.npc_quests.as_ref().unwrap().state();
+    assert_eq!((journal.completions(TREE), journal.completions(TRADE)), (1, 1));
 }
 
 // The menu battle test drives the actual 14028 selector, fight, kills and exit.
@@ -160,7 +271,10 @@ fn candi_ordinary_knockouts_then_named_present_trophy_and_daily_reset() {
     assert_eq!(game.npc_table().unwrap().actor_name_at(PRESENT).unwrap().0, 420675);
     snow_click(&mut game, &at, PRESENT, 621_000);
     assert_eq!(progress(&game, GIFT), 1);
-    let offer = turn_in(&mut game, GIFT, 622_000);
+    let player = at_npc(&game, CANDI);
+    let option = gift_choice(&mut game, 420296, 622_000).unwrap();
+    gift_screen(&select_at(&mut game, &player, CANDI, option, 622_010), GIFT);
+    let offer = reply_at(&mut game, &player, GIFT, 14, 622_020);
     assert!(game.progression_extras.achievement_state_ref().completed.contains("wiki:achievement:309:o-gifting-tree"));
     reply(&mut game, GIFT, 14);
     assert_eq!((count(&game, 76633), count(&game, 76539), count(&game, 911083)), (0, 1, 1));
@@ -173,8 +287,6 @@ fn candi_ordinary_knockouts_then_named_present_trophy_and_daily_reset() {
     assert_eq!(count(&returned, 911083), 1, "no second trophy item from the claim window");
     accept(&mut game, DAILY, &offer);
     supplies(&mut game, 14028, 18);
-    let prizes = |game: &Gameplay| [76620,76621,76622,76624,76625,76626,76627,76536,76537,76538]
-        .iter().map(|&id| count(game, id)).sum::<u32>();
     let before = prizes(&game);
     turn_in(&mut game, DAILY, 623_000);
     assert_eq!((prizes(&game), count(&game, 1912)), (before + 1, 0));

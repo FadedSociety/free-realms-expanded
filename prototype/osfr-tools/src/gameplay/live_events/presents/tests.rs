@@ -10,17 +10,27 @@ const OPEN: u64 = DEC_13 + 12 * DAY;
 const COOKIES: [i32; 5] = [76_625, 76_620, 76_634, 76_622, 76_626];
 
 fn load(now: u64, state: Option<GameplayState>) -> Gameplay {
+    load_as(now, state, 1)
+}
+
+fn load_as(now: u64, state: Option<GameplayState>, guid: u64) -> Gameplay {
     let release = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
     let mut game = Gameplay::load(&release, state).unwrap();
     game.set_event_clock(Some(now));
-    game.bind_npc_quest_catalogue(&crate::content::bundled_content(), 1).unwrap();
+    game.bind_npc_quest_catalogue(&crate::content::bundled_content(), guid).unwrap();
     game.tick_live_events(1_500, Some((0, &mut Outcome::default())));
     game
 }
 
+fn at_npc(game: &Gameplay, target: u64) -> CharacterState {
+    // Snowhill's region is 13, but player interactions take place in the shared world.
+    let (_, position) = game.npc_interaction.as_ref().unwrap().location(target).unwrap();
+    let guid = game.npc_quests.as_ref().unwrap().state().character_id;
+    CharacterState { guid, zone_id: crate::world::OPEN_WORLD_ZONE, position, rotation: [0.0, 0.0, 1.0] }
+}
+
 fn at_trina(game: &Gameplay) -> CharacterState {
-    let (_, position) = game.npc_interaction.as_ref().unwrap().location(TRINA).unwrap();
-    CharacterState { guid: 1, zone_id: 0, position, rotation: [0.0, 0.0, 1.0] }
+    at_npc(game, TRINA)
 }
 
 fn visit(game: &mut Gameplay) -> Outcome {
@@ -28,24 +38,30 @@ fn visit(game: &mut Gameplay) -> Outcome {
 }
 
 fn talk_to(game: &mut Gameplay, target: u64, now: u64) -> Outcome {
-    let (_, position) = game.npc_interaction.as_ref().unwrap().location(target).unwrap();
-    let player = CharacterState { position, ..at_trina(game) };
+    let player = at_npc(game, target);
     game.update_npc_visibility(&player).unwrap();
-    let interaction = npc_interaction::NpcInteractRequest { target, trailing_flag: false }.encode();
-    game.handle_in_world(&interaction, &player, now).unwrap();
-    let mut talk = vec![26, 0, 10, 0];
-    talk.extend(target.to_le_bytes());
-    talk.extend(1_i32.to_le_bytes());
-    game.handle_in_world(&talk, &player, now + 10).unwrap()
+    snow_click(game, &player, target, now);
+    select_at(game, &player, target, 1, now + 10)
+}
+
+fn select_at(game: &mut Gameplay, player: &CharacterState, target: u64, option: i32, now: u64) -> Outcome {
+    let mut packet = vec![26, 0, 10, 0];
+    packet.extend(target.to_le_bytes());
+    packet.extend(option.to_le_bytes());
+    game.handle_in_world(&packet, player, now).unwrap()
 }
 
 fn reply(game: &mut Gameplay, id: u32, sub: u8) -> Outcome {
+    reply_at(game, &at_trina(game), id, sub, 5_000)
+}
+
+fn reply_at(game: &mut Gameplay, player: &CharacterState, id: u32, sub: u8, now: u64) -> Outcome {
     let mut packet = vec![49, 0, sub, 0, 0, 0];
     packet.extend(id.to_le_bytes());
     if sub == 2 {
         packet.push(1);
     }
-    game.handle_in_world(&packet, &at_trina(game), 5_000).unwrap()
+    game.handle_in_world(&packet, player, now).unwrap()
 }
 
 fn start(game: &mut Gameplay, n: usize) {

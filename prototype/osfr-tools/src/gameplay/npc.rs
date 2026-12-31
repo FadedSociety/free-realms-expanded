@@ -989,6 +989,10 @@ impl Gameplay {
             let Some(engine) = &self.npc_quests else {
                 return Ok(Some(Outcome::default()));
             };
+            // A late reply to a replaced screen cannot settle or dismiss the new one.
+            if engine.state().pending_turnin != Some(quest_id) {
+                return Ok(Some(Outcome::default()));
+            }
             let winter = quest_id == crate::quest_engine::WINTER_PARTY;
             if crate::quest_engine::party_errand(quest_id)
                 && (!self.at_party(quest_id, character) || !self.wearing_party_outfit(winter))
@@ -1013,9 +1017,7 @@ impl Gameplay {
                 return Ok(Some(Outcome::default()));
             };
             let mut out = Outcome::default();
-            if crate::quest_engine::inventory_turnin(quest_id)
-                && engine.state().pending_turnin == Some(quest_id)
-            {
+            if crate::quest_engine::inventory_turnin(quest_id) {
                 engine.consume_inventory_turnin(quest_id, &mut reward_state.inventory, &mut out.replies)?;
             }
             let (quest, next_state) = staged_engine.finish_turnin_with_bonus(quest_id, &reward_state, bow)?;
@@ -2320,10 +2322,7 @@ impl Gameplay {
             context.body_string_id = Some(line);
         }
         if let Some(engine) = &mut self.npc_quests {
-            let quest = match context.turnin_quest_id {
-                Some(id) => engine.talk_for_quest(id, key)?,
-                None => engine.on_event(crate::quest_engine::QuestEvent::TalkToNpc { npc_id: key })?,
-            };
+            let quest = engine.talk_at_npc(key, context.turnin_quest_id)?;
             // A completed talk step speaks its own line (Shakey's bubble was
             // blank in native run 215840), never another quest's offer (A51).
             if let Some(line) = engine.step_dialogue_for(&quest, context.body_string_id) {
@@ -2336,9 +2335,10 @@ impl Gameplay {
             .as_ref()
             .and_then(|engine| engine.state().pending_turnin);
         if let Some(quest_id) = pending_before {
-            // Reopening is allowed only at the actor that opened the screen; a
-            // different actor gets no packet and the pending state is untouched.
-            if let Some(engine) = &self.npc_quests {
+            // A different ready report already sent its own 49/13.
+            if pending_after == Some(quest_id)
+                && let Some(engine) = &self.npc_quests
+            {
                 let result = engine.reopen_turnin(quest_id, key);
                 self.append_npc_quest_outcome(result, out)?;
             }

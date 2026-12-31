@@ -8052,8 +8052,31 @@
       "quests_given_text": [
         "The Gifting Tree (repeatable once a day), Present Problems, Holiday Cheer, Silversnow's Sapling, Guarding the Gifting Tree, The Perfect Disguise, Robgoblin Robbery Ring, Snowmen Disassembly, An Unexpected Gift, Bye-Bye Supplies!."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3951040,
+          "title": "The Gifting Tree",
+          "title_string_id": 419835,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_The_Gifting_Tree_70522d81.html: Collect your present! Return to Candi Ivy."
+            }
+          ]
+        },
+        {
+          "quest_id": 3958675,
+          "title": "An Unexpected Gift",
+          "title_string_id": 420296,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_An_Unexpected_Gift_9fcba151.html: Collect your present! Return to Candi Ivy."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -8375,14 +8398,14 @@
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "wiki",
+            "evidence": "fr_quest_The_Gifting_Tree_70522d81.html and fr_quest_An_Unexpected_Gift_9fcba151.html: Return to Candi Ivy."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "wiki",
+            "evidence": "Both gift quests explicitly name Candi Ivy as the return target."
           }
         ],
         "vendor_stock": [

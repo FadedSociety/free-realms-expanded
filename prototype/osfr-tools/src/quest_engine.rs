@@ -3017,8 +3017,11 @@ impl QuestEngine {
         self.apply_event(event, None)
     }
 
-    pub(crate) fn talk_for_quest(&mut self, id: u32, npc_id: u64) -> io::Result<QuestOutcome> {
-        self.apply_event(QuestEvent::TalkToNpc { npc_id }, Some(id))
+    /// Only an in-range menu selection can move an unfinished end screen to
+    /// another NPC. The old quest keeps its progress and can be claimed later.
+    pub(crate) fn talk_at_npc(&mut self, npc_id: u64, only: Option<u32>) -> io::Result<QuestOutcome> {
+        let replace = self.state.pending_turnin.filter(|_| self.pending_turnin_actor() != Some(npc_id));
+        self.apply_event_to(QuestEvent::TalkToNpc { npc_id }, only, None, replace)
     }
 
     /// Learn can advance the Jobs referral and explicit lessons, never other Talks.
@@ -3029,7 +3032,7 @@ impl QuestEngine {
         npc_id: u64,
     ) -> io::Result<(QuestOutcome, Option<(u32, u32)>)> {
         let referral = self.job_referral(profile);
-        let contact = self.apply_event_to(QuestEvent::TalkToNpc { npc_id }, referral, Some(profile))?;
+        let contact = self.apply_event_to(QuestEvent::TalkToNpc { npc_id }, referral, Some(profile), None)?;
         let mut lesson = None;
         if self.state.pending_turnin.is_none() {
             lesson = contact.outbound.iter().find_map(|message| {
@@ -3057,7 +3060,7 @@ impl QuestEngine {
     }
 
     fn apply_event(&mut self, event: QuestEvent, only: Option<u32>) -> io::Result<QuestOutcome> {
-        self.apply_event_to(event, only, None)
+        self.apply_event_to(event, only, None, None)
     }
 
     fn apply_event_to(
@@ -3065,6 +3068,7 @@ impl QuestEngine {
         event: QuestEvent,
         only: Option<u32>,
         learn_profile: Option<i32>,
+        replace: Option<u32>,
     ) -> io::Result<QuestOutcome> {
         validate_event(&event)?;
         let mut outcome = QuestOutcome::default();
@@ -3268,9 +3272,13 @@ impl QuestEngine {
                             && (!definition.ordered || index + 1 == definition.objectives.len())
                     })
             });
+            // Only the first ready hand-in at the selected recipient may
+            // replace the previous screen. Never redirect that same quest.
+            let recipient = event_npc == Some(definition.turnin_npc_id);
             if ready
-                && self.state.pending_turnin.is_none()
-                && (event_npc == Some(definition.turnin_npc_id) || named_objective_target)
+                && (recipient || named_objective_target)
+                && (self.state.pending_turnin.is_none()
+                    || (recipient && self.state.pending_turnin == replace && replace != Some(quest_id)))
             {
                 // The screen opens at the NPC the player talked to.
                 if let Some(actor_id) = event_npc {
@@ -3296,7 +3304,10 @@ impl QuestEngine {
     /// conversations, required answers, deliveries or another contract here.
     pub(crate) fn can_select_turnin(&self, id: u32, npc: u64) -> bool {
         if let Some(pending) = self.state.pending_turnin {
-            return pending == id && self.pending_turnin_actor() == Some(npc);
+            let here = self.pending_turnin_actor() == Some(npc);
+            if pending == id || here {
+                return pending == id && here;
+            }
         }
         let (Some(def), Some(p)) = (self.definitions.get(&id), self.progress(id)) else {
             return false;
@@ -3318,13 +3329,13 @@ impl QuestEngine {
         if !self.can_select_turnin(id, npc) {
             return Ok(denied(QuestDenial::Incomplete));
         }
-        if self.state.pending_turnin.is_some() {
+        if self.state.pending_turnin == Some(id) {
             return Ok(self.reopen_turnin(id, npc));
         }
         if self.objectives_met(id) {
-            return Ok(self.begin_turnin(id, npc));
+            return Ok(self.begin_ready_turnin(id, npc));
         }
-        self.apply_event(QuestEvent::TalkToNpc { npc_id: npc }, Some(id))
+        self.talk_at_npc(npc, Some(id))
     }
 
     /// Start the 49/13 end-screen step. The 49/14 reply must call `finish_turnin`.
@@ -3374,10 +3385,8 @@ impl QuestEngine {
         }
     }
 
+    // The caller authorizes the recipient and any change of pending screen.
     fn begin_ready_turnin(&mut self, quest_id: u32, npc_id: u64) -> QuestOutcome {
-        if self.state.pending_turnin.is_some() {
-            return denied(QuestDenial::Unavailable);
-        }
         let Some(definition) = self.definitions.get(&quest_id) else {
             return denied(QuestDenial::Unavailable);
         };
