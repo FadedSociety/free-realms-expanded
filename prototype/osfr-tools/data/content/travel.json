@@ -1362,10 +1362,12 @@
         169.9138
       ],
       "spawn": [
-        264.56537,
-        50.78422,
-        169.9138
+        264.57,
+        50.02,
+        174.41
       ],
+      "facing": [0.0, 0.0, -1.0],
+      "spawn_source": "(R) Hot Springs Haven: face the cave from the downhill path, rather than standing on the entrance trigger.",
       "heading": -1.23209,
       "icon_id": 11970,
       "notification_type": 3,
@@ -1468,10 +1470,11 @@
         643.1281
       ],
       "spawn": [
-        421.287,
-        85.55,
-        648.63
+        421.37,
+        83.36,
+        638.13
       ],
+      "facing": [-0.008, 0.0, 0.999968],
       "heading": -0.00789,
       "icon_id": 11970,
       "notification_type": 3,
@@ -1481,7 +1484,7 @@
       "teleport_location_id": 210071,
       "atlas": "sacredgrove",
       "unknown_15": 0,
-      "spawn_source": "(R) L1230: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"
+      "spawn_source": "(R) Snowy Canyon: approach uphill from low Z. The sh_gates_01 collision spans Z 643.57 to 645.72 across the road; the display actors are beyond it."
     },
     {
       "id": 58,
@@ -2930,10 +2933,11 @@
         1236.6423
       ],
       "spawn": [
-        -2387.449,
-        -22.449,
-        1242.071
+        -2385.79,
+        -24.56,
+        1231.7
       ],
+      "facing": [-0.157912, 0.0, 0.987453],
       "heading": -0.15856,
       "icon_id": 11970,
       "notification_type": 3,
@@ -2943,7 +2947,7 @@
       "teleport_location_id": 210953,
       "atlas": "sacredgrove",
       "unknown_15": 0,
-      "spawn_source": "(R) Zone 0 height and placed-object mesh: 5.5 m in front of the cemetery entrance, clear of the gate."
+      "spawn_source": "(R) Bone Bog: face uphill from the swamp road. The bs_gate_01 bars cross Z 1237 to 1238; the gravestones are on the high-Z side."
     },
     {
       "id": 120,

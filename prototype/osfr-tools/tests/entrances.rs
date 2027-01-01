@@ -4393,7 +4393,10 @@ fn cave_arrivals_face_the_barricade_from_the_walk_up_side() {
     world.set_player_job(BRAWLER, 20);
     let mut now = 0;
     for (point, door, zone, edge) in [
-        (54_i32, "bandit_hideout", 1201, [-1699.00, -573.50]),
+        (53_i32, "hot_springs_haven", 1206, [264.22, 160.40]),
+        (54, "bandit_hideout", 1201, [-1699.00, -573.50]),
+        // The Snowhill road ends at sh_gates_01, not at the display actors beyond it.
+        (57, "snowy_canyon", 1231, [421.06, 644.33]),
         // Road-height intersection with bw_thornygate_01.cdt, FabledRealms_32_-8.
         (71, "briar_patch", 1219, [-409.43, 2093.93]),
         (74, "dark_spore_depths", 1232, [-649.93, 2507.06]),
@@ -4402,6 +4405,8 @@ fn cave_arrivals_face_the_barricade_from_the_walk_up_side() {
         (85, "cracked_claw_caverns", 1204, [-2267.70, 896.02]),
         // The captured map point is already inside the solid palisade.
         (86, "tanglewood_fort", 1227, [-360.28, 2403.68]),
+        // Bone Bog and Stillwater use the same gate asset but opposite approaches.
+        (119, "bone_bog_cemetery", 1229, [-2386.19, 1237.86]),
         // Stillwater's iron gate (bs_gate_01.adr), behind the invisible X target.
         (121, "cursed_graveyard", 1251, [-1159.97, 743.29]),
     ] {

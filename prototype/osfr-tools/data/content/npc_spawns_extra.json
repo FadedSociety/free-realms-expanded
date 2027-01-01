@@ -39058,23 +39058,29 @@
     },
     {
       "spawn_guid": 100000003757,
-      "dungeon_preview": true,
+      "interactable": true,
+      "instance": 100003000035,
       "legacy_npc_id": 3757,
       "model_id": 51,
       "model_file_name": "sasquatch_01.adr",
-      "name": null,
-      "name_string_id": null,
+      "texture_alias": "_sasquatch_01",
+      "name": "Frosty Yeti",
+      "name_string_id": 116212,
       "position": [
-        422.2347,
-        84.26533,
-        659.7817
+        426.5,
+        82.22,
+        633.5
       ],
-      "heading": 2.111832,
+      "heading": -0.837,
       "capture_match": null,
       "source": [
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2436; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3757 (ModelId=51, ModelFileName=sasquatch_01.adr, NameId=None)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Move one display yeti from behind Snowy Canyon to the clear shoulder of the approach. Use the Frosty Yeti from Petty Yetis (13035) so actual kills count, without replacing the level 13 dungeon gate."
         }
       ],
       "position_w": null

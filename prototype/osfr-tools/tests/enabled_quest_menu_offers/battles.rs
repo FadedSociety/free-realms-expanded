@@ -428,6 +428,27 @@ fn forkpath_six_battles_pay_each_medal_once_and_finish_snowhill_protector() {
         assert!(client.send(quest_reply(id, true)).unwrap().changed);
         let quest = &book.records[&id];
         let step = usize::from(id == 3958678);
+        if id == 3957410 {
+            // A separate player can start Petty Yetis on the Snowy Canyon road.
+            // Opening that card must not itself award a kill or start the level 13 dungeon.
+            let mut road = client.game.clone();
+            let mut now = client.now;
+            let canyon = DOORS.entrances.iter().find(|d| d.id == "snowy_canyon").unwrap();
+            let mut view = osfr_tools::world::NpcVisibility::load(&content_dir()).unwrap();
+            let yeti = view.update(0, canyon.at).unwrap().iter()
+                .filter_map(|packet| osfr_tools::startup_world::parse_add_npc(packet).ok())
+                .find(|npc| npc.name_string_id == 116212 && npc.is_interactable == 1)
+                .expect("clickable Frosty Yeti outside Snowy Canyon");
+            let [x, y, z, _] = yeti.position;
+            assert!(z < canyon.at[2] - 3.0 && (x - canyon.at[0]).hypot(z - canyon.at[2]) < 15.0);
+            let mut spot = at.clone();
+            spot.position = [x, y, z + 2.0];
+            road.initialize_world(&spot, now).unwrap();
+            let mut arena = quest_battle::enter(&mut road, &spot, yeti.actor_id, id, &mut now);
+            assert_eq!(arena.zone_id, 1240);
+            quest_battle::kill(&mut road, &mut arena, &mut now);
+            assert!(counts(&road, id)[0] > 0);
+        }
         if id == 3958680 {
             let mut hut = Client::new(client.game.clone(), at.clone());
             hut.now = client.now;
