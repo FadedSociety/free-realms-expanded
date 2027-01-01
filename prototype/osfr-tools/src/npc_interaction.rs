@@ -1095,6 +1095,10 @@ impl NpcInteraction {
         unknown
     }
 
+    pub(crate) fn job_trainer(&self, npc_id: u64, profile: i32) -> Option<&Trainer> {
+        self.content.job_trainers.get(&npc_id)?.iter().find(|t| t.profile == profile)
+    }
+
     /// Supply an explicit item-ID mapping for a vendor. (R) Current NPC content records stock
     /// as prose; this mapping must come from a separately reviewed content source.
     pub fn set_vendor_stock_items(
@@ -1318,11 +1322,7 @@ impl NpcInteraction {
             NpcAction::Snowfight => Ok(NpcSelection::Snowfight),
             NpcAction::Challenge { id } => Ok(NpcSelection::Challenge(id)),
             NpcAction::Learn { profile } => {
-                let trainer = self
-                    .content
-                    .job_trainers
-                    .get(&npc_id)
-                    .and_then(|list| list.iter().find(|t| t.profile == profile))
+                let trainer = self.job_trainer(npc_id, profile)
                     .cloned()
                     .ok_or(NpcInteractionError::InvalidOption)?;
                 Ok(NpcSelection::Learn(trainer))

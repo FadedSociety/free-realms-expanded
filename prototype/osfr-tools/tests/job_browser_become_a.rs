@@ -252,6 +252,76 @@ fn start_quest_offers_and_completes_become_a() {
 }
 
 #[test]
+fn wizard_turnin_teaches_once_and_repairs_a_paid_referral_without_repaying_it() {
+    use npc_quest_chain::{finish_quest, quest_end_reply, release_end_screen, talk};
+    let fixture = Fixture::minimal(CHARACTER);
+    let release = content_dir().with_file_name("release");
+    for file in ["profiles.json", "item-table.json", "job_xp_curve.json"] {
+        std::fs::copy(release.join(file), fixture.path().join(file)).unwrap();
+    }
+    let wizard = MAPPED.iter().find(|m| m.profile == 12).unwrap();
+    let here = MAP.at(CHARACTER, wizard.trainer);
+    let medic = osfr_tools::profiles::load_curves(fixture.path()).unwrap()[&11].xp_for(5);
+    let mut state = start(&fixture, wizard).state();
+    let profiles = state.profiles.as_mut().unwrap();
+    profiles.unlocked.insert(11);
+    profiles.experience.insert(11, medic);
+    let mut game = fixture.game(Some(state));
+    talk(&mut game, &here, wizard.trainer, 2_000);
+    release_end_screen(&mut game, &here, wizard.regional, wizard.trainer, quest(wizard).end_text, 2_002);
+    assert!(!game.state().profiles.unwrap().unlocked.contains(&12));
+    let paid = finish_quest(&mut game, &here, wizard.regional, ADVENTURER, wizard.coins, 0, 2_004);
+    assert!(paid.replies.iter().any(|p| p.starts_with(&[38, 0, 15, 0])));
+    let learned = game.state().profiles.unwrap();
+    assert!(learned.unlocked.contains(&12));
+    assert_eq!(learned.active, ADVENTURER);
+    let before = saved(&game);
+    send(&mut game, &here, &quest_end_reply(wizard.regional), 2_006);
+    assert_eq!(saved(&game), before);
+    let mut reloaded = fixture.reload_serialized(&game);
+    assert_eq!(reloaded.state().inventory, game.state().inventory);
+    send(&mut reloaded, &here, &[26, 0, 13, 0, 12, 0, 0, 0], 3_000);
+    assert_eq!(reloaded.state().profiles.unwrap().active, 12, "wearable Wizard kit");
+
+    // A pre-fix save has the completed quest and the coins, but no kit or Wizard profile.
+    let mut old = start(&fixture, wizard);
+    MAP.turn_in(&mut old, CHARACTER, &quest(wizard), ADVENTURER, &mut 2_000);
+    assert!(!old.state().profiles.unwrap().unlocked.contains(&12));
+    let mut state = old.state();
+    let profiles = state.profiles.as_mut().unwrap();
+    profiles.unlocked.insert(11);
+    profiles.experience.insert(11, medic);
+    let repaired = fixture.game(Some(state));
+    assert!(repaired.state().profiles.unwrap().unlocked.contains(&12));
+    assert_eq!(coins(&repaired), coins(&old));
+    assert_eq!(repaired.state().inventory, game.state().inventory);
+}
+
+#[test]
+fn wizard_referral_waits_for_medic_rank_and_explains_the_missing_requirement() {
+    use npc_quest_chain::{finish_quest, realm_level, release_end_screen, talk};
+    let fixture = Fixture::minimal(CHARACTER);
+    let wizard = MAPPED.iter().find(|m| m.profile == 12).unwrap();
+    let here = MAP.at(CHARACTER, wizard.trainer);
+    let mut state = start(&fixture, wizard).state();
+    npc_quest_chain::seed_active_profile(&mut state, 11, &[]);
+    let mut game = fixture.game(Some(state));
+    realm_level(&mut game, &here, 4, 1_500);
+    talk(&mut game, &here, wizard.trainer, 2_000);
+    release_end_screen(&mut game, &here, wizard.regional, wizard.trainer, quest(wizard).end_text, 2_002);
+    let paid = finish_quest(&mut game, &here, wizard.regional, 11, wizard.coins, 0, 2_004);
+    assert!(paid.replies.contains(&chat::system(
+        "Wizard will unlock automatically when you reach level 5 as a Medic."
+    )));
+    let mut resumed = fixture.reload_serialized(&game);
+    assert!(!resumed.state().profiles.unwrap().unlocked.contains(&12));
+    let level = realm_level(&mut resumed, &here, 5, 3_000);
+    assert!(level.replies.iter().any(|p| p.starts_with(&[38, 0, 15, 0])));
+    assert!(resumed.state().profiles.unwrap().unlocked.contains(&12));
+    assert_eq!(coins(&resumed), coins(&game));
+}
+
+#[test]
 fn each_mapped_row_reaches_an_enabled_quest() {
     let root = content_dir();
     let engine = QuestEngine::from_split_content(&root, CHARACTER, eligibility(), None)
@@ -420,7 +490,7 @@ fn completed_become_a_is_refused_again() {
 
 #[test]
 fn the_trainer_still_teaches_the_job() {
-    // The trainer menu is the only job unlock; the Become-a quest grants nothing but coins.
+    // Fisherman still has a separate trainer choice.
     let fixture = Fixture::minimal(CHARACTER);
     let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
     let mapped = &MAPPED[FISHERMAN];

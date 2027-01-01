@@ -230,6 +230,39 @@ impl Gameplay {
     /// Idempotent: a satisfied goal is no longer open, so a repeat emits nothing
     /// and changes nothing.
     pub(super) fn sync_job_level_objectives(&mut self, out: &mut Outcome) -> io::Result<()> {
+        self.sync_quest_jobs(None, out)
+    }
+
+    pub(super) fn sync_quest_jobs(&mut self, paid: Option<u32>, out: &mut Outcome) -> io::Result<()> {
+        // Become a Wizard used to pay only coins. Recheck completed referrals at
+        // bind and on rank changes too, without replaying the payout or the Talk.
+        const WIZARD: i32 = 12;
+        if let Some(profiles) = &mut self.profiles
+            && !profiles.state().unlocked.contains(&WIZARD)
+            && let Some(engine) = &self.npc_quests
+            && let Some(id) = engine.job_referral(WIZARD)
+            && engine.state().is_done(id)
+            && let Some(giver) = engine.giver_npc_id(id)
+            && let Some(trainer) = self.npc_interaction.as_ref().and_then(|n| n.job_trainer(giver, WIZARD))
+        {
+            match profiles.learn(trainer) {
+                Ok(()) => {
+                    let selectable = self.teach_job(WIZARD, out)?;
+                    out.replies.push(Self::learned_job_notice("Wizard", selectable));
+                }
+                Err(denied) => {
+                    if paid == Some(id) {
+                        let message = match denied {
+                            crate::profiles::LearnDenied::NeedsRank { job, rank } => format!(
+                                "Wizard will unlock automatically when you reach level {rank} as a {job}."
+                            ),
+                            other => other.message(),
+                        };
+                        out.replies.push(chat::system(&message));
+                    }
+                }
+            }
+        }
         self.pet_earn_job_ranks();
         // L1241: a new rank can bring a recipe (`teach_rank_recipes`).
         self.teach_rank_recipes(out);

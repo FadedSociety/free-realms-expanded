@@ -1093,7 +1093,7 @@ impl Gameplay {
             }
             // T361: a quest's own job XP can raise the level that another active
             // job-level goal watches, so the turn-in notifies like every level path.
-            self.sync_job_level_objectives(&mut out)?;
+            self.sync_quest_jobs(completed.then_some(quest_id), &mut out)?;
             if completed {
                 // T229: the quest's Station Cash kind is one more reward on the staged clone.
                 self.pay_earned_station_cash(

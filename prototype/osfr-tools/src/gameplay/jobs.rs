@@ -428,19 +428,17 @@ impl Gameplay {
             }
             self.append_npc_quest_outcome(contact, &mut out)?;
         }
-        let message = if selectable {
-            format!(
-                "You learned the {} job. Pick it in your job list to switch.",
-                trainer.job
-            )
-        } else {
-            format!(
-                "You learned the {} job. Its starter outfit is unavailable, so it cannot be selected yet.",
-                trainer.job
-            )
-        };
-        out.replies.push(chat::system(&message));
+        out.replies.push(Self::learned_job_notice(&trainer.job, selectable));
         Ok(out)
+    }
+
+    pub(super) fn learned_job_notice(job: &str, selectable: bool) -> Vec<u8> {
+        let next = if selectable {
+            "Pick it in your job list to switch."
+        } else {
+            "Its starter outfit is unavailable, so it cannot be selected yet."
+        };
+        chat::system(&format!("You learned the {job} job. {next}"))
     }
 
     /// What a trainer sends once its rules let `job` be learned (the job already unlocked): the
