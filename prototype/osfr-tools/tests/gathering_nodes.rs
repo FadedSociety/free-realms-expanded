@@ -3104,8 +3104,7 @@ fn a_pirates_ship_takes_a_chest_and_banks_it_at_its_dock() {
         now += 500;
         assert!(now < 30_000, "Playing");
     }
-    // The client takes keys only from a ship with health and without its held flag: its first
-    // report in Playing, and only that one, sets both.
+    // The first report in Playing releases the hold without changing spawn health.
     let first = send(&mut gateway, &ship_report(guid, dock), now + 100);
     let state = (inners(&first).into_iter())
         .find(|p| p.starts_with(&[94, 0, 17, 0]))
@@ -3458,31 +3457,61 @@ fn the_caves_window_swaps_the_ship() {
     let content = osfr_tools::ship_combat::Content::load(&content_dir).unwrap().unwrap();
     let dock = &pirates_arena(&content, &entered).docks[0];
     send(&mut gateway, &ship_report(guid, dock.bank), now + 100);
-    let mut select = vec![94, 0, 21, 0];
-    select.extend(3_u32.to_le_bytes());
-    select.extend(b"Eel");
-    select.extend(0_u32.to_le_bytes());
+    let [x, _, z] = dock.enter;
+    let report = |dx, dz| ship_report(guid, [x + dx, dock.bank[1], z + dz]);
+    let window = |p: &[u8]| p.starts_with(&[94, 0, 34, 0, 5, 0, 0, 0]);
     let swapped = |out: &GatewayOutcome| inners(out).iter().any(|p| p.starts_with(&[94, 0, 10, 0]));
-    assert!(!swapped(&send(&mut gateway, &select, now + 200)), "no window, no swap");
-    let leg = (dock.enter[0] - dock.bank[0]).hypot(dock.enter[2] - dock.bank[2]);
-    let later = now + 200 + ((leg / content.treasure.max_speed).ceil() as u64 + 1) * 1000;
-    let window: &[u8] = &[94, 0, 34, 0, 5, 0, 0, 0];
-    let cave = send(&mut gateway, &ship_report(guid, dock.enter), later);
-    assert!(inners(&cave).iter().any(|p| p.starts_with(window)), "the window opens");
-    let again = send(&mut gateway, &ship_report(guid, dock.enter), later + 100);
-    assert!(!inners(&again).iter().any(|p| p.starts_with(window)), "once a visit");
-    let swap = send(&mut gateway, &select, later + 200);
-    assert!(swapped(&swap), "the swap");
-    assert!(inners(&swap).iter().any(|p| {
-        p.starts_with(&[94, 0, 8, 0]) && p.ends_with(&0xffd7_7373_u32.to_le_bytes())
-    }), "the replacement ship retains the red player's flag tint");
-    assert!(!swapped(&send(&mut gateway, &select, later + 300)), "the window closed");
-    // The new ship is held until the client has built it, then let go.
-    let state: &[u8] = &[94, 0, 17, 0];
-    let held = tick(&mut gateway, later + 1_000);
-    assert!(!inners(&held).iter().any(|p| p.starts_with(state)), "still held");
-    let free = tick(&mut gateway, later + 2_000);
-    assert!(inners(&free).iter().any(|p| p.starts_with(state)), "let go");
+    let state = |p: &[u8]| p.starts_with(&[94, 0, 17, 0]) && p[4..12] == guid.to_le_bytes();
+    for (key, opens_at_mouth) in [("Juggernaut", false), ("Eel", true), ("Cutlass", false)] {
+        let mut select = vec![94, 0, 21, 0];
+        select.extend((key.len() as u32).to_le_bytes());
+        select.extend(key.as_bytes());
+        select.extend(0_u32.to_le_bytes());
+        assert!(!swapped(&send(&mut gateway, &select, now + 200)), "no window, no swap");
+
+        // Approach from open water around the island between the pad and cave in Shipwreck Cove.
+        for (dx, dz) in [(60.0, -60.0), (25.0, -60.0)] {
+            now += 5_000;
+            send(&mut gateway, &report(dx, dz), now);
+        }
+        // At 26 m only the Juggernaut touches the 20 m wash. It need not sail any deeper.
+        now += 3_000;
+        let mouth = send(&mut gateway, &report(10.0, -24.0), now);
+        assert_eq!(inners(&mouth).into_iter().any(window), opens_at_mouth, "choosing {key}");
+        let at = if opens_at_mouth { report(10.0, -24.0) } else { report(6.0, -16.0) };
+        let opened = if opens_at_mouth {
+            mouth
+        } else {
+            now += 500;
+            send(&mut gateway, &at, now)
+        };
+        let packets = inners(&opened);
+        let show = packets.iter().position(|p| window(p)).expect("Ship Selection");
+        assert!(packets[..show].iter().any(|p| p.starts_with(&[94, 0, 8, 0])
+            && p[4..12] == guid.to_le_bytes() && p[12..16] == 4_u32.to_le_bytes()
+            && p.windows(key.len()).any(|w| w == key.as_bytes())), "current choices before Show");
+        let again = send(&mut gateway, &at, now + 100);
+        assert!(!inners(&again).into_iter().any(window), "once a visit");
+        let swap = send(&mut gateway, &select, now + 200);
+        assert!(swapped(&swap), "the swap");
+        let ship = content.fleet_ship(key).unwrap();
+        assert!(inners(&swap).iter().any(|p| {
+            p.starts_with(&[94, 0, 9, 0]) && p.windows(key.len()).any(|w| w == key.as_bytes())
+        }), "the selected hull");
+        assert!(inners(&swap).iter().any(|p| state(p) && p[12..16] == 0x100_u32.to_le_bytes()
+            && p[16..20] == ship.health.to_le_bytes()), "held at full health");
+        assert!(inners(&swap).iter().any(|p| {
+            p.starts_with(&[94, 0, 8, 0]) && p.ends_with(&0xffd7_7373_u32.to_le_bytes())
+        }), "the replacement ship retains the red player's flag tint");
+        assert!(!swapped(&send(&mut gateway, &select, now + 300)), "the window closed");
+        let held = tick(&mut gateway, now + 1_000);
+        assert!(!inners(&held).into_iter().any(state), "still held");
+        now += 2_000;
+        let free = tick(&mut gateway, now);
+        assert!(inners(&free).iter().any(|p| state(p) && p[12..16] == [0; 4]), "let go");
+        let stale = send(&mut gateway, &at, now + 100);
+        assert!(!inners(&stale).into_iter().any(window), "no instant return from the pad");
+    }
 }
 
 /// The fire button in play: the loaded guns fire, the same frame's repeat does not, the balls come
@@ -3544,13 +3573,23 @@ fn the_captains_sail_beside_the_player() {
     let go = press_go(&mut gateway, &loaded, 2_150);
     let content_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
     let content = osfr_tools::ship_combat::Content::load(&content_dir).unwrap().unwrap();
-    let seats = content.crew(pirates_arena(&content, &entered)).len();
+    let crew = content.crew(pirates_arena(&content, &entered));
+    let seats = crew.len();
     assert!(seats > 0);
-    let ships: Vec<_> = (inners(&go).into_iter())
-        .filter(|p| p.starts_with(&[94, 0, 9, 0]))
-        .collect();
-    assert_eq!(ships.len(), 1 + seats, "the player's first");
-    let guid = u64::from_le_bytes(ships[0][4..12].try_into().unwrap());
+    let packets = inners(&go);
+    let mut ships = packets.windows(2).filter(|pair| pair[0].starts_with(&[94, 0, 9, 0]));
+    let mut player = None;
+    for health in std::iter::once(content.opening_ship().health).chain(crew.iter().map(|b| b.ship.health)) {
+        let pair = ships.next().expect("each helm spawns before countdown");
+        let (ship, state) = (pair[0], pair[1]);
+        player.get_or_insert_with(|| u64::from_le_bytes(ship[4..12].try_into().unwrap()));
+        assert!(state.starts_with(&[94, 0, 17, 0]));
+        assert_eq!(state[4..12], ship[4..12]);
+        assert_eq!(state[12..16], 0x100_u32.to_le_bytes(), "held");
+        assert_eq!(state[16..20], health.to_le_bytes(), "undamaged");
+    }
+    assert!(ships.next().is_none());
+    let guid = player.unwrap();
     let count: &[u8] = &[94, 0, 7, 0, 1, 0, 0, 0];
     let counted = inners(&go).into_iter().find(|p| p.starts_with(count)).expect("the count");
     assert_eq!(counted[8..12], (seats as u32).to_le_bytes());
@@ -3571,6 +3610,45 @@ fn the_captains_sail_beside_the_player() {
     assert_eq!(states, 1 + seats, "every ship is let go");
     tick(&mut gateway, now + 200);
     assert_eq!(sailing(&tick(&mut gateway, now + 500)), seats, "they report");
+}
+
+#[test]
+fn a_pirates_player_cannot_pass_through_a_placed_rock_to_open_the_cave() {
+    use osfr_tools::{obstacles::ZoneObstacles, terrain::Terrain};
+
+    let fixture = Fixture::new(PLOT);
+    let mut gateway = fixture.gateway_at(fixture.state(false, true), &fixture.node, 60.0);
+    tick(&mut gateway, 1_500);
+    let entered = play(&mut gateway, 1059, 2_000);
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let content = osfr_tools::ship_combat::Content::load(&dir).unwrap().unwrap();
+    let arena = pirates_arena(&content, &entered);
+    let dock = &arena.docks[0];
+    let [x, _, z] = dock.bank;
+    let wall = (x + dock.enter[0]) * 0.5;
+    let rock = ZoneObstacles::from_world_triangles(vec![
+        [[wall, 40.0, z - 40.0], [wall, 40.0, z + 40.0], [wall, 90.0, z]],
+    ], 8.0).unwrap();
+    let mesh = fixture.directory.join(format!("zone_{}.obs", arena.zone_id));
+    fs::write(mesh, rock.to_bytes()).unwrap();
+    gateway.set_terrain(Some(Terrain::load(&fixture.directory).unwrap().into()));
+    let loaded = [13_u16, 10].map(|op| send(&mut gateway, &op.to_le_bytes(), 2_100));
+    let go = press_go(&mut gateway, &loaded, 2_150);
+    let ship = inners(&go).into_iter().find(|p| p.starts_with(&[94, 0, 9, 0])).unwrap();
+    let guid = u64::from_le_bytes(ship[4..12].try_into().unwrap());
+    send(&mut gateway, &[94, 0, 3, 0, 0x1a, 0, 0, 0], 2_200);
+    let mut now = 6_300;
+    while !inners(&tick(&mut gateway, now)).contains(&&[94, 0, 2, 0, 10, 0, 0, 0][..]) {
+        now += 500;
+        assert!(now < 30_000);
+    }
+    send(&mut gateway, &ship_report(guid, dock.bank), now + 100);
+    let blocked = send(&mut gateway, &ship_report(guid, dock.enter), now + 10_000);
+    let packets = inners(&blocked);
+    let stop = packets.iter().find(|p| p.starts_with(&[94, 0, 11, 0]) && p[4..12] == guid.to_le_bytes())
+        .expect("corrected to the safe side");
+    assert_eq!(stop[60..64], x.to_le_bytes());
+    assert!(!packets.iter().any(|p| p.starts_with(&[94, 0, 34, 0, 5, 0, 0, 0])));
 }
 
 /// A forged position past the speed bound opens no window, so it cannot call the ship home.

@@ -128,16 +128,17 @@ impl Content {
 }
 
 impl Bot {
-    /// Its ship and standings row, for the start packets.
-    pub fn introduce(&self, content: &Content) -> [Vec<u8>; 2] {
+    /// Its ship, locked at full health, and its standings row.
+    pub fn introduce(&self, content: &Content) -> [Vec<u8>; 3] {
         let colour = content.colours.get(self.slot as usize).map_or("", String::as_str);
         [
             super::create_ship(self.guid, self.slot, self.at, &self.ship, colour),
+            super::spawn_state(self.guid, &self.ship),
             super::captain_card(self.guid, self.name_id, self.slot, &self.ship, self.flag.as_ref(), colour),
         ]
     }
 
-    /// What lets the ship go, as the first UpdatePlayerState does the player's.
+    /// What lets the ship go when the player is released.
     pub fn launch(&self) -> Vec<u8> {
         ship_state(self.guid, self.flags, self.hull.health(&self.ship), self.hold)
     }
@@ -519,7 +520,7 @@ mod tests {
         for players in 1..=5 {
             for bot in content.crew_after(place, players) {
                 let (name, icon, tint) = insignia[bot.slot as usize - 1];
-                let [_, card] = bot.introduce(&content);
+                let [_, _, card] = bot.introduce(&content);
                 let at = 20 + bot.ship.key.len();
                 assert_eq!(card[at..at + 4], icon.to_le_bytes());
                 let tail = card.len() - 12;
@@ -531,7 +532,7 @@ mod tests {
         assert!(crew.iter().all(|bot| bot.guid & 0xf == 0));
         let few = Arena { docks: place.docks[..2].to_vec(), ..place.clone() };
         assert_eq!(content.crew(&few).len(), 1, "no dock, no seat");
-        let [ship, card] = crew[0].introduce(&content);
+        let [ship, _, card] = crew[0].introduce(&content);
         assert_eq!(ship[..4], [94, 0, 9, 0]);
         assert_eq!(ship[4..12], crew[0].guid.to_le_bytes());
         assert_eq!(card[..4], [94, 0, 8, 0]);

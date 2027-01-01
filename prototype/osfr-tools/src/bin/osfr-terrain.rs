@@ -219,6 +219,28 @@ fn scenery_actor(bytes: &[u8]) -> Option<String> {
     (actors.next().is_none() && name.ends_with(".adr")).then_some(name)
 }
 
+// These static formations have no CDTA companion. Use the actual model faces,
+// not a bounding box that would also seal overhangs and passages. Currents,
+// spray and other decoration without collision must remain passable.
+fn pirate_rock(actor: &str) -> bool {
+    actor.starts_with("ss_pir_rock")
+        || actor.starts_with("ss_pir_cavespire")
+        || actor.starts_with("ss_pir_cavernwall")
+}
+
+fn rock_faces(bytes: &[u8]) -> Option<Vec<[[f32; 3]; 3]>> {
+    let model = piece_098::load_model(bytes).ok()?;
+    let mut faces = Vec::new();
+    for chunk in &model.chunks {
+        let (triangles, rest) = chunk.indices.as_chunks::<3>();
+        if !rest.is_empty() {
+            return None;
+        }
+        faces.extend(triangles.iter().map(|tri| tri.map(|i| chunk.vertices[i as usize].position)));
+    }
+    Some(faces)
+}
+
 /// T534: bake the placed `CDTA` meshes of one zone and a sidecar manifest of every
 /// input's sha256. The bytes depend only on the (ordered) client assets, so baking
 /// twice writes the same file.
@@ -242,6 +264,7 @@ fn bake_obstacles(
     let (mut unique, mut duplicates, mut adr_objects) = (0, 0, 0);
     let (mut collision_objects, mut missing, mut unparsed, mut non_finite) = (0, 0, 0, 0);
     let mut outliers = 0;
+    let mut rock_models = 0;
     let mut collision = HashMap::<String, Option<Vec<[[f32; 3]; 3]>>>::new();
     let mut actor_cache = HashMap::<String, Option<String>>::new();
     let mut sets = HashMap::new();
@@ -286,9 +309,8 @@ fn bake_obstacles(
             .entry(actor_name.clone())
             .or_insert_with(|| {
                 let bytes = read_input(assets, adr_path, inputs)?;
-                piece_098::load_actor(&bytes)
-                    .ok()
-                    .and_then(|actor| actor.collision_file)
+                let actor = piece_098::load_actor(&bytes).ok()?;
+                actor.collision_file.or_else(|| actor.mesh_file.filter(|_| pirate_rock(actor_name)))
             })
             .clone();
         let Some(collision_name) = collision_name else {
@@ -297,6 +319,9 @@ fn bake_obstacles(
         let cached = collision.entry(collision_name.clone()).or_insert_with(|| {
             let path = assets_by_name.get(&collision_name.to_ascii_lowercase())?;
             let bytes = read_input(assets, path, inputs)?;
+            if bytes.starts_with(b"DMOD") && pirate_rock(actor_name) {
+                return rock_faces(&bytes);
+            }
             let mesh = piece_064::CdtaMesh::parse(&bytes).ok()?;
             Some(mesh.triangles().collect())
         });
@@ -309,6 +334,9 @@ fn bake_obstacles(
             continue;
         };
         collision_objects += 1;
+        if collision_name.ends_with(".dme") {
+            rock_models += 1;
+        }
         let mut placed_triangles = Vec::with_capacity(mesh.len());
         let mut outside = false;
         for triangle in mesh {
@@ -354,6 +382,7 @@ fn bake_obstacles(
         "adr_objects": adr_objects,
         "agr_objects": set_objects,
         "collision_objects": collision_objects,
+        "rock_model_placements": rock_models,
         "missing_collision": missing,
         "unparsed_collision": unparsed,
         "non_finite_objects": non_finite,

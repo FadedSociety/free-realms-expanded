@@ -1275,10 +1275,14 @@ pub fn selected_ship(inner: &[u8]) -> Option<(String, String)> {
 
 /// ResetProxiedShip (11), reader `sub_CA5CB0`, handler 00ca68f0: ship `guid`, its 4x4 transform and a
 /// speed. The client holds the ship (flag 0x100) until the next UpdatePlayerState.
-pub fn reset_ship(guid: u64, [x, y, z]: [f32; 3], speed: f32) -> Vec<u8> {
+pub fn reset_ship(guid: u64, at: [f32; 3], speed: f32) -> Vec<u8> {
+    reset_facing(guid, at, speed, [0.0, 0.0, 1.0])
+}
+
+fn reset_facing(guid: u64, [x, y, z]: [f32; 3], speed: f32, [fx, _, fz]: [f32; 3]) -> Vec<u8> {
     let mut body = guid.to_le_bytes().to_vec();
     let rows = [
-        1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, x, y, z, 1.0, speed,
+        fz, 0.0, -fx, 0.0, 0.0, 1.0, 0.0, 0.0, fx, 0.0, fz, 0.0, x, y, z, 1.0, speed,
     ];
     for value in rows {
         body.extend(value.to_le_bytes());
@@ -1286,11 +1290,18 @@ pub fn reset_ship(guid: u64, [x, y, z]: [f32; 3], speed: f32) -> Vec<u8> {
     packet(RESET_PROXIED_SHIP, &body)
 }
 
+const LOCKED: u32 = 0x100;
+
+/// CreateProxiedShip supplies maximum health only. Set current health before
+/// countdown draws the zero-health fire effect, without releasing the physics.
+pub(crate) fn spawn_state(guid: u64, ship: &Ship) -> Vec<u8> {
+    ship_state(guid, LOCKED, ship.health, 0)
+}
+
 /// Reset alone moves the physics but can leave the hull hidden in animation 7121
 /// (00c9d8e0). Keep the reset's lock through the whirlpool transition; clearing
 /// 0x80 at release explicitly shows the ship again (00c9e680).
 fn refloat_ship(guid: u64, home: [f32; 3], health: i32) -> [Vec<u8>; 2] {
-    const LOCKED: u32 = 0x100;
     const WHIRLPOOL: u32 = 0x80;
     [reset_ship(guid, home, 0.0), ship_state(guid, LOCKED | WHIRLPOOL, health, 0)]
 }
@@ -2241,13 +2252,14 @@ impl Plunder {
     /// report is ignored; otherwise chests within reach go into the hold while it has room, and on
     /// its own pad the hold banks `hold_unload_per_second` chests a second. Each change of the hold
     /// goes to the clients (the boxes over the ship). The packets it earns.
-    pub fn sail(
+    pub(crate) fn sail(
         &mut self,
         guid: u64,
         at: [f32; 3],
         now_ms: u64,
         place: &Arena,
         treasure: &Treasure,
+        chart: Chart<'_>,
     ) -> Vec<Vec<u8>> {
         let Some(index) = self.helms.iter().position(|helm| helm.guid == guid) else {
             return Vec::new();
@@ -2264,6 +2276,16 @@ impl Plunder {
         let seconds = now_ms.saturating_sub(since) as f32 / 1000.0;
         if treasure.max_speed * seconds + REPORT_SLACK < distance(from, at) {
             return Vec::new();
+        }
+        // The speed anchor spans a second and can be on the other side of a bend.
+        // Sweep just the new leg, including the first report off the pad.
+        let previous = helm.position.unwrap_or(from);
+        if !chart.clear(previous, at, helm.ship.physics["Height"] as f32) {
+            let forward = helm.motion.map_or([0.0, 0.0, 1.0], |(heading, _)| heading);
+            helm.motion = Some((forward, [0.0; 3]));
+            // A reset holds the proxy. Restore its current state immediately so
+            // the player can turn away, without granting healing or a new hold.
+            return vec![reset_facing(guid, previous, 0.0, forward), helm.state(now_ms)];
         }
         helm.position = Some(at);
         helm.hull.home = near(home.bank, at, treasure.bank_radius);
@@ -2864,11 +2886,11 @@ mod tests {
         };
         let mut round = solo(place.pickups.len(), ship);
         round.me().anchor = Some(([95.0, 52.0, 0.0], 1_000));
-        let moved = round.sail(7, [100.0, 52.0, 0.0], 2_000, &place, treasure);
+        let moved = round.sail(7, [100.0, 52.0, 0.0], 2_000, &place, treasure, Default::default());
         assert_eq!(moved, [reset_ship(7, [900.0, 52.0, 0.0], 10.0)]);
         assert_eq!(moved[0].len(), 4 + 8 + 64 + 4);
         assert_eq!(moved[0][..4], [94, 0, 11, 0]);
-        let held = round.sail(7, [100.0, 52.0, 0.0], 2_100, &place, treasure);
+        let held = round.sail(7, [100.0, 52.0, 0.0], 2_100, &place, treasure, Default::default());
         assert!(held.is_empty(), "held");
         assert_eq!(round.release(7, 2_100), None);
         assert_eq!(round.position(7), Some([900.0, 52.0, 0.0]));
@@ -2876,6 +2898,39 @@ mod tests {
         assert_eq!(free, Some(player_state(7, ship.health, 0)));
         assert_eq!(round.release(7, 9_000), None, "once");
         assert_eq!(round.me().anchor, Some(([900.0, 52.0, 0.0], 2_000 + WHIRLPOOL_HOLD_MS)));
+    }
+
+    #[test]
+    fn player_and_captains_spawn_locked_and_whole_then_show_real_damage() {
+        let content = content();
+        let place = &content.arenas[0];
+        let check = |guid: u64, ship: &Ship, spawn: &[u8], free: &[u8], hit: &[u8]| {
+            let effect = |state: &[u8]| {
+                let hp = i32::from_le_bytes(state[16..20].try_into().unwrap());
+                ship.damage_states.iter().find(|s| s.health <= hp).unwrap().effect_id
+            };
+            assert_eq!(spawn[..4], [94, 0, 17, 0]);
+            assert_eq!(spawn[4..12], guid.to_le_bytes());
+            assert_eq!(spawn[12..16], 0x100_u32.to_le_bytes());
+            assert_eq!(spawn[16..20], ship.health.to_le_bytes());
+            assert_eq!(effect(spawn), 0);
+            assert_eq!(free[12..16], 0_u32.to_le_bytes());
+            assert_eq!(effect(free), 0);
+            assert_ne!(effect(hit), 0, "a critical hull still burns");
+        };
+
+        let ship = content.opening_ship();
+        let mut round = solo(place.pickups.len(), &ship);
+        let free = round.begin(7, place, 0).unwrap();
+        let hit = round.me().take_hit(ship.health - 1, 100, 9_000);
+        check(7, &ship, &spawn_state(7, &ship), &free, &hit);
+        for mut bot in content.crew(place) {
+            let [_, spawn, _] = bot.introduce(&content);
+            let free = bot.launch();
+            let mut hits = Vec::new();
+            bot.strike(bot.ship.health - 1, None, 100, 9_000, &mut hits);
+            check(bot.guid, &bot.ship, &spawn, &free, &hits[0]);
+        }
     }
 
     /// Each fleet ship keeps the base physics but its own hull, health, hold and handling; the
@@ -3270,7 +3325,7 @@ mod tests {
         assert_eq!(back[0][..4], [94, 0, 28, 0]);
         assert_eq!(back[0][32..36], 1675_u32.to_le_bytes(), "the model after six floats");
         round.me().hold = u32::try_from(ship.hold_capacity).unwrap();
-        let took = round.sail(7, spot, 60_000, &place, &treasure);
+        let took = round.sail(7, spot, 60_000, &place, &treasure, Default::default());
         assert!(took.iter().any(|p| p.starts_with(&[94, 0, 29, 0])), "a full hold still takes it");
         assert!(took.iter().any(|p| p.starts_with(&[94, 0, 34, 0])), "the line");
         let state = took.iter().find(|p| p.starts_with(&[94, 0, 17, 0])).unwrap();
@@ -3291,7 +3346,7 @@ mod tests {
         assert_eq!((bot.hold, bot.gold()), (0, 0));
         assert!(took.contains(&ship_state(bot.guid, SPEEDING, bot.ship.health, 0)));
         let (guid, health) = (bot.guid, bot.ship.health);
-        assert!(!round.sail(7, spot, 80_001, &place, &treasure).iter().any(|p| p.starts_with(&[94, 0, 29, 0])));
+        assert!(!round.sail(7, spot, 80_001, &place, &treasure, Default::default()).iter().any(|p| p.starts_with(&[94, 0, 29, 0])));
         let ended = round.sail_crew(90_000, &place, &content, Chart::default());
         assert!(ended.contains(&ship_state(guid, 0, health, 0)));
         // A timer ending during a hold says nothing: that state would clear the hold.
@@ -3314,10 +3369,10 @@ mod tests {
         }
         let at = |x| [x, 53.6, 200.0];
         let treasure = &content.treasure;
-        round.sail(7, at(100.0), 60_000, place, treasure);
-        round.sail(8, at(112.0), 60_000, place, treasure);
+        round.sail(7, at(100.0), 60_000, place, treasure, Default::default());
+        round.sail(8, at(112.0), 60_000, place, treasure, Default::default());
         round.sail_crew(60_000, place, &content, Chart::default());
-        round.sail(7, at(105.0), 60_250, place, treasure);
+        round.sail(7, at(105.0), 60_250, place, treasure, Default::default());
         let contact = round.sail_crew(60_250, place, &content, Chart::default());
         let loss = round.helm(8).unwrap().hull.damage;
         assert!(loss > 0 && round.me().hull.damage > 0);
@@ -3329,15 +3384,15 @@ mod tests {
         let victim = round.helm_mut(8).unwrap();
         victim.hull.damage = ship.health - 1;
         victim.hold = 2;
-        round.sail(7, at(100.0), 61_750, place, treasure);
+        round.sail(7, at(100.0), 61_750, place, treasure, Default::default());
         round.sail_crew(61_750, place, &content, Chart::default());
         assert!(!round.sunk(8), "backing away");
         // Both ends of this step are outside the hull. The sweep must still hit.
-        round.sail(7, at(122.0), 62_500, place, treasure);
+        round.sail(7, at(122.0), 62_500, place, treasure, Default::default());
         let out = round.sail_crew(62_500, place, &content, Chart::default());
         assert!(out.contains(&sunk(7, 8, 1, false)));
         assert_eq!((round.hold(8), round.kills(7)), (0, 1));
-        let took = round.sail(7, at(122.0), 62_501, place, treasure);
+        let took = round.sail(7, at(122.0), 62_501, place, treasure, Default::default());
         assert!(took.contains(&announce_line(2, 0, (7, 7), [2 * treasure.value, 1, 0])));
         assert_eq!((round.hold(7), round.gold(7)), (2, 0));
         assert!(round.salvage.is_empty());
@@ -3360,10 +3415,10 @@ mod tests {
         round.sail_crew(60_000, place, &content, Chart::default());
         let hits = round.volleys(62_000, &content, Chart::default());
         assert!(hits.contains(&sunk(one, two, 1, false)));
-        let took = round.sail(7, positions[1], 62_001, place, &content.treasure);
+        let took = round.sail(7, positions[1], 62_001, place, &content.treasure, Default::default());
         assert!(took.contains(&collected(7, content.treasure.value)));
         assert_eq!(round.hold(7), 1);
-        assert!(round.sail(7, positions[1], 62_002, place, &content.treasure).is_empty());
+        assert!(round.sail(7, positions[1], 62_002, place, &content.treasure, Default::default()).is_empty());
     }
 
     #[test]
@@ -3376,13 +3431,13 @@ mod tests {
         round.seat(8, 1, content.opening_ship());
         for (guid, at) in [(7, gun), (8, home)] {
             round.begin(guid, place, 0);
-            round.sail(guid, at, 60_000, place, &content.treasure);
+            round.sail(guid, at, 60_000, place, &content.treasure, Default::default());
         }
         round.steer(7, gun, ([0.0, 0.0, 1.0], [0.0; 3]), content.treasure.max_speed);
         assert!(!round.fire(7, 1, 60_000, &content).is_empty());
         round.volleys(62_000, &content, Chart::default());
         assert_eq!(round.helm(8).unwrap().hull.damage, 0);
-        round.sail(8, place.docks[0].bank, 120_000, place, &content.treasure);
+        round.sail(8, place.docks[0].bank, 120_000, place, &content.treasure, Default::default());
         assert_eq!(round.helm(8).unwrap().target(120_000), Some(place.docks[0].bank));
     }
 
@@ -3421,6 +3476,42 @@ mod tests {
                 assert!(bot.gold() > 0, "{} slot {} stalled at {:?}, hold {}",
                     place.scene, bot.slot, bot.at, bot.hold);
                 assert!(near(bot.at, place.docks[bot.slot as usize].bank, content.treasure.bank_radius));
+            }
+        }
+    }
+
+    // Ship washes are themselves placed meshes. A replacement must be able to
+    // sail back within reach without crossing the cave wall or a whirlpool.
+    #[test]
+    fn every_ship_wash_can_be_reentered_from_its_pad() {
+        let Some(path) = std::env::var_os("OSFR_PIRATES_TERRAIN") else { return };
+        let terrain = crate::terrain::Terrain::load(std::path::Path::new(&path)).unwrap();
+        let content = content();
+        let radius = content.treasure.enter_radius
+            + content.fleet.iter().map(|s| s.gun_row).reduce(f32::min).unwrap();
+        for place in &content.arenas {
+            let chart = Chart { avoid: &place.whirlpools, ..Chart::new(Some(&terrain), place, &content) };
+            for dock in &place.docks {
+                let point = |(i, j): (i32, i32)| {
+                    [dock.bank[0] + i as f32 * 5.0, dock.bank[1], dock.bank[2] + j as f32 * 5.0]
+                };
+                let mut seen = std::collections::HashSet::from([(0, 0)]);
+                let mut queue = VecDeque::from([(0, 0)]);
+                let mut closest = distance(dock.bank, dock.enter);
+                while let Some((i, j)) = queue.pop_front() {
+                    let at = point((i, j));
+                    closest = closest.min(distance(at, dock.enter));
+                    if closest <= radius || seen.len() > 10_000 {
+                        break;
+                    }
+                    for next in [(i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)] {
+                        if !seen.contains(&next) && chart.clear(at, point(next), content.ship.physics["Height"] as f32) {
+                            seen.insert(next);
+                            queue.push_back(next);
+                        }
+                    }
+                }
+                assert!(closest <= radius, "{} wash {:?}: closest {closest} m", place.scene, dock.enter);
             }
         }
     }
@@ -3485,7 +3576,7 @@ mod tests {
         round.crew[0].hold = 1;
         let captain = round.crew[0].guid;
         let now = 60_000;
-        let reset = round.sail(7, pool.vortex, now, place, &content.treasure);
+        let reset = round.sail(7, pool.vortex, now, place, &content.treasure, Default::default());
         assert!(reset.contains(&reset_ship(7, pool.teleport, pool.speed)));
         let chart = Chart::new(None, place, &content);
         let reset = round.sail_crew(now, place, &content, chart);
@@ -3515,7 +3606,7 @@ mod tests {
         let out = round.sail_crew(60_000, place, &content, Chart::default());
         assert!(out.contains(&destroy_pickup(77, true)));
         assert_eq!(round.crew()[0].hold, 2);
-        round.sail(7, at, 60_001, place, &content.treasure);
+        round.sail(7, at, 60_001, place, &content.treasure, Default::default());
         assert_eq!(round.hold(7), 0);
     }
 
@@ -3533,6 +3624,43 @@ mod tests {
             grid.add_triangle([a, c, d]);
         }
         grid
+    }
+
+    #[test]
+    fn a_human_cannot_skip_a_reef_or_clip_it_with_the_side_of_the_ship() {
+        let content = content();
+        let mut place = content.arenas[0].clone();
+        let grid = reef(70.0);
+        let ship = content.opening_ship();
+        for z in [0.0, 12.0] {
+            let start = [0.0, 53.6, z];
+            let chest = [80.0, 53.6, z];
+            place.docks[0].bank = start;
+            place.pickups = vec![chest];
+            let chart = Chart { grid: Some(&grid), ..Chart::new(None, &place, &content) };
+            let mut round = solo(1, &ship);
+            round.begin(7, &place, 0);
+            let report = |round: &mut Plunder, at, now| {
+                round.sail(7, at, now, &place, &content.treasure, chart)
+            };
+            // A long pause must not allow a first report on the other shore.
+            let blocked = report(&mut round, chest, 10_000);
+            assert!(blocked[0].starts_with(&[94, 0, 11, 0]));
+            assert!(!round.accepts_motion(7, chest));
+            assert_eq!(round.me().hold, 0);
+            let near = [12.0, 53.6, z];
+            report(&mut round, near, 11_000);
+            round.steer(7, near, ([1.0, 0.0, 0.0], [8.0, 0.0, 0.0]), 20.0);
+            let stop = report(&mut round, chest, 21_000);
+            assert_eq!(round.position(7), Some(near));
+            assert_eq!(stop[0], reset_facing(7, near, 0.0, [1.0, 0.0, 0.0]));
+            assert_eq!(stop[1], ship_state(7, 0, ship.health, 0));
+            for (i, at) in [[12.0, 53.6, 25.0], [80.0, 53.6, 25.0], chest].into_iter().enumerate() {
+                report(&mut round, at, 31_000 + i as u64 * 10_000);
+                assert!(round.accepts_motion(7, at));
+            }
+            assert_eq!(round.me().hold, 1);
+        }
     }
 
     #[test]
@@ -3620,9 +3748,9 @@ mod tests {
         }
         let origin = [100.0, 53.6, 200.0];
         let wreck = [130.0, 53.6, 200.0];
-        round.sail(7, origin, 60_000, place, treasure);
+        round.sail(7, origin, 60_000, place, treasure, Default::default());
         round.steer(7, origin, ([0.0, 0.0, 1.0], [0.0; 3]), treasure.max_speed);
-        round.sail(8, wreck, 60_000, place, treasure);
+        round.sail(8, wreck, 60_000, place, treasure, Default::default());
         round.helm_mut(8).unwrap().hold = 5;
         round.helm_mut(8).unwrap().gold = treasure.value;
         round.fire(7, 1, 60_000, &content);
@@ -3636,16 +3764,16 @@ mod tests {
         assert_eq!((round.kills(7), round.hold(8), round.gold(8)), (1, 0, treasure.value));
         let drop = out.iter().find(|p| p.starts_with(&[94, 0, 28, 0])).unwrap();
         let id = u32::from_le_bytes(drop[4..8].try_into().unwrap());
-        let first = round.sail(7, wreck, 62_000, place, treasure);
+        let first = round.sail(7, wreck, 62_000, place, treasure, Default::default());
         assert_eq!((round.hold(7), round.gold(7)), (4, 0));
         assert!(first.contains(&announce_line(2, 0, (7, 7), [4 * treasure.value, 1, 0])));
         assert!(!first.contains(&destroy_pickup(id, true)));
-        let second = round.sail(9, wreck, 62_001, place, treasure);
+        let second = round.sail(9, wreck, 62_001, place, treasure, Default::default());
         assert!(second.contains(&destroy_pickup(id, true)));
         assert_eq!(round.hold(9), 1, "only the remainder");
-        assert!(round.sail(9, wreck, 62_002, place, treasure).is_empty());
+        assert!(round.sail(9, wreck, 62_002, place, treasure, Default::default()).is_empty());
         assert!(round.respawn(120_000, &place.pickups, treasure).is_empty(), "no X spot for wrecks");
-        round.sail(9, place.docks[2].bank, 120_000, place, treasure);
+        round.sail(9, place.docks[2].bank, 120_000, place, treasure, Default::default());
         assert_eq!((round.hold(9), round.gold(9)), (0, treasure.value));
         assert_eq!(round.placement(7), 3, "a kill cannot outrank banked gold");
     }
@@ -3743,7 +3871,7 @@ mod tests {
         };
         let ship = &content.ship;
         let mut round = solo(1, ship);
-        let sail = |round: &mut Plunder, at: [f32; 3], now| round.sail(7, at, now, &place, treasure);
+        let sail = |round: &mut Plunder, at: [f32; 3], now| round.sail(7, at, now, &place, treasure, Default::default());
         assert!(
             sail(&mut round, dock, 1_000).is_empty(),
             "nothing before Playing"
@@ -3798,7 +3926,7 @@ mod tests {
         round.begin(7, &place, 0);
         let mut sail = |at: [f32; 3], now, ship: &Ship| {
             round.me().ship = ship.clone();
-            round.sail(7, at, now, &place, treasure)
+            round.sail(7, at, now, &place, treasure, Default::default())
         };
         assert!(sail(home, 0, &one).is_empty());
         let first_chest = sail(points[0], 10_000, &one);
@@ -3835,10 +3963,10 @@ mod tests {
         };
         let mut sly = solo(1, &one);
         sly.begin(7, &ahead, 0);
-        let mut out = sly.sail(7, home, 0, &ahead, treasure);
+        let mut out = sly.sail(7, home, 0, &ahead, treasure, Default::default());
         for step in 1..=20_u16 {
             let at = [12.0 * f32::from(step), 50.0, 0.0];
-            out.extend(sly.sail(7, at, u64::from(step) * 50, &ahead, treasure));
+            out.extend(sly.sail(7, at, u64::from(step) * 50, &ahead, treasure, Default::default()));
         }
         assert!(out.is_empty(), "the slack does not compound");
 
@@ -3851,9 +3979,9 @@ mod tests {
         let mut moored = solo(1, &one);
         moored.begin(7, &near, 0);
         for now in [1_000, 2_000, 3_000] {
-            assert!(moored.sail(7, home, now, &near, treasure).is_empty());
+            assert!(moored.sail(7, home, now, &near, treasure, Default::default()).is_empty());
         }
-        let hop = moored.sail(7, near.pickups[0], 3_500, &near, treasure);
+        let hop = moored.sail(7, near.pickups[0], 3_500, &near, treasure, Default::default());
         assert!(hop.is_empty(), "the anchor moved with the ship");
     }
 

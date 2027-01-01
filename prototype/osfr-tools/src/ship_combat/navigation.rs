@@ -9,6 +9,7 @@ pub(crate) struct Chart<'a> {
     pub(super) grid: Option<&'a HeightGrid>,
     pub(super) objects: Option<(&'a Obstacles, u32)>,
     pub(super) water: f32,
+    pub(super) half_width: f32,
     /// None of the shortcuts goes back to a dock. Avoid all their entrances on a return leg.
     pub(super) avoid: &'a [Whirlpool],
 }
@@ -78,16 +79,37 @@ impl<'a> Chart<'a> {
             grid: terrain.and_then(|t| t.grid(zone)),
             objects: terrain.map(Terrain::obstacles).filter(|o| o.has(zone)).map(|o| (o, zone)),
             water: content.zone_config["WaterLevel"] as f32,
+            half_width: content.ship.physics["Width"] as f32 * 0.5,
             avoid: &[],
         }
     }
 
-    /// Check the hull's centre line, from the waterline to the top of its physics body.
-    /// Use the same test for route edges and actual turns: a turn can cut a corner.
-    pub(super) fn clear(self, mut a: [f32; 3], mut b: [f32; 3], height: f32) -> bool {
+    /// Check the keel and both sides for the whole leg, not just its destination.
+    /// Captains plot and steer with the same clearance as human helms.
+    pub(super) fn clear(self, a: [f32; 3], b: [f32; 3], height: f32) -> bool {
         if self.avoid.iter().any(|pool| battle::contact(a, b, pool.vortex, pool.radius).is_some()) {
             return false;
         }
+        if self.grid.is_none() && self.objects.is_none() {
+            return true;
+        }
+        let dx = b[0] - a[0];
+        let dz = b[2] - a[2];
+        let length = dx.hypot(dz);
+        if length == 0.0 {
+            return true;
+        }
+        if !self.line_clear(a, b, height) {
+            return false;
+        }
+        let scale = self.half_width / length;
+        [scale, -scale].into_iter().all(|offset| {
+            let side = |[x, y, z]: [f32; 3]| [x - dz * offset, y, z + dx * offset];
+            self.line_clear(side(a), side(b), height)
+        })
+    }
+
+    fn line_clear(self, mut a: [f32; 3], mut b: [f32; 3], height: f32) -> bool {
         if self.grid.is_some_and(|grid| crosses_land(grid, a, b, self.water)) {
             return false;
         }

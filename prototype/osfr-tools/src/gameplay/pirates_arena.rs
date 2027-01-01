@@ -231,6 +231,7 @@ impl PirateArena {
             let flag = (content.decals.iter().find(|d| d.alias == helm.ship.flag))
                 .or(content.decals.first());
             out.push(ship_combat::create_ship(helm.guid, helm.slot, dock.bank, &helm.ship, colour));
+            out.push(ship_combat::spawn_state(helm.guid, &helm.ship));
             out.push(ship_combat::player_card(helm.guid, name, &helm.ship, flag, colour));
         }
         out.push(ship_combat::ship_lists(me, &content.fleet, &content.decals));
@@ -622,38 +623,40 @@ impl Gameplay {
                 None
             };
             let treasure = &content.treasure;
-            // The round starts with the ship on its pad when Playing began, and that lets the ship
-            // go: until its first UpdatePlayerState it has no health, so the keys do nothing
-            // (`ControllerShip` 00af8120), and it sits held by the flag the client set on building
-            // the physics (0x100, 00ca2470). A report proves the physics exists (00ca7480), so the
-            // flag cannot come back after this. The captains go for this client with it.
+            // Spawn with health but keep the 0x100 hold through countdown. This first
+            // Playing report proves the client built the physics; release the crew too.
             let mut told = Vec::new();
             told.extend(fleet.plunder.begin(me, place, start));
             let launch_crew = !std::mem::replace(&mut arena.launched, true);
-            told.extend(fleet.plunder.sail(me, at, now_ms, place, treasure));
+            let before = fleet.plunder.position(me);
+            let chart = ship_combat::Chart::new(self.terrain.as_deref(), place, &content);
+            told.extend(fleet.plunder.sail(me, at, now_ms, place, treasure, chart));
             // A ship can stop or change heading without translating.
             let accepted = fleet.plunder.accepts_motion(me, at);
             if accepted {
                 fleet.plunder.steer(me, at, motion, treasure.max_speed);
             }
-            // Steering into the base's cave opens Ship Selection, once a visit; play goes on. Only
-            // a position the speed bound accepted counts, so a forged report opens nothing, and a
-            // ship that leaves for good (three radii) loses the window.
-            let dock = (fleet.plunder.helm(me)).and_then(|helm| place.docks.get(helm.slot as usize));
-            let spot = fleet.plunder.position(me);
-            let near = |radius: f32| {
-                dock.zip(spot).is_some_and(|(dock, at)| ship_combat::near(dock.enter, at, radius))
-            };
-            if accepted {
-                let in_cave = near(treasure.enter_radius);
+            // (R) A hull touching its own cave's wash counts. A larger replacement can
+            // reach the mouth without its centre crossing the EnterRadius.
+            if accepted
+                && let Some(helm) = fleet.plunder.helm(me)
+                && let Some(dock) = place.docks.get(helm.slot as usize)
+            {
+                let near = |radius| ship_combat::near(dock.enter, at, radius);
+                let in_cave = near(treasure.enter_radius + helm.ship.hit_radius);
                 if in_cave && !arena.in_cave {
+                    // DestroyProxiedShip replaced the player row. Populate the current
+                    // player's choices before Show reads them (00a62280).
+                    out.replies.push(ship_combat::ship_lists(me, &content.fleet, &content.decals));
                     out.replies.push(ship_combat::open_ship_selection(me));
                     arena.choosing = true;
                 }
                 arena.in_cave = in_cave;
-                arena.choosing &= near(treasure.enter_radius * 3.0);
-            } else if !told.is_empty() {
-                // A whirlpool's reset, unlike a rejected report, left the cave.
+                if arena.choosing && !near(treasure.enter_radius * 3.0) {
+                    arena.choosing = false;
+                }
+            } else if fleet.plunder.position(me) != before {
+                // A whirlpool moved the ship; a rejected report or collision correction did not.
                 arena.in_cave = false;
                 arena.choosing = false;
             }
@@ -717,12 +720,12 @@ impl Gameplay {
         let packets = vec![
             ship_combat::destroy_ship(me),
             ship_combat::create_ship(me, slot, home, &ship, colour),
+            ship_combat::spawn_state(me, &ship),
             ship_combat::player_card(me, name, &ship, shown, colour),
             ship_combat::player_gold(me, fleet.plunder.gold(me), fleet.plunder.kills(me), content.treasure.value),
+            ship_combat::refresh_ui(),
         ];
         arena.tell(packets, out);
-        out.replies.push(ship_combat::ship_lists(me, &content.fleet, &content.decals));
-        arena.tell(vec![ship_combat::refresh_ui()], out);
         if let Some(fleet) = arena.fleet.as_mut() {
             fleet.plunder.restart(me, ship, home, now_ms);
         }

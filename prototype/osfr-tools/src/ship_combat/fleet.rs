@@ -627,8 +627,8 @@ mod tests {
         let later = 3_600_000;
         let treasure = &content.treasure;
         let taken = |out: &[Vec<u8>]| out.iter().any(|p| p.starts_with(&[94, 0, 29, 0]));
-        assert!(taken(&plunder.sail(1, chest, later, &place, treasure)), "player 1 takes it");
-        assert!(!taken(&plunder.sail(2, chest, later + 10, &place, treasure)), "gone for player 2");
+        assert!(taken(&plunder.sail(1, chest, later, &place, treasure, Default::default())), "player 1 takes it");
+        assert!(!taken(&plunder.sail(2, chest, later + 10, &place, treasure, Default::default())), "gone for player 2");
         assert_eq!((plunder.hold(1), plunder.hold(2)), (1, 0));
         // Player 1 fires on player 2, abeam, until it sinks.
         let at = [100.0, 53.6, 200.0];
