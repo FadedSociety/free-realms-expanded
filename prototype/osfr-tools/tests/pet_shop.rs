@@ -134,6 +134,55 @@ fn a_pet_order_debits_once_and_becomes_a_pet_with_the_ordered_tint() {
     assert_eq!(balance_of(&restored), 250 - price);
 }
 
+/// A pet still needs a temporary certificate before adoption. The old 100-stack
+/// limit let the price preview through, then failed the paid order for that certificate.
+#[test]
+fn both_pipsqueak_editions_and_a_ride_sell_with_a_crowded_bag() {
+    let fixture = VendorFixture::new(&fixture_root(), "sc-crowded-penguin");
+    for (stacks, penguin, tint) in [(100, PIPSQUEAK, 117), (125, 2_267, 0)] {
+        let mut state = fixture.state(0, false);
+        state.inventory.items.extend(
+            (2..=stacks).map(|id| bag_item(vendor_fixture::SEEDED_ITEM, 0, id, 1)),
+        );
+        state.inventory.next_instance_id = Some(i64::from(stacks + 1));
+        state.sc_wallet = Some(station_cash::Wallet {
+            balance: 500,
+            welcomed: true,
+            ..Default::default()
+        });
+        let mut gateway = connect_with(
+            fixture.reference(), fixture.character(), fixture.content(), state,
+        );
+        let buy = order(1, penguin, tint);
+        let mut preview = buy.clone();
+        preview[2] = 1;
+        preview.extend(0u32.to_le_bytes());
+        let (quote, _) = handled(&mut gateway, &preview);
+        let reply = quote.iter().find(|p| p.starts_with(&[66, 0, 2, 0])).unwrap();
+        let price = u32::from_le_bytes(reply[16..20].try_into().unwrap());
+        assert_eq!(price, 88);
+        assert_eq!(balance_of(&gateway), 500);
+
+        let (paid, _) = handled(&mut gateway, &buy);
+        assert_eq!(order_result(&paid), station_cash::ORDER_SUCCESS);
+        assert_eq!(wallet_balance(&paid), 500 - price);
+        assert!(paid.iter().any(|p| p.starts_with(&[53, 0, 5])));
+        let (ride, _) = handled(&mut gateway, &order(2, RIDE, 0));
+        assert_eq!(order_result(&ride), station_cash::ORDER_SUCCESS);
+
+        let saved = reload_saved(fixture.reference(), &gateway, fixture.content());
+        let pets = roster(&saved);
+        assert_eq!(pets.len(), 1);
+        assert_eq!(pets[0]["adoption_item_definition_id"], penguin);
+        assert_eq!(pets[0]["tint"].as_i64().unwrap_or(0), i64::from(tint));
+        assert_eq!(balance_of(&saved), 500 - price - RIDE_PRICE);
+        let bag = inventory_of(&saved);
+        assert_eq!(count_definition(&bag, penguin), 0);
+        assert_eq!(count_definition(&bag, RIDE), 1);
+        assert_eq!(count_definition(&bag, vendor_fixture::SEEDED_ITEM), stacks as u32);
+    }
+}
+
 #[test]
 fn original_sc_pet_editions_adopt_the_ordered_coat_and_keep_it_on_reconnect() {
     let (fixture, mut gateway) = shop("sc-coats", 500);
