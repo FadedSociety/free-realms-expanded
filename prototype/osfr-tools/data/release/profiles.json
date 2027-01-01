@@ -174,6 +174,7 @@
   ],
   "provenance": {
     "fisherman_kit": "L933 (R): the Fisherman is the one job with a starter kit: the client's fishing aim runs only with an item in equipment slot 7, and the job switch needs a Chest and Legs piece. Hat 68430, shirt 68360, waders 68465 and boots 68395 are the default items of job 137 in the FreeRealms-Legacy server project (AGPL-3.0, credited in NOTICE); the client item table defines all four at rank 1 for class 137. Rod 68185 is the Simple Bamboo Fishing Rod (item table: class 137, slot 7, rank 1), the starter rod of the Sanctuary community fork's fishing definition. The other jobs' kits stay with the start-quest rewards (T846).",
+    "druid": "(R) Profile 13 is built separately, not a seventeenth capture. Global.Text 76619 Druid; 117799, 117823, 117845, 117867 and 117889 establish the job and level milestones. No complete Branch or Viper outfit in the shipped item table: use rank-one unisex Student Wizard cap and cloak (class 8), Small Stitched Pants and Dress Shoes (class 1), and the Student Wizard twig wand (class 10, slot 7). All are existing starter pieces.",
     "progression": "Opening XP curve (100 XP per rank), unlock timing and starting ranks are reconstructed local rules.",
     "release": "T853 overlay: the 16 captured job rows, active/default progression and profile bytes stay; starter_items holds every job's kit (L953, see job_kits; the Fisherman's from L933, see fisherman_kit).",
     "self_sha256": "f4b8b4caeaf0beb52e5d36cee96fefdf5a6249dd70abf68bc999bc57a5f1bec3",
@@ -214,6 +215,13 @@
       12416,
       12574,
       12252,
+      4914
+    ],
+    "13": [
+      12178,
+      12060,
+      392,
+      420,
       4914
     ],
     "14": [

@@ -7,6 +7,7 @@
     "2": {"health": 1.0, "crit_percent": 3},
     "11": {"health": 1.0, "crit_percent": 3},
     "12": {"health": 1.0, "crit_percent": 3},
+    "13": {"health": 1.0, "crit_percent": 3},
     "32": {"health": 1.0, "crit_percent": 3},
     "35": {"health": 1.0, "crit_percent": 3},
     "43": {"health": 1.0, "crit_percent": 3}
@@ -39,6 +40,11 @@
       "field": "jobs",
       "kind": "capture",
       "evidence": "one health curve for every job: the server's own health statements on job switches read 7116 at level 20 and 4069 at 16 whatever the job, and a level-4 Brawler frame reads 760; ability crit chance 3 in the captured level-20 stat block (38/7, x1.5). Gear and traits add on top. Profile ids 2 Ninja, 11 Medic, 12 Wizard, 32 Warrior, 35 Archer, 43 Brawler"
+    },
+    {
+      "field": "jobs",
+      "kind": "reconstructed",
+      "evidence": "(R) Druid profile 13 uses the same health and critical chance as the released jobs."
     },
     {
       "field": "revive",

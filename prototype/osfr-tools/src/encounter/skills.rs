@@ -664,7 +664,7 @@ impl EncounterEngine {
                 if self.enemy(guid).is_none_or(|(_, s)| s.health == 0) {
                     break;
                 }
-                self.periodic_hit(guid, dot.damage, now_ms, out)?;
+                self.periodic_hit(guid, dot.tick_amount(definition), now_ms, out)?;
                 let Some(next) = dot.next_ms.checked_add(dot.interval_ms) else {
                     dot.until_ms = 0; // no repeat forever at a saturated deadline
                     break;

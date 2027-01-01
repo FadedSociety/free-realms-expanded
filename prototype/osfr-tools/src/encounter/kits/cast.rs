@@ -370,7 +370,9 @@ impl EncounterEngine {
                 out.facts.push(FightFact::Used { ability: id, on_kind });
             }
         }
-        if !strike.hits.is_empty() || !strike.dots.is_empty() {
+        if !strike.hits.is_empty() || !strike.dots.is_empty()
+            || matches!(strike.ability_id, druid::BEAR | druid::FAIRY_FIRE)
+        {
             if self.active() && !self.armed {
                 self.armed = true;
                 self.last_tick = Some(now_ms);
@@ -384,7 +386,10 @@ impl EncounterEngine {
         let wire_id = ability.wire_id(tier);
         out.replies.push(wire::cast(me, me, wire_id));
         let mut impact = None;
-        let launch = if ability.projectile_effect > 0 {
+        let timed = matches!(strike.ability_id, druid::TORNADO | druid::FAIRY_FIRE);
+        let launch = if timed {
+            None
+        } else if ability.projectile_effect > 0 {
             self.wire_state.data.projectile(
                 &strike.wire, me, targets.iter().map(|b| b.guid), strike.animation,
                 ability.projectile_effect, ability.impact_effect,
@@ -397,7 +402,9 @@ impl EncounterEngine {
         } else {
             let swing = if strike.animation > 0 { strike.animation } else { 1099 };
             out.replies.push(animation(me, swing, false));
-            if ability.caster_effect > 0 {
+            if timed {
+                self.druid_cast_fx(&strike, ability.caster_effect, &caster, &mut out);
+            } else if ability.caster_effect > 0 {
                 out.replies.push(composite_effect(me, ability.caster_effect, position));
             }
             if ability.impact_effect > 0 {
@@ -405,7 +412,7 @@ impl EncounterEngine {
                     out.replies.push(composite_effect(body.guid, ability.impact_effect, body.position));
                 }
             }
-            if strike.effect > 0 {
+            if !timed && strike.effect > 0 {
                 // (R) Anchor a volume once at its origin. Direct and chained
                 // impacts follow each victim, including on the 35/35-only hit path.
                 match ability.shape {
@@ -438,6 +445,13 @@ impl EncounterEngine {
         };
         let mut landed = Vec::new();
         let applied = (|| -> io::Result<()> {
+            // Fairy Fire schedules its entire damage in six pulses, never an extra opening hit.
+            if strike.ability_id == druid::FAIRY_FIRE {
+                for &(guid, total) in &strike.hits {
+                    self.apply_dot(&[guid], druid::FAIRY_FIRE, total, druid::FIRE_MS, 1000, now_ms);
+                }
+                return Ok(());
+            }
             for &(guid, damage) in &strike.hits {
                 if self.kit_hit(guid, (damage, flat_add), ability.crit_bonus, now_ms, &mut out)?
                     && !landed.contains(&guid)
@@ -457,6 +471,9 @@ impl EncounterEngine {
         })();
         self.kit_state.cast = None;
         applied?;
+        if let Some(&target) = landed.first() {
+            self.try_rage(target, now_ms, &mut out)?;
+        }
         if ability.heal_pct > 0 && !landed.is_empty() {
             self.kit_heal_self(self.max_health.saturating_mul(ability.heal_pct) / 100, now_ms, &mut out);
         }
@@ -490,24 +507,32 @@ impl EncounterEngine {
             }
         }
         if let Some(&(_, amount)) = strike.heals.iter().find(|(guid, _)| *guid == me) {
-            if let Some(ms) = ability.survival_ms {
+            if strike.ability_id == druid::FAIRY_FIRE {
+                self.start_fairy_heal(amount, tier, now_ms, &mut out);
+            } else if let Some(ms) = ability.survival_ms {
                 self.skills.kit.survival_heal = now_ms.checked_add(u64::from(ms)).map(|at| (at, amount));
             } else {
                 self.kit_heal_self(amount, now_ms, &mut out);
             }
         }
-        if strike.group_heal > 0 || ability.buffs.iter().any(|(_, group, _)| *group) {
+        if strike.group_heal > 0 || ability.buffs.iter().any(|(_, group, _)| *group)
+            || (strike.ability_id == druid::BEAR && tier >= 4)
+        {
             out.group_heal = Some(GroupHeal {
                 percent: 0,
                 kill: (me, now_ms),
                 source: GroupSource::Skill {
                     origin: position,
                     radius: ability.group_radius,
+                    tier,
                     cast: Some((ability.clone(), strike.group_heal)),
                 },
             });
         }
-        if let Some((count, ms, damage, every_ms)) = strike.summon {
+        if let Some((_, ms, damage, every_ms)) = strike.summon && strike.ability_id == druid::BEAR {
+            self.summon_bear(&caster, strike.ability_id, ms, damage, every_ms, &mut out);
+            self.grant_rage(&ability, tier, now_ms, true, &mut out);
+        } else if let Some((count, ms, damage, every_ms)) = strike.summon {
             let every_ms = u64::from(every_ms);
             self.skills.kit.helpers = now_ms.checked_add(every_ms).map(|next| Helpers {
                 until: now_ms.saturating_add(u64::from(ms)),
@@ -616,6 +641,7 @@ impl EncounterEngine {
                         source: GroupSource::Skill {
                             origin,
                             radius: table.rider_defaults.group_radius,
+                            tier: 0,
                             cast: None,
                         },
                     });
@@ -686,6 +712,7 @@ impl EncounterEngine {
         if damage == 0 || self.state.player_health == 0 || self.god || !self.kits_live() {
             return Ok(());
         }
+        self.bear_struck(attacker, damage, now_ms, out);
         let back = self.skills.kit.book.heal_on_damage(ME);
         if back > 0.0 {
             self.kit_heal_self((damage as f32 * back).round() as u32, now_ms, out);
@@ -704,6 +731,10 @@ impl EncounterEngine {
         self.expire_statuses(now_ms, out);
         if !self.kits_live() {
             return Ok(());
+        }
+        self.tick_druid(now_ms, out);
+        if self.skills.kit.bear.is_some() && let Some(at) = self.skills.kit.position {
+            self.tick_bear(at, now_ms, out)?;
         }
         if let Some((at, amount)) = self.skills.kit.survival_heal && now_ms >= at {
             self.skills.kit.survival_heal = None;

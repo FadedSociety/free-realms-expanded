@@ -173,6 +173,13 @@ impl Gameplay {
                     .filter(|n| done_numbers.contains(n))
                     .count() as u32,
             ),
+            // A newly learned job is already known at rank one, before its first XP or switch.
+            "job_unlocked" => {
+                let profiles = self.profiles.as_ref()?;
+                profiles.state().unlocked.iter()
+                    .any(|&id| self.achievement_bindings.job_slug(id) == Some(arg))
+                    .then_some(1)
+            }
             "job_rank_max" => {
                 let profiles = self.profiles.as_ref()?;
                 profiles.state().unlocked.iter().map(|&id| profiles.rank(id)).max()
@@ -888,6 +895,49 @@ mod tests {
             assert!(updates.next().is_none());
             assert_eq!(done(&game, 259), index == 4);
         }
+    }
+
+    #[test]
+    fn druid_milestones_follow_the_saved_unlock_and_each_rank_boundary_once() {
+        let mut game = game();
+        game.sync_achievement_at_login(&mut Outcome::default()).unwrap();
+        assert!(!(332..=336).any(|id| done(&game, id)));
+
+        let before = game.achievement_counters();
+        let profiles = game.profiles.as_mut().unwrap();
+        assert!(profiles.unlock(13).unwrap());
+        assert_ne!(profiles.active(), 13);
+        game.settle_achievement_counters(&before, &mut Outcome::default()).unwrap();
+        assert!(done(&game, 332));
+        assert!(!done(&game, 333));
+
+        game.profiles.as_mut().unwrap().activate(13).unwrap();
+        let curve = game.job_curve(13);
+        for (rank, id) in [(5, 333), (10, 334), (15, 335), (20, 336)] {
+            let before = game.achievement_counters();
+            game.profiles.as_mut().unwrap().set_experience(curve.xp_for(rank) - 1);
+            game.settle_achievement_counters(&before, &mut Outcome::default()).unwrap();
+            assert!(!done(&game, id), "one XP short of rank {rank}");
+
+            let before = game.achievement_counters();
+            game.profiles.as_mut().unwrap().add_experience(1).unwrap();
+            let mut out = Outcome::default();
+            game.settle_achievement_counters(&before, &mut out).unwrap();
+            assert!(done(&game, id), "rank {rank}");
+            let client_id = (0x4100_0000 + id).to_le_bytes();
+            let completions = out.replies.iter().filter(|p| {
+                p.starts_with(&[150, 0, 3, 0, 0, 0]) && p[6..10] == client_id
+            });
+            assert_eq!(completions.count(), 1);
+        }
+
+        let saved = game.progression_extras.state();
+        game.progression_extras =
+            crate::progression_extras::ProgressionExtras::load(Some(saved.clone())).unwrap();
+        let mut login = Outcome::default();
+        game.sync_achievement_at_login(&mut login).unwrap();
+        assert_eq!(game.progression_extras.state(), saved);
+        assert!(!login.replies.iter().any(|p| p.starts_with(&[150, 0, 3, 0])));
     }
 
     #[test]

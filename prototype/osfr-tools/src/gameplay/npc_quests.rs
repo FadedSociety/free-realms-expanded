@@ -236,31 +236,32 @@ impl Gameplay {
     pub(super) fn sync_quest_jobs(&mut self, paid: Option<u32>, out: &mut Outcome) -> io::Result<()> {
         // Become a Wizard used to pay only coins. Recheck completed referrals at
         // bind and on rank changes too, without replaying the payout or the Talk.
-        const WIZARD: i32 = 12;
-        if let Some(profiles) = &mut self.profiles
-            && !profiles.state().unlocked.contains(&WIZARD)
-            && let Some(engine) = &self.npc_quests
-            && let Some(id) = engine.job_referral(WIZARD)
-            && engine.state().is_done(id)
-            && let Some(giver) = engine.giver_npc_id(id)
-            && let Some(trainer) = self.npc_interaction.as_ref().and_then(|n| n.job_trainer(giver, WIZARD))
-        {
+        for (profile, name) in [(12, "Wizard"), (13, "Druid")] {
+            let (Some(profiles), Some(engine)) = (&mut self.profiles, &self.npc_quests) else { break };
+            if profiles.state().unlocked.contains(&profile) {
+                continue;
+            }
+            let Some(id) = engine.job_referral(profile).filter(|&id| engine.state().is_done(id)) else {
+                continue;
+            };
+            let Some(trainer) = engine.giver_npc_id(id)
+                .and_then(|giver| self.npc_interaction.as_ref()?.job_trainer(giver, profile))
+            else { continue };
             match profiles.learn(trainer) {
                 Ok(()) => {
-                    let selectable = self.teach_job(WIZARD, out)?;
-                    out.replies.push(Self::learned_job_notice("Wizard", selectable));
+                    let selectable = self.teach_job(profile, out)?;
+                    out.replies.push(Self::learned_job_notice(name, selectable));
                 }
-                Err(denied) => {
-                    if paid == Some(id) {
-                        let message = match denied {
-                            crate::profiles::LearnDenied::NeedsRank { job, rank } => format!(
-                                "Wizard will unlock automatically when you reach level {rank} as a {job}."
-                            ),
-                            other => other.message(),
-                        };
-                        out.replies.push(chat::system(&message));
-                    }
+                Err(denied) if paid == Some(id) => {
+                    let message = match denied {
+                        crate::profiles::LearnDenied::NeedsRank { job, rank } => format!(
+                            "{name} will unlock automatically when you reach level {rank} as a {job}."
+                        ),
+                        other => other.message(),
+                    };
+                    out.replies.push(chat::system(&message));
                 }
+                Err(_) => {}
             }
         }
         self.pet_earn_job_ranks();

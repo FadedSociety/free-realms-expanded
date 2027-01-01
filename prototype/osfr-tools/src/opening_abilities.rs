@@ -510,7 +510,7 @@ impl OpeningAbilities {
         if let Some(table) = self.kit_table(profile_id) {
             // The bar changes when the level opens a weapon tier (the tier's ability ids) or
             // the third ability.
-            let tier = |level: u32| crate::encounter::kits::table::tier_of_level(level.min(20) as u8);
+            let tier = |level: u32| table.tier(profile_id as u32, level.min(20) as u8, &WeaponFacts::default());
             let third = u32::from(table.slots.third_min_level);
             return tier(previous) != tier(level) || (previous < third && level >= third);
         }
@@ -569,7 +569,6 @@ impl OpeningAbilities {
             let facts = facts.unwrap_or(&none);
             let level = level.clamp(1, 20) as u8;
             let bar = table.bar(job, level, facts);
-            let kit = table.kit_for(job, facts);
             let mut toolbar = bar_header(profile_id);
             let mut replies = Vec::new();
             for (index, slot) in bar.slots.iter().enumerate() {
@@ -585,13 +584,10 @@ impl OpeningAbilities {
                     put(&mut toolbar, 0);
                     continue;
                 };
-                let description_id = kit
-                    .and_then(|kit| kit.slot(index as u8))
-                    .map_or(0, |ability| ability.description_id);
                 replies.push(definition(
                     slot.ability_id,
                     slot.name_id,
-                    description_id,
+                    slot.description_id,
                     slot.icon_id,
                     slot.energy_cost,
                 ));

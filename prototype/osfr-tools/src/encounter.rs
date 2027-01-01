@@ -903,6 +903,7 @@ impl EncounterEngine {
             if self.state.player_health == 0 {
                 // (R) Hold the knockout; 41/122 chooses the way back up.
                 self.skills.kit.survival_heal = None;
+                self.end_druid_effects(&mut out.replies);
                 self.heal_over_time = None;
                 out.replies.extend(self.respawn_window());
             }
@@ -1772,6 +1773,7 @@ impl EncounterEngine {
             return Ok(energy);
         }
         self.last_tick = Some(now_ms);
+        self.track_bear_owner(position);
         self.tick_job_effects(now_ms, &mut energy)?;
         self.tick_heal_over_time(now_ms, &mut energy);
         if self

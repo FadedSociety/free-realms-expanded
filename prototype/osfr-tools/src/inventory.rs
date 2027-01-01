@@ -474,6 +474,15 @@ struct Profile {
     slots: Vec<i32>,
 }
 
+/// (R) A player job outside the 16 captured equipment spans. Share this class map
+/// with ClientPcProfile: Freestyle, caster clothes, wands and the common job classes.
+pub(crate) const DRUID_PROFILE: i32 = 13;
+pub(crate) const DRUID_CLASSES: &[(i32, i32)] = &[
+    (1, 3), (8, 5), (10, 5), (50, 3), (69, 1), (144, 0), (145, 0), (146, 0),
+    (150, 0), (151, 0), (153, 0), (154, 0), (155, 0), (156, 0), (158, 0),
+    (161, 0), (162, 0), (168, 0), (173, 0), (999, 0),
+];
+
 /// Slots every job has, whatever one captured character's rows held: Accessory 1-3 (8-10), the
 /// six rune (flair shard) slots (11-16) and the whole-body costume (17), from the client's
 /// `EquipmentSlotDefinitions.txt`. Rune ranks stay in `slot_min_rank`. Owner 2026-11-13:
@@ -797,6 +806,16 @@ impl Inventory {
                 return Err(invalid("invalid inventory profiles"));
             }
         }
+        // Only captured jobs require proven spans. Druid's rows are added on equip,
+        // never to the required layout, so a pre-Druid save needs no migration.
+        let druid = Profile {
+            id: DRUID_PROFILE,
+            allowed_classes: DRUID_CLASSES.iter().map(|&(class, _)| class).collect(),
+            slots: (1..=7).collect(),
+        };
+        if profiles.insert(DRUID_PROFILE, druid).is_some() {
+            return Err(invalid("duplicate Druid inventory profile"));
+        }
         let initial_state = manifest.initial_state;
         let mut supported_equipment = initial_state
             .as_ref()
@@ -861,7 +880,7 @@ impl Inventory {
             || content
                 .profiles
                 .keys()
-                .any(|id| !kinds.contains(&("equipment".into(), *id)))
+                .any(|id| *id != DRUID_PROFILE && !kinds.contains(&("equipment".into(), *id)))
         {
             return Err(invalid("missing proven inventory span"));
         }

@@ -363,7 +363,6 @@ fn regional_npc_batch_and_resolved_job_references_validate() {
     assert_eq!(resolved_reference_ids.len() + unresolved_ids.len(), 465);
 
     let jobs = read_json(&root.join("jobs.json"));
-    assert_eq!(jobs["records"].as_array().unwrap().len(), 17);
     let mut trainer_reference_ids = HashSet::new();
     for job in jobs["records"].as_array().unwrap() {
         for id in job["trainer_npc_ids"].as_array().unwrap() {
@@ -545,7 +544,7 @@ fn regional_npc_batch_and_resolved_job_references_validate() {
     let db = ContentDb::load(&scratch).unwrap();
     assert_eq!(db.zones.len(), 17);
     assert_eq!(db.npcs.len(), expected_npc_count);
-    assert_eq!(db.jobs.len(), 17);
+    assert_eq!(db.jobs.len(), jobs["records"].as_array().unwrap().len());
     // Lead 2026-11-10: counts combine P-quest-npcs with the 35-quest batch (L1123).
     // TEST DIET (L1195): every shipped quest record loads, whatever their number.
     assert_eq!(db.quests.len(), quest_records.len()); // was a pinned total; its history: combat quests wave 2: 4 new wiki records (Day 7: Snowhill Racing, Fighting is for the Birds!, Get Some Sleep, Purr...fect Secret); combat quests on: 23 new wiki records (quest_wire.py --combat); P-quest-npcs: 31 more wiki quests (quest_wire.py); 45 more from the quest research tables; 40 wiki pick-up, talk and craft quests (quest_wire.py); T498: four Wilds zone quests; T500: three Sanctuary ones; T501: five Merry Vale ones; T502: five Wugachug/Briarwood ones; T503: A Booming Problem; T539: three collect quests; T542: eight Become-a records

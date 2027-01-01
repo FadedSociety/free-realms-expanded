@@ -99,10 +99,10 @@ fn packet_matches_the_capture() {
 fn shipped_rows_resolve() {
     let browser = shipped();
     let sent = rows(&browser.packet);
-    assert_eq!(sent.len(), BECOME_A_ROWS);
-    // The shipped rows are the captured Become-a rows, in the captured order.
+    // Reconstructed referrals follow the unchanged captured rows.
     let capture = capture();
-    assert_eq!(sent, rows(&capture[ENVELOPE..])[..BECOME_A_ROWS]);
+    assert_eq!(sent[..BECOME_A_ROWS], rows(&capture[ENVELOPE..])[..BECOME_A_ROWS]);
+    assert!(sent.iter().any(|row| row[1] == 13 && row[5] == 117613));
 
     let locale: Value = serde_json::from_slice(
         &fs::read(
@@ -154,6 +154,7 @@ fn shipped_rows_resolve() {
             (1962, 3_090_034),
             (1964, 3_130_001),
             (1963, 3_110_026),
+            (63190, 3_190_001),
         ])
     );
 }

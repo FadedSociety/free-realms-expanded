@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": 3190001,
+      "title_string_id": 117613,
+      "description_string_id": 413254,
+      "giver_npc_id": 9500000864,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9500000864,
+          "text_string_id": 413237,
+          "source": [{"kind": "client", "evidence": "Global.Text 413237: Talk to Yarith Yewroot. 413254 places him at Green Watch."}]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [{"kind": "reconstructed", "evidence": "(R) Standard referral award; do not require XP on the locked profile."}]
+        }
+      ],
+      "source": [
+        {"kind": "client", "evidence": "Global.Text 117613 Searching For Druid Training and 117799 Obtain the Druid job are trophy strings, not a recovered quest."},
+        {"kind": "reconstructed", "evidence": "(R) Sunstone Valley referral to the Druid scholar Yarith Yewroot; reuse his location line, the stock thank-you 416261 and the normal trainer turn-in."}
+      ],
+      "enabled": true,
+      "end_text_string_id": 416261
+    }
+  ]
+}

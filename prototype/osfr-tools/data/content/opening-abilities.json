@@ -32,6 +32,16 @@
       "weapon_class": 10
     },
     {
+      "profile_id": 13,
+      "definition_id": 63810,
+      "name_id": 408915,
+      "description_id": 408916,
+      "icon_id": 33751,
+      "weapon_name_id": 11056,
+      "weapon_definition_id": 4914,
+      "weapon_class": 10
+    },
+    {
       "profile_id": 32,
       "definition_id": 4895,
       "name_id": 420252,
@@ -63,8 +73,12 @@
     }
   ],
   "provenance": {
-    "scope": "W113 canonical six-job basic roster, starter weapon definition and weapon requirements. Frozen campaigns retain their own toolbar rows; the loader fills omitted weapon classes and starter weapons from this roster. Starter weapon choices are reconstructed from the W82 pinned Legacy lists, not a recovered retail default policy.",
+    "scope": "W113 six-job basic roster plus reconstructed Druid, starter weapon definitions and weapon requirements. Frozen campaigns retain their own toolbar rows; the loader fills omitted weapon classes and starter weapons from this roster. Starter weapons are not a recovered retail default policy.",
     "source": [
+      {
+        "kind": "reconstructed",
+        "evidence": "(R) Druid 13 borrows Wizard starter wand 4914 (class 10), not its abilities. Tooth and Nail 63810 uses Global.Text 408915/408916 and Images.txt 33751. The Druid job and rank milestones survive in Global.Text 117799 and 117823-117909, not a retail starter kit."
+      },
       {
         "kind": "client",
         "evidence": "Shipped locale Global.Text.20217 = Lightning Strike, 420252 = Sweeping Slash, 17071 = Zap; weapon names 131975, 13699, 11056. Resources/Images/Images.txt rows 10898, 10189, 10519 confirm icon ids 14813, 14104, 14434. Resources/WieldTypeAnimationMappings.txt rows 11, 14, 12 map Ninja/Warrior/Wizard wield types 9/12/10 to swing group 1099. Ability-definition reader 00a32930 and lookup/request 00a34d10 consume server-supplied ids; no original job ability id is recovered here."

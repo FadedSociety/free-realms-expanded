@@ -14,6 +14,7 @@
     {"profile_id": 4, "job": "Postman", "total_to_20": 30300, "activity_xp": 93, "activity": "mail round", "source": "one-time 13,631"},
     {"profile_id": 11, "job": "Medic", "total_to_20": 15800, "activity_xp": 3, "activity": "kill", "source": "one-time 3,196; 3 repeatables x 175"},
     {"profile_id": 12, "job": "Wizard", "total_to_20": 28500, "activity_xp": 6, "activity": "kill", "source": "one-time 3,281; 2 repeatables x 350"},
+    {"profile_id": 13, "job": "Druid", "total_to_20": 28500, "activity_xp": 6, "activity": "kill", "source": "(R) Use the other wand caster's pace; Global.Text 117823/117845/117867/117889 establish levels 5/10/15/20, not the XP thresholds."},
     {"profile_id": 14, "job": "Miner", "total_to_20": 20600, "activity_xp": 63, "activity": "mining round", "source": "one-time 9,267"},
     {"profile_id": 16, "job": "Blacksmith", "total_to_20": 25300, "activity_xp": 77, "activity": "forge", "source": "one-time 11,405; its one 819-star repeatable treated as a daily (R)"},
     {"profile_id": 32, "job": "Warrior", "total_to_20": 10500, "activity_xp": 2, "activity": "kill", "source": "one-time 3,321; 3 repeatables x 100"},

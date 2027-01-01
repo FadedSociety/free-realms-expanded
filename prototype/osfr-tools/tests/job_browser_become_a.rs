@@ -56,7 +56,7 @@ struct Mapped {
 const FALLBACK_COINS: u32 = 5;
 
 /// The rows in `job_browser.json` order.
-const MAPPED: [Mapped; 12] = [
+const MAPPED: [Mapped; 13] = [
     Mapped {
         profile: 137,
         original: 1968,
@@ -142,6 +142,13 @@ const MAPPED: [Mapped; 12] = [
         trainer: 9_000_000_223,
         coins: FALLBACK_COINS,
     },
+    Mapped {
+        profile: 13,
+        original: 63190,
+        regional: 3_190_001,
+        trainer: 9_500_000_864,
+        coins: FALLBACK_COINS,
+    },
 ];
 
 /// The Fisherman row: the walk this suite drives end to end.
@@ -166,6 +173,7 @@ const MAP: ZoneQuests = ZoneQuests {
         (9_000_000_161, "sanctuary.json"),
         (9_000_000_086, "sanctuary.json"),
         (9_000_000_223, "lakeshore.json"),
+        (9_500_000_864, "sunstone_valley.json"),
     ],
     runtime: &[],
 };
@@ -249,6 +257,27 @@ fn start_quest_offers_and_completes_become_a() {
         assert_eq!(pending_offer(&game), None);
         assert_eq!(pending_turnin(&game), None);
     }
+}
+
+#[test]
+fn druid_referral_grants_a_wearable_job_and_keeps_it_across_relogin() {
+    use npc_quest_chain::{finish_quest, release_end_screen, select_job, talk};
+    let fixture = Fixture::minimal(CHARACTER);
+    for file in ["profiles.json", "item-table.json", "job_xp_curve.json"] {
+        std::fs::copy(content_dir().with_file_name("release").join(file), fixture.path().join(file)).unwrap();
+    }
+    let druid = MAPPED.iter().find(|m| m.profile == 13).unwrap();
+    let here = MAP.at(CHARACTER, druid.trainer);
+    let mut game = start(&fixture, druid);
+    assert!(!game.state().profiles.unwrap().unlocked.contains(&13));
+    talk(&mut game, &here, druid.trainer, 2_000);
+    release_end_screen(&mut game, &here, druid.regional, druid.trainer, quest(druid).end_text, 2_002);
+    let paid = finish_quest(&mut game, &here, druid.regional, ADVENTURER, druid.coins, 0, 2_004);
+    assert!(paid.replies.iter().any(|p| p.starts_with(&[38, 0, 15, 0])));
+    send(&mut game, &here, &select_job(13), 3_000);
+    let resumed = fixture.reload_serialized(&game);
+    assert_eq!(resumed.state().profiles.unwrap().active, 13);
+    assert_eq!(resumed.state().inventory, game.state().inventory);
 }
 
 #[test]

@@ -1,6 +1,6 @@
 //! Native class selection backed by verified private profile payloads.
 //! Unlock timing and the small opening XP curve are reconstructed local rules.
-use crate::inventory::Inventory;
+use crate::inventory::{DRUID_CLASSES, DRUID_PROFILE, Inventory};
 use crate::startup_selfdata::{JobProfile, ProfileAbility};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -212,58 +212,69 @@ pub(crate) fn progression_bytes(xp: u32, curve: &RankCurve) -> [u8; 12] {
     bytes
 }
 
+/// Uncaptured ClientPcProfile rows (00911d60). Like OSFR, zero the per-job index and
+/// five unnamed fields (R). All 16 captures, combat jobs included, have eight empty
+/// ability entries; active skills travel separately on the toolbar. No passive records.
+fn extra_job_row(
+    header: [i32; 8],
+    members_only: bool,
+    classes: impl ExactSizeIterator<Item = (i32, i32)>,
+    progression: [u8; 12],
+) -> JobProfile {
+    let mut bytes = Vec::with_capacity(71 + 12 * classes.len());
+    bytes.extend(dwords(&header[1..]));
+    bytes.push(u8::from(members_only));
+    bytes.extend(dwords(&[0, classes.len() as i32]));
+    for (class, unknown) in classes {
+        bytes.extend(dwords(&[class, class, unknown]));
+    }
+    bytes.extend([0; 1 + 4 + 4 + 1 + 4]);
+    bytes.extend(progression);
+    bytes.extend([0; 8]); // stars earned, unknown
+    let empty = ProfileAbility {
+        kind: 0,
+        kind_fields: Vec::new(),
+        common_fields: None,
+        common_flag: None,
+    };
+    JobProfile {
+        map_key: header[0] as u32,
+        opaque_before_equipment_without_key: bytes,
+        after_equipment_value: 0,
+        abilities: vec![empty; 8],
+        trailing_records: Vec::new(),
+    }
+}
+
 impl StaffJob {
-    /// The record up to its equipment list, in the layout of the 16 captured records: eight
-    /// header dwords, the members-only byte, (R) a zero tenth dword (a per-job index in the
-    /// captures; OSFR sends 0), the class map (key, class, unknown), (R) the five unnamed
-    /// fields (byte, two dwords, byte, dword) as zero like OSFR, then rank 20 (OSFR grants staff
-    /// jobs at level 20), percent, stars available, stars earned and an unknown dword, all 0.
-    fn prefix(&self) -> Vec<u8> {
-        let mut bytes: Vec<u8> = dwords(&[
-            self.id,
-            self.name_id,
-            self.description_id,
-            self.kind,
-            self.icon,
-            self.ability_bg_image_set,
-            self.badge_image_set,
-            self.button_image_set,
-        ])
-        .collect();
-        bytes.push(u8::from(self.members_only));
-        bytes.extend(dwords(&[0, self.item_classes.len() as i32]));
-        for (class, unknown) in &self.item_classes {
-            bytes.extend(dwords(&[*class, *class, *unknown]));
-        }
-        bytes.extend([0; 1 + 4 + 4 + 1 + 4]);
-        bytes.extend(dwords(&[20, 0, 0, 0, 0]));
-        bytes
-    }
-
-    /// The whole record: no equipment rows, then the tail every captured non-combat record
-    /// carries (a zero dword, eight empty ability rows, the zero sentinel).
-    fn record(&self) -> Vec<u8> {
-        let mut bytes = self.prefix();
-        bytes.extend(dwords(&[0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
-        bytes
-    }
-
-    /// The same record as a typed self-data row (opcode 12), with no equipment rows.
     fn row(&self) -> JobProfile {
-        let empty = ProfileAbility {
-            kind: 0,
-            kind_fields: Vec::new(),
-            common_fields: None,
-            common_flag: None,
-        };
-        JobProfile {
-            map_key: self.id as u32,
-            opaque_before_equipment_without_key: self.prefix()[4..].to_vec(),
-            after_equipment_value: 0,
-            abilities: vec![empty; 8],
-            trailing_records: Vec::new(),
-        }
+        extra_job_row(
+            [
+                self.id,
+                self.name_id,
+                self.description_id,
+                self.kind,
+                self.icon,
+                self.ability_bg_image_set,
+                self.badge_image_set,
+                self.button_image_set,
+            ],
+            self.members_only,
+            self.item_classes.iter().map(|(&class, &value)| (class, value)),
+            [20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        )
     }
+}
+
+/// (R) No captured Druid row. Global.Text 76619 "Druid", 394365 "I am a druid,
+/// and I like bears."; Images.txt 39138 Druid bear treegrow, caster sets 14/12/8.
+pub(crate) fn druid_row(progression: [u8; 12]) -> JobProfile {
+    extra_job_row(
+        [DRUID_PROFILE, 76_619, 394_365, 2, 39_138, 14, 12, 8],
+        false,
+        DRUID_CLASSES.iter().copied(),
+        progression,
+    )
 }
 
 /// L052: this session's staff jobs. None of it is in `ProfileState`, so no save holds it.
@@ -393,7 +404,7 @@ fn decode(text: &str) -> io::Result<Vec<u8>> {
         .collect()
 }
 
-/// English names in the recovered profile catalogue (piece 031).
+/// English names in the recovered profile catalogue (piece 031) plus Druid (Global.Text 76619).
 pub(crate) fn job_name(profile: i32) -> Option<&'static str> {
     Some(match profile {
         1 => "Adventurer",
@@ -401,6 +412,7 @@ pub(crate) fn job_name(profile: i32) -> Option<&'static str> {
         4 => "Postman",
         11 => "Medic",
         12 => "Wizard",
+        DRUID_PROFILE => "Druid",
         14 => "Miner",
         16 => "Blacksmith",
         20 => "Enforcer",
@@ -437,11 +449,17 @@ impl Profiles {
         if bytes.len() > 1_048_576 {
             return Err(invalid("profile content exceeds bounds"));
         }
-        let content: Content = serde_json::from_slice(&bytes).map_err(invalid)?;
+        let mut content: Content = serde_json::from_slice(&bytes).map_err(invalid)?;
         if content.schema_version != 1 || content.profiles.len() > 32 {
             return Err(invalid("unsupported profile content"));
         }
-        let mut ids = BTreeSet::new();
+        // Keep the capture proofs and their offsets intact. Older opening packages have no
+        // item table: their rank-one twig wand is 75151 rather than 4914 (R).
+        content
+            .starter_items
+            .entry(DRUID_PROFILE)
+            .or_insert_with(|| vec![12178, 12060, 392, 420, 75151]);
+        let mut ids = BTreeSet::from([DRUID_PROFILE]);
         for profile in &content.profiles {
             let bytes = decode(&profile.serialized_hex)?;
             if profile.length != bytes.len()
@@ -610,7 +628,7 @@ impl Profiles {
         Ok(self.state.unlocked.insert(profile))
     }
     fn has_profile(&self, profile: i32) -> bool {
-        self.content.profiles.iter().any(|p| p.id == profile)
+        profile == DRUID_PROFILE || self.content.profiles.iter().any(|p| p.id == profile)
     }
 
     /// The job's level on its curve, 1 to 20.
@@ -827,25 +845,32 @@ impl Profiles {
     }
 
     fn record(&self, id: i32, inventory: &Inventory) -> io::Result<Vec<u8>> {
-        Ok(match self.staff_job(id) {
-            Some(job) => job.record(),
-            None => {
-                let profile = self
-                    .content
-                    .profiles
-                    .iter()
-                    .find(|p| p.id == id)
-                    .ok_or_else(|| invalid("unknown active class"))?;
-                let mut payload = decode(&profile.serialized_hex)?;
-                payload[profile.rank_offset..profile.rank_offset + 12]
-                    .copy_from_slice(&self.progression_bytes(id));
-                payload.splice(
-                    profile.equipment_offset..profile.equipment_offset + profile.equipment_length,
-                    inventory.profile_equipment(id),
-                );
-                payload
-            }
-        })
+        let extra = match id {
+            DRUID_PROFILE => Some((
+                druid_row(self.progression_bytes(id)),
+                inventory.state().equipment.as_slice(),
+            )),
+            _ => self.staff_job(id).map(|job| (job.row(), &[][..])),
+        };
+        if let Some((row, equipment)) = extra {
+            let mut payload = Vec::new();
+            crate::startup_selfdata::write_profile(&mut payload, &row, equipment)?;
+            return Ok(payload);
+        }
+        let profile = self
+            .content
+            .profiles
+            .iter()
+            .find(|p| p.id == id)
+            .ok_or_else(|| invalid("unknown active class"))?;
+        let mut payload = decode(&profile.serialized_hex)?;
+        payload[profile.rank_offset..profile.rank_offset + 12]
+            .copy_from_slice(&self.progression_bytes(id));
+        payload.splice(
+            profile.equipment_offset..profile.equipment_offset + profile.equipment_length,
+            inventory.profile_equipment(id),
+        );
+        Ok(payload)
     }
 }
 
@@ -898,7 +923,8 @@ mod tests {
     fn the_release_curves_cover_every_job_once() {
         let release = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
         let curves = super::load_curves(&release).unwrap();
-        assert_eq!(curves.len(), 17);
+        assert_eq!(curves.len(), 18);
+        assert_eq!(curves[&13].kill_xp(), Some(6), "Druid");
         assert_eq!(curves[&137].xp_for(20), 7_500, "Fisherman");
         assert_eq!(curves[&120].xp_for(20), 81_300, "Card Duelist");
         assert!(
@@ -926,6 +952,7 @@ mod tests {
                 (4, 93),
                 (11, 3),
                 (12, 6),
+                (13, 6),
                 (14, 63),
                 (16, 77),
                 (32, 2),

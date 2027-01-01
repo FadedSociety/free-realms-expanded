@@ -120,6 +120,7 @@ fn public_reply(inner: &[u8], enemies: &[EnemyState], links: &[(u64, u64, i32)])
             .and_then(|bytes| bytes.try_into().ok())
             .map(u64::from_le_bytes)
             .is_some_and(|actor| actor != 1 && !is_pickup_guid(actor)
+                && !osfr_tools::encounter::EncounterEngine::is_bear_guid(actor)
                 && !osfr_tools::gameplay::Gameplay::personal_quest_actor(actor))
 }
 
@@ -554,6 +555,14 @@ mod public_reply_tests {
         route_damage_replies(&[hit, health, remove], &[], &[], &mut private, &mut public);
         assert_eq!(private, expected_private);
         assert_eq!(public, expected_public);
+    }
+
+    #[test]
+    fn druid_companions_are_not_enemy_spawns_or_removals() {
+        let bear = 0x4245_4152_0000_0042;
+        for (head, pad) in [([35, 0, 2, 0], 0), ([35, 0, 3, 0], 2)] {
+            assert!(!public_reply(&packet(head, pad, bear), &[], &[]));
+        }
     }
 
     #[test]

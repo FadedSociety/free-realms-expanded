@@ -276,6 +276,19 @@
           "evidence": "(R) regional_quest_id 3110026 is the Become-a record authored in quests/ninja.json for this job, enabled with the trainer as giver, talk target and turn-in; the original-to-regional mapping is ours"
         }
       ]
+    },
+    {
+      "profile_id": 13,
+      "original_quest_id": 63190,
+      "icon_id": 39138,
+      "badge_id": 12,
+      "title_string_id": 117613,
+      "description_string_id": 413254,
+      "regional_quest_id": 3190001,
+      "source": [
+        {"kind": "client", "evidence": "Global.Text 117613 Searching For Druid Training, 413254 Green Watch; Images.txt 39138 Druid bear."},
+        {"kind": "reconstructed", "evidence": "(R) Extra Jobs row after the captured list. Profile 13, caster badge and synthetic breadcrumb 63190 route to Yarith in quests/druid.json."}
+      ]
     }
   ]
 }

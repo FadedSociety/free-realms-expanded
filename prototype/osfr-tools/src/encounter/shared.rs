@@ -699,6 +699,9 @@ impl EncounterEngine {
     ) -> io::Result<EncounterOutcome> {
         self.with_shared_fields(runtime, sender, |engine| {
             let mut out = EncounterOutcome::default();
+            if let Some(sight) = engine.field_sim.seen.get(&sender) {
+                engine.track_bear_owner(sight.position);
+            }
             engine.tick_job_effects(now_ms, &mut out)?;
             engine.settle_power_up_loops(now_ms, &mut out.replies);
             if let Some(hits) = engine.field_sim.incoming.remove(&sender) {

@@ -133,6 +133,12 @@ impl Gateway {
             data.jobs.profiles.retain(|row| {
                 i32::try_from(row.map_key).is_ok_and(|id| profiles.unlocked.contains(&id))
             });
+            // The 16-row capture predates this job. Both active and inactive learned
+            // Druids need the same row as 38/15, including saved rank and equipment.
+            let druid = crate::inventory::DRUID_PROFILE;
+            if profiles.unlocked.contains(&druid) {
+                data.jobs.profiles.push(crate::profiles::druid_row([0; 12]));
+            }
         }
         for row in &mut data.jobs.profiles {
             let id =
@@ -159,7 +165,7 @@ impl Gateway {
 
 /// L107: where a job record's rank, XP percent and stars sit in its bytes after the map key: seven
 /// header dwords, the members-only byte, an index dword, the item-class count and its 12-byte rows,
-/// then five unnamed fields (14 bytes); layout as `profiles.rs` `StaffJob::prefix` writes it.
+/// then five unnamed fields (14 bytes); layout as `profiles.rs` `extra_job_row` writes it.
 /// `None` when the record is too short to hold them.
 fn progression_offset(opaque: &[u8]) -> Option<usize> {
     let classes = u32::from_le_bytes(opaque.get(33..37)?.try_into().ok()?);

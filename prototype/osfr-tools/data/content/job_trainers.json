@@ -971,6 +971,13 @@
       "job": "Blacksmith",
       "label_string_id": 412314,
       "source": "jobs.json trainer_npc_ids lists this NPC for the job; label locale 412314; (R) several NPCs may teach one job (T893)"
+    },
+    {
+      "npc": 9500000864,
+      "profile": 13,
+      "job": "Druid",
+      "label_string_id": 76619,
+      "source": "Client locale 76619 (Druid), 117613 (Searching For Druid Training), 119062 (obtain the job). (R) The original trainer and location are unknown; Yarith Yewroot teaches it at Green Watch without a prerequisite."
     }
   ]
 }

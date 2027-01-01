@@ -9,7 +9,7 @@ use osfr_tools::{
 };
 use std::path::Path;
 
-const COMBAT_PROFILES: [i32; 6] = [2, 11, 12, 32, 35, 43];
+const COMBAT_PROFILES: [i32; 7] = [2, 11, 12, 13, 32, 35, 43];
 
 fn roster() -> OpeningAbilities {
     let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
@@ -87,6 +87,58 @@ fn every_toolbar_definition_resolves_byte_identical() {
             );
         }
     }
+}
+
+#[test]
+fn druid_bar_sends_ranked_definitions_and_restores_skills_after_temporary_actions() {
+    use osfr_tools::{
+        encounter::kits::WeaponFacts,
+        opening_abilities::{FourthSlot, WeaponLabel},
+        power_ups::Slot,
+    };
+    let abilities = roster();
+    assert_eq!(abilities.starter_weapon(13), Some(4914));
+    let wand = WeaponFacts { item_id: 4914, power: 1, icon_id: 14434, ..Default::default() };
+    let activate = |level, held, fourth| {
+        abilities.activation_equipped(13, level, held, WeaponLabel::Equipped(11056), Some(&wand), fourth).unwrap()
+    };
+    let word = |p: &[u8], at: usize| i32::from_le_bytes(p[at..at + 4].try_into().unwrap());
+    for (level, names, descriptions) in [
+        (1, [408915, 41504, 74776, 408974], [408916, 408932, 408965, 408975]),
+        (5, [408922, 408933, 408966, 408976], [408923, 408934, 408967, 408977]),
+        (10, [408925, 408958, 408968, 408978], [408926, 408959, 408969, 408979]),
+        (15, [408927, 408960, 408970, 408980], [408928, 408961, 408971, 408981]),
+        (20, [408929, 408962, 408972, 408982], [408930, 408936, 408973, 408983]),
+    ] {
+        if level > 1 {
+            assert!(abilities.unlocks_between(13, level - 1, level));
+        }
+        let packets = activate(level, None, None);
+        let toolbar = packets.last().unwrap();
+        assert_eq!(word(toolbar, 4), 13);
+        for (slot, icon) in [33751, 23017, 22611, 38961].into_iter().enumerate() {
+            let id = 63810 + slot as i32;
+            let row = 12 + slot * 41;
+            let definition = definition_reply(&packets, id).unwrap();
+            assert_eq!([4, 10, 14, 18].map(|at| word(&definition, at)), [id, names[slot], descriptions[slot], icon]);
+            assert_eq!([0, 4, 8, 12, 16].map(|at| word(toolbar, row + at)), [3, id, word(&definition, 50), icon, names[slot]]);
+            if slot != 0 {
+                let action = abilities.job_slot(13, slot as i32, level).unwrap();
+                assert_eq!((action.definition_id, action.kit_slot, action.weapon_class), (id, Some(slot as u8), Some(10)));
+            }
+        }
+        assert_eq!(&toolbar[12 + 4 * 41..], &[0; 16]);
+    }
+    assert!(!abilities.unlocks_between(13, 1, 4));
+    assert!(abilities.unlocks_between(12, 1, 4));
+    let held = Slot {
+        definition_id: 90000001, name_id: 100, icon_id: 101, description_id: 102, range_m: 0, combat_only: true,
+    };
+    let temporary = activate(1, Some(&held), Some(FourthSlot::Sprayer));
+    let ids = |p: &[Vec<u8>]| definitions(p).iter().map(|d| id_of(d)).collect::<Vec<_>>();
+    assert_eq!(ids(&temporary), [63810, 63811, held.definition_id, 441989]);
+    assert_eq!(ids(&activate(1, None, None)), [63810, 63811, 63812, 63813]);
+    assert_eq!(abilities.activation_with_power_up(13, 1, None, WeaponLabel::Unarmed).unwrap()[0][12..], [0; 32]);
 }
 
 #[test]

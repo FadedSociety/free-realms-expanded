@@ -24,11 +24,11 @@
     "client_achievement_ids_recovered": false,
     "counter_bindings_are_null": false,
     "trophy_mapping_is_null": false,
-    "definition_ids_assigned_r": 331,
+    "definition_ids_assigned_r": 336,
     "original_server_ids_unrecovered": true,
-    "definition_name_ids_assigned": 331,
-    "definition_description_ids_assigned": 331,
-    "counter_bindings_assigned_r": 326,
+    "definition_name_ids_assigned": 336,
+    "definition_description_ids_assigned": 336,
+    "counter_bindings_assigned_r": 331,
     "counter_bindings_unresolved": 0,
     "trophy_crosswalk_rows": 318
   },
@@ -8495,19 +8495,140 @@
       "description_id": 5103220,
       "image_id": null,
       "image_set_id": 5995
+    },
+    {
+      "key": "reconstructed:achievement:332:druid-training",
+      "client_id": 1090519372,
+      "client_category_id": 10,
+      "name": "Searching For Druid Training",
+      "description": "Obtain the Druid job",
+      "threshold": 1,
+      "counter_key": "job_unlocked:druid",
+      "client_trophy_id": null,
+      "reward": {
+        "wiki_text": null,
+        "trophy_points": 5,
+        "title_names": [],
+        "client_trophy_id": 5,
+        "item_ids": null,
+        "source_tag": "reconstructed"
+      },
+      "wiki_section": "Jobs",
+      "source_tag": "client",
+      "name_id": 117613,
+      "description_id": 117799,
+      "image_id": null,
+      "image_set_id": 7842
+    },
+    {
+      "key": "reconstructed:achievement:333:novice-druid",
+      "client_id": 1090519373,
+      "client_category_id": 10,
+      "name": "Novice Druid",
+      "description": "Achieve Level 5 as a Druid",
+      "threshold": 4,
+      "counter_key": "job_rank:druid",
+      "client_trophy_id": null,
+      "reward": {
+        "wiki_text": null,
+        "trophy_points": 5,
+        "title_names": [],
+        "client_trophy_id": 5,
+        "item_ids": null,
+        "source_tag": "reconstructed"
+      },
+      "wiki_section": "Jobs",
+      "source_tag": "client",
+      "name_id": 117637,
+      "description_id": 117823,
+      "image_id": null,
+      "image_set_id": 7842
+    },
+    {
+      "key": "reconstructed:achievement:334:intermediate-druid",
+      "client_id": 1090519374,
+      "client_category_id": 10,
+      "name": "Intermediate Druid",
+      "description": "Achieve Level 10 as a Druid",
+      "threshold": 9,
+      "counter_key": "job_rank:druid",
+      "client_trophy_id": null,
+      "reward": {
+        "wiki_text": null,
+        "trophy_points": 10,
+        "title_names": [],
+        "client_trophy_id": 6,
+        "item_ids": null,
+        "source_tag": "reconstructed"
+      },
+      "wiki_section": "Jobs",
+      "source_tag": "client",
+      "name_id": 117659,
+      "description_id": 117845,
+      "image_id": null,
+      "image_set_id": 7842
+    },
+    {
+      "key": "reconstructed:achievement:335:advanced-druid",
+      "client_id": 1090519375,
+      "client_category_id": 10,
+      "name": "Advanced Druid",
+      "description": "Achieve Level 15 as a Druid",
+      "threshold": 14,
+      "counter_key": "job_rank:druid",
+      "client_trophy_id": null,
+      "reward": {
+        "wiki_text": null,
+        "trophy_points": 10,
+        "title_names": [],
+        "client_trophy_id": 6,
+        "item_ids": null,
+        "source_tag": "reconstructed"
+      },
+      "wiki_section": "Jobs",
+      "source_tag": "client",
+      "name_id": 117681,
+      "description_id": 117867,
+      "image_id": null,
+      "image_set_id": 7842
+    },
+    {
+      "key": "reconstructed:achievement:336:expert-druid",
+      "client_id": 1090519376,
+      "client_category_id": 10,
+      "name": "Expert Druid",
+      "description": "Achieve Level 20 as a Druid",
+      "threshold": 19,
+      "counter_key": "job_rank:druid",
+      "client_trophy_id": null,
+      "reward": {
+        "wiki_text": null,
+        "trophy_points": 15,
+        "title_names": [],
+        "client_trophy_id": 7,
+        "item_ids": null,
+        "source_tag": "reconstructed"
+      },
+      "wiki_section": "Jobs",
+      "source_tag": "client",
+      "name_id": 117703,
+      "description_id": 117889,
+      "image_id": null,
+      "image_set_id": 7842
     }
   ],
   "gaps": [
     "Original server-assigned achievement and objective IDs are not captured; current definition IDs are local (R) assignments.",
     "Native event bindings were not recovered: counter keys are reconstructed (R); the events they use are listed in counter_binding_report. Icons, categories, names and trophies are the live 2014 values (live_catalogue).",
     "Trophies are the live 2014 per-achievement TrophyId (live_catalogue); rows with no live twin keep the wiki tier's trophy.",
+    "(R) Druid rows 332–336 use the client training and level strings, ImageSets.txt 7842 (pets_druid_bear_treegrow) and trophy tiers by analogy with other jobs. No original server rows or title grants are known.",
     "Server reward grants remain unrecovered."
   ],
   "definition_id_assignment": {
     "provenance": "(R)",
     "namespace_base_hex": "0x41000000",
     "first_assigned_id": 1090519041,
-    "last_assigned_id": 1090519371,
+    "last_assigned_id": 1090519376,
     "policy": "Persist each key-to-id mapping. Allocate new rows from the next unused id in this namespace. Never renumber or reuse; retain removed ids as tombstones."
   },
   "locale_match_report": {
@@ -10858,7 +10979,7 @@
     "provenance": "(R) Mapping of wiki text onto the server events and saved state that already exist. Counter keys are data bindings, not recovered original server bindings.",
     "retired_rows": 5,
     "retired_reason": "Pet Trainer was removed 2009-12-14 (fandom Pet_Trainer; fanbyte Obsolete Jobs); its five rank rows have no trigger on purpose (A-V check).",
-    "live_rows": 216,
+    "live_rows": 221,
     "waiting_rows": 110,
     "counter_classes": {
       "abominable_treasure_claimed": 1,
@@ -10870,8 +10991,9 @@
       "house_items_max": 4,
       "house_visited": 1,
       "item_equipped": 1,
-      "job_rank": 80,
+      "job_rank": 84,
       "job_rank_max": 1,
+      "job_unlocked": 1,
       "join_dance_team": 2,
       "kill": 36,
       "minigame_win": 7,
@@ -10890,7 +11012,7 @@
       "tcg_win_under": 4,
       "waiting": 110
     },
-    "counter_vocabulary": "job_rank:<job>, quest_completed_count, dungeon_clear:<dungeon> (needs a fight in the dungeon record), kill:<region>:<enemy name part> (region 0 = anywhere; names from enemies.json and the fight files), minigame_win:<id>|<id> (a winning settle: MinigameResult, or the id-only win of a song/cooking run), pet_trick, consumable_use, tcg_win, tcg_win_under:<s>, join_dance_team:<team>, abominable_treasure_claimed (retrieve the chest reward after defending Snowhill), quest_done:<id>|<id> (distinct enabled quests completed at least once), completed_of:<nnn>|<nnn> (a sum of other rows), job_rank_max, opening_complete, pets_owned, mounts_owned, mounts_owned_of:<mount id>|<mount id>, recipes_all:blacksmith:lt100; waiting:<event> is raised by a game or hook that does not exist yet (reason table in tests/progression_extras.rs); retired:<reason> has no trigger on purpose.",
+    "counter_vocabulary": "job_unlocked:<job> (known even when not active), job_rank:<job>, quest_completed_count, dungeon_clear:<dungeon> (needs a fight in the dungeon record), kill:<region>:<enemy name part> (region 0 = anywhere; names from enemies.json and the fight files), minigame_win:<id>|<id> (a winning settle: MinigameResult, or the id-only win of a song/cooking run), pet_trick, consumable_use, tcg_win, tcg_win_under:<s>, join_dance_team:<team>, abominable_treasure_claimed (retrieve the chest reward after defending Snowhill), quest_done:<id>|<id> (distinct enabled quests completed at least once), completed_of:<nnn>|<nnn> (a sum of other rows), job_rank_max, opening_complete, pets_owned, mounts_owned, mounts_owned_of:<mount id>|<mount id>, recipes_all:blacksmith:lt100; waiting:<event> is raised by a game or hook that does not exist yet (reason table in tests/progression_extras.rs); retired:<reason> has no trigger on purpose.",
     "observed_counters": "quest_repeat_completions:<id> and event_repeat_completions:<live_event> count completed repeatable turn-ins, not accepts. style_card_equipped needs a committed look; item_equipped:<item id> needs an owned worn instance (Spectral Spectacles: quest 3957541). house_visited needs foreign lot entry; house_customized a saved wall or floor; house_items_max counts fixtures in one owned lot.",
     "event_notes": "Event counters add amounts. Rows that mean a maximum (tcg_battle_margin, tcg_game_turns, tcg_point_margin) must be raised by a later hook as a value to compare, not as increments. Every group member gets +1 for each battle kill, the same as quest credit (R): in a group of four the 500-kill rows fill four times as fast.",
     "item_rewards": {
@@ -10916,7 +11038,7 @@
   },
   "image_report": {
     "achievement_definition_icon_ids_resolved": 0,
-    "achievement_definition_image_set_ids_resolved": 331,
+    "achievement_definition_image_set_ids_resolved": 336,
     "achievement_definition_rows_without_icon": 0,
     "trophy_rows_with_client_image_set_id": 10,
     "reason": "Achievement IconData is an ImageSets.txt id (the client draws its Large image, type 7). Paired rows carry the live 2014 IconId and IconTint (live_catalogue); the rest an (R) analogue."

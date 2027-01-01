@@ -19,6 +19,7 @@ use osfr_tools::{
     opening_abilities::OpeningAbilities,
     profiles::{LearnDenied, ProfileState, Profiles, Trainer},
     quest_engine::QuestState,
+    world::NpcVisibility,
 };
 use serde_json::Value;
 use std::{
@@ -34,6 +35,8 @@ mod collect_quest;
 mod job_playtest;
 #[path = "support/json.rs"]
 mod json;
+#[path = "support/npc_visibility.rs"]
+mod npc_visibility;
 
 use job_playtest::{
     bar_ids, hits_from, install_starter_outfits, install_starter_weapon_definitions,
@@ -61,9 +64,7 @@ const DORMANT: &str = "dormant until placed";
 const COLLECT_QUEST: u32 = 9_900_001;
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
-fn data() -> PathBuf {
-    Path::new(CRATE).join("data/content")
-}
+use npc_visibility::content_dir as data;
 
 fn reference_content() -> PathBuf {
     std::env::var_os("OSFR_TYPE8_CONTENT")
@@ -907,7 +908,6 @@ fn every_listed_trainer_of_every_job_has_a_learn_row_with_the_jobs_label_and_pre
     let rows = trainers(&content);
     let jobs = json::read(&data().join("jobs.json"));
     let npcs = npc_rows();
-    let mut jobs_with_rows = 0;
     for job in jobs["records"].as_array().unwrap() {
         let profile = job["profile_id"].as_i64().unwrap() as i32;
         if NO_TRAINER_ROWS.contains(&profile) {
@@ -928,14 +928,14 @@ fn every_listed_trainer_of_every_job_has_a_learn_row_with_the_jobs_label_and_pre
             }
         }
         if let Some(first) = of_job.first() {
-            jobs_with_rows += 1;
             for t in &of_job {
                 assert_eq!(t.label_string_id, first.label_string_id, "{}", t.job);
                 assert_eq!(t.requires, first.requires, "{}", t.job);
             }
+        } else {
+            assert_eq!(job["id"], "adventurer", "missing trainer for {}", job["name"]);
         }
     }
-    assert_eq!(jobs_with_rows, 13, "every job with trainer rows is covered");
 }
 
 /// T893, one gateway run per job: the last row of each job whose trainer the world draws offers
@@ -948,15 +948,17 @@ fn every_added_trainer_teaches_its_job_through_the_ordinary_frame_path() {
     let base = Gameplay::load(&content.0, None).expect("the trainer content loads");
     let profiles = Profiles::load(&content.0, None).unwrap();
     let mut last_drawn = std::collections::BTreeMap::new();
-    for trainer in trainers(&content) {
+    let rows = trainers(&content);
+    let jobs: BTreeSet<_> = rows.iter().map(|t| t.profile).collect();
+    for trainer in rows {
         if is_drawn(&extras, npc(&npcs, trainer.npc), &trainer) {
             last_drawn.insert(trainer.profile, trainer);
         }
     }
     assert_eq!(
-        last_drawn.len(),
-        14,
-        "12 jobs with added trainers plus 2 with original rows only (Soccer Star)"
+        last_drawn.keys().copied().collect::<BTreeSet<_>>(),
+        jobs,
+        "every taught job needs a drawn trainer"
     );
     for trainer in last_drawn.values() {
         let position = trainer_position(&npcs, trainer);
@@ -976,6 +978,61 @@ fn every_added_trainer_teaches_its_job_through_the_ordinary_frame_path() {
         );
         assert!(unlocked(&gateway).contains(&i64::from(trainer.profile)));
     }
+}
+
+#[test]
+fn druid_is_learned_from_yariths_visible_green_watch_actor_without_a_prerequisite() {
+    const YARITH: u64 = 9_500_000_864;
+    let near = [943.728, 24.10187, 1058.872];
+    let world = NpcVisibility::load(&data()).unwrap();
+    let spawn = npc_visibility::shared_seen_from(&world, near)
+        .into_iter()
+        .find(|npc| npc.actor_id == YARITH)
+        .expect("Yarith must spawn at Green Watch");
+    assert_eq!((spawn.name_string_id, spawn.model_id), (413063, 468));
+    assert!(spawn.is_interactable != 0 && spawn.interact_range > 0);
+    assert_eq!(world.content_key(YARITH), Some(YARITH));
+
+    let content = Content::six_job();
+    for file in ["profiles.json", "item-table.json", "job_xp_curve.json"] {
+        fs::copy(data().with_file_name("release").join(file), content.0.join(file)).unwrap();
+    }
+    for file in ["weapon_kits.json", "status_effects.json"] {
+        fs::copy(data().join(file), content.0.join(file)).unwrap();
+    }
+    let mut gateway = gateway_at(&content, default_state(&content), near);
+    assert!(!unlocked(&gateway).contains(&13));
+    let menu = click(&mut gateway, spawn.actor_id, 2_000);
+    let choice = option_with_label(&menu, 76619).expect("Druid training");
+    let learned = bodies(&choose(&mut gateway, spawn.actor_id, choice, 2_100).unwrap());
+    assert!(said(&learned, "You learned the Druid job. Pick it"));
+    assert!(unlocked(&gateway).contains(&13));
+    assert!(
+        learned.iter().any(|p| p.starts_with(&[150, 0, 3, 0, 0, 0])
+            && p[6..10] == 1_090_519_372u32.to_le_bytes()),
+        "training trophy"
+    );
+    let selected = bodies(&switch(&mut gateway, 13, 2_900).unwrap());
+    assert!(selected.iter().any(|p| p.starts_with(&[38, 0, 21, 0])));
+    assert_eq!(gameplay_json(&gateway)["profiles"]["active"], 13);
+    assert_eq!(owned_count(&gateway, 4914), 1, "a single starter wand");
+
+    let snapshot = gateway.snapshot();
+    let who = wolf_character(snapshot.character.guid);
+    let mut game = wolf_session(&content, snapshot.gameplay.unwrap(), &who);
+    let before = game.state();
+    let mut field = game.take_shared_fields().unwrap();
+    let action = SharedFieldAction::Ability { slot: 0, target: TRAINING_WOLF };
+    let known = BTreeSet::from([TRAINING_WOLF]);
+    for now in (1000..=8000).step_by(700) {
+        let out = game.handle_shared_field(&action, &mut field, &known, &who, now).unwrap();
+        assert!(!hits_from(&out.replies, who.guid).is_empty());
+        if field.health(TRAINING_WOLF) == Some(0) { break; }
+    }
+    assert_eq!(field.health(TRAINING_WOLF), Some(0));
+    let paid = game.state();
+    assert!(xp(&paid, 13) > xp(&before, 13));
+    assert_eq!(xp(&paid, 12), xp(&before, 12), "sharing the wand must not pay Wizard");
 }
 
 #[test]

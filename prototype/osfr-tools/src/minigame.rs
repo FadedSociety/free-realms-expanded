@@ -501,7 +501,7 @@ impl Goal {
 /// Postman record has type 0, so its offer stays 0.
 pub const fn offer_job_type(job: i32) -> i32 {
     match job {
-        2 | 11 | 12 | 32 | 35 | 43 => 2,
+        2 | 11 | 12 | 13 | 32 | 35 | 43 => 2,
         120 => 4,
         48 => 5,
         49 => 7,

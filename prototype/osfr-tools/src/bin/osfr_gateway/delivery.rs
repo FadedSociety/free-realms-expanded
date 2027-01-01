@@ -257,6 +257,17 @@ pub(super) fn field_motion_packet(packet: &[u8]) -> bool {
 
 /// The inner packets that travel the shared-field fan-out, filtered by `field_packets_for`.
 pub(super) fn field_packet(packet: &[u8]) -> bool {
+    // Companion actors exist only in their summoner's session, not in the field
+    // visibility registry. Keep their movement and damage feedback with AddNpc.
+    let private = |offset: usize| packet.get(offset..offset + 8)
+        .and_then(|b| b.try_into().ok()).map(u64::from_le_bytes)
+        .is_some_and(osfr_tools::encounter::EncounterEngine::is_bear_guid);
+    match packet {
+        [125, 0, ..] if private(2) => return false,
+        [35, 0, 5 | 8 | 16 | 41 | 42, 0, ..] if private(4) => return false,
+        [32, 0, 7, 0, ..] if private(4) || private(20) => return false,
+        _ => {}
+    }
     packet.starts_with(&[125, 0])
         // Only the field attacker’s decoy bark is public. Normal dialogue,
         // including the scouts' reports, belongs to its own listener.
@@ -517,6 +528,15 @@ impl SharedWorld {
 mod field_visual_tests {
     use super::{field_motion_packet, field_packet, field_packet_visible};
     use osfr_tools::encounter::wire;
+
+    #[test]
+    fn druid_bear_motion_and_swings_stay_on_the_owners_connection() {
+        let bear = 0x4245_4152_0000_0042u64;
+        let motion = [125u16.to_le_bytes().as_slice(), &bear.to_le_bytes(), &[0; 25]].concat();
+        assert!(!field_packet(&motion));
+        assert!(!field_packet(&wire::animation(bear, 1001, false)));
+        assert!(field_packet(&wire::animation(42, 1001, false)));
+    }
 
     #[test]
     fn only_viewers_of_the_bandit_hear_its_decoy_bark() {

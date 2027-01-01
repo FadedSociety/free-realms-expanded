@@ -80,7 +80,7 @@ pub struct CombatRules {
     pub basic_gate_ms: u64,
     pub energy: Energy,
     pub crit: Crit,
-    /// By profile id: 2 Ninja, 11 Medic, 12 Wizard, 32 Warrior, 35 Archer, 43 Brawler. A
+    /// By profile id: 2 Ninja, 11 Medic, 12 Wizard, 13 Druid (R), 32 Warrior, 35 Archer, 43 Brawler. A
     /// profile without a row has health x1 and never crits.
     pub jobs: BTreeMap<i32, Job>,
     pub revive: Revive,
@@ -208,6 +208,7 @@ mod tests {
                 (2, job(1.0, 3)),
                 (11, job(1.0, 3)),
                 (12, job(1.0, 3)),
+                (13, job(1.0, 3)),
             ]),
             revive: Revive {
                 timer_ms: 10_000,

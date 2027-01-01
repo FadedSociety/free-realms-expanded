@@ -564,6 +564,7 @@ impl EncounterEngine {
     /// Player attachments survive zoning, unlike the dungeon actors. Release them before
     /// clearing the book, including on a personal knockout in a shared arena.
     pub(in crate::encounter) fn release_player_statuses(&mut self, replies: &mut Vec<Vec<u8>>) {
+        self.end_druid_effects(replies);
         self.settle_power_up_loops(u64::MAX, replies);
         let ticking_poison = self.skills.kit.book.poison.take().is_some();
         self.skills.kit.book.drowning = None;

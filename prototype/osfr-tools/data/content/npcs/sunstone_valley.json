@@ -34568,7 +34568,8 @@
         "Druid scholar at Green Watch who studies the unicorns, with an assistant named Lorel (the speaker of 429420958 and 772937088, by wording)."
       ],
       "roles": [
-        "quest_giver"
+        "quest_giver",
+        "trainer"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -34600,8 +34601,10 @@
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
-      "services": [],
-      "services_reason": "The regional row lists no distinct service.",
+      "services": [
+        "Druid training (R)."
+      ],
+      "services_reason": null,
       "position": [
         941.728,
         24.10187,
@@ -34793,6 +34796,10 @@
         ],
         "roles": [
           {
+            "kind": "reconstructed",
+            "evidence": "(R) Yarith teaches the unreleased Druid job at the druids' camp. The original trainer and location are unknown."
+          },
+          {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 151; source cell: [client][wiki]"
           },
@@ -34882,17 +34889,13 @@
         "services": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) The regional row lists no distinct service."
+            "evidence": "(R) Client locale 117613 and 117799 describe seeking training and obtaining the job, but do not identify a trainer."
           }
         ],
         "services_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 151; source cell: [client][wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 151; source cell: [client][wiki]"
+            "kind": "reconstructed",
+            "evidence": "(R) Training is supplied by job_trainers.json."
           }
         ],
         "position": [

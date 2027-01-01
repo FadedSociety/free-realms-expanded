@@ -64,7 +64,7 @@ fn job_batch_loads_and_npc_references_resolve_or_are_declared() {
         .iter()
         .map(|row| row["ref_id"].as_u64().unwrap())
         .collect();
-    assert_eq!(jobs["records"].as_array().unwrap().len(), 17);
+    let job_count = jobs["records"].as_array().unwrap().len();
 
     let mut quest_records = Vec::new();
     for entry in fs::read_dir(root.join("quests")).unwrap() {
@@ -91,10 +91,6 @@ fn job_batch_loads_and_npc_references_resolve_or_are_declared() {
             record
         }));
     }
-    // T466 added quests/zone_seaside.json, the first zone-quests slice; T498 added zone_wilds.json;
-    // T500 added zone_sanctuary.json; T501 added zone_merry_vale.json; T502 added
-    // zone_wugachug_briarwood.json.
-    assert_eq!(fs::read_dir(root.join("quests")).unwrap().count(), 26);
 
     let mut referenced_npcs = HashSet::new();
     for job in jobs["records"].as_array().unwrap() {
@@ -208,7 +204,12 @@ fn job_batch_loads_and_npc_references_resolve_or_are_declared() {
     );
 
     let db = ContentDb::load(&scratch).unwrap();
-    assert_eq!(db.jobs.len(), 17);
+    assert_eq!(db.jobs.len(), job_count);
+    let druid = db.jobs.iter().find(|j| j.id == "druid").unwrap();
+    assert_eq!(druid.profile_id, Some(13));
+    assert!(!druid.members_only);
+    assert_eq!(druid.trainer_npc_ids, [9_500_000_864]);
+    assert_eq!(druid.quest_ids, [3_190_001]);
     assert_eq!(db.quests.len(), quest_records.len());
     println!(
         "unresolved NPC references explicitly listed: {}",

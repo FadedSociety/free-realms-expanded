@@ -154,6 +154,52 @@ fn class_unlock_selection_activation_and_restart_retain_equipment() {
 }
 
 #[test]
+fn druid_on_a_legacy_capture_keeps_other_jobs_and_rejects_an_invalid_weapon_on_reload() {
+    let fixture = Fixture::new();
+    let release = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    fs::copy(release.join("inventory.json"), fixture.path.join("inventory.json")).unwrap();
+    let mut profiles = fixture.load();
+    let mut inventory = Inventory::load(&fixture.path, None).unwrap();
+    let original = inventory.state().equipment.clone();
+    profiles.add_experience(125).unwrap();
+    assert!(profiles.activate(13).is_err());
+    profiles.unlock(13).unwrap();
+    for &item in profiles.starter_items(13) {
+        inventory.grant(0, item, 1).unwrap();
+        inventory.equip_owned_definition(item, 13).unwrap();
+    }
+    assert!(inventory.has_required_profile_slots(13));
+    assert_eq!(inventory.equipped_weapon_for_class(13, 10), Some(75151));
+    let learned = profiles.add_packet(13, &inventory).unwrap();
+    assert_eq!(profiles.active(), 1);
+    assert_eq!(signed(&learned, 8), 13);
+    assert_eq!(signed(&learned, 12), 76619);
+    let activated = profiles.select(13, &inventory).unwrap();
+    assert_eq!(learned[8..], activated[8..learned.len()]);
+    profiles.add_experience(450).unwrap();
+
+    let saved = serde_json::to_vec(&(profiles.state(), inventory.state())).unwrap();
+    let (jobs, bag) = serde_json::from_slice(&saved).unwrap();
+    let restored = Profiles::load(&fixture.path, Some(jobs)).unwrap();
+    let restored_bag = Inventory::load(&fixture.path, Some(bag)).unwrap();
+    assert_eq!((restored.active(), restored.rank(13), restored.rank(1)), (13, 5, 2));
+    assert!(restored_bag.state().equipment.starts_with(&original));
+    assert_eq!(
+        restored.activation(13, &restored_bag).unwrap(),
+        profiles.activation(13, &inventory).unwrap()
+    );
+
+    // The Brawler's starter is owned and fits the weapon slot, but not Druid's class map.
+    inventory.grant(0, 75030, 1).unwrap();
+    assert!(inventory.equip_owned_definition(75030, 13).is_err());
+    let mut invalid = inventory.state().clone();
+    let hammer = invalid.items.iter().find(|i| i.definition_id == 75030).unwrap();
+    let slot = invalid.equipment.iter_mut().find(|e| e.profile_id == 13 && e.slot == 7).unwrap();
+    slot.item_id = hammer.id;
+    assert!(Inventory::load(&fixture.path, Some(invalid)).is_err());
+}
+
+#[test]
 fn experience_updates_only_selected_class_and_overflow_does_not_change_state() {
     let f = Fixture::new();
     let mut profiles = f.load();

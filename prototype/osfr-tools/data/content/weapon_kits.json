@@ -103,6 +103,11 @@
    "cost": 0,
    "recast_ms": 650
   },
+  "druid_bear": {
+   "tier_damage": [127, 222, 582, 1017, 1779],
+   "cost": 25,
+   "recast_ms": 20000
+  },
   "super_utility_low": {
    "tier_damage": [640, 1118, 1955, 3419, 5977],
    "cost": 100,
@@ -132,6 +137,10 @@
    "radius": 8.0,
    "targets": 8
   },
+  "fairy_ring": {
+   "radius": 15.0,
+   "targets": 32
+  },
   "chain": {
    "jumps": 3,
    "jump_range": 8.0
@@ -148,6 +157,117 @@
   "taunt_threat_basics": 10.0
  },
  "abilities": {
+  "tooth_and_nail": {
+   "name": "Tooth and Nail",
+   "name_id": 408915,
+   "description_id": 408916,
+   "upgrades": [[408922, 408923], [408925, 408926], [408927, 408928], [408929, 408930]],
+   "ability_id": 63810,
+   "kind": "basic",
+   "job": 13,
+   "class": "basic_twice",
+   "shape": "single",
+   "range": 5.0,
+   "hits": 2,
+   "power5": 1186,
+   "animation": 1099,
+   "effect": 16857,
+   "icon_id": 33751,
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Global.Text 408915-408930: two attacks with teeth and claws. Images.txt 33751 werewolfsclaw; ActorCompositeEffectDefinitions.xml 16857 druid_claw_nature_poison_melee."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Two physical hits at the basic_twice ladder, melee reach, wield attack 1099 and claw art. No poison rider in the text."
+    }
+   ]
+  },
+  "tornado": {
+   "name": "Tornado",
+   "name_id": 41504,
+   "description_id": 408932,
+   "upgrades": [[408933, 408934], [408958, 408959], [408960, 408961], [408962, 408936]],
+   "ability_id": 63811,
+   "kind": "super",
+   "job": 13,
+   "class": "super_utility",
+   "shape": "front",
+   "range": 15.0,
+   "power5": 5977,
+   "cost": 40,
+   "recast_ms": 5000,
+   "animation": 1138,
+   "tier_effects": [15678, 15680, 15681, 15682, 15683],
+   "icon_id": 23017,
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Global.Text 41504, 408932-408936, 408958-408962: forward, 10/15/20/25/30% all directions. Images.txt 23017 whirlwind; ActorCompositeEffectDefinitions.xml beam-tornado_white_druid-1 through -5."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Use the front cone, utility super damage, whirlwind art and com_cast_special_08."
+    }
+   ]
+  },
+  "fairy_fire": {
+   "name": "Fairy Fire",
+   "name_id": 74776,
+   "description_id": 408965,
+   "upgrades": [[408966, 408967], [408968, 408969], [408970, 408971], [408972, 408973]],
+   "ability_id": 63812,
+   "kind": "job",
+   "job": 13,
+   "class": "basic_rider",
+   "shape": "fairy_ring",
+   "range": 15.0,
+   "power5": 2372,
+   "heal": {"who": "group", "class": "basic_rider", "power5": 2372},
+   "cost": 35,
+   "recast_ms": 12000,
+   "animation": 1137,
+   "caster_effect": 15706,
+   "tier_effects": [15700, 15701, 15702, 15703, 15704],
+   "icon_id": 22611,
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Global.Text 74776, 408965-408973: circle of damage to opponents and healing to allies over six seconds. Images.txt 22611 firestorm; ActorCompositeEffectDefinitions.xml fairy-fire-cast 15706, fairy-fire-hurt 15700-15704, fairy-fire-heal 15694-15698."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Six one-second pulses divide one rider basic each of total damage and healing. Ring reaches the group radius, up to 32 foes. Firestorm art and com_cast_special_07."
+    }
+   ]
+  },
+  "bear_companion": {
+   "name": "Bear Companion",
+   "name_id": 408974,
+   "description_id": 408975,
+   "upgrades": [[408976, 408977], [408978, 408979], [408980, 408981], [408982, 408983]],
+   "ability_id": 63813,
+   "kind": "job",
+   "job": 13,
+   "class": "druid_bear",
+   "shape": "self",
+   "range": 0.0,
+   "summon": {"count": 1, "ms": 30000, "class": "druid_bear", "every_ms": 2000},
+   "animation": 1136,
+   "tier_effects": [15766, 15767, 15768, 15770, 15771],
+   "icon_id": 38961,
+   "source": [
+    {
+     "kind": "client",
+     "evidence": "Global.Text 408905/408907, 408974-408985, 408998/408999: a battle bear; increased health and defense, then attack, then Ursine Rage 15% and Improved Ursine Rage 20% with healing. Images.txt 38961 pet_bear_m_druid; ActorCompositeEffectDefinitions.xml bear-paw_red_head_druid-1 through -5."
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) One bear for 30 seconds, hitting every two seconds for half a rider basic, increased by 50% from tier 3. Druid pet art, com_cast_special_06 and bear paw cast."
+    }
+   ]
+  },
   "glancing_blow": {
    "name": "Glancing Blow",
    "name_id": 420172,
@@ -7268,6 +7388,20 @@
   }
  },
  "kits": {
+  "druid/tooth_and_nail+tornado": {
+   "job": 13,
+   "basic": "tooth_and_nail",
+   "super": "tornado",
+   "job_skills": ["fairy_fire", "bear_companion"],
+   "from_power": 1,
+   "min_level": 1,
+   "source": [
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Unreleased Druid: local profile 13 and ability IDs 63810-63813. Four skills from level 1, upgrades at the 5/10/15/20 milestones (Global.Text 117823/117845/117867/117889 and 117909). All slots, reach, damage, energy, recast and art bindings are inferred. Wands equip the job, not their Wizard attacks or Power."
+    }
+   ]
+  },
   "brawler/glancing_blow+leg_sweep": {
    "job": 43,
    "basic": "glancing_blow",
@@ -9385,7 +9519,9 @@
  },
  "weapons": {
   "by_suffix": {},
+  "job_tiers": {"13": [1, 5, 10, 15, 20]},
   "default": {
+   "13": "druid/tooth_and_nail+tornado",
    "2": "ninja/flame_flash+dragonstrike",
    "35": "archer/barrage+volley",
    "11": "medic/incision+triage",

@@ -792,12 +792,13 @@ fn shipped_achievement_rules_join_every_title_by_name() {
         };
         ranks.entry(job).or_default().push(rule.threshold + 1);
         let title = bindings.title_bindings().iter().find(|b| b.achievement_key == rule.key);
-        assert_eq!(title.is_some(), rule.threshold == 19, "{}", rule.key);
+        assert_eq!(title.is_some(), job != "druid" && rule.threshold == 19, "{}", rule.key);
         if job == "postman" && rule.threshold == 19 {
             assert_eq!(title.unwrap().title, [17, 2, 14538, 1339]);
         }
     }
     assert!(!ranks.contains_key("pet_trainer"));
+    assert_eq!(ranks.remove("druid").unwrap(), [5, 10, 15, 20]);
     assert_eq!(ranks.len(), 16);
     for (job, mut levels) in ranks {
         levels.sort_unstable();
@@ -967,7 +968,7 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
                     _ => {}
                 }
             }
-            "job_rank" => {
+            "job_rank" | "job_unlocked" => {
                 if !job_ids.contains(arg) {
                     problems.push(format!("{name}: unknown job {arg}"));
                 }

@@ -14,9 +14,9 @@ mod fight_kit;
 mod kit_fixture;
 use kit_fixture::{Fixture, dealt, energy, refusal, shipped};
 
-/// Profile ids of the six combat jobs.
+/// Profile ids of the six released combat jobs.
 const JOBS: [u32; 6] = [2, 11, 12, 32, 35, 43];
-/// Per-hit damage read from the original tooltips by Power tier.
+/// Per-hit damage by tier. Only the Druid helper ladder is reconstructed here.
 const LADDERS: &[(&str, [u32; 5])] = &[
     ("basic_rider", [254, 444, 776, 1357, 2372]),
     ("basic_plain", [279, 488, 853, 1492, 2609]),
@@ -28,6 +28,7 @@ const LADDERS: &[(&str, [u32; 5])] = &[
     ("super_chaotic", [977, 1709, 2987, 5225, 9132]),
     ("basic_twice", [127, 222, 388, 678, 1186]),
     ("super_utility_low", [640, 1118, 1955, 3419, 5977]),
+    ("druid_bear", [127, 222, 582, 1017, 1779]), // (R) half basic, +50% from Bear Companion 2
 ];
 
 fn table() -> &'static Arc<KitTable> {
@@ -95,7 +96,7 @@ fn all_jobs_have_weapon_pairs_an_awakened_skill_and_four_traits() {
         assert!(t.kits().filter(|k| k.job == job).count() >= 12, "job {job} has its twelve weapon families");
     }
     for &(class, steps) in LADDERS {
-        assert_eq!(t.class(class), Some(steps), "class {class} is the wiki ladder");
+        assert_eq!(t.class(class), Some(steps), "class {class} damage ladder");
     }
 }
 
@@ -373,10 +374,39 @@ fn balloon_blast_hits_behind_but_only_stuns_ahead() {
 }
 
 #[test]
+fn druid_ranks_on_job_milestones_without_changing_the_borrowed_wands_wizard_kit() {
+    let t = table();
+    let wand = WeaponFacts { item_id: 4914, power: 1, icon_id: 14434, ..Default::default() };
+    let kit = t.kit_for(13, &wand).unwrap();
+    let foes = [body(100, 0.0, 2.0), body(101, 0.0, 3.0)];
+    let targets = Targets { selected: Some(100), enemies: &foes, allies: &[] };
+    for level in 1..=20 {
+        let tier = match level { 1..=4 => 1, 5..=9 => 2, 10..=14 => 3, 15..=19 => 4, _ => 5 };
+        assert_eq!(t.tier(13, level, &wand), tier);
+        assert_eq!(t.tier(12, level, &wand), 1);
+        let druid = caster(13, level, tier, 0);
+        let hit = resolve(kit, 0, &druid, &targets).unwrap();
+        let damage = ladder("basic_twice")[usize::from(tier - 1)];
+        assert_eq!(hit.hits, [(100, damage), (100, damage)]);
+        let bear = resolve(kit, 3, &druid, &targets).unwrap();
+        let attack = if tier < 3 { damage } else { damage * 3 / 2 };
+        assert_eq!(bear.summon, Some((1, 30000, attack, 2000)));
+    }
+    let wizard = t.bar(12, 20, &wand);
+    assert_eq!(wizard.slots[0].as_ref().unwrap().icon_id, wand.icon_id);
+    assert!(wizard.slots[2..].iter().all(Option::is_none));
+    let powerful = WeaponFacts { power: 5, ..wand };
+    assert_eq!(t.tier(13, 4, &powerful), 1);
+    assert_eq!(t.tier(12, 4, &powerful), 2);
+}
+
+#[test]
 fn awakened_basics_follow_their_tooltip_and_flame_flash_hits_two_distinct_targets() {
     let enemies = [body(100, 0.0, 2.0), body(101, 1.0, 2.0), body(102, 0.0, -2.0)];
     let targets = Targets { selected: Some(100), enemies: &enemies, allies: &[] };
-    for k in table().kits().filter(|k| k.slot(3).is_some() || k.id == "ninja/flame_flash+dragonstrike") {
+    for k in table().kits().filter(|k| {
+        k.slot(3).is_some_and(|skill| skill.kind == Kind::Third) || k.id == "ninja/flame_flash+dragonstrike"
+    }) {
         let result = resolve(k, 0, &caster(k.job, 20, 5, 50), &targets).unwrap();
         let expected: &[u64] = if k.job == 32 { &[100, 101, 102] } else { &[100, 101] };
         let mut victims: Vec<_> = result.hits.iter().map(|h| h.0).collect();
@@ -734,6 +764,9 @@ fn the_loader_refuses_broken_tables() {
     assert!(parse(&|c| c["kits"]["medic/incision+triage"]["items"]["1"] = c["kits"]["wizard/zap+lightning_blast"]["items"]["1"].clone()).is_err(), "an item in two kits");
     assert!(parse(&|c| c["classes"]["basic_plain"]["tier_damage"][0] = 0.into()).is_err());
     assert!(parse(&|c| c["abilities"]["ember_arrow"]["wire"] = "".into()).is_err());
+    assert!(parse(&|c| c["weapons"]["job_tiers"]["13"][2] = 5.into()).is_err(), "overlapping ranks");
+    assert!(parse(&|c| c["kits"]["druid/tooth_and_nail+tornado"]["third"] = "fairy_fire".into()).is_err());
+    assert!(parse(&|c| c["abilities"]["bear_companion"]["upgrades"][3][1] = 0.into()).is_err());
     assert!(parse(&|c| c["schema_version"] = 2.into()).is_err());
     assert!(parse(&|c| c["traits"]["2"][0]["on"] = "sneeze".into()).is_err(), "unknown trait trigger");
     // Without the kit file the engine keeps its older job skills.

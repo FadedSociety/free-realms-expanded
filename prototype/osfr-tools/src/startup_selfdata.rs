@@ -706,7 +706,8 @@ fn parse_profile(
     })
 }
 
-fn write_profile(
+/// The same record is used in opcode 12, 38/15 and 38/21.
+pub(crate) fn write_profile(
     out: &mut Vec<u8>,
     profile: &JobProfile,
     equipment: &[inventory::EquippedItem],

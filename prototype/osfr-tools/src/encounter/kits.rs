@@ -7,7 +7,9 @@
 //! kits are dormant and the engine's older job skills (`skills.rs`) run as before.
 use super::*;
 
+mod bear;
 mod cast;
+mod druid;
 pub(super) mod equipment;
 pub mod status;
 pub mod table;
@@ -57,6 +59,7 @@ pub struct BarSlot {
     pub energy_cost: i32,
     pub icon_id: i32,
     pub name_id: i32,
+    pub description_id: i32,
     pub range: f32,
 }
 
@@ -186,6 +189,7 @@ pub(super) enum GroupSource {
     Skill {
         origin: [f32; 3],
         radius: f32,
+        tier: u8,
         /// A passive alone has a radius but no flat heal or buffs.
         cast: Option<(Arc<Ability>, u32)>,
     },
@@ -214,10 +218,13 @@ impl EncounterEngine {
         if self.state.player_health == 0 {
             return out;
         }
-        if let GroupSource::Skill { cast: Some((ability, amount)), .. } = &effect.source {
+        if let GroupSource::Skill { tier, cast: Some((ability, amount)), .. } = &effect.source {
             let (_, now_ms) = effect.kill;
-            if self.state.player_health < self.max_health {
-                self.kit_heal_self(*amount, now_ms, &mut out);
+            match ability.ability_id {
+                druid::FAIRY_FIRE => self.start_fairy_heal(*amount, *tier, now_ms, &mut out),
+                druid::BEAR => self.grant_rage(ability, *tier, now_ms, false, &mut out),
+                _ if self.state.player_health < self.max_health => self.kit_heal_self(*amount, now_ms, &mut out),
+                _ => {}
             }
             for (id, group, ms) in &ability.buffs {
                 if *group {
@@ -252,6 +259,84 @@ mod party_tests {
         engine.skills.kit.table = KitTable::builtin().cloned();
         engine.skills.kit.statuses = Arc::new(StatusTable::builtin().clone());
         engine
+    }
+
+    #[test]
+    fn druid_fairy_fire_pays_six_pulses_to_enemy_owner_and_nearby_party() {
+        let mut e = engine();
+        e.set_player_job(13, 1);
+        e.crit_percent = 0;
+        e.state.player_health = 1;
+        let mut ally = e.clone();
+        ally.set_player_job(32, 20);
+        ally.state.player_health = 1;
+        let health = |engine: &EncounterEngine| engine.field_sim.enemies[0].state.health;
+        let initial = health(&e);
+        let cast = e.cast_slot(2, 0, [0.; 3], 13, 1_000).unwrap();
+        let effect = cast.group_heal.unwrap();
+        assert!(effect.reaches([1.; 3]) && !effect.reaches([30.; 3]));
+        assert!(ally.receive_party_effect(&effect).changed);
+        assert_eq!((health(&e), e.state.player_health, ally.state.player_health), (initial, 1, 1));
+        let mut out = EncounterOutcome::default();
+        for (now, total) in [(1999, 0), (2000, 42), (6000, 211), (7000, 254), (9000, 254)] {
+            e.tick_job_effects(now, &mut out).unwrap();
+            ally.tick_job_effects(now, &mut out).unwrap();
+            assert_eq!(health(&e), initial - total);
+            assert_eq!(e.state.player_health, 1 + total);
+            assert_eq!(ally.state.player_health, 1 + total);
+        }
+        assert!(out.replies.contains(&wire::detach(e.me(), -63812)));
+        assert_eq!(health(&ally), initial, "the recipient does not repeat the attack");
+    }
+
+    #[test]
+    fn druid_bear_shares_rage_at_fifteen_and_improved_rage_at_twenty() {
+        use super::super::shared::tests::TEST_ENEMY;
+        for (level, seed, bonus, healed) in [(15, 0, true, false), (15, 9, false, false), (20, 9, true, true)] {
+            let mut caster = engine();
+            caster.set_player_job(13, level);
+            let mut ally = caster.clone();
+            ally.set_player_job(32, 20);
+            let cast = caster.cast_slot(3, 0, [0.; 3], 13, 1000).unwrap();
+            let effect = cast.group_heal.unwrap();
+            assert!(ally.receive_party_effect(&effect).changed);
+            let mut expired = ally.clone();
+            expired.crit_seed = 0;
+            let mut out = EncounterOutcome::default();
+            let initial = expired.field_sim.enemies[0].state.health;
+            expired.try_rage(TEST_ENEMY, 31_000, &mut out).unwrap();
+            assert_eq!(expired.field_sim.enemies[0].state.health, initial);
+            for attacker in [&mut caster, &mut ally] {
+                attacker.state.player_health = 1;
+                attacker.crit_seed = seed; // 7.8% or 18.3%: between the two thresholds.
+                let mut out = EncounterOutcome::default();
+                attacker.try_rage(TEST_ENEMY, 1100, &mut out).unwrap();
+                assert_eq!(attacker.field_sim.enemies[0].state.health < initial, bonus);
+                assert_eq!(attacker.state.player_health > 1, healed);
+            }
+        }
+    }
+
+    #[test]
+    fn druid_tornado_can_reach_behind_but_not_beyond_cast_range() {
+        let mut e = engine();
+        e.set_player_job(13, 20);
+        let (kit, tier) = e.kit_of(13).unwrap();
+        let body = |guid, z| Body { guid, kind: 1, health: 10, max_health: 10, position: [0., 0., z] };
+        let enemies = [body(2, 2.), body(3, -2.), body(4, -25.)];
+        let targets = Targets { selected: Some(2), enemies: &enemies, allies: &[] };
+        let mut rear_hits = 0;
+        for now_ms in 1..=100 {
+            let caster = Caster {
+                guid: 1, position: [0.; 3], heading: [0.; 3], profile: 13, level: 20,
+                tier, energy: 100, now_ms,
+            };
+            let strike = resolve(&kit, 1, &caster, &targets).unwrap();
+            assert_eq!(strike.hits[0].0, 2);
+            assert!(!strike.hits.iter().any(|h| h.0 == 4));
+            rear_hits += usize::from(strike.hits.iter().any(|h| h.0 == 3));
+        }
+        assert!(rear_hits > 0 && rear_hits < 100);
     }
 
     #[test]
@@ -406,10 +491,11 @@ fn resolve_with_radius<'a>(
                 primary = Some(b.guid);
                 [b.position[0] - caster.position[0], 0.0, b.position[2] - caster.position[2]]
             };
+            let radial = id == druid::TORNADO && druid::radial(caster);
             let limit = (cone_deg.to_radians() / 2.0).cos();
             lead_with(&mut alive, primary);
             let hit: Vec<_> = alive.into_iter()
-                .filter(|b| within(b, ability.range) && in_cone(b, facing, limit))
+                .filter(|b| within(b, ability.range) && (radial || in_cone(b, facing, limit)))
                 .filter(|b| primary == Some(b.guid) || visible(caster.position, b.position))
                 .take(cap)
                 .collect();
@@ -571,6 +657,8 @@ pub(super) struct KitRun {
     pub(super) passive: cast::Passives,
     pub(super) taunt_threat: u32,
     pub(super) helpers: Option<cast::Helpers>,
+    bear: Option<bear::Bear>,
+    druid: druid::Effects,
     /// Caster-only challenge payoff (deadline, cast-time amount); never a shared enemy status.
     pub(super) survival_heal: Option<(u64, u32)>,
     /// Where the player last cast from: the centre for helpers and trait effects.
@@ -584,6 +672,8 @@ impl KitRun {
         self.focus = None;
         self.crit_against = 0;
         self.helpers = None;
+        self.bear = None;
+        self.druid = druid::Effects::default();
         self.survival_heal = None;
         self.position = None;
     }

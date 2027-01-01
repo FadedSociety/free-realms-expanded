@@ -165,6 +165,8 @@ struct RawAbility {
     name_id: i32,
     #[serde(default)]
     description_id: i32,
+    /// Ranked job skills: [name, description] locale pairs after the base rank.
+    upgrades: Option<Box<[[i32; 2]; 4]>>,
     ability_id: i32,
     #[serde(default)]
     tier_ids: BTreeMap<String, i32>,
@@ -234,6 +236,8 @@ struct RawKit {
     super_: String,
     #[serde(default)]
     third: Option<String>,
+    /// Job skills on keys 3 and 4 instead of an awakened weapon's third skill.
+    job_skills: Option<[String; 2]>,
     from_power: u8,
     min_level: u8,
     /// Item definition ids that carry this kit, by the item's Power rating.
@@ -253,6 +257,8 @@ struct RawWeapons {
     /// Per profile: item-name suffix ("of Dragonstrike") to kit.
     #[serde(default)]
     by_suffix: BTreeMap<String, BTreeMap<String, String>>,
+    #[serde(default)]
+    job_tiers: BTreeMap<u32, [u8; 5]>,
     default: BTreeMap<String, String>,
 }
 
@@ -371,6 +377,8 @@ pub enum Kind {
     Basic,
     Super,
     Third,
+    /// Available from level one, independent of the weapon's awakened slot.
+    Job,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -403,6 +411,7 @@ pub struct Ability {
     pub key: String,
     pub name_id: i32,
     pub description_id: i32,
+    upgrades: Option<Box<[[i32; 2]; 4]>>,
     /// Our id for the ability: what a quest step and a kill fact name.
     pub ability_id: i32,
     /// The live server's id per weapon tier, where a capture has it; the bar shows it.
@@ -448,7 +457,8 @@ pub struct Ability {
 impl Ability {
     /// The same skill can have different artwork on two weapons of the same Power.
     pub(crate) fn icon_for(&self, weapon: &WeaponFacts) -> i32 {
-        if self.kind == Kind::Basic && weapon.icon_id > 0 {
+        // A ranked job skill has its own artwork, even when borrowing a wand.
+        if self.kind == Kind::Basic && self.upgrades.is_none() && weapon.icon_id > 0 {
             return weapon.icon_id;
         }
         self.item_icons.get(&weapon.item_id).copied().unwrap_or(self.icon_id)
@@ -480,6 +490,7 @@ pub struct KitTable {
     by_item: BTreeMap<i32, (String, u8)>,
     by_text: BTreeMap<[i32; 2], String>,
     by_suffix: BTreeMap<u32, Vec<(String, String)>>,
+    job_tiers: BTreeMap<u32, [u8; 5]>,
     default: BTreeMap<u32, String>,
     traits: BTreeMap<u32, Vec<Trait>>,
 }
@@ -618,6 +629,7 @@ impl KitTable {
                 "basic" => Kind::Basic,
                 "super" => Kind::Super,
                 "third" => Kind::Third,
+                "job" => Kind::Job,
                 _ => return Err(bad(format!("weapon_kits.json: {key} kind"))),
             };
             let hits = a.hits.unwrap_or(1);
@@ -634,6 +646,7 @@ impl KitTable {
             if !shape_ok
                 || a.name_id <= 0
                 || a.description_id < 0
+                || a.upgrades.as_ref().is_some_and(|rows| rows.iter().flatten().any(|&id| id <= 0))
                 || a.ability_id <= 0
                 || !ids.insert(a.ability_id)
                 || a.icon_id <= 0
@@ -755,6 +768,7 @@ impl KitTable {
                 Arc::new(Ability {
                     name_id: a.name_id,
                     description_id: a.description_id,
+                    upgrades: a.upgrades,
                     ability_id: a.ability_id,
                     tier_ids,
                     icon_id: a.icon_id,
@@ -806,7 +820,13 @@ impl KitTable {
             let mut slots: [Option<Arc<Ability>>; 8] = Default::default();
             slots[usize::from(raw.slots.basic)] = Some(find(&k.basic, Kind::Basic)?);
             slots[usize::from(raw.slots.super_)] = Some(find(&k.super_, Kind::Super)?);
-            if let Some(third) = &k.third {
+            if let Some([left, right]) = &k.job_skills {
+                if k.third.is_some() || left == right {
+                    return Err(bad(format!("weapon_kits.json: kit {id} conflicting job skills")));
+                }
+                slots[2] = Some(find(left, Kind::Job)?);
+                slots[3] = Some(find(right, Kind::Job)?);
+            } else if let Some(third) = &k.third {
                 slots[usize::from(raw.slots.third)] = Some(find(third, Kind::Third)?);
             }
             if !(1..=5).contains(&k.from_power) || !(1..=20).contains(&k.min_level) {
@@ -844,6 +864,11 @@ impl KitTable {
         let mut default = BTreeMap::new();
         for (profile, kit) in &raw.weapons.default {
             default.insert(job_kit(profile, kit)?, kit.clone());
+        }
+        for (job, levels) in &raw.weapons.job_tiers {
+            if !default.contains_key(job) || levels[0] != 1 || levels[4] > 20 || !levels.is_sorted_by(|a, b| a < b) {
+                return Err(bad(format!("weapon_kits.json: invalid job tiers for {job}")));
+            }
         }
         let mut by_suffix = BTreeMap::new();
         for (profile, rows) in &raw.weapons.by_suffix {
@@ -910,6 +935,7 @@ impl KitTable {
             by_item,
             by_text,
             by_suffix,
+            job_tiers: raw.weapons.job_tiers,
             default,
             traits,
         })
@@ -982,9 +1008,12 @@ impl KitTable {
             .unwrap_or(1)
     }
 
-    /// The damage tier of a cast: the weapon's Power, capped by the tier the job level reaches.
-    /// A weapon the table does not know (the default kit) follows the level alone.
+    /// Ranked job skills follow job level alone, not a borrowed weapon's Power.
+    /// Otherwise cap the weapon's Power at the level tier, or use that tier for unknown weapons.
     pub fn tier(&self, profile: u32, level: u8, weapon: &WeaponFacts) -> u8 {
+        if let Some(levels) = self.job_tiers.get(&profile) {
+            return levels.partition_point(|&first| first <= level).max(1) as u8;
+        }
         let cap = tier_of_level(level);
         match self.kit_for(profile, weapon) {
             Some(kit) if (1..=5).contains(&weapon.power) || self.by_item.contains_key(&weapon.item_id) => {
@@ -999,8 +1028,7 @@ impl KitTable {
         self.kits.get(id).map(|row| row.min_level)
     }
 
-    /// Bar 1 as the weapon sets it: the basic, the super, and the third ability of a
-    /// three-ability weapon once the job level allows it.
+    /// Bar 1: the basic and super, then job skills or an unlocked awakened ability.
     pub fn bar(&self, profile: u32, level: u8, weapon: &WeaponFacts) -> Bar {
         let mut bar = Bar::default();
         let Some(kit) = self.kit_for(profile, weapon) else {
@@ -1012,11 +1040,16 @@ impl KitTable {
             if ability.kind == Kind::Third && level < self.slots.third_min_level {
                 continue;
             }
+            let [name_id, description_id] = match (&ability.upgrades, tier) {
+                (Some(rows), 2..=5) => rows[usize::from(tier - 2)],
+                _ => [ability.name_id, ability.description_id],
+            };
             bar.slots[index] = Some(BarSlot {
                 ability_id: ability.wire_id(tier),
                 energy_cost: ability.cost,
                 icon_id: ability.icon_for(weapon),
-                name_id: ability.name_id,
+                name_id,
+                description_id,
                 range: ability.range,
             });
         }

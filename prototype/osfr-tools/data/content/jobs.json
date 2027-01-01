@@ -1336,6 +1336,52 @@
       ]
     },
     {
+      "id": "druid",
+      "name": "Druid",
+      "profile_id": 13,
+      "category": "combat",
+      "max_level": 20,
+      "members_only": false,
+      "trainer_npc_ids": [
+        9500000864
+      ],
+      "quest_ids": [
+        3190001
+      ],
+      "abilities": [
+        {
+          "level": 1,
+          "ability_id": 63810,
+          "source": [{"kind": "reconstructed", "evidence": "(R) Tooth and Nail, client locale 408915-408916."}]
+        },
+        {
+          "level": 1,
+          "ability_id": 63811,
+          "source": [{"kind": "reconstructed", "evidence": "(R) Tornado, client locale 408954 and 408932."}]
+        },
+        {
+          "level": 1,
+          "ability_id": 63812,
+          "source": [{"kind": "reconstructed", "evidence": "(R) Fairy Fire, client locale 409011 and 408965."}]
+        },
+        {
+          "level": 1,
+          "ability_id": 63813,
+          "source": [{"kind": "reconstructed", "evidence": "(R) Bear Companion, client locale 408974-408975."}]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Locale 76619 names Druid; 117799, 117823, 117845, 117867 and 117889 describe obtaining the job and reaching levels 5, 10, 15 and 20."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Unreleased combat job. Profile, quest and ability IDs, free access, level-one kit and training with Yarith Yewroot at Green Watch are local assignments, not recovered server rules."
+        }
+      ]
+    },
+    {
       "id": "fisherman",
       "name": "Fisherman",
       "profile_id": 137,

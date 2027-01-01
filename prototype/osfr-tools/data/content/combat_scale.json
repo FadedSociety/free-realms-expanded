@@ -5,6 +5,7 @@
     "2": 254,
     "11": 279,
     "12": 279,
+    "13": 254,
     "32": 279,
     "35": 279,
     "43": 254
@@ -210,7 +211,7 @@
     {
       "field": "basic_damage",
       "kind": "reconstructed",
-      "evidence": "(R) key 0 is every profile not listed (no combat job active); it takes the lower live value"
+      "evidence": "(R) key 0 is every profile not listed (no combat job active); it takes the lower live value. Druid 13 has two 127-point hits at level 1 (Tooth and Nail, Global.Text 408916; hit size reconstructed)."
     },
     {
       "field": "tier_min_levels",

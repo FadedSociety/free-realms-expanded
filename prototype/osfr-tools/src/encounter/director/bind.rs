@@ -2385,6 +2385,7 @@ impl EncounterEngine {
         out: &mut EncounterOutcome,
     ) {
         self.fight_state.down_since = None;
+        self.end_druid_effects(&mut out.replies);
         self.fight_results(now_ms, out);
         if self.arena.acting.is_none() {
             self.arena.stop_floor(None, out);

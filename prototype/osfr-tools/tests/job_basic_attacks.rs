@@ -122,7 +122,7 @@ fn fresh_game(fixture: &Fixture, job: i32) -> (Gameplay, CharacterState, Gamepla
     let base = Gameplay::load(fixture.content(), None).unwrap();
     let mut seed = base.state();
     let profiles = seed.profiles.as_mut().unwrap();
-    profiles.unlocked.extend([2, 11, 12, 32, 35, 43]);
+    profiles.unlocked.extend([2, 11, 12, 32, 35, 43, job]);
     profiles.active = 1;
     for equipment in &mut seed.inventory.equipment {
         if equipment.profile_id == job && equipment.slot == 7 {
@@ -447,6 +447,34 @@ fn a_character_that_is_not_guid_1_lands_its_self_aimed_basic() {
         packet.starts_with(&[32, 0, 7, 0]) && packet.get(4..12) == Some(8_u64.to_le_bytes().as_slice())
     };
     assert!(out.replies.iter().any(names_eight), "the hit names guid 8, not 1");
+}
+
+#[test]
+fn druid_four_native_buttons_work_in_battle_with_the_starter_wand() {
+    let fixture = kit_fixture();
+    for file in ["profiles.json", "item-table.json", "job_xp_curve.json"] {
+        fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release").join(file),
+            fixture.content().join(file)).unwrap();
+    }
+    let (mut game, mut who, _) = fresh_game(&fixture, 13);
+    assert_eq!(equipped_weapon(&fixture, &game, 13, 10), 4914);
+    let (position, target, _) = start_cave(&mut game, &who);
+    who.zone_id = 411;
+    who.position = position;
+    game.initialize_world(&who, 300).unwrap();
+    let claws = game.handle_in_world(&slot_press(0, target), &who, 1000).unwrap();
+    assert_eq!(job_playtest::hits_from(&claws.replies, who.guid).len(), 2);
+    let tornado = game.handle_in_world(&slot_press(1, target), &who, 2000).unwrap();
+    assert!(hit(&tornado));
+    let before = enemy_health(&game, target);
+    let fire = game.handle_in_world(&slot_press(2, who.guid), &who, 3000).unwrap();
+    assert!(fire.replies.iter().any(|p| p.starts_with(&[35, 0, 41, 0])));
+    assert_eq!(enemy_health(&game, target), before);
+    let bear = game.handle_in_world(&slot_press(3, who.guid), &who, 3100).unwrap();
+    assert!(bear.replies.iter().any(|p| p.starts_with(&[35, 0, 2, 0])
+        && osfr_tools::encounter::EncounterEngine::is_bear_guid(u64::from_le_bytes(p[4..12].try_into().unwrap()))));
+    game.tick(&who, 4000).unwrap();
+    assert!(enemy_health(&game, target) < before, "first Fairy Fire pulse");
 }
 
 /// The real entry path: 36/10 bar 1 slot 0 and slot 1 through `Gameplay`, each job holding its

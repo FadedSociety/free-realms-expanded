@@ -1009,7 +1009,7 @@ fn live_job_center_requires_the_panels_a_successful_hide_and_thanks() {
 }
 
 /// L107: `(job id, rank/XP/stars bytes)` for every job record of a startup self-data message,
-/// walking the record layout (`profiles.rs` `StaffJob::prefix`): the item-class count at 33,
+/// walking the record layout (`profiles.rs` `extra_job_row`): the item-class count at 33,
 /// its 12-byte rows from 37, five fields (14 bytes), then rank, XP percent and stars.
 fn job_progressions(message: &[u8]) -> Vec<(u32, usize, Vec<u8>)> {
     startup_selfdata::parse_self(message)
@@ -1107,6 +1107,7 @@ fn a_fresh_character_starts_every_job_at_rank_one() {
         let mut gateway =
             Gateway::load_gameplay_from_content(state.clone(), directory, None).unwrap();
         let jobs = job_progressions(&startup_and_world(&mut gateway, &state, &version)[7]);
+        assert!(!jobs.iter().any(|(id, _, _)| *id == 13), "Druid is not learned yet");
         let owned = |id: &u32| directory == &bare || unlocked.contains(id);
         for (id, _) in &configured {
             let sent = jobs.iter().any(|(job, _, _)| job == id);
@@ -1124,6 +1125,52 @@ fn a_fresh_character_starts_every_job_at_rank_one() {
     }
     let _ = fs::remove_dir_all(merged);
     let _ = fs::remove_dir_all(bare);
+}
+
+#[test]
+fn learned_druid_relogs_with_the_same_native_record_active_or_inactive() {
+    let merged = merged_content("druid-relog");
+    let character = Gateway::content_state(&merged).unwrap();
+    let mut save = Gameplay::load(&merged, None).unwrap().state();
+    let mut jobs = Profiles::load(&merged, save.profiles.take()).unwrap();
+    let mut bag = Inventory::load(&merged, Some(save.inventory)).unwrap();
+    let trainer = jobs
+        .load_trainers(&merged)
+        .unwrap()
+        .into_iter()
+        .find(|t| t.profile == 13)
+        .unwrap();
+    jobs.learn(&trainer).unwrap();
+    for &item in jobs.starter_items(13) {
+        assert!(bag.reward_fits_gender(item, 1) && bag.reward_fits_gender(item, 2));
+        bag.grant(0, item, 1).unwrap();
+        bag.equip_owned_definition(item, 13).unwrap();
+    }
+    assert!(bag.has_required_profile_slots(13));
+    assert_eq!(bag.equipped_weapon_for_class(13, 10), Some(4914));
+    jobs.activate(13).unwrap();
+    jobs.set_experience(jobs.curve(13).xp_for(15));
+    let learned = jobs.add_packet(13, &bag).unwrap();
+    let record = &learned[8..];
+    let version = content_version(&merged);
+    save.inventory = bag.state().clone();
+    for active in [13, 1] {
+        jobs.activate(active).unwrap();
+        save.profiles = Some(jobs.state().clone());
+        let mut gateway =
+            Gateway::load_gameplay_from_content(character.clone(), &merged, Some(save.clone()))
+                .unwrap();
+        let messages = startup::startup_of(&mut gateway, &character, &version);
+        let packet = &messages[7];
+        let data = startup_selfdata::parse_self(packet);
+        assert_eq!(data.jobs.active_profile_id, active as u32);
+        assert_eq!(data.jobs.profiles.iter().filter(|p| p.map_key == 13).count(), 1);
+        assert!(packet.windows(record.len()).any(|bytes| bytes == record));
+        let (_, _, rank) = job_progressions(packet).into_iter().find(|(id, _, _)| *id == 13).unwrap();
+        assert_eq!(rank[..4], 15_i32.to_le_bytes());
+        assert_eq!(equipment_span(&data.inventory, 13), bag.profile_equipment(13));
+    }
+    let _ = fs::remove_dir_all(merged);
 }
 
 /// L917 (owner playtest 2026-11-02): a fresh character starts at the opening checkpoint, inside the
@@ -1314,8 +1361,8 @@ fn the_release_overlay_is_publishable() {
     let jobs: std::collections::BTreeSet<i64> = kits.keys().map(|k| k.parse().unwrap()).collect();
     assert_eq!(
         jobs,
-        [2, 4, 11, 12, 14, 16, 32, 35, 43, 45, 48, 49, 52, 120, 137].into(),
-        "a kit per job with Legacy defaults, and Card Duelist's own (the Adventurer has none)"
+        [2, 4, 11, 12, 13, 14, 16, 32, 35, 43, 45, 48, 49, 52, 120, 137].into(),
+        "a kit per job with Legacy defaults, plus Card Duelist and Druid (the Adventurer has none)"
     );
     assert!(profiles["provenance"].get("starter_definitions").is_none());
 
