@@ -215,6 +215,16 @@ pub(super) fn admit(
     }
 }
 
+/// A panel visit can receive live updates only for the room it already joined.
+/// Never consult this marker for a client-issued request to enter or list lots.
+fn inspecting(session: &mut Session, owner: u64, house: u64) -> bool {
+    if session.pending_housing.inspection != Some((owner, house)) || session.kicked {
+        return false;
+    }
+    session.gateway.refresh_role();
+    session.gateway.role() == osfr_tools::account_store::AccountRole::Admin
+}
+
 /// The waterer is the dispatching session, outside `sessions`. Only the
 /// committed appearance, not the guest's credit or chat, goes to other viewers.
 pub(super) fn watered(
@@ -228,7 +238,7 @@ pub(super) fn watered(
         if !session.selected_character || session.gateway.visiting_house() != Some(lot.lot_guid) {
             continue;
         }
-        if viewer != owner && !may_visit(lot, viewer,
+        if viewer != owner && !inspecting(session, owner, lot.lot_guid) && !may_visit(lot, viewer,
             relationship(world, &options.state, owner, account, viewer), || *published)
         {
             continue;
@@ -301,11 +311,13 @@ pub(super) fn fan_out(
         if visitor == owner || session.gateway.visiting_house() != Some(broadcast.house_guid) {
             continue;
         }
-        let friends = relationship(world, &options.state, owner, profile.account_id, visitor);
+        let allowed = inspecting(session, owner, broadcast.house_guid)
+            || may_visit(&broadcast.lot, visitor,
+                relationship(world, &options.state, owner, profile.account_id, visitor), || *published);
         let Some(gameplay) = session.gateway.gameplay_mut() else {
             continue;
         };
-        let update = if may_visit(&broadcast.lot, visitor, friends, || *published) {
+        let update = if allowed {
             gameplay.visit_update(&broadcast, visitor)
         } else if broadcast.packets.iter().any(|packet| packet.starts_with(&[127, 0, 41, 0])) {
             retire_fixtures(gameplay, &broadcast, visitor)

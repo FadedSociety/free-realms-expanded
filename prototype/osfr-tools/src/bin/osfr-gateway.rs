@@ -547,6 +547,7 @@ struct SharedWorld {
     /// L071: the uploaded portraits folder (`portrait_http.rs`); 156/2 answers with its images.
     portraits: Option<Arc<Path>>,
     gm: Box<osfr_tools::gm_powers::GmPowers>, // G5: staff powers, never inside a commit.
+    staff_effects: admin_http::effects::Effects,
 }
 
 /// Live chat identity for one session. Zone, position and group are derived from the player
@@ -651,6 +652,7 @@ impl SharedWorld {
             cakes: Default::default(),
             portraits: None,
             gm: Default::default(),
+            staff_effects: Default::default(),
         }
     }
 
@@ -1658,6 +1660,9 @@ impl Session {
             drop(security);
             }
         }
+        if gm_powers_routing::guard_request(self, world, &children)? {
+            return Ok(());
+        }
         let hours = world.fishing_hours.get(&self.character_guid).cloned();
         self.gateway
             .restore_fishing_hours(hours.unwrap_or_default())?;
@@ -1668,7 +1673,10 @@ impl Session {
         })?;
         // Cross-player watering, like shared combat, needs the pose after each
         // earlier child. Keep unrelated bundles in the ordinary atomic path.
-        if children.len() > 1 && (combat || watering.is_some()) {
+        if children.len() > 1
+            && (combat || watering.is_some()
+                || (world.gm.held(self.character_guid) && !self.gateway.is_world_loaded()))
+        {
             for child in children {
                 self.dispatch_message_inner(
                     &child, options, now_ms, world, membership, sessions, transport, true,
@@ -1857,6 +1865,9 @@ impl Session {
         now_ms: u64,
     ) -> Result<bool, Box<dyn std::error::Error>> {
         let directory = self.staged_directory.take();
+        if gm_powers_routing::guard_commit(self, world, &staged_gateway, &mut outcome)? {
+            return Ok(false);
+        }
         let mut staged_field = None;
         let mut field_packets = Vec::new();
         if let Some(action) = outcome.shared_field.take() {
@@ -3765,6 +3776,7 @@ impl Server {
             world_event_routing::tick(&mut self.world, &mut self.sessions, now_ms, unix_ms);
             boombox_routing::tick(&mut self.world, &mut self.sessions, now_ms);
             cake_routing::tick(&mut self.world, &mut self.sessions, now_ms);
+            admin_http::effects::tick(self, now_ms);
             mail_routing::tick(&mut self.sessions, &self.options);
         }
         let keys = self.sessions.keys().copied().collect::<Vec<_>>();
@@ -4477,6 +4489,7 @@ impl Server {
             .get(&session.character_guid)
             .is_some_and(|owner| *owner != session.id);
         gm_powers_routing::end(&mut self.world, &mut session);
+        self.world.staff_effects.remove(&session.id);
         if session.selected_character && !another_owns
             && !self.world.trade_recovery.contains_key(&session.character_guid)
         {

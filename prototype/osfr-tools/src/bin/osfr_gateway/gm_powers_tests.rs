@@ -287,6 +287,137 @@ fn g5_freeze_holds_the_player_and_tells_it() {
     );
 }
 
+#[test]
+fn g5_freeze_supersedes_pending_travel_blocks_jump_and_ends_on_logout() {
+    if !test_support::bin_test_target("g5") {
+        return;
+    }
+    use AccountRole::{Admin, Builder, Player};
+    let mut rig = three("g5-freeze-travel", [Admin, Builder, Player]);
+    let bravo = rig.guid("Bravo");
+    let mut at = pose(&rig, "Bravo").position;
+    at[0] += 3.0;
+    let [x, y, z] = at;
+    let moved = rig.realm("Alpha", &format!("move {bravo} {x} {y} {z}"));
+    assert!(moved.iter().any(|line| line.starts_with("Moved character")));
+    // No arrival report yet. Freeze must own even the first step inside the arrival radius.
+    rig.realm("Alpha", "freeze Bravo Test");
+    rig.drain(bravo);
+    let step = [x + 0.5, y, z];
+    walk(&mut rig, "Bravo", step, 1_100);
+    assert_eq!(pose(&rig, "Bravo").position, at);
+
+    let viewer = rig.guid("Charlie");
+    assert!(sees(&rig, "Charlie", "Bravo"));
+    rig.drain(viewer);
+    let mut jump = vec![164, 0];
+    jump.extend(bravo.to_le_bytes());
+    for value in step.into_iter().chain([0.0, 0.0, 1.0]) {
+        jump.extend(value.to_le_bytes());
+    }
+    jump.extend([4, 255]);
+    jump.extend(0.5f32.to_le_bytes());
+    rig.dispatch(bravo, &wrap_application(&jump), 1_200).unwrap();
+    assert_eq!(location(&rig.drain(bravo)), [at]);
+    assert!(!rig.drain(viewer).iter().any(|m| m.get(7..9) == Some(&[164, 0])));
+
+    let mut friend = vec![58, 0];
+    friend.extend(viewer.to_le_bytes());
+    for inner in [friend, vec![90, 0, 7, 0, 0, 0], vec![122, 0]] {
+        rig.dispatch(bravo, &wrap_application(&inner), 1_300).unwrap();
+        let replies = rig.drain(bravo);
+        assert_eq!(location(&replies), [at]);
+        assert!(system_lines(&replies).iter().any(|line| line.contains("frozen")));
+    }
+    let lines = rig.realm("Bravo", "goto 10 20 30");
+    assert!(lines.iter().any(|line| line.contains("frozen")), "{lines:?}");
+    assert_eq!(pose(&rig, "Bravo").position, at);
+    rig.logout("Bravo");
+    rig.login("Bravo", true);
+    walk(&mut rig, "Bravo", step, 2_000);
+    assert_eq!(pose(&rig, "Bravo").position, step);
+}
+
+fn jail_bravo(rig: &mut Rig, on: bool) -> String {
+    let account = rig.session(rig.guid("Alpha")).account_guid;
+    let guid = rig.guid("Bravo");
+    let server = &mut rig.server;
+    gm_powers_routing::jail(
+        account,
+        &server.options,
+        &mut server.sessions,
+        &mut server.world,
+        &mut server.membership,
+        1_000,
+        guid,
+        on,
+        osfr_tools::admin::moderation::jail_spot().unwrap(),
+    ).unwrap()
+}
+
+#[test]
+fn g5_jail_offline_reentry_blocks_bundled_rescue_and_instance_escape() {
+    if !test_support::bin_test_target("g5") {
+        return;
+    }
+    use AccountRole::{Admin, Player};
+    let mut rig = three("g5-jail-offline", [Admin, Player, Player]);
+    let bravo = rig.guid("Bravo");
+    let before = pose(&rig, "Bravo");
+    let spot = osfr_tools::admin::moderation::jail_spot().unwrap();
+    rig.logout("Bravo");
+    jail_bravo(&mut rig, true);
+    let lines = rig.realm("Alpha", "move Bravo Test Snowhill");
+    assert!(lines.iter().any(|l| l.contains("release or unfreeze")), "{lines:?}");
+    rig.login("Bravo", false);
+    let mut bundle = vec![0, 25];
+    for op in [13, 10, 122] {
+        let child = wrap_application(&[op, 0]);
+        bundle.push(child.len() as u8);
+        bundle.extend(child);
+    }
+    rig.dispatch(bravo, &bundle, 300).unwrap();
+    let first = rig.drain(bravo);
+    assert!(rig.session(bravo).gateway.is_world_loaded());
+    assert!(first.contains(&wrap_application(&[35, 0, 32, 0, 1])));
+    assert!(system_lines(&first).iter().any(|l| l.contains("Teleport to Safety")));
+    assert_eq!(pose(&rig, "Bravo").position, spot);
+    let held = rig.server.test_location(bravo).unwrap();
+    for target in [rig.server.test_field_child(), rig.server.test_child()] {
+        assert!(rig.server.test_transfer(bravo, target, false).is_err());
+        assert_eq!(rig.server.test_location(bravo).unwrap(), held);
+    }
+    walk(&mut rig, "Bravo", before.position, 400);
+    assert_eq!(pose(&rig, "Bravo").position, spot);
+    rig.logout("Bravo");
+    jail_bravo(&mut rig, false);
+    rig.login("Bravo", true);
+    assert_eq!(pose(&rig, "Bravo"), before);
+}
+
+#[test]
+fn g5_jail_release_during_loading_clears_the_pending_hold() {
+    if !test_support::bin_test_target("g5") {
+        return;
+    }
+    use AccountRole::{Admin, Player};
+    let mut rig = three("g5-jail-loading", [Admin, Player, Player]);
+    let bravo = rig.guid("Bravo");
+    jail_bravo(&mut rig, true);
+    rig.logout("Bravo");
+    rig.login("Bravo", false);
+    let result = jail_bravo(&mut rig, false);
+    assert!(result.contains("in place"), "{result}");
+    for op in [13, 10] {
+        rig.dispatch(bravo, &wrap_application(&[op, 0]), 300).unwrap();
+    }
+    assert!(!rig.drain(bravo).contains(&wrap_application(&[35, 0, 32, 0, 1])));
+    let [x, y, z] = pose(&rig, "Bravo").position;
+    let step = [x + 1.0, y, z];
+    walk(&mut rig, "Bravo", step, 1_100);
+    assert_eq!(pose(&rig, "Bravo").position, step);
+}
+
 /// `realm goto <name>` lands the GM on the player, `realm bring <name>` lands the player on
 /// the GM, and `realm goto <NPC>` is still the developer teleport.
 #[test]

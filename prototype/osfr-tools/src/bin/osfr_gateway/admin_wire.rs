@@ -103,20 +103,20 @@ fn store_target(shared: &Shared, guid: u64) -> audit::Target {
     audit_target(&shared.store, Some(guid))
 }
 
-pub(super) fn inventory(shared: &Shared, caller: &Caller, id: &str) -> Answer {
+pub(super) fn inspect(shared: &Shared, caller: &Caller, id: &str, kind: View) -> Answer {
     caller.need("view")?;
     let guid = character_id(id)?;
     let actor = editor(caller);
-    let view = world_within(shared, EDIT_WAIT, move |server| {
-        edits::inventory(&host(server), &actor, guid)
+    let data = world_within(shared, EDIT_WAIT, move |server| {
+        view(&host(server), &actor, guid, kind)
     })?
     .map_err(edit_error)?;
-    Ok(json_reply(200, json!(view)))
+    Ok(json_reply(200, data))
 }
 
 /// What an edit answers with, read after it: the inventory, the coins, the quests or the jobs.
 #[derive(Clone, Copy)]
-enum View {
+pub(super) enum View {
     Inventory,
     Coins,
     Quests,
@@ -190,13 +190,18 @@ struct AddBody {
 }
 
 #[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct RemoveRow {
-    #[serde(default)]
-    slot: Option<i32>,
-    #[serde(default)]
-    item_id: Option<i32>,
-    count: Value,
+#[serde(untagged, deny_unknown_fields)]
+enum RemoveRow {
+    Reviewed {
+        slot: i32,
+        count: u32,
+        expected: admin_edits::StackReview,
+    },
+    Legacy {
+        slot: Option<i32>,
+        item_id: Option<i32>,
+        count: Value,
+    },
 }
 
 #[derive(Deserialize)]
@@ -205,13 +210,20 @@ struct RemoveBody {
     items: Vec<RemoveRow>,
 }
 
-fn removal(row: &RemoveRow) -> Result<Removal, Reply> {
-    let pick = match (row.slot, row.item_id) {
+fn removal(row: RemoveRow) -> Result<Removal, Reply> {
+    let (slot, item_id, count) = match row {
+        RemoveRow::Reviewed { slot, count, expected } => return Ok(Removal {
+            pick: Pick::ReviewedSlot(slot, expected),
+            amount: Amount::Count(count),
+        }),
+        RemoveRow::Legacy { slot, item_id, count } => (slot, item_id, count),
+    };
+    let pick = match (slot, item_id) {
         (Some(slot), None) => Pick::Slot(slot),
         (None, Some(item)) => Pick::Item(item),
         _ => return Err(error(400, "each row names a slot or an item_id")),
     };
-    let amount = match &row.count {
+    let amount = match &count {
         Value::String(all) if all == "all" => Amount::All,
         count => Amount::Count(
             count
@@ -221,6 +233,22 @@ fn removal(row: &RemoveRow) -> Result<Removal, Reply> {
         ),
     };
     Ok(Removal { pick, amount })
+}
+
+#[test]
+fn reviewed_stack_cannot_fall_back_to_unchecked_removal() {
+    let mut row = json!({"slot": 7, "count": 1, "expected": {
+        "item_id": 11, "count": 3, "stored_count": 0, "consumed_count": 0,
+        "tint": 0, "equipped": []
+    }});
+    let parsed: RemoveRow = serde_json::from_value(row.clone()).unwrap();
+    assert!(matches!(removal(parsed), Ok(Removal {
+        pick: Pick::ReviewedSlot(7, _), amount: Amount::Count(1)
+    })));
+    row["expected"]["equipped"] = Value::Null;
+    assert!(serde_json::from_value::<RemoveRow>(row.clone()).is_err());
+    row["expected"] = Value::Null;
+    assert!(serde_json::from_value::<RemoveRow>(row).is_err());
 }
 
 pub(super) fn inventory_edit(
@@ -241,7 +269,7 @@ pub(super) fn inventory_edit(
         }
     } else {
         let body: RemoveBody = parse(request)?;
-        Edit::RemoveItems(body.items.iter().map(removal).collect::<Result<_, _>>()?)
+        Edit::RemoveItems(body.items.into_iter().map(removal).collect::<Result<_, _>>()?)
     };
     edit(shared, caller, guid, change, View::Inventory)
 }
@@ -787,6 +815,8 @@ fn location(server: &Server, guid: u64) -> Option<Value> {
 struct MoveBody {
     op: String,
     #[serde(default)]
+    reason: Option<String>,
+    #[serde(default)]
     to: Option<Value>,
 }
 
@@ -828,12 +858,28 @@ fn destination(to: Option<&Value>) -> Result<Destination, Reply> {
     Ok(Destination::At(spot))
 }
 
+pub(super) fn destinations(shared: &Shared, caller: &Caller) -> Answer {
+    caller.need("move")?;
+    let rows = osfr_tools::gameplay::Gameplay::staff_warpstones(shared.content.as_deref(), |name, position| {
+        json!({ "name": name, "position": position })
+    }).map_err(|_| error(503, "could not read this realm's travel table"))?;
+    Ok(json_reply(200, Value::Array(rows)))
+}
+
 /// Goto and bring move the staff member's own character or to it; send moves the player alone.
 pub(super) fn move_player(shared: &Shared, caller: &Caller, request: &Request, id: &str) -> Answer {
     caller.need("move")?;
     let guid = character_id(id)?;
     let body: MoveBody = parse(request)?;
-    let (role, actor) = (caller.role, panel_actor(caller));
+    let (role, mut actor) = (caller.role, panel_actor(caller));
+    actor.reason = admin::clean_text(body.reason.as_deref()).map_err(|text| error(400, text))?;
+    if body.reason.is_some() && actor.reason.is_none() {
+        return Err(error(400, "provide a reason or omit the field"));
+    }
+    if matches!(body.op.as_str(), "bring" | "send") {
+        admin::moderation::may_act(&load_store(shared)?, caller.account, guid, "move")
+            .map_err(refusal)?;
+    }
     let op = body.op;
     let destination = match op.as_str() {
         "goto" | "bring" => None,
@@ -845,9 +891,10 @@ pub(super) fn move_player(shared: &Shared, caller: &Caller, request: &Request, i
             ("goto", _) => gm_powers::goto(role, Who::Guid(guid)),
             ("bring", _) => gm_powers::bring(role, Who::Guid(guid)),
             (_, Some(Destination::Beside(other))) => match online_session(server, other) {
-                Some(there) => {
+                Some(there) if there.gateway.state().zone_id == 0 => {
                     gm_powers::send(role, Who::Guid(guid), there.gateway.state().position)
                 }
+                Some(_) => Err("the destination player has left the open world"),
                 None => Err("that player is not online"),
             },
             (_, Some(Destination::At(position))) => {

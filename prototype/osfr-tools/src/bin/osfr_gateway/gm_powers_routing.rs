@@ -198,10 +198,11 @@ fn target_of(world: &SharedWorld, me: u64, power: &Power) -> Option<u64> {
     }
 }
 
-/// The panel's moderation hold: `on` sends `guid` to `spot` (online, or its save as `send`
-/// does) and holds it there with the staff freeze, across its relogs until a release or a
-/// restart; release lifts the hold where it stands. The caller checked the role and hierarchy
-/// and writes the audit row.
+const JAIL_NOTICE: &str =
+    "A GM has jailed you. Movement and travel are locked until a GM releases you.";
+
+/// The panel checks role and hierarchy and records the audit row. A jail survives logout,
+/// but not a restart. Return travel is best effort: a busy player must still be releasable.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn jail(
     account: u64,
@@ -214,60 +215,171 @@ pub(super) fn jail(
     on: bool,
     spot: [f32; 3],
 ) -> Result<String, String> {
-    if on && world.gm.frozen.contains(&guid) {
-        return Err("unfreeze that player before jailing them".into());
-    }
-    if world.gm.jailed.contains(&guid) == on {
-        return Err(if on {
-            "that player is already jailed".into()
-        } else {
-            "that player is not jailed".into()
-        });
-    }
-    let moved = if on {
-        let by = Mover {
-            account,
-            session: 0,
-            character: 0,
-        };
+    let by = Mover {
+        account,
+        session: 0,
+        character: 0,
+    };
+    let (notice, reply) = if on {
+        if world.gm.frozen.contains(&guid) {
+            return Err("unfreeze that player before jailing them".into());
+        }
+        if world.gm.jailed.contains_key(&guid) {
+            return Err("that player is already jailed".into());
+        }
+        if world.gm.watching.contains_key(&guid) {
+            return Err("that player is spectating or following".into());
+        }
         let request = AdminMove {
             target: MoveTarget::Guid(guid),
             position: spot,
             rotation: None,
         };
-        admin_move::move_character(by, options, sessions, world, membership, now_ms, request)?
+        let (back, moved) = admin_move::move_with_origin(
+            by, options, sessions, world, membership, now_ms, request,
+        )?;
+        world.gm.jailed.insert(guid, gm_powers::Jail { spot, back });
+        (JAIL_NOTICE, format!("Jailed {}. {moved}", name(world, guid)))
     } else {
-        String::new()
-    };
-    if on {
-        world.gm.jailed.insert(guid);
-    } else {
-        world.gm.jailed.remove(&guid);
-    }
-    // Online: held (or let go) at once and told; a pending relocation is left to the tick,
-    // which holds every jailed character. Offline: held from its next login.
-    let held = on || world.gm.frozen.contains(&guid);
-    if let Some(other) = session_key(world, guid).and_then(|key| sessions.get_mut(&key)) {
-        other
-            .gateway
-            .set_staff_motion(held.then_some(StaffMotion::Held));
-        let notice = if on {
-            "A GM has jailed you; you stay here until a GM releases you."
-        } else {
-            "A GM has released you from jail; you can move again."
+        // Remove before the return trip so it passes the same checks as every other move.
+        let jail = world.gm.jailed.remove(&guid).ok_or("that player is not jailed")?;
+        // Never return somebody under the terrain. For offline returns this same recovery
+        // check runs when the character next logs in.
+        let back = session_key(world, guid)
+            .and_then(|key| sessions.get(&key))
+            .and_then(|session| session.gateway.gameplay())
+            .and_then(|game| game.recover_login_pose(&jail.back))
+            .map_or(jail.back, |(safe, _)| safe);
+        let request = AdminMove {
+            target: MoveTarget::Guid(guid),
+            position: back.position,
+            rotation: Some(back.rotation),
         };
-        let told = [client_freeze(held), chat::system(notice)]
-            .iter()
-            .try_for_each(|packet| other.sender.queue_message(&wrap_application(packet)));
-        if let Err(error) = told {
-            eprintln!("gm powers: jail notice to {guid}: {error}");
+        let result = admin_move::move_character(
+            by, options, sessions, world, membership, now_ms, request,
+        );
+        let who = name(world, guid);
+        match result {
+            Ok(moved) => (
+                "A GM has released you from jail. You can move and travel again.",
+                format!("Released {who}. {moved}"),
+            ),
+            Err(why) => (
+                "A GM has released you from jail here. You can move or use Teleport to Safety.",
+                format!("Released {who} in place. Could not return them: {why}."),
+            ),
+        }
+    };
+    // Between login and Loaded the selected owner is not in active_sessions yet.
+    if let Some(other) = sessions.values_mut()
+        .find(|s| s.selected_character && s.character_guid == guid)
+    {
+        other.gateway.set_staff_motion(on.then_some(StaffMotion::Held));
+        if other.gateway.is_world_loaded() {
+            notify_hold(other, on, notice);
         }
     }
-    Ok(if on {
-        format!("Jailed {}. {moved}", name(world, guid))
-    } else {
-        format!("Released {}.", name(world, guid))
-    })
+    Ok(reply)
+}
+
+/// Install the jail before the first Ready/Loaded or movement packet, not on the next tick.
+/// The caller has parsed and budgeted every child, including both tunnel variants.
+pub(super) fn guard_request(
+    session: &mut Session,
+    world: &SharedWorld,
+    children: &[Vec<u8>],
+) -> Result<bool, Box<dyn std::error::Error>> {
+    let guid = session.character_guid;
+    if !world.gm.held(guid) {
+        return Ok(false);
+    }
+    if !session.gateway.is_logged_in() && let Some(jail) = world.gm.jailed.get(&guid) {
+        // Loading a save may have recovered a different pose. Bind the configured anchor
+        // before building the login snapshot; never reinterpret it in another scene.
+        let state = session.gateway.state();
+        if state.zone_id != OPEN_WORLD_ZONE {
+            return Err("jailed character is not in the open world".into());
+        }
+        let rotation = state.rotation;
+        session.gateway.restore_saved_pose(OPEN_WORLD_ZONE, jail.spot, rotation)?;
+        session.gateway.set_staff_motion(Some(StaffMotion::Held));
+    }
+    if !session.gateway.is_world_loaded() {
+        return Ok(false);
+    }
+    // 164 otherwise relays even a clamped jump to neighbours. Atlas (90) starts loading
+    // client-side, so complete it in place just as for a normal refused teleport.
+    let mut jump = false;
+    for child in children {
+        if !matches!(child.get(..2), Some([5 | 6, 0])) {
+            continue;
+        }
+        match child.get(7..9) {
+            Some([58 | 90 | 122, 0]) => {
+                refuse_travel(session, world, true)?;
+                return Ok(true);
+            }
+            Some([164, 0]) => jump = true,
+            _ => {}
+        }
+    }
+    if jump {
+        refuse_travel(session, world, false)?;
+    }
+    Ok(jump)
+}
+
+/// Check the staged result, not just known travel opcodes. This catches NPCs, minigames,
+/// houses, dev commands, party/instance transfers and server-driven moves before save or
+/// fanout. Unrelated gameplay, including gifts and inventory edits, still commits.
+pub(super) fn guard_commit(
+    session: &mut Session,
+    world: &SharedWorld,
+    staged: &Gateway,
+    outcome: &mut GatewayOutcome,
+) -> Result<bool, Box<dyn std::error::Error>> {
+    let guid = session.character_guid;
+    if !session.selected_character || !world.gm.held(guid) {
+        return Ok(false);
+    }
+    let here = session.gateway.state();
+    if outcome.began_zoning
+        || staged.state().zone_id != here.zone_id
+        || staged.state().position != here.position
+        || staged.visiting_house() != session.gateway.visiting_house()
+        || staged.staff_motion() != Some(StaffMotion::Held)
+    {
+        // Don't flood the client if a periodic scene tick repeatedly attempts a move.
+        if !outcome.applications.is_empty() {
+            refuse_travel(session, world, true)?;
+        }
+        return Ok(true);
+    }
+    if outcome.entered_world && world.gm.jailed.contains_key(&guid) {
+        outcome.replies.push(wrap_application(&client_freeze(true)));
+        outcome.replies.push(wrap_application(&chat::system(JAIL_NOTICE)));
+    }
+    Ok(false)
+}
+
+fn refuse_travel(
+    session: &mut Session,
+    world: &SharedWorld,
+    explain: bool,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let here = session.gateway.state();
+    let location = osfr_tools::dev_teleport::location_packet(here.position, here.rotation);
+    session.queue_shared_message(&wrap_application(&location))?;
+    session.queue_shared_message(&wrap_application(&client_freeze(true)))?;
+    if explain {
+        let reason = if world.gm.jailed.contains_key(&session.character_guid) {
+            "You are jailed. Travel and Teleport to Safety are locked until a GM releases you."
+        } else {
+            "You are frozen. Travel and Teleport to Safety are locked until a GM releases you."
+        };
+        session.queue_shared_message(&wrap_application(&chat::system(reason)))?;
+    }
+    Ok(())
 }
 
 /// What the panel shows of the powers: those of the staff member's own character `me` (none
@@ -281,7 +393,7 @@ pub(super) fn state(world: &SharedWorld, me: Option<u64>) -> serde_json::Value {
         "following": match watch { Some(Watch::Follow { target, .. }) => Some(*target), _ => None },
         "flying": me.is_some_and(|guid| world.gm.flying.contains(&guid)),
         "frozen": world.gm.frozen,
-        "jailed": world.gm.jailed,
+        "jailed": world.gm.jailed.keys().collect::<Vec<_>>(),
     })
 }
 
@@ -302,6 +414,9 @@ fn apply(
         power,
         Power::Bring(_) | Power::Goto(_) | Power::Fly(_) | Power::Waypoint(WaypointOp::Go(_))
     );
+    if world.gm.held(guid) && (moves_self || matches!(power, Power::Spectate(_) | Power::Follow(..))) {
+        return Err("you cannot move or watch another player while jailed or frozen".into());
+    }
     if moves_self && world.gm.watching.contains_key(&guid) {
         return Err("stop spectating or following first".into());
     }
@@ -443,7 +558,7 @@ pub(super) fn tick(
             .sender
             .queue_message(&wrap_application(&chat::system(&line)))?;
     }
-    let motion = if world.gm.frozen.contains(&guid) || world.gm.jailed.contains(&guid) {
+    let motion = if world.gm.held(guid) {
         Some(StaffMotion::Held)
     } else if world.gm.flying.contains(&guid) {
         Some(StaffMotion::Flight)
@@ -451,7 +566,7 @@ pub(super) fn tick(
         None
     };
     if loaded && motion.is_some() && session.gateway.staff_motion() != motion {
-        // A pending relocation token is left alone; the next tick tries again.
+        // Flight waits for a pending arrival; a hold always wins in a loaded scene.
         session.gateway.set_staff_motion(motion);
     }
     let listed =
@@ -686,6 +801,9 @@ pub(super) fn commit(
     now_ms: u64,
     stage: impl FnOnce(&mut Gateway) -> io::Result<GatewayOutcome>,
 ) -> Result<(), String> {
+    if world.gm.held(session.character_guid) {
+        return Err("You cannot travel while jailed or frozen.".into());
+    }
     let previous = session.gateway.state().clone();
     let mut staged = session.gateway.clone();
     let outcome = stage(&mut *staged).map_err(|error| error.to_string())?;
@@ -757,6 +875,9 @@ fn freeze(
     on: bool,
 ) -> Result<String, String> {
     let target = online(world, me, who)?;
+    if world.gm.jailed.contains_key(&target) {
+        return Err("that player is jailed; release them from jail instead".into());
+    }
     if world.gm.frozen.contains(&target) == on {
         return Err(if on {
             "that player is already frozen".into()
@@ -766,9 +887,6 @@ fn freeze(
     }
     if world.gm.watching.contains_key(&target) {
         return Err("that player is spectating or following".into());
-    }
-    if world.gm.jailed.contains(&target) {
-        return Err("that player is jailed; release them from jail instead".into());
     }
     let other = session_key(world, target)
         .and_then(|key| sessions.get_mut(&key))
@@ -786,24 +904,31 @@ fn freeze(
         return Err("that player is between places; try again".into());
     }
     let notice = if on {
-        "A GM has frozen you in place."
+        "A GM has frozen you in place. Movement and travel are locked."
     } else {
         "A GM has released you; you can move again."
     };
-    let sent = [client_freeze(on), chat::system(notice)]
-        .iter()
-        .try_for_each(|packet| other.sender.queue_message(&wrap_application(packet)));
+    notify_hold(other, on, notice);
     if on {
         world.gm.frozen.insert(target);
     } else {
         world.gm.frozen.remove(&target);
     }
-    sent.map_err(|error| error.to_string())?;
     Ok(format!(
         "{} {}.",
         if on { "Froze" } else { "Released" },
         name(world, target)
     ))
+}
+
+/// A queue error cannot undo an applied hold/release or turn its audit row into a refusal.
+fn notify_hold(session: &mut Session, on: bool, notice: &str) {
+    for packet in [client_freeze(on), chat::system(notice)] {
+        if let Err(error) = session.queue_shared_message(&wrap_application(&packet)) {
+            eprintln!("gm powers: hold notice to {}: {error}", session.character_guid);
+            break;
+        }
+    }
 }
 
 /// The client's own 35/32 `PlayerUpdatePacketFreeze`: header then one bool (case 0x20 of

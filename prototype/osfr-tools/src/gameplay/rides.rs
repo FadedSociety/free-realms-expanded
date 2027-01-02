@@ -1,6 +1,7 @@
 //! Ride and pet glue for `Gameplay`; the rules live in `crate::mounts` and `crate::pets`. The pet
 //! glue moved here verbatim from the hub (T458).
 use super::*;
+use crate::consumable_effects::StaffEffect;
 use crate::item_bar::use_wire;
 
 mod pet_earn;
@@ -93,10 +94,33 @@ impl Gameplay {
         // Opcode 125 has no verified gliding bit. Use the same upper bound on
         // foot with a parachute, without making the player count as mounted.
         let top = ride.or_else(|| gameplay.mounts.as_ref()?.parachute_speed());
-        let base = crate::movement::SpeedModifiers::riding(top);
+        let mut base = crate::movement::SpeedModifiers::riding(top);
         let run = if ride.is_none() { gameplay.run_factor() } else { 1.0 };
+        // The validator floors buff multipliers at one. Reduce the base instead for
+        // staff slow, leaving rides and ordinary gameplay's movement policy alone.
+        if gameplay.consumable_effects.staff == StaffEffect::Slow && run < 1.0 {
+            base.base_speed_per_second *= run;
+            return base.with_speed_bonus(gameplay.happy_pet_speed_bonus());
+        }
         let bonus = base.base_speed_per_second * (run - 1.0) + gameplay.happy_pet_speed_bonus();
         base.with_speed_bonus(bonus)
+    }
+
+    /// As for speed scrolls, the ride catalogue owns the native on-foot speed.
+    pub fn staff_speed_available(&self) -> bool {
+        self.mounts.is_some() && !self.is_mounted()
+    }
+
+    /// Update both the movement allowance and the client's 38/7 speed. During a
+    /// ride, expiry changes the speed that dismount will restore, not the ride.
+    pub fn set_staff_effect(&mut self, guid: u64, effect: StaffEffect) -> Option<Vec<u8>> {
+        let old = std::mem::replace(&mut self.consumable_effects.staff, effect);
+        if old.speed_factor() == effect.speed_factor() {
+            return None;
+        }
+        let run = self.run_factor();
+        let bonus = self.happy_pet_speed_bonus();
+        self.mounts.as_mut()?.sync_run_speed(guid, run, bonus, false)
     }
 
     fn run_factor(&self) -> f32 {

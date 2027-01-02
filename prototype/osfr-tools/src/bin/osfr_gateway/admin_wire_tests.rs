@@ -808,7 +808,7 @@ fn admin_moves_send_goto_and_bring_go_through_g5() {
     let sent = post(
         &mut rig,
         &path,
-        json!({"op": "send", "to": {"zone": 0, "position": spot}}),
+        json!({"op": "send", "to": {"zone": 0, "position": spot}, "reason": "Help with a stuck character"}),
         &ada,
     );
     let sent = ok(sent);
@@ -819,6 +819,18 @@ fn admin_moves_send_goto_and_bring_go_through_g5() {
     );
     assert_eq!(sent["zone"], 0);
     assert_eq!(rows_of(&files, "send")[0].target.character_id, Some(pip));
+    assert_eq!(rows_of(&files, "send")[0].reason.as_deref(), Some("Help with a stuck character"));
+    let mo = sign_in(&mut rig, MO_HANDLE);
+    assert_eq!(get(&mut rig, "/admin/api/destinations", Some(&mo)).status, 403);
+    let stones = ok(get(&mut rig, "/admin/api/destinations", Some(&ada)));
+    assert!(stones.as_array().unwrap().iter().any(|d| {
+        d["name"].as_str().is_some_and(|s| !s.is_empty())
+            && d["position"].as_array().is_some_and(|p| p.len() == 3 && p.iter().all(Value::is_number))
+    }));
+    for reason in ["  ", "invalid\nreason"] {
+        let body = json!({"op":"send", "to":{"position":spot}, "reason":reason});
+        assert_eq!(post(&mut rig, &path, body, &ada).status, 400);
+    }
     assert_eq!(
         post(
             &mut rig,
@@ -885,6 +897,7 @@ fn admin_jail_holds_a_player_until_release() {
     let pip = guid(PIP);
     let mo = sign_in(&mut rig, MO_HANDLE);
     let moderate = format!("/admin/api/players/{pip}/moderate");
+    let before = rig.server.sessions[&pip_key].gateway.state().clone();
     // The hierarchy holds: a moderator cannot jail an admin.
     let admin = format!("/admin/api/players/{}/moderate", guid(ADA));
     assert_eq!(
@@ -904,19 +917,24 @@ fn admin_jail_holds_a_player_until_release() {
         (now[0] - spot[0]).abs() < 0.1 && (now[2] - spot[2]).abs() < 0.1,
         "{now:?} vs {spot:?}"
     );
-    assert!(rig.server.world.gm.jailed.contains(&pip));
+    assert!(rig.server.world.gm.jailed.contains_key(&pip));
+    let held = Some(osfr_tools::movement::StaffMotion::Held);
+    assert_eq!(rig.server.sessions[&pip_key].gateway.staff_motion(), held);
     assert!(said(&rig.drain(pip_key), "A GM has jailed you"));
     assert_eq!(
         post(&mut rig, &moderate, json!({"op": "jail"}), &mo).status,
         409,
         "already jailed"
     );
-    // A relog does not walk out: the next tick holds the character again, at the jail.
+    // A hold blocks travel, not account edits. Release must not overwrite this newer save.
+    let ada = sign_in(&mut rig, ADA_HANDLE);
+    let wallet = format!("/admin/api/players/{pip}/coins");
+    let set = ok(post(&mut rig, &wallet, json!({"op": "set", "amount": 40}), &ada));
+    assert_eq!(set["coins"], 40);
+    // A relog does not walk out: the hold is already in force before the next tick.
     let session = rig.server.sessions.remove(&pip_key).unwrap();
     rig.server.end_session(pip_key, session, "test_leave");
     let back = rig.join(PIP).unwrap();
-    told(&mut rig);
-    let held = Some(osfr_tools::movement::StaffMotion::Held);
     assert_eq!(rig.server.sessions[&back].gateway.staff_motion(), held);
     let now = rig.server.sessions[&back].gateway.state().position;
     assert!(
@@ -927,7 +945,10 @@ fn admin_jail_holds_a_player_until_release() {
     assert_eq!(released["moderation"][0]["action"], "release");
     assert!(rig.server.world.gm.jailed.is_empty());
     assert_eq!(rig.server.sessions[&back].gateway.staff_motion(), None);
+    assert_eq!(rig.server.sessions[&back].gateway.state(), &before);
     assert!(said(&rig.drain(back), "released you from jail"));
+    let after = ok(post(&mut rig, &wallet, json!({"op": "give", "amount": 1}), &ada));
+    assert_eq!(after["coins"], 41);
     let rows = rows_of(&files, "jail");
     assert_eq!(
         (rows[0].reason.as_deref(), rows[0].target.character_id),
@@ -1021,6 +1042,24 @@ fn admin_the_map_lists_zone_players_and_the_install_map() {
 /// jobs and the active job before and after, undone by its key. Complete is not Grant: it
 /// finishes the quests before the one named, so the next quest of the chain is offered.
 #[test]
+fn admin_role_changes_require_fresh_login_and_cannot_elevate_self() {
+    let Some((_files, mut rig)) = panel("roles-http", SESSION_TTL, None) else { return };
+    let ada = sign_in(&mut rig, ADA_HANDLE);
+    let mo = sign_in(&mut rig, MO_HANDLE);
+    let path = format!("/admin/api/players/{}/role", guid(MO));
+    let grant = json!({"account":account(MO), "role":"admin", "expected":"moderator", "reason":"Host an event"});
+    assert_eq!(post(&mut rig, &path, grant.clone(), &mo).status, 403);
+    assert!(ok(post(&mut rig, &path, grant, &ada))["message"].is_string());
+    assert_eq!(get(&mut rig, "/admin/api/me", Some(&mo)).status, 401);
+    let promoted = sign_in(&mut rig, MO_HANDLE);
+    assert_eq!(ok(get(&mut rig, "/admin/api/me", Some(&promoted)))["role"], "admin");
+    let revoke = json!({"account":account(MO), "role":"moderator", "expected":"admin", "reason":"Event finished"});
+    assert_eq!(post(&mut rig, &path, revoke.clone(), &promoted).status, 403);
+    ok(post(&mut rig, &path, revoke, &ada));
+    assert_eq!(get(&mut rig, "/admin/api/me", Some(&promoted)).status, 401);
+}
+
+#[test]
 fn admin_jobs_learn_and_switch_and_complete_finishes_the_chain() {
     let Some((files, mut rig)) = panel("jobs", SESSION_TTL, None) else {
         return;
@@ -1049,6 +1088,8 @@ fn admin_jobs_learn_and_switch_and_complete_finishes_the_chain() {
     );
     told(&mut rig);
     let learned = ok(post(&mut rig, &format!("{base}/jobs"), learn.clone(), &ada));
+    let live = ok(get(&mut rig, &format!("{base}/jobs"), Some(&mo)));
+    assert_eq!(live["jobs"], learned["jobs"], "moderators see live, not stale saved levels");
     let row = |answer: &Value| {
         (answer["jobs"].as_array().into_iter().flatten())
             .find(|row| row["job_id"] == job)
@@ -1143,6 +1184,9 @@ fn admin_jobs_learn_and_switch_and_complete_finishes_the_chain() {
     // Fighting is for the Birds! (the bundled catalogue). Grant would leave them open.
     let complete = json!({"op": "complete", "quest_id": 3_957_750});
     let done = ok(post(&mut rig, &format!("{base}/quests"), complete, &ada));
+    let live = ok(get(&mut rig, &format!("{base}/quests"), Some(&ada)));
+    assert_eq!(live["done"], done["done"]);
+    assert_eq!(live["active"], done["active"]);
     let ids: Vec<u64> = (done["done"].as_array().into_iter().flatten())
         .filter_map(|row| row["quest_id"].as_u64())
         .collect();

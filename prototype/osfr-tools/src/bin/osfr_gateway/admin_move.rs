@@ -65,6 +65,20 @@ pub(super) fn move_character(
     now_ms: u64,
     request: AdminMove,
 ) -> Result<String, String> {
+    move_with_origin(admin, options, sessions, world, membership, now_ms, request)
+        .map(|(_, reply)| reply)
+}
+
+/// Jail needs the original pose from the same successful move, including offline moves.
+pub(super) fn move_with_origin(
+    admin: Mover,
+    options: &Options,
+    sessions: &mut SessionMap,
+    world: &mut SharedWorld,
+    membership: &mut World,
+    now_ms: u64,
+    request: AdminMove,
+) -> Result<(CharacterState, String), String> {
     let store = options
         .account_store
         .as_ref()
@@ -88,6 +102,12 @@ pub(super) fn move_character(
     if guid == admin.character {
         return Err("use realm goto to move yourself".into());
     }
+    if world.gm.held(guid) {
+        return Err("release or unfreeze that player before moving them".into());
+    }
+    if world.trade_recovery.contains_key(&guid) {
+        return Err("that character has a pending trade recovery".into());
+    }
     let owner = store
         .character(guid)
         .map(|record| record.owner_account_id)
@@ -97,7 +117,7 @@ pub(super) fn move_character(
         Some(key) => move_online(key, guid, &request, sessions, world, membership, now_ms)?,
         None => {
             let path = character_state_path(&options.state, guid);
-            let moved = osfr_tools::game_store::replace_pose(
+            let (saved, to) = osfr_tools::game_store::replace_pose(
                 &path,
                 OPEN_WORLD_ZONE,
                 request.position,
@@ -108,9 +128,12 @@ pub(super) fn move_character(
                 io::ErrorKind::InvalidInput => "that character was saved outside the open world",
                 _ => "that character's save could not be rewritten",
             })?;
-            // This committed offline move supersedes an earlier failed logout pose.
-            world.pending_placements.remove(&path);
-            moved
+            // A committed move supersedes a failed logout placement. Keep that last live
+            // pose for the way back, without writing a second, intermediate save.
+            let from = world.pending_placements.remove(&path)
+                .filter(|pose| pose.guid == guid && pose.zone_id == OPEN_WORLD_ZONE)
+                .unwrap_or(saved);
+            (from, to)
         }
     };
     let row = AdminMoveRow {
@@ -134,7 +157,7 @@ pub(super) fn move_character(
         eprintln!("security log: admin move of {guid} was not recorded");
         reply.push_str(" The security log row was NOT written.");
     }
-    Ok(reply)
+    Ok((from, reply))
 }
 
 /// Stage the move on a clone of the owning session's gateway and commit it through that

@@ -137,6 +137,9 @@ impl Gameplay {
                     item_id: item.definition_id,
                     name,
                     count: item.count,
+                    stored_count: item.stored_count,
+                    consumed_count: item.consumed_count,
+                    tint: item.tint,
                     icon,
                 }
             })
@@ -286,26 +289,29 @@ impl Gameplay {
     fn admin_remove(&mut self, rows: &[Removal], out: &mut Outcome) -> Result<(), AdminError> {
         let before = self.inventory.state().clone();
         for row in rows {
+            if let Pick::ReviewedSlot(id, expected) = &row.pick {
+                expected.check(self.inventory.state(), *id, row.amount)?;
+            }
             let stacks: Vec<(i32, u32)> = self
                 .inventory
                 .state()
                 .items
                 .iter()
                 .filter(|item| match row.pick {
-                    Pick::Slot(id) => item.id == id,
+                    Pick::Slot(id) | Pick::ReviewedSlot(id, _) => item.id == id,
                     Pick::Item(definition) => item.definition_id == definition,
                 })
                 .map(|item| (item.id, item.count))
                 .collect();
             let held: u64 = stacks.iter().map(|&(_, n)| u64::from(n)).sum();
             let what = match row.pick {
-                Pick::Slot(id) => format!("bag slot {id}"),
+                Pick::Slot(id) | Pick::ReviewedSlot(id, _) => format!("bag slot {id}"),
                 Pick::Item(definition) => format!("item {definition}"),
             };
             if stacks.is_empty() {
                 return Err(refused(format!("the bag holds no {what}")));
             }
-            let removed = match (row.amount, row.pick) {
+            let removed = match (row.amount, &row.pick) {
                 (Amount::All, _) => stacks
                     .iter()
                     .map(|&(id, n)| self.inventory.consume(id, n))
@@ -313,9 +319,11 @@ impl Gameplay {
                 (Amount::Count(n), _) if u64::from(n) > held => {
                     return Err(refused(format!("the bag holds only {held} of {what}")));
                 }
-                (Amount::Count(n), Pick::Slot(id)) => vec![self.inventory.consume(id, n)?],
+                (Amount::Count(n), Pick::Slot(id) | Pick::ReviewedSlot(id, _)) => {
+                    vec![self.inventory.consume(*id, n)?]
+                }
                 (Amount::Count(n), Pick::Item(definition)) => {
-                    vec![self.inventory.consume_definition(definition, n)?]
+                    vec![self.inventory.consume_definition(*definition, n)?]
                 }
             };
             out.replies

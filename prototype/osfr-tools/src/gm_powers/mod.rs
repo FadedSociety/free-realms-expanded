@@ -330,6 +330,14 @@ pub struct AuditRow {
     pub applied: bool,
 }
 
+/// The configured open-world hold and the pose to restore on release. Never retain a
+/// gameplay snapshot here: inventory and other changes during a hold must survive it.
+#[derive(Clone, Debug)]
+pub struct Jail {
+    pub spot: [f32; 3],
+    pub back: crate::character_store::CharacterState,
+}
+
 /// The live staff state. Session-only: a restart ends every spectate, follow, freeze and
 /// flight, and invisibility ends with its session (the registry flag is cleared at logout).
 #[derive(Clone, Debug, Default)]
@@ -340,13 +348,18 @@ pub struct GmPowers {
     pub frozen: BTreeSet<u64>,
     /// Jailed characters (the panel's moderation `jail`): held like `frozen`, but kept across
     /// their logouts until a release or a restart, so a relog does not walk out.
-    pub jailed: BTreeSet<u64>,
+    pub jailed: BTreeMap<u64, Jail>,
     /// Staff characters with the flight exemption.
     pub flying: BTreeSet<u64>,
     audit: VecDeque<AuditRow>,
 }
 
 impl GmPowers {
+    /// The authoritative hold, independent of the session's current movement token.
+    pub fn held(&self, guid: u64) -> bool {
+        self.frozen.contains(&guid) || self.jailed.contains_key(&guid)
+    }
+
     /// Keep `row`, dropping the oldest past [`AUDIT_ROWS`].
     pub fn record(&mut self, row: AuditRow) {
         if self.audit.len() == AUDIT_ROWS {

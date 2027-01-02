@@ -285,10 +285,44 @@ const SPEED: usize = 8;
 const NINJA_VARNISH: usize = 9;
 const SLOTS: usize = 10;
 
+/// One temporary staff overlay. It never occupies, cancels or extends a paid buff slot.
+/// The gateway owns the deadline and sends head changes only to the affected client.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StaffEffect {
+    #[default]
+    Reset,
+    BigHead,
+    SmallHead,
+    Slow,
+    Fast,
+    Tiny,
+    Giant,
+}
+
+impl StaffEffect {
+    pub fn scale(self) -> Option<f32> {
+        match self {
+            Self::Tiny => Some(0.5),
+            Self::Giant => Some(2.0),
+            _ => None,
+        }
+    }
+
+    pub fn speed_factor(self) -> f32 {
+        match self {
+            Self::Slow => 0.5,
+            Self::Fast => 1.75,
+            _ => 1.0,
+        }
+    }
+}
+
 /// One player's live effects. Session-only: nothing here is saved.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EffectStack {
     slots: [Option<Live>; SLOTS],
+    pub(crate) staff: StaffEffect,
     tool: Option<(i32, i32)>,
     bursts: Vec<Burst>,
     next_buff_id: i32,
@@ -299,6 +333,7 @@ impl Default for EffectStack {
     fn default() -> Self {
         Self {
             slots: [None; SLOTS],
+            staff: StaffEffect::Reset,
             tool: None,
             bursts: Vec::new(),
             next_buff_id: BUFF_ID_BASE,
@@ -399,7 +434,7 @@ impl EffectStack {
     }
 
     pub(crate) fn run_factor(&self) -> f32 {
-        match self.slots[SPEED].map(|live| live.spec.kind) {
+        self.staff.speed_factor() * match self.slots[SPEED].map(|live| live.spec.kind) {
             Some(Kind::Boost { percent, .. }) => 1.0 + percent as f32 / 100.0,
             _ => 1.0,
         }
@@ -505,7 +540,9 @@ impl EffectStack {
                 }
             }
             Kind::Scale { scale } => {
-                emit.both(encode_update_scale(guid, scale));
+                if self.staff.scale().is_none() {
+                    emit.both(encode_update_scale(guid, scale));
+                }
                 emit.to_self.push(row);
                 self.slots[SCALE] = Some(live);
             }
@@ -630,10 +667,10 @@ impl EffectStack {
                 Some(Kind::Transform { model_id, .. }) => model_id,
                 _ => 0,
             },
-            scale: match scale {
+            scale: self.staff.scale().unwrap_or(match scale {
                 Some(Kind::Scale { scale }) => scale,
                 _ => 1.0,
-            },
+            }),
             auras: self.started_aura().into_iter().collect(),
         }
     }
@@ -650,7 +687,9 @@ impl EffectStack {
         if let Some(Kind::Transform { model_id, .. }) = active(TRANSFORM) {
             packets.push(encode_temporary_appearance(model_id, guid));
         }
-        if let Some(Kind::Scale { scale }) = active(SCALE) {
+        if let Some(scale) = self.staff.scale() {
+            packets.push(encode_update_scale(guid, scale));
+        } else if let Some(Kind::Scale { scale }) = active(SCALE) {
             packets.push(encode_update_scale(guid, scale));
         }
         if active(AURA).is_some() && let Some((tag, composite)) = self.started_aura() {
@@ -695,7 +734,8 @@ impl EffectStack {
     /// Ends the effect in `slot` as an expiry (the transform reverts, the size resets).
     fn end(&mut self, guid: u64, slot: usize, emit: &mut Emit) {
         if let Some(live) = self.slots[slot].take() {
-            retire(guid, live, true, self.tool, emit);
+            let revert = slot != SCALE || self.staff.scale().is_none();
+            retire(guid, live, revert, self.tool, emit);
         }
     }
 
@@ -762,6 +802,32 @@ fn retire(guid: u64, live: Live, revert: bool, tool: Option<(i32, i32)>, emit: &
 #[cfg(test)]
 mod tool_tests {
     use super::*;
+
+    #[test]
+    fn admin_effects_preserve_food_slots_and_their_original_deadlines() {
+        let mut stack = EffectStack::default();
+        let spec = |kind| Spec { kind, duration_ms: 500, icon_id: 1, name_id: 1 };
+        stack.staff = StaffEffect::Tiny;
+        let food = spec(Kind::Scale { scale: 1.5 });
+        let (_, change) = stack.apply(7, [0.; 3], food, 0).unwrap();
+        assert!(change.to_nearby.is_empty());
+        assert_eq!(stack.visual().scale, 0.5);
+        assert!(stack.resend_to_self(7, 100).contains(&encode_update_scale(7, 0.5)));
+        stack.staff = StaffEffect::Reset;
+        assert_eq!(stack.visual().scale, 1.5);
+        stack.staff = StaffEffect::Giant;
+        assert!(stack.tick(7, 500).to_nearby.is_empty());
+        assert_eq!(stack.visual().scale, 2.);
+        stack.staff = StaffEffect::Slow;
+        assert_eq!(stack.visual().scale, 1.);
+        let speed = spec(Kind::Boost { raises: Boosted::Speed, percent: 50 });
+        stack.apply(7, [0.; 3], speed, 500).unwrap();
+        assert_eq!(stack.run_factor(), 0.75);
+        stack.staff = StaffEffect::Reset;
+        assert_eq!(stack.run_factor(), 1.5);
+        stack.tick(7, 1000);
+        assert_eq!(stack.run_factor(), 1.);
+    }
 
     #[test]
     fn expiry_restores_the_current_tool_and_switching_tools_clears_the_old_stat() {

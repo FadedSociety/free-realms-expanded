@@ -1174,6 +1174,10 @@ impl WarpRegistry {
         self.attuned.contains(&destination_id)
     }
 
+    pub(crate) fn warpstones(&self) -> impl Iterator<Item = &WarpDestination> {
+        self.destinations.iter().filter(|d| d.is_warpstone)
+    }
+
     pub fn destination(&self, destination_id: i32) -> Option<&WarpDestination> {
         self.destinations
             .iter()

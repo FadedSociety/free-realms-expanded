@@ -107,6 +107,10 @@ pub fn may_act(
 pub fn jail_spot() -> Option<[f32; 3]> {
     let document: serde_json::Value =
         serde_json::from_str(include_str!("../../data/content/moderation.json")).ok()?;
+    // The admin relocation and its offline save rewrite both target the open world only.
+    if document["jail"]["zone_id"].as_u64()? != 0 {
+        return None;
+    }
     let at = document["jail"]["position"].as_array()?;
     let bound = crate::character_store::MAX_COMPONENT_MAGNITUDE;
     let mut spot = [0.0f32; 3];

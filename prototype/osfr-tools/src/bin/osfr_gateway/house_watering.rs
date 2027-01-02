@@ -21,6 +21,9 @@ pub(super) fn route(me: &mut Session, inner: &[u8], options: &Options, world: &m
     let Some((owner, fixture)) = me.gateway.gameplay().and_then(|game| game.jackpot_visit(inner, at)) else {
         return Ok(false);
     };
+    if me.pending_housing.inspection.is_some() {
+        return refuse(me, "Staff visits are read-only.");
+    }
     const UNAVAILABLE: &str = "Only friends can water an active Jackpot Plant.";
     if at.guid != visitor || owner == visitor || world.active_sessions.get(&visitor) != Some(&me.id)
         || world.trade_recovery.contains_key(&owner) || world.trade_recovery.contains_key(&visitor)

@@ -274,7 +274,8 @@ impl Viewer {
         Self {
             character: me.character_guid,
             account: me.account_guid,
-            visiting: game.visiting_house(),
+            // A staff inspection is not a qualifying visit for ratings.
+            visiting: game.visiting_house().filter(|_| me.pending_housing.inspection.is_none()),
         }
     }
 }
@@ -514,6 +515,8 @@ const FOLLOW_UP_MS: u64 = 2_000;
 pub(super) struct Pending {
     publish: Option<(u64, u64, Arc<[u8]>)>,
     pickup: Option<(u64, u64)>,
+    /// Authorized owner and lot for this scene only. Never a pass for list or enter.
+    pub(super) inspection: Option<(u64, u64)>,
 }
 
 impl Pending {
@@ -650,6 +653,9 @@ pub(super) fn stage(
         me.pending_housing.pickup = stage.pending.pickup;
     }
     let mut outcome = result?;
+    if outcome.began_zoning {
+        stage.pending.inspection = None;
+    }
     stage.pending.retain(gateway.visiting_house(), now_ms);
     if let Some(game) = gateway.gameplay() {
         project(me, game, options, world, sessions, stage.directory.as_ref(), &mut outcome.replies)?;

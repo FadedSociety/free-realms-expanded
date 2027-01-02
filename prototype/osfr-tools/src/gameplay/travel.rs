@@ -234,6 +234,18 @@ pub enum Presence {
 }
 
 impl Gameplay {
+    /// Staff travel uses the validated arrival poses, not the Atlas marker coordinates.
+    pub fn staff_warpstones<T>(
+        directory: Option<&Path>,
+        row: impl Fn(&str, &[f32]) -> T,
+    ) -> io::Result<Vec<T>> {
+        let registry = match directory {
+            Some(path) => registry(path)?,
+            None => WarpRegistry::curated(),
+        };
+        Ok(registry.warpstones().map(|d| row(&d.name, &d.position[..3])).collect())
+    }
+
     /// The host's answer for the next op 58 in this message (`None` clears it).
     pub fn lend_friend(&mut self, lend: Option<FriendLend>) {
         self.lent_friend = lend.map(Box::new);

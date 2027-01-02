@@ -44,6 +44,12 @@ use subtle::ConstantTimeEq;
 mod wire;
 #[path = "admin_gifts.rs"]
 mod gift_routes;
+#[path = "admin_roles.rs"]
+mod staff_roles;
+#[path = "admin_visit.rs"]
+mod visit;
+#[path = "admin_effects.rs"]
+pub(super) mod effects;
 
 /// (R) Local bounds: request head and body, connections at once, staff sessions, a panel file.
 const MAX_HEAD: usize = 8 * 1024;
@@ -590,6 +596,11 @@ fn authenticate(shared: &Shared, request: &Request) -> Result<Caller, Reply> {
         lock(&shared.sessions).retain(|session| session.digest != digest);
         return Err(error(403, "this account is not staff any more"));
     };
+    // A promotion revokes old tokens under the session lock while saving the store.
+    // Don't grant the new permissions to a request that read its token before that save.
+    if !lock(&shared.sessions).iter().any(|s| s.digest == digest && s.expires > Instant::now()) {
+        return Err(unauthorized());
+    }
     Ok(Caller {
         account,
         name,
@@ -718,10 +729,16 @@ fn api(shared: &Shared, request: &Request, rest: &str, peer: IpAddr) -> Answer {
         ("GET", ["players", id]) => caller.need("view").and_then(|()| profile(shared, id)),
         ("POST", ["players", id, "moderate"]) => moderate(shared, &caller, request, id),
         ("POST", ["players", id, "notes"]) => note(shared, &caller, request, id),
+        ("POST", ["players", id, "role"]) => staff_roles::handle(shared, &caller, request, id),
+        ("POST", ["players", id, "visit"]) => visit::handle(shared, &caller, request, id),
+        ("POST", ["players", id, "effects"]) => effects::handle(shared, &caller, request, id),
+        ("GET", ["destinations"]) => wire::destinations(shared, &caller),
+        ("GET", ["players", id, "quests"]) => wire::inspect(shared, &caller, id, wire::View::Quests),
+        ("GET", ["players", id, "jobs"]) => wire::inspect(shared, &caller, id, wire::View::Jobs),
         ("POST", ["announce"]) => announce(shared, &caller, request),
         ("GET", ["audit"]) => caller.need("view").and_then(|()| audit_page(shared, request)),
         // The other builders' facades (`admin_wire.rs`).
-        ("GET", ["players", id, "inventory"]) => wire::inventory(shared, &caller, id),
+        ("GET", ["players", id, "inventory"]) => wire::inspect(shared, &caller, id, wire::View::Inventory),
         ("POST", ["players", id, "inventory", op @ ("add" | "remove")]) => {
             wire::inventory_edit(shared, &caller, request, id, op)
         }

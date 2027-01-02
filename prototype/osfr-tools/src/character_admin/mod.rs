@@ -100,6 +100,9 @@ pub struct ItemRow {
     pub item_id: i32,
     pub name: String,
     pub count: u32,
+    pub stored_count: u32,
+    pub consumed_count: u32,
+    pub tint: i32,
     pub icon: i32,
 }
 
@@ -170,10 +173,59 @@ pub struct ItemPage {
     pub rows: Vec<ItemHit>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The stack and equipment assignments shown in the removal review, in inventory order.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StackReview {
+    item_id: i32,
+    count: u32,
+    stored_count: u32,
+    consumed_count: u32,
+    tint: i32,
+    equipped: Vec<Assignment>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Assignment {
+    profile_id: i32,
+    slot: i32,
+}
+
+impl StackReview {
+    pub(crate) fn check(
+        &self,
+        state: &crate::inventory::InventoryState,
+        slot: i32,
+        amount: Amount,
+    ) -> Result<(), AdminError> {
+        let stack = state.items.iter().find(|i| i.id == slot);
+        let worn = state.equipment.iter().filter(|e| e.item_id == slot);
+        if !stack.is_some_and(|i| {
+            i.definition_id == self.item_id && i.count == self.count
+                && i.stored_count == self.stored_count && i.consumed_count == self.consumed_count
+                && i.tint == self.tint
+        }) || !worn.map(|e| (e.profile_id, e.slot))
+            .eq(self.equipped.iter().map(|e| (e.profile_id, e.slot)))
+        {
+            return Err(AdminError::Conflict(
+                "That stack or its equipment changed. Refresh the inventory and review again.".into(),
+            ));
+        }
+        let available = self.count.saturating_sub(self.stored_count).saturating_sub(self.consumed_count);
+        if !matches!(amount, Amount::Count(n) if n > 0 && n <= available) {
+            return Err(refused(format!("only {available} available in this stack")));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Pick {
     /// A bag stack by instance id ([`ItemRow::slot`]).
     Slot(i32),
+    /// A single reviewed stack, guarded on the gameplay being edited.
+    ReviewedSlot(i32, StackReview),
     /// Every stack of an item definition.
     Item(i32),
 }
@@ -184,7 +236,7 @@ pub enum Amount {
     All,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Removal {
     pub pick: Pick,
     pub amount: Amount,
@@ -896,6 +948,38 @@ mod tests {
         assert!(Edit::Job(1, JobSet::Xp(MAX_JOB_XP + 1)).check().is_err());
         assert!(Edit::RemoveItems(Vec::new()).check().is_err());
         assert!(Edit::Apply(Change::default()).check().is_err());
+    }
+
+    #[test]
+    fn reviewed_stack_rejects_reuse_bank_changes_and_different_wearers() {
+        let mut state: crate::inventory::InventoryState = serde_json::from_value(serde_json::json!({
+            "coins": 3, "items": [{"definition_id": 99, "tint": 5, "id": 42, "count": 6,
+                "stored_count": 1, "consumed_count": 1, "last_cast_time": 0, "rental": null,
+                "ability_count": 0, "activate_enabled": false}],
+            "equipment": [{"profile_id": 2, "slot": 1, "item_id": 42, "category": 0}]
+        })).unwrap();
+        let review: StackReview = serde_json::from_value(serde_json::json!({
+            "item_id": 99, "count": 6, "stored_count": 1, "consumed_count": 1, "tint": 5,
+            "equipped": [{"profile_id": 2, "slot": 1}]
+        })).unwrap();
+        assert_eq!(review.check(&state, 42, Amount::Count(4)), Ok(()));
+        assert!(matches!(review.check(&state, 42, Amount::Count(5)), Err(AdminError::Refused(_))));
+        let stale = |state: &crate::inventory::InventoryState| {
+            matches!(review.check(state, 42, Amount::Count(1)), Err(AdminError::Conflict(_)))
+        };
+        state.items[0].definition_id = 98;
+        assert!(stale(&state));
+        state.items[0].definition_id = 99;
+        state.items[0].count += 1;
+        assert!(stale(&state));
+        state.items[0].count -= 1;
+        state.items[0].stored_count = 0;
+        assert!(stale(&state));
+        state.items[0].stored_count = 1;
+        state.equipment[0].profile_id = 3;
+        assert!(stale(&state));
+        state.equipment.clear();
+        assert!(stale(&state));
     }
 
     #[test]

@@ -30,6 +30,7 @@ pub const ACTIONS: &[(&str, AccountRole)] = &[
     ("jobs", AccountRole::Admin),
     ("move", AccountRole::Admin),
     ("powers", AccountRole::Admin),
+    ("role", AccountRole::Admin),
 ];
 
 /// Staff roles: the only ones the panel signs in.
@@ -84,6 +85,8 @@ mod tests {
             assert!(!allowed(AccountRole::Moderator, action), "{action}");
             assert!(allowed(AccountRole::Admin, action), "{action}");
         }
+        assert!(!allowed(AccountRole::Moderator, "role"));
+        assert!(permissions(AccountRole::Admin).contains(&"role"));
         assert_eq!(permissions(AccountRole::Admin).len(), ACTIONS.len());
         for role in [AccountRole::Player, AccountRole::Builder, AccountRole::Tester] {
             assert!(!is_staff(role) && permissions(role).is_empty());

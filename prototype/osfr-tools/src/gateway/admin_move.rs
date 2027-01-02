@@ -129,11 +129,13 @@ impl Gateway {
     }
 
     /// G5: set the standing exemption at this character's pose, or clear it (`None`). A
-    /// pending one-use relocation or zone token is left alone (the client has not arrived);
-    /// the result says whether the exemption now matches the request, so a tick can retry.
+    /// pending arrival normally takes priority. A hold in a loaded scene supersedes it
+    /// immediately, at the server's committed destination, not the client's next report.
     pub fn set_staff_motion(&mut self, motion: Option<StaffMotion>) -> bool {
         let pending = self.expected_discontinuity.as_ref();
-        if pending.is_some_and(|token| token.staff_motion().is_none()) {
+        if pending.is_some_and(|token| token.staff_motion().is_none())
+            && !(self.loaded && motion == Some(StaffMotion::Held))
+        {
             return motion.is_none();
         }
         self.movement_state.position = self.state.position;
