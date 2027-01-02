@@ -121,25 +121,27 @@ fn every_trick_and_item_name_id_is_client_text() {
         .filter_map(|row| Some((row.get("id")?.as_i64()?, row.get("text")?.as_str()?)))
         .collect();
     let content = shipped();
-    for row in rows(&content, "items").iter().chain(
-        rows(&content, "tricks")
-            .iter()
-            .filter(|t| t.get("name_id").is_some()),
-    ) {
+    for row in rows(&content, "tricks").iter().filter(|t| t.get("name_id").is_some()) {
         let name = int(row, "name_id");
         assert!(
             name == 0 || texts.contains_key(&name),
             "name id {name} of {row}"
         );
     }
-    // The item display name is that client text, not a second name source.
+    // Item names must match the stock client text or a row installed by the launcher.
+    let additions = json::read(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release/locale-additions.json"),
+    );
     for item in rows(&content, "items") {
         let name = int(item, "name_id");
-        assert_eq!(
-            item["name"].as_str(),
-            Some(texts[&name]),
-            "item name id {name} text"
-        );
+        let text = texts.get(&name).copied().or_else(|| {
+            let hash = osfr_tools::world_text::locale_hash(i32::try_from(name).unwrap());
+            rows(&additions, "rows")
+                .iter()
+                .find(|row| row["hash"] == hash)?["text"]
+                .as_str()
+        });
+        assert_eq!(text, Some(item["name"].as_str().unwrap()), "item name id {name}");
     }
 }
 

@@ -53,11 +53,11 @@ pub(super) struct QuestEscort {
 }
 
 // Gameplay replies carry the inner 35/2; the gateway adds the tunnel.
-fn private_spawn(spawn: &crate::startup_world::NpcSpawn) -> io::Result<Vec<u8>> {
+pub(super) fn private_spawn(spawn: &crate::startup_world::NpcSpawn) -> io::Result<Vec<u8>> {
     crate::world::unframe_tunnel(&crate::startup_world::build_add_npc(spawn))
 }
 
-fn distance(a: [f32; 3], b: [f32; 3]) -> f32 {
+pub(super) fn distance(a: [f32; 3], b: [f32; 3]) -> f32 {
     ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) + (a[2] - b[2]).powi(2)).sqrt()
 }
 
@@ -217,7 +217,7 @@ pub(super) fn tracked_site(node_type: &str) -> bool {
 }
 
 pub(super) fn personal_node(node_type: &str) -> bool {
-    fishing_node(node_type) || tracked_site(node_type)
+    fishing_node(node_type) || tracked_site(node_type) || exploration::CLOUD_COINS.contains(&node_type)
         || matches!(node_type, "quest-jarvie-mushrooms-q3160014" | "quest-animal-cage-q3010021" | "quest-flower-2" | "quest-golden-bear")
         || LANDON_HERBS.contains(&node_type)
         || instance_node(node_type)
@@ -428,6 +428,8 @@ impl Gameplay {
             .npc_quests
             .iter()
             .flat_map(|engine| engine.open_pickup_types())
+            // Rio's timed round owns these spawns until the player leaves Cloud World.
+            .filter(|kind| !exploration::CLOUD_COINS.contains(kind))
             .map(str::to_owned)
             .collect();
         // Draw Sven for Find and Defeat as well as Talk. Admission still uses

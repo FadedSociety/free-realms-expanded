@@ -68,7 +68,9 @@ fn every_row_resolves_to_client_items_and_the_rest_say_why() {
             row.reason
         );
     }
-    let count = |source: Source| catalog.gifts.iter().filter(|g| g.source == source).count();
+    // Only historical offers belong in the wiki totals, not our new archive codes.
+    let count = |source: Source| catalog.gifts.iter()
+        .filter(|g| g.source == source && !g.key.starts_with("restored-")).count();
     let left = |source: Source| catalog.unresolved.iter().filter(|u| u.source == source).count();
     // Free Items (FR) lists 53 offers, every one a row now that the retired items have item rows
     // (L1170). Both Free Item Codes tables have 50 rows: the two with no published code ('Email
@@ -117,7 +119,17 @@ fn the_defaults_follow_the_wiki_and_the_owner() {
     let with = |pick: &dyn Fn(&osfr_tools::gifts::Gift) -> bool| -> BTreeSet<String> {
         catalog.gifts.iter().filter(|g| pick(g)).map(|g| g.name.clone()).collect()
     };
-    assert!(catalog.gifts.iter().all(|g| g.per == Per::Account && g.enabled));
+    for gift in &catalog.gifts {
+        assert!(gift.enabled);
+        if gift.key.starts_with("restored-") {
+            assert_eq!(gift.per, Per::Character);
+            assert_eq!(gift.source, Source::Code);
+            assert_eq!(catalog.by_code(gift.code.as_ref().unwrap()), Some(gift));
+            assert!(!gift.tradeable && !gift.repeatable);
+        } else {
+            assert_eq!(gift.per, Per::Account);
+        }
+    }
     let repeating = with(&|g| g.repeatable);
     let expected: BTreeSet<String> = [
         "Firefrog Legs", "Graveyard Flambe", "Gumball Machine", "Large Health Potion",
@@ -169,7 +181,11 @@ fn the_defaults_follow_the_wiki_and_the_owner() {
     ] {
         assert_eq!(catalog.by_code(code).map(|g| g.name.as_str()), Some(name), "{code}");
     }
-    assert_eq!(catalog.gifts.iter().filter(|g| g.code.is_some()).count(), 47, "published codes");
+    // The historical count is checked against the wiki above. Every code, including
+    // the realm's additions, must be redeemable by its own entry and not a standing offer.
+    for gift in &catalog.gifts {
+        assert_eq!(gift.code.is_some(), gift.source == Source::Code, "{}", gift.key);
+    }
 }
 
 #[test]

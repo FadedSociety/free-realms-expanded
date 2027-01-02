@@ -1,14 +1,10 @@
-//! Kart weapon codecs + bounded local lifecycle - owned vectors.
-//!
-//! The module under test lives at `src/kart_weapons.rs` and is compiled here through `#[path]`
-//! because the lead owns the `lib.rs` registration; the file is self-contained (std + serde only),
-//! so the copy under test is byte-identical to the one the lead integrates.
+//! Kart weapon codecs + bounded local lifecycle, including reconstructed (R) missile contacts.
 //!
 //! Layout evidence: `lab/reports/kart-weapon-layouts-20261009/REPORT.md` plus the corrected reader
 //! facts: row-major 4x4 with the translation in slots 12/13/14, owner-local create matrices, the
 //! missile `26` update as a direct world matrix (`FUN_00fe2850` reads the full matrix) and the mine
 //! `31` update as the inverse-owner local matrix. No explosion `27`/`28` is emitted by the
-//! lifecycle. Hits are out of scope.
+//! lifecycle. Impact feedback uses a terminal world `26` and `25`.
 
 use osfr_tools::kart_weapons::*;
 
@@ -371,6 +367,121 @@ fn missile_update_is_a_world_matrix_and_expires_with_a_terminal_point() {
     assert!(state.tick(expiry + 6_000, Some(&late)).is_empty());
 }
 
+fn launch(owner: &WeaponObservation) -> WeaponState {
+    let mut state = WeaponState::new();
+    state
+        .use_item(WeaponKind::Missile, OWNER, owner, RACE_START, RACE_END)
+        .unwrap();
+    state
+}
+
+#[test]
+fn sparse_missile_sweep_stops_at_first_contact_once_and_keeps_the_mine() {
+    let owner = observation([0.0; 3], RACE_START);
+    let mut state = launch(&owner);
+    state
+        .use_item(WeaponKind::Mine, OWNER, &owner, RACE_START, RACE_END)
+        .unwrap();
+    let targets = [(1, [0.0, 0.0, 24.0]), (4, [0.0, 0.0, 14.0])];
+    let mut hits = Vec::new();
+    let now = RACE_START + 600;
+    let frames = state.tick_with_racers(now, Some(&owner), &targets, |slot| hits.push(slot));
+    assert_eq!(hits, [4]);
+    assert_eq!(
+        frames.iter().map(|f| subtype(f)).collect::<Vec<_>>(),
+        [MISSILE_UPDATE_SUBTYPE, MINE_UPDATE_SUBTYPE, MISSILE_DESTROY_SUBTYPE]
+    );
+    let contact = decode_missile_update(payload(&frames[0])).unwrap();
+    assert!((12.0..14.0).contains(&contact.matrix[14]));
+    let destroy = decode_destroy(subtype(&frames[2]), payload(&frames[2])).unwrap();
+    assert_eq!(contact.id, destroy.id);
+    assert!(!state.has_missiles());
+    for at in [now - 1, now, RACE_START + MISSILE_TTL_MS] {
+        assert!(state.tick_with_racers(at, None, &targets, |slot| hits.push(slot)).is_empty());
+    }
+    assert_eq!(hits, [4]);
+    let remaining = state.clear();
+    assert_eq!(remaining.len(), 1);
+    assert_eq!(subtype(&remaining[0]), MINE_DESTROY_SUBTYPE);
+}
+
+#[test]
+fn missile_guides_along_a_rotated_launch_and_catches_a_moving_racer_after_restore() {
+    let mut owner = observation([100.0, 50.0, -25.0], RACE_START);
+    owner.pose.basis = [[0.0, 0.0, -1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 0.0]];
+    let mut state = launch(&owner);
+    let mut hits = Vec::new();
+    for n in 1..=20 {
+        // The rival travels at 37.5 m/s in a different lane. Straight flight misses.
+        let target = [115.0 + 3.75 * n as f32, 50.0, -21.0];
+        let now = RACE_START + n * 100;
+        let frames = state.tick_with_racers(now, None, &[(2, target)], |slot| hits.push(slot));
+        let update = decode_missile_update(payload(&frames[0])).unwrap();
+        assert_eq!(update.matrix[15], 0.0);
+        state.validate_for(OWNER, RACE_START, RACE_END).unwrap();
+        if n == 1 {
+            assert!(state.has_missiles());
+            assert!((0.0..0.25).contains(&update.matrix[10]));
+            assert!(update.matrix[12] > 103.0 && update.matrix[14] > -25.0);
+            state = serde_json::from_str(&serde_json::to_string(&state).unwrap()).unwrap();
+        }
+        if !state.has_missiles() {
+            let dx = target[0] - update.matrix[12];
+            let dz = target[2] - update.matrix[14];
+            assert!(dx.hypot(dz) < 2.0);
+            break;
+        }
+    }
+    assert_eq!(hits, [2]);
+}
+
+#[test]
+fn missile_ignores_rear_other_deck_off_axis_distant_and_invalid_targets() {
+    let mut state = launch(&observation([0.0; 3], RACE_START));
+    let mut straight = state.clone();
+    let targets = [
+        (1, [0.0, 0.0, 2.9]), // behind the projectile, even though inside its radius
+        (2, [0.0, 6.0, 18.0]),
+        (3, [0.0, -6.0, 12.0]),
+        (4, [4.0, 0.0, 5.0]),
+        (5, [8.0, 0.0, 24.0]),
+        (6, [4.0, 0.0, 90.0]),
+        (7, [f32::NAN, 0.0, 10.0]),
+        (0, [0.0, 0.0, 12.0]),
+        (u8::MAX, [0.0, 0.0, 15.0]),
+    ];
+    let now = RACE_START + 500;
+    let frames = state.tick_with_racers(now, None, &targets, |slot| panic!("hit {slot}"));
+    assert_eq!(frames, straight.tick(now, None));
+    assert!(state.has_missiles());
+}
+
+#[test]
+fn restored_terminal_sweep_hits_only_within_the_remaining_flight() {
+    let mut state = launch(&observation([0.0; 3], RACE_START));
+    let expiry = RACE_START + MISSILE_TTL_MS;
+    state.tick(expiry - 50, None);
+    let json = serde_json::to_string(&state).unwrap();
+    let mut restored: WeaponState = serde_json::from_str(&json).unwrap();
+    restored.validate_for(OWNER, RACE_START, RACE_END).unwrap();
+    let end = MISSILE_CREATE_FORWARD_M + MISSILE_SPEED_MPS * (MISSILE_TTL_MS as f32 / 1_000.0);
+    let beyond = [(1, [0.0, 0.0, end + 3.0])];
+    let frames = restored.tick_with_racers(expiry + 500, None, &beyond, |slot| panic!("hit {slot}"));
+    let terminal = decode_missile_update(payload(&frames[0])).unwrap();
+    assert!((terminal.matrix[14] - end).abs() < 1e-3);
+    assert_eq!(subtype(&frames[1]), MISSILE_DESTROY_SUBTYPE);
+
+    let mut hits = Vec::new();
+    let frames = state.tick_with_racers(expiry, None, &[(3, [0.0, 0.0, end])], |slot| hits.push(slot));
+    assert_eq!(hits, [3]);
+    assert_eq!(frames.len(), 2, "a hit coinciding with expiry destroys once");
+    assert!(state.is_empty());
+
+    let mut forged: WeaponState = serde_json::from_str(&json).unwrap();
+    forged.weapons[0].terminal_leg_ms = Some(u64::MAX);
+    assert!(forged.validate_for(OWNER, RACE_START, RACE_END).is_err());
+}
+
 #[test]
 fn mine_update_is_inverse_owner_local_and_expires_once() {
     let owner = observation([100.0, 0.0, 0.0], RACE_START);
@@ -623,7 +734,7 @@ fn serde_defaults_round_trip_and_validate_for_refuses_forged_saves() {
 }
 
 #[test]
-fn lifecycle_never_emits_an_explosion_or_a_hit_frame() {
+fn untargeted_expiry_never_emits_an_explosion_or_a_hit_frame() {
     let owner = observation([0.0; 3], RACE_START);
     let mut state = WeaponState::new();
     let mut frames = state

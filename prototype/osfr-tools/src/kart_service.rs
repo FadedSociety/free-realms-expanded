@@ -73,8 +73,8 @@
 //! own observation budget and shares the gate movement credit (`check_movement`); an accepted pickup
 //! pays that credit, pushes one recovered-typed item (1 missile, 3 mine, 4 shield, 5 boost) into the
 //! mirror queue and answers `33/18` then `33/16`. It never touches the racing session, so gates,
-//! laps and times cannot move from a pickup; the client owns each type's own effect and no weapon
-//! effect is implemented here. Respawn is opt-in content (`pickup_respawn`, default `None` = the
+//! laps and times cannot move from a pickup. AI racers consume shared boxes without touching the
+//! local queue. Respawn is opt-in content (`pickup_respawn`, default `None` = the
 //! legacy permanent consumption): a collection schedules the box's return after the bounded delay,
 //! `tick` announces it once the racing clock passes the due time - never before Go, after the race
 //! window, after finish/abort or across a clock regression - and a refused claim schedules nothing.
@@ -90,7 +90,7 @@
 //! removes the effect; the lead's probe checks in-race expiry only). The deadline is persisted
 //! and restore refuses a value outside `race_started_ms..=race_end` or a non-racing phase. No other
 //! item type gets this shield lifetime. Opt-in weapon simulation lives in `kart_weapons` and
-//! uses validated session-cached C33/6 poses; hit/knockback acceptance remains separate.
+//! uses validated session-cached C33/6 poses and the server's racing line for weapon contact.
 //!
 //! GATE GEOMETRY. The authored gate leaves are recovered from the shipped CDTA
 //! (`sg_kt_gates_bbec_004.cdt`: 144 vertices, 72 triangles, 17 vertical planes), and the lead's
@@ -1000,6 +1000,7 @@ pub struct KartService {
     shield_expiry: Option<u64>,
     weapons: WeaponState,
     weapon_pose: Option<WeaponObservation>,
+    impact: LocalImpact,
     /// Start of the latest validated frame, never persisted or reused after a movement claim.
     sweep_start: Option<[f32; 3]>,
     reward_taken: bool,
@@ -1010,6 +1011,92 @@ pub struct KartService {
     ai: Option<AiField>,
     /// Gates crossed since the last lap close ([`GateRule::Coverage`]); unused by the ordered rule.
     covered: BTreeSet<u32>,
+}
+
+/// Slot zero is client-driven. Apply the hit to fresh observations only, never
+/// rewind the kart to an old position or trust a client-supplied hit request.
+#[derive(Clone, Debug, Default)]
+struct LocalImpact {
+    velocity: [f32; 3],
+    clock: u32,
+    controls: u8,
+    until: u64,
+    speed_limit: f32,
+    last_sent: Option<u64>,
+}
+
+impl LocalImpact {
+    fn apply(&mut self, pose: WeaponObservation, now: u64, hit: bool, replies: &mut Vec<Vec<u8>>) {
+        if now < pose.at_ms || now - pose.at_ms > 250 {
+            return;
+        }
+        let speed = self.velocity[0].hypot(self.velocity[1]).hypot(self.velocity[2]);
+        if hit && now >= self.until {
+            self.until = now.saturating_add(crate::kart_ai::HIT_MS);
+            self.speed_limit = speed * 0.45;
+        }
+        if now >= self.until || self.last_sent == Some(pose.at_ms) || speed <= self.speed_limit {
+            return;
+        }
+        let mut body = [0; kart_entry::CLIENT_DATA_PAYLOAD_LEN];
+        for (word, value) in body.chunks_exact_mut(4).zip(pose.pose.basis.iter().flatten()
+            .chain(&pose.pose.position).copied().chain(self.velocity.map(|v| v * (self.speed_limit / speed))))
+        {
+            word.copy_from_slice(&value.to_le_bytes());
+        }
+        body[76] = self.controls & !4;
+        body[77..81].copy_from_slice(&self.clock.wrapping_add((now - pose.at_ms) as u32).to_le_bytes());
+        body[81..85].copy_from_slice(&1u32.to_le_bytes());
+        replies.push(kart_entry::encode_inner(kart_entry::CLIENT_DATA_SUBTYPE, &body));
+        self.last_sent = Some(pose.at_ms);
+    }
+}
+
+#[test]
+fn ai_mine_slows_a_moving_player_once_unless_shielded() {
+    use crate::kart_ai::{KartAi, racer_guid};
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let ai = KartAi::load(&dir).unwrap().unwrap();
+    let track = crate::kart_tracks::load(&dir).unwrap().remove("sh_kt_track").unwrap();
+    let field = ai.field(Some(37), "sh_kt_track", &track.race, track.start_basis()).unwrap();
+    let mut service = KartService::new(track.race).unwrap();
+    service.set_ai(field);
+    service.set_gate(EntryGate::Enabled);
+    service.begin(RaceContext { session: 10, player_guid: 42, encounter_id: 2, instance_id: 1 }, 0).unwrap();
+    service.tick(15_000).unwrap();
+    let position = service.ai.as_ref().unwrap().road_at(20.0);
+    let mut drop = WeaponPose { position, ..WeaponPose::identity() };
+    drop.position[2] += 3.0;
+    let obs = WeaponObservation { pose: drop, at_ms: 15_950 };
+    service.weapons.use_item(WeaponKind::Mine, racer_guid(1), &obs, 15_950, 90_000).unwrap();
+    let mut motion = [0; 85];
+    for (index, value) in [1f32,0.,0.,0.,1.,0.,0.,0.,1.].into_iter().chain(position).enumerate() {
+        motion[index*4..index*4+4].copy_from_slice(&value.to_le_bytes());
+    }
+    motion[48..52].copy_from_slice(&(-30f32).to_le_bytes());
+    motion[76] = 0x44;
+    motion[81] = 1;
+    let frame = kart_entry::encode_inner(SERVER_DATA_SUBTYPE, &motion);
+    service.handle_inner(&frame, 16_000).unwrap();
+    for shield in [true, false] {
+        let mut trial = service.clone();
+        trial.shield_expiry = shield.then_some(20_000);
+        for now in [16_000, 16_050, 16_100, 17_500] {
+            if now >= 16_100 {
+                trial.handle_inner(&frame, now).unwrap();
+            }
+            let outcome = trial.tick(now).unwrap();
+            let replies = outcome.replies();
+            let local = replies.iter().find(|f| f[2] == 5 && f[80] & 0x38 == 0);
+            assert_eq!(local.is_some(), !shield && matches!(now, 16_000 | 16_100));
+            if let Some(p) = local {
+                assert_eq!(&p[40..52], &motion[36..48]);
+                assert_eq!(le::f32(p, 52), Some(-13.5));
+                assert_eq!(p[80], 0x40);
+            }
+            assert_eq!(replies.iter().filter(|f| f[2] == 30).count(), usize::from(now == 16_000));
+        }
+    }
 }
 
 fn finite(values: [f32; 3]) -> bool {
@@ -1501,6 +1588,7 @@ impl KartService {
             shield_expiry: None,
             weapons: WeaponState::default(),
             weapon_pose: None,
+            impact: LocalImpact::default(),
             sweep_start: None,
             reward_taken: false,
             close_at_ms: None,
@@ -1626,6 +1714,7 @@ impl KartService {
         self.shield_expiry = None;
         self.weapons = WeaponState::default();
         self.weapon_pose = None;
+        self.impact = LocalImpact::default();
         self.sweep_start = None;
         self.race_started_ms = now_ms;
         self.last_position = self.content.start_position;
@@ -1684,7 +1773,7 @@ impl KartService {
         Ok(())
     }
 
-    /// Starts the racing phase. Called automatically when the schedule emits countdown 0.
+    /// Starts all drivers and the lap clock together when the native race controls open.
     pub fn start_race(&mut self, now_ms: u64) -> Result<ServiceOutcome, ServiceError> {
         let Some(session) = self.session.as_mut() else {
             return Err(ServiceError::NoContext);
@@ -1702,21 +1791,8 @@ impl KartService {
         }
         self.last_claim_ms = now_ms;
         self.last_position = self.content.start_position;
-        // The native countdown reaches zero before its state9 racing/toolbar transition.
-        // Native035338 lost the first grid-box toolbar grant in that interval. Preserve
-        // the race clock, but announce actors after the scheduled transition so a collision
-        // cannot grant an item into the prior toolbar. Legacy schedules without state9
-        // retain their countdown-zero announcement; no extra save flag is needed.
-        let toolbar_transition_pending = self.content.schedule[self.schedule_cursor..]
-            .iter()
-            .any(|step| step.frame == ScheduledFrame::GameState(9));
-        let replies = if toolbar_transition_pending {
-            Vec::new()
-        } else {
-            self.spawn_pickups()
-        };
         Ok(ServiceOutcome::Handled {
-            replies,
+            replies: self.spawn_pickups(),
             reward_ready: false,
             abort: false,
         })
@@ -1780,8 +1856,7 @@ impl KartService {
                         &state.to_le_bytes(),
                     ));
                     if state == 9 && self.phase == RacePhase::Racing {
-                        // State first, actors second: a grid collision then reaches the live
-                        // racing toolbar. The existing one-shot guard also covers restore/ticks.
+                        // Old saves may already be racing between count zero and state 9.
                         replies.extend(self.spawn_pickups());
                     }
                 }
@@ -1803,17 +1878,18 @@ impl KartService {
                     payload.extend(value.to_le_bytes());
                     replies.push(kart_entry::encode_inner(COUNTDOWN_SUBTYPE, &payload));
                     self.countdown_sent = Some(value);
-                    if value == 0 && self.phase == RacePhase::Countdown {
-                        // Go both starts the race and emits its one-shot `33/15` spawns.
-                        if let ServiceOutcome::Handled {
-                            replies: spawns, ..
-                        } = self.start_race(due_at)?
-                        {
-                            replies.extend(spawns);
-                        }
-                    }
                 }
             }
+        }
+        // Count zero still leaves the native kart locked for 1,263 ms on the shipped
+        // tracks. State 9 releases it and opens the toolbar. Never backdate a delayed
+        // green tick: that would simulate a head start before the player saw Go.
+        if self.phase == RacePhase::Countdown && self.countdown_sent == Some(0)
+            && !self.content.schedule[self.schedule_cursor..].iter()
+                .any(|s| s.frame == ScheduledFrame::GameState(9))
+            && let ServiceOutcome::Handled { replies: spawns, .. } = self.start_race(now_ms)?
+        {
+            replies.extend(spawns);
         }
         if self.close_at_ms.is_some_and(|at| now_ms >= at) {
             self.close_at_ms = None;
@@ -1863,9 +1939,33 @@ impl KartService {
                 self.shield_expiry = None;
                 replies.push(encode_expire(SHIELD_EXPIRE_VALUE));
             }
+            // Each contact sees the same positions, even if another weapon hits first.
+            let local = self.weapon_pose.filter(|obs| obs.at_ms >= self.last_claim_ms);
+            let drivers = self.ai.as_mut().map(|ai| {
+                ai.drivers(self.context.zip(local).map(|(ctx, obs)| (ctx.player_guid, obs)))
+            });
+            if self.pickups_spawned && let (Some(ai), Some(drivers)) = (&mut self.ai, &drivers) {
+                let end = self.race_started_ms.saturating_add(self.content.bounds.max_race_ms);
+                let weapons = self.content.weapon_effects.then_some(&mut self.weapons);
+                ai.race_pickups(&mut self.pickups, drivers, weapons, now_ms, end, &mut replies);
+            }
             replies.extend(self.pickups.due_respawns(now_ms));
             if self.content.weapon_effects {
-                replies.extend(self.weapons.tick(now_ms, self.weapon_pose.as_ref()));
+                if let (Some(ai), Some(drivers)) = (&mut self.ai, &drivers) {
+                    let mut hits = [false; crate::kart_ai::MAX_AI + 1];
+                    replies.extend(self.weapons.tick_race(now_ms, self.weapon_pose.as_ref(), ai, drivers,
+                        |slot| hits[slot as usize] = true));
+                    for (slot, hit) in hits.iter().enumerate().skip(1) {
+                        if *hit {
+                            ai.weapon_hit(slot as u8, now_ms);
+                        }
+                    }
+                    if let Some(obs) = local {
+                        self.impact.apply(obs, now_ms, hits[0] && self.shield_expiry.is_none(), &mut replies);
+                    }
+                } else {
+                    replies.extend(self.weapons.tick(now_ms, self.weapon_pose.as_ref()));
+                }
             }
         }
         Ok(ServiceOutcome::Handled {
@@ -1961,9 +2061,18 @@ impl KartService {
                     let race_end = self
                         .race_started_ms
                         .saturating_add(self.content.bounds.max_race_ms);
-                    match self
-                        .weapons
-                        .use_item(kind, guid, &observation, now_ms, race_end)
+                    let progress = if kind == WeaponKind::Missile && let Some(ai) = &mut self.ai {
+                        if self.weapons.status(guid, &observation, now_ms, race_end).is_err() {
+                            return Ok(ServiceOutcome::Refused(ServiceRefusal::WeaponUnavailable));
+                        }
+                        // A use can follow a new pose before the next board tick.
+                        let laps = self.session.as_ref().map_or(0, RaceSession::laps_completed);
+                        ai.observe_local(observation.pose.position, laps, now_ms);
+                        Some(ai.local_shot())
+                    } else {
+                        None
+                    };
+                    match self.weapons.fire(kind, guid, &observation, now_ms, race_end, progress)
                     {
                         Ok(frames) => weapon_replies = frames,
                         Err(_) => {
@@ -2141,6 +2250,10 @@ impl KartService {
                     {
                         self.sweep_start = Some(previous);
                     }
+                    let max = self.content.bounds.max_speed_mps;
+                    self.impact.velocity = [read(48), read(52), read(56)].map(|v| v.clamp(-max, max));
+                    self.impact.controls = payload[76];
+                    self.impact.clock = le::u32(payload, 77).unwrap();
                     self.weapon_pose = Some(WeaponObservation {
                         pose,
                         at_ms: now_ms,
@@ -2230,7 +2343,7 @@ impl KartService {
             pickups_pending: pickup_state.pending,
             shield_expiry: self.shield_expiry,
             weapon_effects: self.content.weapon_effects,
-            weapons: self.weapons.clone(),
+            weapons: self.weapons.player_snapshot(context.player_guid),
             weapon_pose: self.weapon_pose,
             reward_taken: self.reward_taken,
             covered: self.covered.iter().copied().collect(),
@@ -2523,6 +2636,7 @@ impl KartService {
             shield_expiry: snapshot.shield_expiry,
             weapons: snapshot.weapons,
             weapon_pose: snapshot.weapon_pose,
+            impact: LocalImpact::default(),
             sweep_start: None,
             reward_taken: snapshot.reward_taken,
             close_at_ms: None,

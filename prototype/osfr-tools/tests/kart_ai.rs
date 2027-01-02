@@ -133,7 +133,9 @@ fn drive(row: u32, speed: f32) -> Race {
     let mut preparing = kart.tick(5_000).unwrap();
     kart.handle(&go, 6_000).unwrap();
     // Sample the actual green light, not the catch-up tick after the last scheduled frame.
-    let green = race.schedule.iter().find(|s| matches!(s.frame, ScheduledFrame::Countdown(0))).unwrap();
+    let green = race.schedule.iter().rfind(|s| s.frame == ScheduledFrame::GameState(9))
+        .or_else(|| race.schedule.iter().find(|s| s.frame == ScheduledFrame::Countdown(0)))
+        .unwrap();
     let countdown = kart.state().race.as_ref().unwrap();
     let start = countdown.countdown_started_ms + green.at_ms - countdown.countdown_offset_ms;
     let laps = countdown.session.laps;
@@ -153,8 +155,7 @@ fn drive(row: u32, speed: f32) -> Race {
         assert!(u32_at(sent.iter().find(pose).unwrap(), 81) > clock);
     }
     preparing.extend(countdown_poses);
-    // Go rebases the remaining schedule. Jumping to the original state-9 time
-    // skipped the entire entrance chute before the first driving tick.
+    // Go rebases the remaining schedule; drive from the actual start of racing.
     let mut now = start;
     let phase = |kart: &KartGateway| kart.state().race.as_ref().unwrap().phase;
     assert_eq!(phase(&kart), RacePhase::Racing, "{row}: green");
@@ -808,6 +809,40 @@ fn a_rival_row_names_its_rival_and_the_local_racer_is_placed_against_it() {
         let rival = rows.iter().find(|r| r.guid == rival_guid).unwrap().place;
         assert_eq!(local < rival, beats, "{speed} m/s: local {local}, rival {rival}");
     }
+}
+
+#[test]
+fn frost_racers_keep_distinct_lines_through_the_uphill_crate() {
+    let scene = "sh_kt_track";
+    let ai = KartAi::load(&content()).unwrap().unwrap();
+    let tracks = kart_tracks::load(&content()).unwrap();
+    let track = &tracks[scene];
+    let mut field = ai.field(Some(37), scene, &track.race, track.start_basis()).unwrap();
+    field.start(0);
+    let mut lines = [None; 7];
+    let mut last = [None; 7];
+    for now in (6_000..=16_000).step_by(50) {
+        let (frames, _) = field.tick(now, PLAYER, false);
+        for p in frames.iter().filter(|p| sub(p) == Some(5)) {
+            let i = usize::from((p[80] >> 3) & 7) - 1;
+            let (x, z) = (f32_at(p, 40), f32_at(p, 48));
+            if !(390.0..435.0).contains(&z) || !(405.0..425.0).contains(&x) {
+                continue;
+            }
+            let Some((previous_x, previous_z)) = last[i].replace((x, z)) else { continue };
+            assert!((x - previous_x).abs() < 0.6 && (previous_z - z).abs() < 2.5,
+                "slot {} snapped at ({x}, {z})", i + 1);
+            // Compare at the same station, not at the same second of a staggered race.
+            if previous_z > 420.0 && z <= 420.0 {
+                let u = (previous_z - 420.0) / (previous_z - z);
+                lines[i] = Some(previous_x + u * (x - previous_x));
+            }
+        }
+    }
+    let mut lines = lines.map(|x| x.expect("every driver climbs the straight"));
+    lines.sort_by(f32::total_cmp);
+    assert!(lines[6] - lines[0] > 2.1, "single-file field: {lines:?}");
+    assert!(lines.windows(2).filter(|p| p[1] - p[0] > 0.2).count() >= 3, "{lines:?}");
 }
 
 #[test]

@@ -232,6 +232,7 @@ pub struct KartGateway {
     content: Arc<KartGatewayContent>,
     state: KartGatewayState,
     entry: Option<KartEntryHandler>,
+    grid_hold: Option<GridHold>,
     race: Option<crate::kart_service::KartService>,
     rewards: Arc<crate::kart_rewards::KartRewardRegistry>,
     gates: Option<Arc<KartGates>>,
@@ -253,6 +254,38 @@ pub struct KartGateway {
     garage_content: Option<Arc<GarageContent>>,
     /// C6: the AI racers' tunables; `None` without `kart_ai.json` (a solo time trial as before).
     ai: Option<Arc<crate::kart_ai::KartAi>>,
+}
+
+// (R) The client integrates the local chassis on banked roads while waiting for Go.
+// Hold slot zero at road contact, not at the lifted 33/11 creation height. This clock
+// belongs to the live registration, never a character save or a movement claim.
+#[derive(Clone)]
+struct GridHold {
+    body: [u8; crate::kart_entry::CLIENT_DATA_PAYLOAD_LEN],
+    last_ms: u64,
+}
+
+impl GridHold {
+    fn new(ai: &crate::kart_ai::KartAi, scene: &str, registration: &[Vec<u8>], now_ms: u64) -> Option<Self> {
+        let frame = registration.iter().find(|p| p.starts_with(&[33, 0, 5, 0]))?;
+        let payload = &frame[4..];
+        let basis = std::array::from_fn(|i| le::f32(payload, i * 4).unwrap());
+        let position = std::array::from_fn(|i| le::f32(payload, 36 + i * 4).unwrap());
+        let (contact, basis) = ai.local_grid(scene, position, basis)?;
+        let mut body = [0; crate::kart_entry::CLIENT_DATA_PAYLOAD_LEN];
+        write_pose(&mut body, CLIENT_DATA_POSE, basis, contact);
+        body[77..].copy_from_slice(&payload[77..]);
+        Some(Self { body, last_ms: now_ms })
+    }
+
+    fn tick(&mut self, now_ms: u64, replies: &mut Vec<Vec<u8>>) {
+        let dt = now_ms.saturating_sub(self.last_ms);
+        if dt < 50 { return }
+        self.last_ms = now_ms;
+        let clock = le::u32(&self.body, 77).unwrap().wrapping_add(dt as u32);
+        self.body[77..81].copy_from_slice(&clock.to_le_bytes());
+        replies.push(crate::kart_entry::encode_inner(crate::kart_entry::CLIENT_DATA_SUBTYPE, &self.body));
+    }
 }
 
 /// The grid pose (3 x 3 basis then translation) opens the captured 33/5 body (`client_data`,
@@ -818,6 +851,7 @@ impl KartGateway {
             content: Arc::new(content),
             state,
             entry: None,
+            grid_hold: None,
             race,
             rewards,
             gates,
@@ -1351,6 +1385,9 @@ impl KartGateway {
                         now_ms,
                     )
                     .map_err(invalid)?;
+                    self.grid_hold = self.ai.as_ref().and_then(|ai| {
+                        GridHold::new(ai, &context.scene.scene, &replies, now_ms)
+                    });
                     // C6: the AI racers join the grid right after the kart, as the capture's did.
                     replies.extend(race.ai_intro_frames());
                 }
@@ -1368,11 +1405,20 @@ impl KartGateway {
         Ok(replies)
     }
     pub fn tick(&mut self, now_ms: u64) -> io::Result<Vec<Vec<u8>>> {
-        let replies = if let Some(race) = &mut self.race {
-            race.tick(now_ms).map_err(invalid)?.replies().to_vec()
-        } else {
-            Vec::new()
-        };
+        use crate::kart_service::{RacePhase, ServiceOutcome};
+        let mut replies = Vec::new();
+        if let Some(race) = &mut self.race {
+            if let ServiceOutcome::Handled { replies: frames, .. } = race.tick(now_ms).map_err(invalid)? {
+                replies = frames;
+            }
+            if matches!(race.phase(), RacePhase::Preparing | RacePhase::Countdown) {
+                if let Some(hold) = &mut self.grid_hold {
+                    hold.tick(now_ms, &mut replies);
+                }
+            } else {
+                self.grid_hold = None;
+            }
+        }
         self.sync_race();
         Ok(replies)
     }
@@ -1472,6 +1518,7 @@ impl KartGateway {
     pub fn exit(&mut self) -> Option<CharacterState> {
         let active = self.state.active.take()?;
         self.entry = None;
+        self.grid_hold = None;
         self.race = None;
         self.state.race = None;
         Some(active.return_location)

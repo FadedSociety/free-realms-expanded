@@ -56,6 +56,7 @@ const COIN_STORE_SELL: u16 = 5;
 const COIN_STORE_BUY_BACK: u16 = 12;
 const COIN_STORE_MERCHANT_LIST: u16 = 10;
 const TALK_STRING_ID: u32 = 3300;
+const RIO_CLOUDJUMPS: u64 = 9_500_000_523;
 // Supplied locale-id-to-text export: locale row 8075 is exactly "Goodbye".
 const GOODBYE_STRING_ID: u32 = 8075;
 // Client Global.Text.30139: Coin Shop. Distinguish buying from Talk on a dual-role NPC.
@@ -122,6 +123,8 @@ pub enum NpcAction {
     },
     /// (R) Go fishing (W160). Offered only by NPCs named in `fishing_spots.json`.
     Fish,
+    /// (R) Rio's free warp, separate from his quest dialogue (Global.Text 430175).
+    CloudWorld,
     /// (R) Play this Tower Defense game. Offered only by its tables, `tower_defense.json` `tables`.
     TowerDefense {
         game: u32,
@@ -273,6 +276,7 @@ pub enum NpcSelection {
     DigSite(u32),
     /// The caller decides whether the trip may start (`FishingService::enter`).
     Fish,
+    CloudWorld,
     /// The caller offers this game (`Gameplay::begin_tower_defense`).
     TowerDefense(u32),
     /// The caller decides whether the match may start (`Gameplay::begin_pirates`).
@@ -572,7 +576,7 @@ impl MenuIcons {
                 }
             }
             NpcAction::Learn { .. } => self.learn,
-            NpcAction::Challenge { .. } | NpcAction::Snowfight => self.challenge,
+            NpcAction::Challenge { .. } | NpcAction::Snowfight | NpcAction::CloudWorld => self.challenge,
         };
         i32::from(image.get())
     }
@@ -1315,6 +1319,7 @@ impl NpcInteraction {
                 Ok(NpcSelection::DigSite(game))
             }
             NpcAction::Fish => Ok(NpcSelection::Fish),
+            NpcAction::CloudWorld => Ok(NpcSelection::CloudWorld),
             NpcAction::TowerDefense { game } => Ok(NpcSelection::TowerDefense(game)),
             NpcAction::Pirates { arena } => Ok(NpcSelection::Pirates(arena)),
             NpcAction::BoardGame { game } => Ok(NpcSelection::BoardGame(game)),
@@ -1799,6 +1804,9 @@ impl NpcInteraction {
             Some(id) => vec![(NpcAction::TryPet(id), 45452), (NpcAction::BuyPet(id), 45043)],
             None => vec![(NpcAction::Talk, TALK_STRING_ID)],
         };
+        if npc.npc_id == RIO_CLOUDJUMPS {
+            options.push((NpcAction::CloudWorld, 430171));
+        }
         if let Some(engine) = quests {
             let mut seen = BTreeSet::new();
             for quest_id in npc

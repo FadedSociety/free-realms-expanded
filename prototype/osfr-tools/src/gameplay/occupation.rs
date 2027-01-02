@@ -56,6 +56,7 @@ occupations!(
     Snowfight,
     Kart,
     FieldEngaged,
+    Exploration,
     // Lead housing slice 1: inside a house lot (a separate scene).
     Housing,
     // T488: a pet grooming session (53/20 kind 3 until kind 4), a timed activity.
@@ -120,6 +121,7 @@ impl Occupation {
             Soccer => "a soccer match",
             Snowfight => "a snowball fight",
             Kart => "a kart race",
+            Exploration => "a map visit",
             Housing => "a house visit",
             Groom => "grooming",
             Wheel => "the prize wheel",
@@ -135,7 +137,9 @@ impl Occupation {
             | Music | Sword | Spot | TowerDefense | CardGame | Fishing | Encounter => {
                 (true, true, true, true, false)
             }
-            Derby | Soccer | Snowfight | Kart | Pirates | Garage => (true, true, true, true, true),
+            Derby | Soccer | Snowfight | Kart | Pirates | Garage | Exploration => {
+                (true, true, true, true, true)
+            }
             FieldEngaged => (false, false, true, false, false),
             // (R) A lot is its own scene: leave it before travelling or starting an activity; pets
             // may follow (the lot's pet autospawn flag); housing owns movement. Rides work on a lot:
@@ -210,6 +214,7 @@ impl Gameplay {
             Occupation::Snowfight => self.snow_seat.is_some(),
             Occupation::Kart => self.kart_entry.as_ref().is_some_and(|k| k.active()),
             Occupation::FieldEngaged => self.field_engaged,
+            Occupation::Exploration => self.exploration.is_some(),
             Occupation::Housing => self.housing.as_ref().is_some_and(|h| h.in_house()),
             Occupation::Groom => self.pets.is_grooming(),
             Occupation::Wheel => self.daily_wheel.is_active(),
@@ -301,6 +306,7 @@ mod tests {
                 Soccer,
                 Snowfight,
                 Kart,
+                Exploration,
                 Housing,
                 Groom,
                 Wheel,
@@ -332,6 +338,7 @@ mod tests {
                 Soccer,
                 Snowfight,
                 Kart,
+                Exploration,
                 Housing,
                 Wheel,
                 Challenge
@@ -363,6 +370,7 @@ mod tests {
                 Snowfight,
                 Kart,
                 FieldEngaged,
+                Exploration,
                 Wheel,
                 Challenge
             ]
@@ -391,12 +399,13 @@ mod tests {
                 Fishing,
                 Soccer,
                 Snowfight,
-                Kart
+                Kart,
+                Exploration
             ]
         );
         assert_eq!(
             members(|g| g.location),
-            [Pirates, Garage, Derby, Soccer, Snowfight, Kart, Housing]
+            [Pirates, Garage, Derby, Soccer, Snowfight, Kart, Exploration, Housing]
         );
         // A style card is refused wherever starting an activity is, except at home.
         assert_eq!(
@@ -424,6 +433,7 @@ mod tests {
                 Soccer,
                 Snowfight,
                 Kart,
+                Exploration,
                 Groom,
                 Wheel,
                 Challenge

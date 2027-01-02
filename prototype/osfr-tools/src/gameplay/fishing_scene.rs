@@ -195,13 +195,14 @@ impl Gameplay {
             .or_else(|| self.garage_loaded())
     }
 
-    /// The scene a fishing hole or (L931) the derby arena put the player in.
+    /// Private scenes reported to the membership registry, including exploration visits.
     pub(super) fn minigame_scene(&self) -> Option<&crate::zone_transition::ZoneTransition> {
         let hole = self.fishing_hole.as_ref().map(|hole| &hole.scene);
         let pirates = self.pirates.as_ref().filter(|arena| arena.entered)
             .map(|arena| &arena.scene)
             .or_else(|| self.garage.as_ref().map(|garage| &garage.scene));
         hole.or_else(|| self.derby_arena_scene()).or(pirates)
+            .or_else(|| self.exploration.as_ref().map(|visit| &visit.scene))
     }
 
     /// The hole, or the derby arena while its visit lasts, is where the player is
@@ -212,6 +213,7 @@ impl Gameplay {
             || self.derby_arena_scene().is_some()
             || self.pirates.as_ref().is_some_and(|arena| arena.entered)
             || self.garage.as_ref().is_some_and(|garage| garage.entered)
+            || self.exploration.as_ref().is_some_and(|visit| visit.matches(character))
     }
 
     /// A save taken in a house or a fishing hole stores the world pose, never scene coordinates.
@@ -231,6 +233,7 @@ impl Gameplay {
         let garage = (self.garage.as_ref().filter(|visit| visit.entered))
             .map(|visit| visit.return_to.clone());
         self.house_return().or(hole).or(arena).or(pirates).or(garage)
+            .or_else(|| self.exploration.as_ref().map(|visit| visit.back.clone()))
             .or_else(|| self.encounter.as_ref()?.rehearsal_return().cloned())
     }
 
@@ -257,6 +260,7 @@ impl Gameplay {
             .or(arena)
             .or(pirates)
             .or(garage)
+            .or_else(|| self.exploration.take().map(|visit| visit.back.clone()))
             .or_else(|| self.encounter.as_mut()?.abandon_rehearsal())
     }
 

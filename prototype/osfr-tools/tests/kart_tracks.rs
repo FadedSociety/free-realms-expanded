@@ -379,6 +379,145 @@ fn gates_and_quest_rows_start_their_own_track_with_their_own_offer() {
     assert_eq!(u32_at(&replies[0], replies[0].len() - 43), 635);
 }
 
+fn frost_grid() -> (KartGateway, u64) {
+    let mut kart = shipped();
+    kart.choose_row(&[], Some(37));
+    kart.begin(&character()).unwrap();
+    let mut join = register();
+    join[12..16].copy_from_slice(&9000u32.to_le_bytes());
+    join[16..20].copy_from_slice(&1u32.to_le_bytes());
+    kart.handle(&join, 1000).unwrap();
+    let waiting = kart.tick(4500).unwrap();
+    let local = kart_pose(&waiting, 0);
+    assert_eq!(u32_at(local, 81), 12_500);
+    assert_eq!(u32_at(local, 85), 1);
+    let ctx = &kart.state().active.as_ref().unwrap().context;
+    let mut go = vec![41, 0, 108, 0];
+    go.extend(ctx.encounter_id.to_le_bytes());
+    go.extend(ctx.instance_id.to_le_bytes());
+    go.extend(PLAYER.to_le_bytes());
+    kart.handle(&go, 5000).unwrap();
+    let clock = kart.state().race.as_ref().unwrap();
+    let course = kart_tracks::load(&content()).unwrap().remove("sh_kt_track").unwrap();
+    let green = clock.countdown_started_ms + course.race.schedule.last().unwrap().at_ms
+        - clock.countdown_offset_ms;
+    (kart, green)
+}
+
+fn kart_pose(frames: &[Vec<u8>], slot: u8) -> &[u8] {
+    frames.iter().find(|p| p.starts_with(&[33, 0, 5, 0]) && (p[80] >> 3) & 7 == slot).unwrap()
+}
+
+#[test]
+fn frost_ridge_holds_all_eight_karts_until_the_actual_green_even_on_a_late_tick() {
+    let (mut kart, green) = frost_grid();
+    let one = kart.tick(green - 1500).unwrap();
+    assert_eq!(kart.state().race.as_ref().unwrap().countdown_sent, Some(1));
+    let zero = kart.tick(green - 1).unwrap();
+    assert_eq!(kart.state().race.as_ref().unwrap().countdown_sent, Some(0));
+    assert_eq!(phase(&kart), RacePhase::Countdown);
+    let local = kart_pose(&zero, 0);
+    // The chassis sits on the surveyed starting bank, below the creation transform.
+    assert!((f32_at(local, 44) - 9.625).abs() < 0.03);
+    assert!(f32_at(local, 24) > 0.05, "local pose must follow the bank");
+    assert_eq!(u32_at(local, 81) as u64, 9000 + green - 1 - 1000);
+    for slot in 0..=7 {
+        let held = kart_pose(&zero, slot);
+        assert_eq!(&held[4..81], &kart_pose(&one, slot)[4..81]);
+        assert_eq!(&held[52..80], &[0; 28], "slot {slot} is still moving");
+    }
+    let released = kart.tick(green + 300).unwrap();
+    assert_eq!(kart.state().race.as_ref().unwrap().race_started_ms, green + 300);
+    let signal = released.iter().position(|p| p == &[33, 0, 1, 0, 9, 0, 0, 0]).unwrap();
+    assert!(!released[..signal].iter().any(|p| p.starts_with(&[33, 0, 5, 0])));
+    assert!(!released.iter().any(|p| p.starts_with(&[33, 0, 5, 0]) && (p[80] >> 3) & 7 == 0));
+    for slot in 1..=7 {
+        let start = kart_pose(&released, slot);
+        assert_eq!(&start[40..52], &kart_pose(&zero, slot)[40..52]);
+        assert!(f32_at(start, 52).hypot(f32_at(start, 60)) > 0.);
+    }
+}
+
+#[test]
+fn a_frost_ridge_missile_from_a_real_pickup_slows_the_driver_ahead() {
+    let (mut kart, green) = frost_grid();
+    kart.tick(green).unwrap();
+    let track = kart_tracks::load(&content()).unwrap().remove("sh_kt_track").unwrap();
+    let missile = track.race.pickups.iter().find(|p| p.handle == 5).unwrap();
+    let mut claim = gate_hit(missile.position);
+    claim[2] = 17;
+    let grant = kart.handle(&claim, green + 2200).unwrap();
+    assert!(grant.iter().any(|p| p == &[33, 0, 18, 0, 1, 0, 0, 0]));
+    // Follow slot 1 on the first straight. Only the player's pose and use key are sent;
+    // the client never supplies a target, a hit, or a damage value.
+    let now = green + 4000;
+    let traffic = kart.tick(now).unwrap();
+    let leader = kart_pose(&traffic, 1);
+    let mut pose = vec![33, 0, 6, 0];
+    pose.extend_from_slice(&leader[4..40]);
+    for axis in [0, 4, 8] {
+        pose.extend((f32_at(leader, 40 + axis) - 5. * f32_at(leader, 28 + axis)).to_le_bytes());
+    }
+    pose.resize(85, 0);
+    pose.extend(1u32.to_le_bytes());
+    kart.handle(&pose, now).unwrap();
+    let mut control = kart.clone();
+    let mut fire = vec![33, 0, 19, 0];
+    fire.extend(PLAYER.to_le_bytes());
+    let fired = kart.handle(&fire, now).unwrap();
+    assert!(fired.iter().any(|p| p.starts_with(&[33, 0, 24, 0])));
+    let mut hits = 0;
+    let mut slowed = false;
+    for dt in (50..=1000).step_by(50) {
+        let before = control.tick(now + dt).unwrap();
+        let after = kart.tick(now + dt).unwrap();
+        hits += after.iter().filter(|p| p.starts_with(&[33, 0, 25, 0])).count();
+        let speed = |p: &[u8]| f32_at(p, 52).hypot(f32_at(p, 60));
+        slowed |= speed(kart_pose(&after, 1)) + 1. < speed(kart_pose(&before, 1));
+    }
+    assert_eq!(hits, 1, "missile must terminate on contact, before its four-second timeout");
+    assert!(slowed);
+    assert!(kart.state().race.as_ref().unwrap().queued_items.is_empty());
+}
+
+#[test]
+fn frost_rivals_launch_and_drop_from_shared_boxes_without_using_the_player_queue() {
+    use osfr_tools::{kart_ai::racer_guid, kart_weapons::*};
+    let (mut kart, green) = frost_grid();
+    let mut missiles = BTreeSet::new();
+    let mut mines = BTreeSet::new();
+    let mut hits = [false; 2];
+    for step in (0..=40_000).step_by(50) {
+        let frames = kart.tick(green + step).unwrap();
+        for p in &frames {
+            let id = u32_at(p, 4);
+            match p[2] {
+                24 | 29 => {
+                    let (owner, item) = if p[2] == 24 {
+                        missiles.insert(id);
+                        (decode_missile_create(&p[4..]).unwrap().field_0x68, 1)
+                    } else {
+                        mines.insert(id);
+                        (decode_mine_create(&p[4..]).unwrap().field_0x60, 3)
+                    };
+                    assert!((1..=7).any(|s| racer_guid(s) == owner));
+                    let snapshot = kart.state().race.as_ref().unwrap();
+                    assert!(snapshot.weapons.weapons.iter().all(|w| w.owner == PLAYER));
+                    assert!(frames.iter().any(|f| f[2] == 16 && snapshot.pickups.iter()
+                        .any(|s| s.handle == u32_at(f, 4) && s.item_type == item)));
+                }
+                25 => hits[0] |= missiles.remove(&id),
+                30 => hits[1] |= mines.remove(&id),
+                18 | 20 => panic!("AI item leaked into the player's toolbar"),
+                _ => {}
+            }
+        }
+        if hits == [true; 2] { break; }
+    }
+    assert_eq!(hits, [true; 2], "expected missile and mine contacts");
+    assert!(kart.state().race.as_ref().unwrap().queued_items.is_empty());
+}
+
 /// A race on another track survives a save and reload with its scene and its progress.
 #[test]
 fn a_frost_ridge_race_restores_from_its_snapshot() {

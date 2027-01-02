@@ -1,8 +1,88 @@
 {
   "schema_version": 1,
   "locale": "en_US",
-  "notice": "Text our server shows that the stock client locale lacks (opening objective labels; the town mailbox's Read mail, text id 6100101). The launcher adds these rows to the player's own locale; row hash = Jenkins lookup2 of \"Global.Text.<id>\"; rc-0136 quest offer lines the stock locale lacks, from the wiki (R), text ids 6200001 and up). Reconstructed pet conditioner name and tooltip: 6100201 and 6100202. Undiscovered warpstone hint: 6100301.",
+  "notice": "Text our server shows that the stock client locale lacks (opening objective labels; the town mailbox's Read mail, text id 6100101). The launcher adds these rows to the player's own locale; row hash = Jenkins lookup2 of \"Global.Text.<id>\"; rc-0136 quest offer lines the stock locale lacks, from the wiki (R), text ids 6200001 and up). Reconstructed pet conditioner name and tooltip: 6100201 and 6100202. Undiscovered warpstone hint: 6100301. Archive item and companion names without stock labels: 6300012-6302212 (R).",
   "rows": [
+    {
+      "hash": 15920772,
+      "tag": "ucdt",
+      "text": "Green Winged Courier Shoes"
+    },
+    {
+      "hash": 36734111,
+      "tag": "ucdt",
+      "text": "Purple Villain Tech Boots"
+    },
+    {
+      "hash": 42934706,
+      "tag": "ucdt",
+      "text": "Overalls"
+    },
+    {
+      "hash": 49043611,
+      "tag": "ucdt",
+      "text": "Dwarf Biker Battle Helm"
+    },
+    {
+      "hash": 50898267,
+      "tag": "ucdt",
+      "text": "Lost Treasure Fedora"
+    },
+    {
+      "hash": 81045202,
+      "tag": "ucdt",
+      "text": "Red Hero Chestpiece"
+    },
+    {
+      "hash": 85693327,
+      "tag": "ucdt",
+      "text": "Gloam Villain Boots"
+    },
+    {
+      "hash": 86163609,
+      "tag": "ucdt",
+      "text": "Buckled Racing Jacket"
+    },
+    {
+      "hash": 88077606,
+      "tag": "ucdt",
+      "text": "Horned Druid Bear"
+    },
+    {
+      "hash": 88130664,
+      "tag": "ucdt",
+      "text": "Wasp Chestpiece"
+    },
+    {
+      "hash": 89046978,
+      "tag": "ucdt",
+      "text": "Belted Brawler Shirt"
+    },
+    {
+      "hash": 145630385,
+      "tag": "ucdt",
+      "text": "Gloam Villain Leggings"
+    },
+    {
+      "hash": 148380603,
+      "tag": "ucdt",
+      "text": "Padded Brawler Gloves"
+    },
+    {
+      "hash": 156665197,
+      "tag": "ucdt",
+      "text": "Herbalist's Crystal Staff"
+    },
+    {
+      "hash": 198673437,
+      "tag": "ucdt",
+      "text": "Blue Hero Chestpiece"
+    },
+    {
+      "hash": 213358892,
+      "tag": "ucdt",
+      "text": "Blue Hero Boots"
+    },
     {
       "hash": 244584014,
       "tag": "ucdt",
@@ -19,6 +99,16 @@
       "text": "Looks like Peep and I are missing some sheep and they are due for a good shearing.<BR>They probably haven't wandered too far off. Think you could find and shear them for me?"
     },
     {
+      "hash": 297545529,
+      "tag": "ucdt",
+      "text": "Rogue Gloves"
+    },
+    {
+      "hash": 297911131,
+      "tag": "ucdt",
+      "text": "Ghost Shadow Costume"
+    },
+    {
       "hash": 325825371,
       "tag": "ucdt",
       "text": "Switch to Miner"
@@ -29,9 +119,64 @@
       "text": "Gather Rainleaf bundles at the farm while playing as Chef."
     },
     {
+      "hash": 356577718,
+      "tag": "ucdt",
+      "text": "8-Bit Mustache"
+    },
+    {
+      "hash": 360139766,
+      "tag": "ucdt",
+      "text": "Free Realms Derby Shirt"
+    },
+    {
+      "hash": 365849917,
+      "tag": "ucdt",
+      "text": "Short Winged Courier Shoes"
+    },
+    {
+      "hash": 399261945,
+      "tag": "ucdt",
+      "text": "Purple Villain Leggings"
+    },
+    {
+      "hash": 414044317,
+      "tag": "ucdt",
+      "text": "Atomic Gloves"
+    },
+    {
+      "hash": 414388047,
+      "tag": "ucdt",
+      "text": "Brown Winged Courier Shoes"
+    },
+    {
+      "hash": 455123599,
+      "tag": "ucdt",
+      "text": "Dark Cheat Suit"
+    },
+    {
+      "hash": 482991413,
+      "tag": "ucdt",
+      "text": "Red Teleporter"
+    },
+    {
+      "hash": 542529242,
+      "tag": "ucdt",
+      "text": "Atomic Leggings"
+    },
+    {
       "hash": 543578419,
       "tag": "ucdt",
       "text": "I know you already defeated some racers here, but I need to make sure you can dominate the field.<BR>Take first place in enough races here to prove to me that you're the racer I should back."
+    },
+    {
+      "hash": 587676604,
+      "tag": "ucdt",
+      "text": "Padded Derby Jersey"
+    },
+    {
+      "hash": 603570761,
+      "tag": "ucdt",
+      "text": "Wasp Boots"
     },
     {
       "hash": 639481644,
@@ -39,9 +184,24 @@
       "text": "Use the filled bucket on this fire. Follow the objectives in order."
     },
     {
+      "hash": 644275468,
+      "tag": "ucdt",
+      "text": "Short Brick Fence"
+    },
+    {
       "hash": 669093933,
       "tag": "ucdt",
       "text": "Put out the second farm fire"
+    },
+    {
+      "hash": 671248369,
+      "tag": "ucdt",
+      "text": "Zip Pocket Racing Jacket"
+    },
+    {
+      "hash": 673748339,
+      "tag": "ucdt",
+      "text": "Unarmored Druid Bear"
     },
     {
       "hash": 673750149,
@@ -54,9 +214,59 @@
       "text": "I am the mighty Mekaletaliki! Do you take the Mighty Mekaletaliki Question Challenge?<BR>Find my brother and speak to him."
     },
     {
+      "hash": 761428600,
+      "tag": "ucdt",
+      "text": "Red Hero Gloves"
+    },
+    {
+      "hash": 776273860,
+      "tag": "ucdt",
+      "text": "Hockey Mask"
+    },
+    {
+      "hash": 832504498,
+      "tag": "ucdt",
+      "text": "Wasp Mask"
+    },
+    {
+      "hash": 834048710,
+      "tag": "ucdt",
+      "text": "Gloam Villain Mask"
+    },
+    {
+      "hash": 854479823,
+      "tag": "ucdt",
+      "text": "Lightning Leggings"
+    },
+    {
+      "hash": 857289558,
+      "tag": "ucdt",
+      "text": "Queen's Suit"
+    },
+    {
+      "hash": 907914418,
+      "tag": "ucdt",
+      "text": "Dwarf Biker Battle Pants"
+    },
+    {
+      "hash": 948144955,
+      "tag": "ucdt",
+      "text": "Scimitar"
+    },
+    {
+      "hash": 966739691,
+      "tag": "ucdt",
+      "text": "Epic Hero Gloves"
+    },
+    {
       "hash": 974249728,
       "tag": "ucdt",
       "text": "Visit this warpstone first."
+    },
+    {
+      "hash": 976357200,
+      "tag": "ucdt",
+      "text": "Antlered Druid Bear"
     },
     {
       "hash": 976387914,
@@ -74,9 +284,39 @@
       "text": "Read mail"
     },
     {
+      "hash": 1070532630,
+      "tag": "ucdt",
+      "text": "Druid's Nature Wand"
+    },
+    {
+      "hash": 1076740007,
+      "tag": "ucdt",
+      "text": "Strapped Winged Courier Shoes"
+    },
+    {
+      "hash": 1089143269,
+      "tag": "ucdt",
+      "text": "Shark Villain Gloves"
+    },
+    {
+      "hash": 1097444369,
+      "tag": "ucdt",
+      "text": "Plaid Herbalist's Basket"
+    },
+    {
+      "hash": 1103896307,
+      "tag": "ucdt",
+      "text": "Purple Villain Tech Gloves"
+    },
+    {
       "hash": 1140211938,
       "tag": "ucdt",
       "text": "First things first, you'll need to pass your driver's test.<BR>After all, we can't have an inexperienced driver in the arena. It's just too dangerous!<BR><BR>You can talk to a few of the pros around the track to get tips on how to be a better demolition derby driver."
+    },
+    {
+      "hash": 1141994870,
+      "tag": "ucdt",
+      "text": "Brick Fence Gate"
     },
     {
       "hash": 1168850750,
@@ -84,9 +324,99 @@
       "text": "Destroy the second Gloam artifact"
     },
     {
+      "hash": 1201892039,
+      "tag": "ucdt",
+      "text": "Treasure Hunter's Canteen Pants"
+    },
+    {
+      "hash": 1227628799,
+      "tag": "ucdt",
+      "text": "Hat Stack"
+    },
+    {
+      "hash": 1251579151,
+      "tag": "ucdt",
+      "text": "Beaded Herbalist's Head Wrap"
+    },
+    {
       "hash": 1281575943,
       "tag": "ucdt",
       "text": "Approach this Gloam artifact and interact with it. Follow the objectives in order."
+    },
+    {
+      "hash": 1292914612,
+      "tag": "ucdt",
+      "text": "Studded Brawler Gloves"
+    },
+    {
+      "hash": 1317745624,
+      "tag": "ucdt",
+      "text": "Atomic Boots"
+    },
+    {
+      "hash": 1319601030,
+      "tag": "ucdt",
+      "text": "Square Pattern Wizard Hat"
+    },
+    {
+      "hash": 1331037252,
+      "tag": "ucdt",
+      "text": "Lost Treasure Bomber Jacket"
+    },
+    {
+      "hash": 1337755188,
+      "tag": "ucdt",
+      "text": "Yellow Hero Gloves"
+    },
+    {
+      "hash": 1342415877,
+      "tag": "ucdt",
+      "text": "Wasp Gloves"
+    },
+    {
+      "hash": 1364915362,
+      "tag": "ucdt",
+      "text": "Decorated Bamboo Staff"
+    },
+    {
+      "hash": 1386870291,
+      "tag": "ucdt",
+      "text": "Light Brawler Pads"
+    },
+    {
+      "hash": 1443684858,
+      "tag": "ucdt",
+      "text": "Shark Villain Leggings"
+    },
+    {
+      "hash": 1448077993,
+      "tag": "ucdt",
+      "text": "Purple Herbalist's Basket"
+    },
+    {
+      "hash": 1460357918,
+      "tag": "ucdt",
+      "text": "Postman's Cap"
+    },
+    {
+      "hash": 1512171683,
+      "tag": "ucdt",
+      "text": "Green Derby Jersey"
+    },
+    {
+      "hash": 1519834213,
+      "tag": "ucdt",
+      "text": "Blacksmith's Hammerfist"
+    },
+    {
+      "hash": 1546836744,
+      "tag": "ucdt",
+      "text": "Kingdon Wig"
+    },
+    {
+      "hash": 1554371923,
+      "tag": "ucdt",
+      "text": "Snow Days Rectangle Block"
     },
     {
       "hash": 1565261483,
@@ -94,9 +424,39 @@
       "text": "Equip the Student Chef Shirt"
     },
     {
+      "hash": 1570178361,
+      "tag": "ucdt",
+      "text": "Lightning Chestpiece"
+    },
+    {
+      "hash": 1589212802,
+      "tag": "ucdt",
+      "text": "Treasure Hunter's Shirt"
+    },
+    {
+      "hash": 1608297735,
+      "tag": "ucdt",
+      "text": "Shark Villain Mask"
+    },
+    {
       "hash": 1608802218,
       "tag": "ucdt",
       "text": "Switch to Chef"
+    },
+    {
+      "hash": 1611823391,
+      "tag": "ucdt",
+      "text": "Plain Herbalist's Head Wrap"
+    },
+    {
+      "hash": 1633593574,
+      "tag": "ucdt",
+      "text": "Wood Rectangle Block"
+    },
+    {
+      "hash": 1674108798,
+      "tag": "ucdt",
+      "text": "Purple Villain Tech Leggings"
     },
     {
       "hash": 1682003622,
@@ -104,9 +464,49 @@
       "text": "Now that I have all these kittens I do not know what to feed them Please speak to Cook Yumtumlot, she will know what to feed them. Cook Yumtumlot will be in her tent in the Thoroughfare in Wugachug. Then look for the food she recommends and bring it back to me."
     },
     {
+      "hash": 1743907831,
+      "tag": "ucdt",
+      "text": "Green Feather Headdress"
+    },
+    {
+      "hash": 1750907794,
+      "tag": "ucdt",
+      "text": "Champion Brawler Pads"
+    },
+    {
+      "hash": 1829166215,
+      "tag": "ucdt",
+      "text": "Rogue Leggings"
+    },
+    {
+      "hash": 1829194533,
+      "tag": "ucdt",
+      "text": "Space Explorer Costume"
+    },
+    {
+      "hash": 1831993121,
+      "tag": "ucdt",
+      "text": "Steel-Toed Boots"
+    },
+    {
       "hash": 1846063641,
       "tag": "ucdt",
       "text": "Put out the first farm fire"
+    },
+    {
+      "hash": 1863286538,
+      "tag": "ucdt",
+      "text": "Helmeted Druid Bear"
+    },
+    {
+      "hash": 1868440984,
+      "tag": "ucdt",
+      "text": "Orange Spider Bite"
+    },
+    {
+      "hash": 1872847847,
+      "tag": "ucdt",
+      "text": "Number One Racing Jersey"
     },
     {
       "hash": 1925826233,
@@ -114,9 +514,24 @@
       "text": "Gather Gummyfruit bundles at the farm while playing as Chef."
     },
     {
+      "hash": 1927242332,
+      "tag": "ucdt",
+      "text": "Blue Hero Mask"
+    },
+    {
       "hash": 1931166351,
       "tag": "ucdt",
       "text": "Sorry, [*player*]. If I wasn't such a klutz, I'd have some candy to give you.<BR>I tripped on my way back from the barracks, and all the candy I was carrying fell into the water!<BR><BR>If you get it back for me, I'd be happy to give you some."
+    },
+    {
+      "hash": 1951902943,
+      "tag": "ucdt",
+      "text": "Reinforced Brawler Pads"
+    },
+    {
+      "hash": 1959747771,
+      "tag": "ucdt",
+      "text": "Purple Villain Tech Mask"
     },
     {
       "hash": 2025975783,
@@ -124,9 +539,64 @@
       "text": "Harvest Gummyfruit"
     },
     {
+      "hash": 2057681532,
+      "tag": "ucdt",
+      "text": "Heavy Brawler Pads"
+    },
+    {
+      "hash": 2072045824,
+      "tag": "ucdt",
+      "text": "Treasure Hunter's Binocular Pants"
+    },
+    {
       "hash": 2114376375,
       "tag": "ucdt",
       "text": "Welcome to Sandstorm Speedway! Well, as you can tell, this place is new and not quite hoppin' with excitement yet.<BR>I bet people that signed up for Email Blasts know of some good people to bring over.<BR><BR>Will you help me find them?"
+    },
+    {
+      "hash": 2122076162,
+      "tag": "ucdt",
+      "text": "Yellow Hero Mask"
+    },
+    {
+      "hash": 2126745735,
+      "tag": "ucdt",
+      "text": "Purple Villain Boots"
+    },
+    {
+      "hash": 2167478123,
+      "tag": "ucdt",
+      "text": "Racing Champion's Jacket"
+    },
+    {
+      "hash": 2187127253,
+      "tag": "ucdt",
+      "text": "Epic Hero Boots"
+    },
+    {
+      "hash": 2189156400,
+      "tag": "ucdt",
+      "text": "Lost Treasure Pants"
+    },
+    {
+      "hash": 2210860159,
+      "tag": "ucdt",
+      "text": "Plaid Herbalist's Head Wrap"
+    },
+    {
+      "hash": 2212945044,
+      "tag": "ucdt",
+      "text": "Shark Villain Boots"
+    },
+    {
+      "hash": 2219384994,
+      "tag": "ucdt",
+      "text": "Blue Hero Leggings"
+    },
+    {
+      "hash": 2238081030,
+      "tag": "ucdt",
+      "text": "Lost Treasure Work Boots"
     },
     {
       "hash": 2238816129,
@@ -139,9 +609,29 @@
       "text": "I saw a bunch of cats lugging around fish. All the cats in town are owned by someone, right?<BR>Can you check all the cats' bowls to see if one of the cats took Flax's fish? Remember, his fish wore collars."
     },
     {
+      "hash": 2256538706,
+      "tag": "ucdt",
+      "text": "Metal-Tipped Bamboo Staff"
+    },
+    {
       "hash": 2293447836,
       "tag": "ucdt",
       "text": "People are going coco-nuts for my latest chilly drink creation! Will you help me keep up with the orders?<BR>Just grab some drinks from the bucket and be sure to finish the delivery before they melt!"
+    },
+    {
+      "hash": 2333527315,
+      "tag": "ucdt",
+      "text": "Dwarf Biker Combat Boots"
+    },
+    {
+      "hash": 2348764503,
+      "tag": "ucdt",
+      "text": "Sunstone Rock"
+    },
+    {
+      "hash": 2367824835,
+      "tag": "ucdt",
+      "text": "Purple Villain Chestpiece"
     },
     {
       "hash": 2374250638,
@@ -152,6 +642,21 @@
       "hash": 2440006039,
       "tag": "ucdt",
       "text": "Harvest Rainleaf"
+    },
+    {
+      "hash": 2441933030,
+      "tag": "ucdt",
+      "text": "Red Hero Leggings"
+    },
+    {
+      "hash": 2470746792,
+      "tag": "ucdt",
+      "text": "Superhero Costume"
+    },
+    {
+      "hash": 2516625723,
+      "tag": "ucdt",
+      "text": "Spiked Brawler Gloves"
     },
     {
       "hash": 2599990358,
@@ -169,9 +674,39 @@
       "text": "Wear the Student Chef Shirt in your Chef equipment screen."
     },
     {
+      "hash": 2693032733,
+      "tag": "ucdt",
+      "text": "Blacksmith's Apron"
+    },
+    {
+      "hash": 2695869343,
+      "tag": "ucdt",
+      "text": "Yellow Hero Chestpiece"
+    },
+    {
+      "hash": 2763259509,
+      "tag": "ucdt",
+      "text": "Robbie Bobblehead"
+    },
+    {
+      "hash": 2792393776,
+      "tag": "ucdt",
+      "text": "Dwarf Biker Battle Jacket"
+    },
+    {
+      "hash": 2840006438,
+      "tag": "ucdt",
+      "text": "Red Hero Mask"
+    },
+    {
       "hash": 2841312400,
       "tag": "ucdt",
       "text": "Switch to Brawler"
+    },
+    {
+      "hash": 2846205217,
+      "tag": "ucdt",
+      "text": "Chatty Bobblehead"
     },
     {
       "hash": 2865714969,
@@ -179,9 +714,54 @@
       "text": "Have you seen Cutes today? She's got a really bad case of the hiccups! Poor girl... we have to help her!<BR>Now, I'm no expert, but I believe that the only way to cute hiccups is to give the hiccup-er a real scare! I have just the thing too!<BR><BR>Find Cutes Dozen, and scare those hiccups right out of her!"
     },
     {
+      "hash": 2887085614,
+      "tag": "ucdt",
+      "text": "Shark Villain Chestpiece"
+    },
+    {
+      "hash": 2909886110,
+      "tag": "ucdt",
+      "text": "Herbalist's Leaf Staff"
+    },
+    {
+      "hash": 2910249301,
+      "tag": "ucdt",
+      "text": "Dwarf Biker Pauldrons"
+    },
+    {
+      "hash": 2951606776,
+      "tag": "ucdt",
+      "text": "Yellow Hero Leggings"
+    },
+    {
+      "hash": 3025996721,
+      "tag": "ucdt",
+      "text": "Toy Rectangle Block"
+    },
+    {
+      "hash": 3037451577,
+      "tag": "ucdt",
+      "text": "Blue Hero Gloves"
+    },
+    {
       "hash": 3045898174,
       "tag": "ucdt",
       "text": "Choose Chef in the Jobs menu."
+    },
+    {
+      "hash": 3067813430,
+      "tag": "ucdt",
+      "text": "Brown Stitched Wizard Hat"
+    },
+    {
+      "hash": 3073325209,
+      "tag": "ucdt",
+      "text": "Simple Bamboo Staff"
+    },
+    {
+      "hash": 3105718179,
+      "tag": "ucdt",
+      "text": "Epic Hero Mask"
     },
     {
       "hash": 3122949662,
@@ -189,9 +769,74 @@
       "text": "Destroy the third Gloam artifact"
     },
     {
+      "hash": 3144910085,
+      "tag": "ucdt",
+      "text": "Camouflage Rectangle Block"
+    },
+    {
+      "hash": 3154569372,
+      "tag": "ucdt",
+      "text": "Blacksmith's Pack"
+    },
+    {
+      "hash": 3187373355,
+      "tag": "ucdt",
+      "text": "Atomic Mask"
+    },
+    {
+      "hash": 3257088289,
+      "tag": "ucdt",
+      "text": "Junkmaster Hat"
+    },
+    {
+      "hash": 3275047077,
+      "tag": "ucdt",
+      "text": "Finish Line Checkpoint"
+    },
+    {
+      "hash": 3294403292,
+      "tag": "ucdt",
+      "text": "Gloam Villain Chestpiece"
+    },
+    {
+      "hash": 3345864419,
+      "tag": "ucdt",
+      "text": "Freestyle Yo-Yo"
+    },
+    {
+      "hash": 3352201098,
+      "tag": "ucdt",
+      "text": "Lightning Wizard Hat"
+    },
+    {
       "hash": 3390432513,
       "tag": "ucdt",
       "text": "The Thunder Falls Crash for Coin is a highly sought after derby in which only the best drivers can participate.<BR>The name says it all. The more cars you crash, the more coin you'll earn! You can see why it's so popular, right?<BR><BR>Show 'em what you're made of, [*player*]!"
+    },
+    {
+      "hash": 3414129087,
+      "tag": "ucdt",
+      "text": "Vented Derby Jersey"
+    },
+    {
+      "hash": 3430971954,
+      "tag": "ucdt",
+      "text": "Red Hero Boots"
+    },
+    {
+      "hash": 3446121093,
+      "tag": "ucdt",
+      "text": "Welding Mask"
+    },
+    {
+      "hash": 3466235375,
+      "tag": "ucdt",
+      "text": "Yellow Hero Boots"
+    },
+    {
+      "hash": 3496270879,
+      "tag": "ucdt",
+      "text": "Purple Villain Gloves"
     },
     {
       "hash": 3503417368,
@@ -214,9 +859,104 @@
       "text": "Switch to Blacksmith"
     },
     {
+      "hash": 3607239890,
+      "tag": "ucdt",
+      "text": "Dwarf Biker Gauntlets"
+    },
+    {
+      "hash": 3615744641,
+      "tag": "ucdt",
+      "text": "Wasp Leggings"
+    },
+    {
+      "hash": 3660676902,
+      "tag": "ucdt",
+      "text": "Lightning Boots"
+    },
+    {
+      "hash": 3684670240,
+      "tag": "ucdt",
+      "text": "Herbalist's Basket"
+    },
+    {
+      "hash": 3700207320,
+      "tag": "ucdt",
+      "text": "Pumpkin Hut"
+    },
+    {
+      "hash": 3724551100,
+      "tag": "ucdt",
+      "text": "Cobblestone Rectangle Block"
+    },
+    {
+      "hash": 3735571513,
+      "tag": "ucdt",
+      "text": "Potted Gladeleaf Plant"
+    },
+    {
+      "hash": 3753224147,
+      "tag": "ucdt",
+      "text": "Exclamation Point Hat"
+    },
+    {
+      "hash": 3784149419,
+      "tag": "ucdt",
+      "text": "Buckled Leather Jacket"
+    },
+    {
+      "hash": 3784299912,
+      "tag": "ucdt",
+      "text": "Gloam Villain Gloves"
+    },
+    {
+      "hash": 3825383330,
+      "tag": "ucdt",
+      "text": "Epic Hero Chestpiece"
+    },
+    {
+      "hash": 3846850128,
+      "tag": "ucdt",
+      "text": "Race Start Track"
+    },
+    {
+      "hash": 3888197442,
+      "tag": "ucdt",
+      "text": "Derby Champion Jersey"
+    },
+    {
       "hash": 3903136665,
       "tag": "ucdt",
       "text": "Brawler tutorial: Enter the ring behind Carlos and knock out Mongo once to win back Carlos's honor. Press 1 to attack, 2 when your energy is full, and 3 after you pick up Flame Wave."
+    },
+    {
+      "hash": 3908273277,
+      "tag": "ucdt",
+      "text": "Rogue Chestpiece"
+    },
+    {
+      "hash": 3908653021,
+      "tag": "ucdt",
+      "text": "Gangster Suit"
+    },
+    {
+      "hash": 3930611028,
+      "tag": "ucdt",
+      "text": "Checkered Racing Vest"
+    },
+    {
+      "hash": 3976863318,
+      "tag": "ucdt",
+      "text": "Brick Rectangle Block"
+    },
+    {
+      "hash": 3983157902,
+      "tag": "ucdt",
+      "text": "Welding Kit"
+    },
+    {
+      "hash": 3993581661,
+      "tag": "ucdt",
+      "text": "Marble Rectangle Block"
     },
     {
       "hash": 4037433872,
@@ -224,9 +964,54 @@
       "text": "Choose Brawler in the Jobs menu."
     },
     {
+      "hash": 4041347546,
+      "tag": "ucdt",
+      "text": "Purple Villain Tech Chestpiece"
+    },
+    {
+      "hash": 4043766954,
+      "tag": "ucdt",
+      "text": "Purple Villain Mask"
+    },
+    {
+      "hash": 4046339113,
+      "tag": "ucdt",
+      "text": "Rogue Boots"
+    },
+    {
+      "hash": 4088339151,
+      "tag": "ucdt",
+      "text": "Lightning Gloves"
+    },
+    {
+      "hash": 4221003978,
+      "tag": "ucdt",
+      "text": "Armored Brawler Pads"
+    },
+    {
       "hash": 4251071823,
       "tag": "ucdt",
       "text": "You look fabulous, [*player*]! I wish everything was as easy as casting you as our stunt double. Sadly, our movie set is still incomplete.<BR>The director wants an exact replica of the Thunder Falls arena but our crew misplaced a bunch of our props. You'll be an angel and help out, right?"
+    },
+    {
+      "hash": 4277186084,
+      "tag": "ucdt",
+      "text": "Milo's Staff"
+    },
+    {
+      "hash": 4277374669,
+      "tag": "ucdt",
+      "text": "Atomic Chestpiece"
+    },
+    {
+      "hash": 4280478277,
+      "tag": "ucdt",
+      "text": "Starry Wizard Hat"
+    },
+    {
+      "hash": 4290871891,
+      "tag": "ucdt",
+      "text": "Long Brick Fence"
     }
   ]
 }

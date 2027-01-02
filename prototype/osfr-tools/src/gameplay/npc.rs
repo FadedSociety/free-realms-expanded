@@ -81,7 +81,8 @@ impl Gameplay {
         &mut self,
         character: &CharacterState,
     ) -> io::Result<Vec<Vec<u8>>> {
-        if self.outside_fishing_visit(character) {
+        // Exploration sends its own personal pickups, not the world visibility table.
+        if self.exploration.is_some() || self.outside_fishing_visit(character) {
             return Ok(Vec::new());
         }
         // The shared field writer does not draw personal actors in an instance.
@@ -1351,6 +1352,7 @@ impl Gameplay {
                         npc_interaction::NpcAction::BoardGame { .. } => "board_game",
                         npc_interaction::NpcAction::Lobby { .. } => "lobby",
                         npc_interaction::NpcAction::Fish => "fish",
+                        npc_interaction::NpcAction::CloudWorld => "cloud_world",
                         npc_interaction::NpcAction::Learn { .. } => "learn",
                         npc_interaction::NpcAction::Snowfight => "snowfight",
                         npc_interaction::NpcAction::Challenge { .. } => "challenge",
@@ -1690,6 +1692,12 @@ impl Gameplay {
                     // as the quest accept showed in native run 200411).
                     out.replies.insert(0, END_DIALOG_26_4.to_vec());
                 }
+                Ok(NpcSelection::CloudWorld) => {
+                    consume_menu = true;
+                    npc_event(select_event(runtime_guid, Some(key), option_id, "cloud_world"));
+                    out.replies.push(END_DIALOG_26_4.to_vec());
+                    self.explore("explore cloud", character, now_ms, &mut out)?;
+                }
                 Ok(NpcSelection::Snowfight) => {
                     consume_menu = true;
                     npc_event(select_event(runtime_guid, Some(key), option_id, "snowfight"));
@@ -1748,7 +1756,8 @@ impl Gameplay {
                     return Ok(None);
                 }
             }
-            if consume_menu && out.changed {
+            // A private scene commits a trip without changing the saved character.
+            if consume_menu && (out.changed || out.scene_zoning.is_some()) {
                 if let Some(interaction) = &mut self.npc_interaction {
                     interaction.consume_active();
                 }

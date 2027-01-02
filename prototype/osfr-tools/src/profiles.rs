@@ -454,7 +454,7 @@ impl Profiles {
             return Err(invalid("unsupported profile content"));
         }
         // Keep the capture proofs and their offsets intact. Older opening packages have no
-        // item table: their rank-one twig wand is 75151 rather than 4914 (R).
+        // item table or archive kit: their rank-one twig wand is 75151 (R).
         content
             .starter_items
             .entry(DRUID_PROFILE)

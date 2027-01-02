@@ -1,4 +1,4 @@
-//! Kart weapon packet codecs and a bounded local visual lifecycle.
+//! Kart weapon packet codecs and a bounded local weapon lifecycle.
 //!
 //! Layout source: `lab/reports/kart-weapon-layouts-20261009/REPORT.md` (reader chains and byte
 //! widths) plus its `scripts/verify-weapon-layouts.py` checker. Every field keeps the recovered
@@ -18,21 +18,9 @@
 //! **owner-local**; the missile `26` update is a direct **world** matrix (`FUN_00fe2850` consumes the
 //! full matrix); the mine `31` update is the **inverse-owner local** matrix so a moving owner never
 //! moves the dropped mine. `use_item_with_matrix` stays available for content that wants to supply
-//! an exact transform. The lifecycle labels every reconstructed number ([`MISSILE_TTL_MS`],
-//! [`MINE_TTL_MS`], [`MISSILE_SPEED_MPS`], [`EXPLOSION_FUSE_MS`]). Hits are explicitly out of
-//! scope: there is no raw client hit relay and no victim targeting here, because the native hit path
-//! is unresolved.
-//!
-//! Open items from the lead review: the heading row is `basis[2]` (third row, byte offset 24), not
-//! `basis[1]`; the create frames' owner words carry the session guid (the native create path looks
-//! up the owner's real kart placement); the mine ships a world-stationary transform until the
-//! reader confirms the owner-relative variant; and **no explosion `27` is emitted by the lifecycle
-//! yet** - its unlabelled `+0x10/+0x18/scalars` are unresolved and a zero-filled placeholder would
-//! drive the actor consumer with a fake asset (documented on [`WeaponState::tick`]).
-//!
-//! This module is self-contained (std + serde only) so `tests/kart_weapons.rs` can compile it with
-//! `#[path]` before the lead registers `pub mod kart_weapons;` in `lib.rs`. `inner_frame` matches
-//! `kart_entry::encode_inner` (`u16` opcode 33 then `u16` subtype, little-endian).
+//! an exact transform. Race guidance and contacts use the server's surveyed route and validated
+//! driver samples. The native feedback is a final world `26` at contact followed by `25`; there is
+//! no client hit relay or guessed `27` explosion (the effect's tail scalars remain unresolved).
 
 use serde::{Deserialize, Serialize};
 use std::fmt;
@@ -75,8 +63,14 @@ pub const MINE_MODEL_ID: u32 = 481;
 /// found no TTL constant and no captured frame for these subtypes.
 pub const MISSILE_TTL_MS: u64 = 4_000;
 pub const MINE_TTL_MS: u64 = 12_000;
-/// RECONSTRUCTED missile speed used to integrate the update frames.
-pub const MISSILE_SPEED_MPS: f32 = 35.0;
+/// (R) A rocket must overtake the 35–37.5 m/s racers observed in the retail 33/5s.
+pub const MISSILE_SPEED_MPS: f32 = 55.0;
+// (R) Aim within one second of flight, two lanes either side, and the same road height.
+// Contact approximates the 3.68 m kart body, not a whole adjacent lane.
+const SEEK_RANGE_M: f32 = 55.0;
+const SEEK_WIDTH_M: f32 = 6.0;
+const SEEK_HEIGHT_M: f32 = 3.0;
+const CONTACT_RADIUS_M: f32 = 1.8;
 /// RECONSTRUCTED local create offsets: the corrected reader confirms the create matrix is **local**
 /// to the owner, so the rocket spawns three metres ahead and the mine three metres behind in the
 /// owner's frame. The local "forward" axis is our row-2 convention until a native probe proves it.
@@ -736,7 +730,7 @@ impl WeaponObservation {
     /// Validate the last accepted session placement without inventing a send cadence.
     /// Native idle C33/6 updates can be more than 40 s apart. The service owns
     /// the race window, ownership, reachability and reset on exit/reconnect.
-    /// This cached placement drives visual actors only; it cannot establish hits.
+    /// This placement supplies the launch pose, never a client claim of contact.
     pub fn validate_for(&self, now_ms: u64) -> Result<(), WeaponError> {
         if self.at_ms > now_ms {
             return Err(WeaponError::FuturePose {
@@ -809,24 +803,198 @@ impl WeaponKind {
     }
 }
 
-/// One live local weapon.
+#[derive(Clone, Copy)]
+pub(crate) struct Driver {
+    pub guid: u64,
+    pub progress: f64,
+    pub pose: WeaponPose,
+    pub from: [f32; 3],
+}
+
+pub(crate) type Drivers = [Option<Driver>; crate::kart_ai::MAX_AI + 1];
+
+/// One live weapon. AI actors are session-local, like the field that owns them.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct WeaponRegistration {
     pub id: u32,
     pub kind: WeaponKind,
-    /// The session player guid that fired it.
+    /// The actual vehicle owner, including the AI slot GUID for a remote launch.
     pub owner: u64,
     pub spawned_ms: u64,
     pub expires_ms: u64,
-    /// Next missile update is due here; mines are static and use `expires_ms`.
+    /// Next update is due here, capped at expiry.
     pub next_update_ms: u64,
+    /// Only needed when the final missile interval is shortened by the expiry cap.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub terminal_leg_ms: Option<u64>,
+    /// Distance since the grid, not modulo lap length. Only present on mapped circuits.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub route_m: Option<f64>,
+    /// Slot selected at launch, before trailing drivers can move past the launch point.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_slot: Option<u8>,
     pub position: [f32; 3],
-    /// The pose basis the missile keeps while flying (row 2 is the heading; C33/6 order).
+    /// Current pose basis (row 2 is the heading; C33/6 order).
     pub basis: [[f32; 3]; 3],
     /// Stamp of the owner observation the last emitted update was computed from.
     #[serde(default)]
     pub last_owner_ms: u64,
+}
+
+fn dot(a: [f32; 3], b: [f32; 3]) -> f32 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+
+fn cross(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
+    [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
+}
+
+fn unit(v: [f32; 3]) -> [f32; 3] {
+    let length = dot(v, v).sqrt();
+    v.map(|component| component / length)
+}
+
+impl WeaponRegistration {
+    fn follow_road(
+        &mut self,
+        road: &crate::kart_ai::AiField,
+        drivers: &Drivers,
+        start: f64,
+        elapsed_ms: u64,
+        first: bool,
+    ) -> Option<u8> {
+        // Use the slot locked at launch, not whichever kart happens to be
+        // closest in XYZ at this tick (possibly on a bridge or behind us).
+        let target = self.target_slot.and_then(|slot| {
+            let d = drivers[usize::from(slot)].as_ref()?;
+            (d.guid != self.owner && d.progress >= start).then_some((slot, d))
+        });
+        let nose = if first { f64::from(MISSILE_CREATE_FORWARD_M) } else { 0.0 };
+        let travel = nose + f64::from(MISSILE_SPEED_MPS) * elapsed_ms as f64 / 1000.0;
+        let end = start + travel;
+        let centre = road.road_at(end);
+        let mut offset = world_delta(self.position, road.road_at(start + nose));
+        // Merge onto the driving line over the first few updates; slide across
+        // into the target lane only on final approach. Retain the road's grade.
+        let decay = (1.0 - travel as f32 / 16.0).max(0.0);
+        offset = offset.map(|v| v * decay);
+        let mut next = std::array::from_fn(|i| centre[i] + offset[i]);
+        let mut hit = None;
+        if let Some((slot, d)) = target {
+            let gap = d.progress - end;
+            if gap <= f64::from(CONTACT_RADIUS_M) {
+                next = d.pose.position;
+                hit = Some(slot);
+            } else if gap < 24.0 {
+                let lane = world_delta(d.pose.position, road.road_at(d.progress));
+                let weight = 1.0 - gap as f32 / 24.0;
+                next = std::array::from_fn(|i| centre[i] + offset[i] * (1.0 - weight) + lane[i] * weight);
+            }
+        }
+        let delta = world_delta(next, self.position);
+        if dot(delta, delta) > 1e-6 {
+            let direction = unit(delta);
+            let up = if direction[1].abs() < 0.99 { [0., 1., 0.] } else { [1., 0., 0.] };
+            let right = unit(cross(up, direction));
+            self.basis = [right, cross(direction, right), direction];
+        }
+        self.position = next;
+        self.route_m = Some(end);
+        hit
+    }
+
+    fn mine_contact(&self, drivers: &Drivers) -> Option<u8> {
+        // Sweep even between wire updates: a kart can cover the whole blast
+        // diameter in 100 ms. The first sphere entry wins, not the lowest slot.
+        drivers.iter().enumerate().filter_map(|(slot, driver)| {
+            let d = driver.as_ref()?;
+            if d.guid == self.owner {
+                return None;
+            }
+            let v = world_delta(d.pose.position, d.from);
+            let delta = world_delta(self.position, d.from);
+            let c = dot(delta, delta) - CONTACT_RADIUS_M.powi(2);
+            if c <= 0.0 {
+                return Some((slot as u8, 0.0));
+            }
+            let a = dot(v, v);
+            let b = dot(delta, v);
+            let discriminant = b * b - a * c;
+            if b <= 0.0 || discriminant < 0.0 {
+                return None;
+            }
+            let t = (b - discriminant.sqrt()) / a;
+            (t <= 1.0).then_some((slot as u8, t))
+        }).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(slot, _)| slot)
+    }
+
+    /// (R) Sweep one published world-space leg against the server's current AI poses.
+    /// No aim or hit state comes from the client, and no target id survives a tick.
+    fn advance_missile(&mut self, elapsed_ms: u64, targets: &[(u8, [f32; 3])]) -> Option<u8> {
+        let origin = self.position;
+        let forward = self.basis[2];
+        let candidates = targets.iter().filter_map(|&(slot, position)| {
+            if !(1..=crate::kart_ai::MAX_AI).contains(&usize::from(slot)) {
+                return None;
+            }
+            let delta = world_delta(position, origin);
+            let ahead = dot(delta, forward);
+            (ahead >= 0.0 && delta[1].abs() <= SEEK_HEIGHT_M).then_some((slot, delta, ahead))
+        });
+
+        // Nearest inside a 30-degree half-cone. Steer halfway per 100 ms, never past the
+        // desired bearing. Keep the bank by projecting the prior up row onto the new plane.
+        let mut nearest_sq = SEEK_RANGE_M * SEEK_RANGE_M;
+        let mut aim = None;
+        for (_, delta, ahead) in candidates.clone() {
+            let distance_sq = dot(delta, delta);
+            if distance_sq < nearest_sq
+                && distance_sq > CONTACT_RADIUS_M * CONTACT_RADIUS_M
+                && ahead * ahead >= 0.75 * distance_sq
+                && distance_sq - ahead * ahead <= SEEK_WIDTH_M * SEEK_WIDTH_M
+            {
+                nearest_sq = distance_sq;
+                aim = Some(delta);
+            }
+        }
+        if let Some(delta) = aim {
+            let desired = unit(delta);
+            let turn = (elapsed_ms as f32 / 200.0).min(1.0);
+            let heading = unit(std::array::from_fn(|i| {
+                forward[i] + (desired[i] - forward[i]) * turn
+            }));
+            let right = unit(cross(self.basis[1], heading));
+            self.basis = [right, cross(heading, right), heading];
+        }
+
+        // Intersect the whole segment, not just the rendered endpoint or the aim target.
+        // Stop at first sphere entry, even if a sparse tick traverses several karts.
+        let heading = self.basis[2];
+        let mut travel = MISSILE_SPEED_MPS * (elapsed_ms as f32 / 1_000.0);
+        let mut hit = None;
+        for (slot, delta, _) in candidates {
+            let along = dot(delta, heading);
+            if along < 0.0 || along > travel + CONTACT_RADIUS_M {
+                continue;
+            }
+            let offset = std::array::from_fn(|i| delta[i] - heading[i] * along);
+            let chord_sq = CONTACT_RADIUS_M * CONTACT_RADIUS_M - dot(offset, offset);
+            if chord_sq >= 0.0 {
+                let entry = (along - chord_sq.sqrt()).max(0.0);
+                if entry <= travel {
+                    travel = entry;
+                    hit = Some(slot);
+                }
+            }
+        }
+        self.position = std::array::from_fn(|i| origin[i] + heading[i] * travel);
+        hit
+    }
 }
 
 /// One live local explosion effect awaiting its `28`.
@@ -870,6 +1038,11 @@ impl WeaponState {
 
     pub fn is_empty(&self) -> bool {
         self.weapons.is_empty() && self.effects.is_empty()
+    }
+
+    /// Whether a missile is in flight.
+    pub fn has_missiles(&self) -> bool {
+        self.weapons.iter().any(|w| w.kind == WeaponKind::Missile)
     }
 
     /// Save-decision equality: `last_tick_ms` is session-local (re-stamped every racing tick and
@@ -966,13 +1139,46 @@ impl WeaponState {
         Ok(())
     }
 
+    /// Race shots use a shared ID budget but remote actors must never be
+    /// restored as weapons owned by the player.
+    pub(crate) fn player_snapshot(&self, guid: u64) -> Self {
+        Self {
+            weapons: self.weapons.iter().copied().filter(|w| w.owner == guid).collect(),
+            effects: self.effects.clone(),
+            next_id: self.next_id,
+            last_tick_ms: self.last_tick_ms,
+        }
+    }
+
+    pub(crate) fn fire(
+        &mut self,
+        kind: WeaponKind,
+        owner: u64,
+        observation: &WeaponObservation,
+        now_ms: u64,
+        race_end_ms: u64,
+        route: Option<(f64, Option<u8>)>,
+    ) -> Result<Vec<Vec<u8>>, WeaponError> {
+        let frames = self.use_item(kind, owner, observation, now_ms, race_end_ms)?;
+        if kind == WeaponKind::Missile && let Some((p, target)) = route {
+            let shot = self.weapons.last_mut().expect("successful launch registers a weapon");
+            shot.route_m = Some(p);
+            // Four seconds of straight flight is not enough to catch a driver
+            // around a bend. Bound pursuit by the race window and actor limit.
+            shot.target_slot = target;
+            if target.is_some() {
+                shot.expires_ms = now_ms.saturating_add(MAX_WEAPON_TTL_MS).min(race_end_ms);
+            }
+        }
+        Ok(frames)
+    }
+
     /// Spawns one local missile/mine and returns its single create frame (`24`/`29`).
     ///
     /// The create matrix is **local to the owner** (corrected reader evidence), so this uses an
     /// identity basis with a reconstructed forward offset - rocket
     /// [`MISSILE_CREATE_FORWARD_M`] ahead, mine [`MINE_CREATE_FORWARD_M`] behind - never the world
-    /// matrix, which would double the owner's translation. Hits are not modelled; only spawn,
-    /// movement and expiry are claimed.
+    /// matrix, which would double the owner's translation.
     pub fn use_item(
         &mut self,
         kind: WeaponKind,
@@ -1031,6 +1237,9 @@ impl WeaponState {
             next_update_ms: now_ms
                 .saturating_add(MISSILE_UPDATE_INTERVAL_MS)
                 .min(expires_ms),
+            terminal_leg_ms: None,
+            route_m: None,
+            target_slot: None,
             position: spawn_position,
             basis: pose.basis,
             last_owner_ms: observation.at_ms,
@@ -1071,20 +1280,43 @@ impl WeaponState {
         )
     }
 
-    /// Updates then terminations: at most 10 Hz `26`/`31` frames, then the weapon's `25`/`30`
-    /// destroy exactly once at expiry. A regressed clock is ignored.
-    ///
-    /// The corrected reader proves the transforms are owner-local (row-major, translation in slots
-    /// 12/13/14) and that the update consumer routes only the first vec4 plus `+0x5c` and `+0x68`
-    /// into setters, so the last accepted owner observation is inverted into each weapon's local frame:
-    /// missiles integrate their world position along `basis[2]` first, mines stay world-stationary
-    /// and emit `31` so the owner-relative transform tracks the moving owner. Without a valid
-    /// observation a missile falls back to its world translation and a mine skips the update.
-    ///
-    /// OPEN (lead review): expiry does **not** emit the `27` explosion yet. The `+0x10` flag (0 =
-    /// world path) and `+0x18` owner racer word are now known, but the four tail setter scalars are
-    /// not, and a placeholder would drive the effect consumer with fake data.
+    /// Untargeted flight and stationary mines, with no racer simulation.
     pub fn tick(&mut self, now_ms: u64, observation: Option<&WeaponObservation>) -> Vec<Vec<u8>> {
+        self.tick_with_racers(now_ms, observation, &[], |_| {})
+    }
+
+    /// At most one `26`/`31` per due weapon, then `25`/`30` exactly once on hit or expiry.
+    /// (R) `targets` are active AI slots and world positions. Only a swept contact notifies
+    /// `on_hit`; the service owns the response. Regressed ticks cannot replay a hit.
+    pub fn tick_with_racers(
+        &mut self,
+        now_ms: u64,
+        observation: Option<&WeaponObservation>,
+        targets: &[(u8, [f32; 3])],
+        on_hit: impl FnMut(u8),
+    ) -> Vec<Vec<u8>> {
+        self.advance(now_ms, observation, targets, None, on_hit)
+    }
+
+    pub(crate) fn tick_race(
+        &mut self,
+        now_ms: u64,
+        observation: Option<&WeaponObservation>,
+        road: &crate::kart_ai::AiField,
+        drivers: &Drivers,
+        on_hit: impl FnMut(u8),
+    ) -> Vec<Vec<u8>> {
+        self.advance(now_ms, observation, &[], Some((road, drivers)), on_hit)
+    }
+
+    fn advance(
+        &mut self,
+        now_ms: u64,
+        observation: Option<&WeaponObservation>,
+        targets: &[(u8, [f32; 3])],
+        race: Option<(&crate::kart_ai::AiField, &Drivers)>,
+        mut on_hit: impl FnMut(u8),
+    ) -> Vec<Vec<u8>> {
         if now_ms < self.last_tick_ms {
             return Vec::new();
         }
@@ -1092,109 +1324,86 @@ impl WeaponState {
         let accepted = observation.filter(|observation| observation.validate_for(now_ms).is_ok());
         let mut updates = Vec::new();
         let mut terminations = Vec::new();
-        let mut survivors = Vec::with_capacity(self.weapons.len());
-        let drained = std::mem::take(&mut self.weapons);
-        for mut weapon in drained {
-            if now_ms >= weapon.expires_ms {
-                if weapon.kind == WeaponKind::Missile {
-                    // A late tick integrates only the leg up to the expiry, so the terminal point
-                    // is where the missile actually died; publish it before the destroy.
-                    let last_integrated = weapon
-                        .next_update_ms
-                        .saturating_sub(MISSILE_UPDATE_INTERVAL_MS)
-                        .max(weapon.spawned_ms);
-                    let remaining_ms = weapon.expires_ms.saturating_sub(last_integrated);
-                    if remaining_ms > 0 {
-                        let step = MISSILE_SPEED_MPS * (remaining_ms as f32 / 1_000.0);
-                        let heading = weapon.basis[2];
-                        for axis in 0..3 {
-                            weapon.position[axis] += heading[axis] * step;
-                        }
-                        updates.push(inner_frame(
-                            MISSILE_UPDATE_SUBTYPE,
-                            &encode_missile_update(&MissileUpdate {
-                                id: weapon.id,
-                                field_0x10: 0,
-                                matrix: missile_update_matrix(weapon.basis, weapon.position),
-                                tail_0x60: [0.0; 4],
-                                tail_0x70: [0.0; 4],
-                                field_0x80: 0,
-                            }),
-                        ));
-                    }
-                }
+        self.weapons.retain_mut(|weapon| {
+            if weapon.kind == WeaponKind::Mine && now_ms > weapon.spawned_ms && now_ms < weapon.expires_ms
+                && let Some((_, drivers)) = race
+                && let Some(slot) = weapon.mine_contact(drivers)
+            {
+                on_hit(slot);
                 terminations.push(Self::destroy_frame(weapon.kind, weapon.id));
-                continue;
+                return false;
             }
-            if now_ms >= weapon.next_update_ms {
-                if weapon.kind == WeaponKind::Missile {
-                    // The 10 Hz gate caps every step at one interval.
-                    let delta_ms =
-                        now_ms.saturating_sub(weapon.next_update_ms) + MISSILE_UPDATE_INTERVAL_MS;
-                    let step = MISSILE_SPEED_MPS * (delta_ms as f32 / 1_000.0);
-                    let heading = weapon.basis[2];
-                    for axis in 0..3 {
-                        weapon.position[axis] += heading[axis] * step;
-                    }
-                }
-                let matrix = match (weapon.kind, accepted) {
-                    // Verified: the missile update carries the absolute world matrix.
-                    // The lead's deeper `FUN_00fe2850` read (2369967..2370003) consumes the full
-                    // matrix (basis indices 1/5/9/2/6/10/4/12/8/13/14) as a direct render
-                    // transform, so the missile update carries its WORLD matrix - no owner
-                    // multiply and no first-vec4 position shortcut.
-                    (WeaponKind::Missile, _) => {
-                        missile_update_matrix(weapon.basis, weapon.position)
-                    }
-                    // The mine update carries the inverse-owner local position, so a moving owner
-                    // does not move the dropped mine in the world.
-                    (WeaponKind::Mine, Some(observation)) => {
-                        let delta = world_delta(weapon.position, observation.pose.position);
-                        // The mine update is owner-local: the inverse-owner position with an
-                        // identity basis, so a moving owner never moves the dropped mine.
-                        local_offset_matrix(inverse_rotate(&observation.pose, delta))
-                    }
-                    // A static mine has nothing new to say without a valid owner pose.
-                    (WeaponKind::Mine, None) => {
-                        weapon.next_update_ms = now_ms
-                            .saturating_add(MISSILE_UPDATE_INTERVAL_MS)
-                            .min(weapon.expires_ms);
-                        survivors.push(weapon);
-                        continue;
-                    }
-                };
-                updates.push(match weapon.kind {
-                    WeaponKind::Missile => inner_frame(
+            if now_ms < weapon.next_update_ms {
+                return true;
+            }
+            let expired = now_ms >= weapon.expires_ms;
+            match weapon.kind {
+                WeaponKind::Missile => {
+                    // Legacy saves and normal legs use the original 10 Hz clock. Only the
+                    // last clipped interval needs its exact duration to avoid sweeping twice.
+                    let last = weapon.next_update_ms
+                        .saturating_sub(weapon.terminal_leg_ms.unwrap_or(MISSILE_UPDATE_INTERVAL_MS))
+                        .max(weapon.spawned_ms);
+                    let elapsed = now_ms.min(weapon.expires_ms) - last;
+                    let hit = if let (Some(start), Some((road, drivers))) = (weapon.route_m, race) {
+                        weapon.follow_road(road, drivers, start, elapsed, last == weapon.spawned_ms)
+                    } else {
+                        weapon.advance_missile(elapsed, targets)
+                    };
+                    updates.push(inner_frame(
                         MISSILE_UPDATE_SUBTYPE,
                         &encode_missile_update(&MissileUpdate {
                             id: weapon.id,
                             field_0x10: 0,
-                            matrix,
-                            // The consumer routes matrix[15] (payload +0x5c) and this block's third
-                            // word (payload +0x68); both stay at their reconstructed values.
+                            matrix: missile_update_matrix(weapon.basis, weapon.position),
                             tail_0x60: [0.0; 4],
                             tail_0x70: [0.0; 4],
                             field_0x80: 0,
                         }),
-                    ),
-                    WeaponKind::Mine => inner_frame(
-                        MINE_UPDATE_SUBTYPE,
-                        &encode_mine_update(&MineUpdate {
-                            id: weapon.id,
-                            matrix,
-                        }),
-                    ),
-                });
-                if let Some(observation) = accepted {
-                    weapon.last_owner_ms = observation.at_ms;
+                    ));
+                    if let Some(slot) = hit {
+                        on_hit(slot);
+                    }
+                    if expired || hit.is_some() {
+                        terminations.push(Self::destroy_frame(weapon.kind, weapon.id));
+                        return false;
+                    }
+                    let remaining = weapon.expires_ms - now_ms;
+                    if remaining < MISSILE_UPDATE_INTERVAL_MS {
+                        weapon.terminal_leg_ms = Some(remaining);
+                    }
                 }
-                weapon.next_update_ms = now_ms
-                    .saturating_add(MISSILE_UPDATE_INTERVAL_MS)
-                    .min(weapon.expires_ms);
+                WeaponKind::Mine if expired => {
+                    terminations.push(Self::destroy_frame(weapon.kind, weapon.id));
+                    return false;
+                }
+                WeaponKind::Mine => {
+                    // The mine stays fixed in world space. Its `31` is inverse-owner local.
+                    let owner = match race {
+                        Some((_, drivers)) => drivers.iter().flatten().find(|d| d.guid == weapon.owner)
+                            .map(|d| d.pose),
+                        None => accepted.map(|obs| obs.pose),
+                    };
+                    if let Some(pose) = owner {
+                        let delta = world_delta(weapon.position, pose.position);
+                        let matrix = local_offset_matrix(inverse_rotate(&pose, delta));
+                        updates.push(inner_frame(
+                            MINE_UPDATE_SUBTYPE,
+                            &encode_mine_update(&MineUpdate { id: weapon.id, matrix }),
+                        ));
+                    }
+                }
             }
-            survivors.push(weapon);
-        }
-        self.weapons = survivors;
+            if let Some((_, drivers)) = race && drivers[1..].iter().flatten().any(|d| d.guid == weapon.owner) {
+                weapon.last_owner_ms = now_ms;
+            } else if let Some(observation) = accepted {
+                weapon.last_owner_ms = observation.at_ms;
+            }
+            weapon.next_update_ms = now_ms
+                .saturating_add(MISSILE_UPDATE_INTERVAL_MS)
+                .min(weapon.expires_ms);
+            true
+        });
         let mut effects_due = Vec::new();
         self.effects.retain(|effect| {
             if now_ms >= effect.expires_ms {
@@ -1287,7 +1496,11 @@ impl WeaponState {
                 });
             }
             let span = weapon.expires_ms - weapon.spawned_ms;
-            if span < MIN_WEAPON_TTL_MS || span > weapon.kind.ttl_ms() {
+            let limit = if weapon.target_slot.is_some() { MAX_WEAPON_TTL_MS } else { weapon.kind.ttl_ms() };
+            if span < MIN_WEAPON_TTL_MS || span > limit
+                || weapon.target_slot.is_some_and(|s| weapon.route_m.is_none() || usize::from(s) > crate::kart_ai::MAX_AI)
+                || weapon.route_m.is_some_and(|p| weapon.kind != WeaponKind::Missile || !p.is_finite() || p < 0.0)
+            {
                 return Err(WeaponError::BadTtlSpan {
                     id: weapon.id,
                     spawned_ms: weapon.spawned_ms,
@@ -1301,6 +1514,18 @@ impl WeaponState {
                     id: weapon.id,
                     expires_ms: weapon.next_update_ms,
                 });
+            }
+            if let Some(leg) = weapon.terminal_leg_ms {
+                if weapon.kind != WeaponKind::Missile
+                    || !(1..MISSILE_UPDATE_INTERVAL_MS).contains(&leg)
+                    || weapon.next_update_ms != weapon.expires_ms
+                    || weapon.expires_ms - leg > self.last_tick_ms
+                {
+                    return Err(WeaponError::OutsideWindow {
+                        id: weapon.id,
+                        expires_ms: weapon.next_update_ms,
+                    });
+                }
             }
             if weapon.last_owner_ms != 0
                 && (weapon.last_owner_ms < race_start_ms || weapon.last_owner_ms > race_end_ms)
@@ -1372,5 +1597,71 @@ impl WeaponState {
             return Err(WeaponError::OutsideWindow { id, expires_ms });
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kart_ai::{KartAi, racer_guid};
+
+    #[test]
+    fn pursuit_follows_the_frost_hills_until_it_catches_the_next_kart() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let ai = KartAi::load(&dir).unwrap().unwrap();
+        let track = crate::kart_tracks::load(&dir).unwrap().remove("sh_kt_track").unwrap();
+        let road = ai.field(Some(37), "sh_kt_track", &track.race, track.start_basis()).unwrap();
+        let mut weapons = WeaponState::new();
+        let driver = |guid, progress| {
+            let position = road.road_at(progress);
+            Driver { guid, progress, pose: WeaponPose { position, ..WeaponPose::identity() }, from: position }
+        };
+        let owner = driver(racer_guid(3), 0.0);
+        let obs = WeaponObservation { at_ms: 0, pose: owner.pose };
+        weapons.fire(WeaponKind::Missile, owner.guid, &obs, 0, 90_000, Some((0.0, Some(0)))).unwrap();
+        let mut drivers = [None; 8];
+        let mut hits = Vec::new();
+        let mut climb = 0.0_f32;
+        for now in (100..=7_000).step_by(100) {
+            let progress = now as f64 * 0.035;
+            drivers[3] = Some(driver(owner.guid, progress));
+            drivers[0] = Some(driver(42, 120.0 + progress));
+            drivers[1] = Some(driver(racer_guid(1), 180.0 + progress));
+            drivers[2] = Some(driver(racer_guid(2), progress - 2.0));
+            let frames = weapons.tick_race(now, None, &road, &drivers, |slot| hits.push(slot));
+            let update = decode_missile_update(&frames[0][4..]).unwrap();
+            let [x, y, z] = update.matrix[12..15].try_into().unwrap();
+            climb = climb.max(y - owner.pose.position[1]);
+            if !hits.is_empty() {
+                assert!(now > 4_000);
+                assert_eq!([x, y, z], drivers[0].unwrap().pose.position);
+                assert_eq!(frames[1][2], MISSILE_DESTROY_SUBTYPE as u8);
+                break;
+            }
+            let [rx, ry, rz] = road.road_at(3.0 + 0.055 * now as f64);
+            assert!((x - rx).hypot(z - rz) < 4.5 && (y - ry).abs() < 1.0);
+            weapons.validate_for(owner.guid, 0, 90_000).unwrap();
+        }
+        assert_eq!(hits, [0]);
+        assert!(climb > 15.0 && weapons.is_empty());
+    }
+
+    #[test]
+    fn mine_sweeps_the_first_crossing_but_not_the_owner_or_overpass() {
+        let mut weapons = WeaponState::new();
+        let obs = WeaponObservation { at_ms: 0, pose: WeaponPose::identity() };
+        weapons.use_item(WeaponKind::Mine, 44, &obs, 0, 90_000).unwrap();
+        let mine = &weapons.weapons[0];
+        let mut drivers = [None; 8];
+        let crossing = |guid, y, z| Some(Driver {
+            guid, progress: 0.0, from: [0., y, z],
+            pose: WeaponPose { position: [0., y, 1.], ..WeaponPose::identity() },
+        });
+        drivers[1] = crossing(44, 0., -6.);
+        drivers[2] = crossing(45, 8., -6.);
+        assert_eq!(mine.mine_contact(&drivers), None);
+        drivers[0] = crossing(46, 0., -9.);
+        drivers[4] = crossing(47, 0., -6.);
+        assert_eq!(mine.mine_contact(&drivers), Some(4));
     }
 }

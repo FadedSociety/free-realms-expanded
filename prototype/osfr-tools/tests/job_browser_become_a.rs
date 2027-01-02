@@ -263,7 +263,7 @@ fn start_quest_offers_and_completes_become_a() {
 fn druid_referral_grants_a_wearable_job_and_keeps_it_across_relogin() {
     use npc_quest_chain::{finish_quest, release_end_screen, select_job, talk};
     let fixture = Fixture::minimal(CHARACTER);
-    for file in ["profiles.json", "item-table.json", "job_xp_curve.json"] {
+    for file in ["profiles.json", "item-table.json", "item-table-supplement.json", "job_xp_curve.json"] {
         std::fs::copy(content_dir().with_file_name("release").join(file), fixture.path().join(file)).unwrap();
     }
     let druid = MAPPED.iter().find(|m| m.profile == 13).unwrap();

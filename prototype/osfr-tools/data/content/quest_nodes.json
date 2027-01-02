@@ -1467,51 +1467,51 @@
     },
     {
       "key": "quest-coins",
-      "name": "Coins",
+      "name": "Cloud coins",
       "model_id": 529,
       "scale": 1.0,
       "composite_effect_id": 5386,
-      "interact_range": 12,
+      "interact_range": 2,
       "cursor_id": 17,
       "placement_y_offset": 0.0,
       "drop_table": [],
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "name": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "model_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "name": "Global.Text 430155",
+        "model_id": "PC model 529 sg_gold_coin_01.adr: coin for cloud plane",
         "scale": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "composite_effect_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "interact_range": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "interact_range": "(R) Two metres for walking through or clicking a coin.",
         "cursor_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "placement_y_offset": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       },
-      "name_id": 865
+      "name_id": 430155
     },
     {
       "key": "quest-coins-2",
-      "name": "Coins",
+      "name": "Cloud coins",
       "model_id": 529,
       "scale": 1.0,
       "composite_effect_id": 5386,
-      "interact_range": 12,
+      "interact_range": 2,
       "cursor_id": 17,
       "placement_y_offset": 0.0,
       "drop_table": [],
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "(R) quest 3951175 step 1 gets a node type of its own: it shared quest-coins with another step, so one click could not tell them apart. Every other field is quest-coins's (2026-11-09)",
-        "name": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "model_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "name": "Global.Text 430155",
+        "model_id": "PC model 529 sg_gold_coin_01.adr: coin for cloud plane",
         "scale": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "composite_effect_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "interact_range": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "interact_range": "(R) Two metres for walking through or clicking a coin.",
         "cursor_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "placement_y_offset": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       },
-      "name_id": 865
+      "name_id": 430155
     },
     {
       "key": "quest-fishing-grubs",
@@ -8787,31 +8787,31 @@
     },
     {
       "key": "quest-coins",
-      "zone_definition_id": 1,
+      "zone_definition_id": 90004,
       "node_type": "quest-coins",
-      "max_active_nodes": 3,
+      "max_active_nodes": 8,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "zone_definition_id": "(R) Private sg_coin_cloud_climb visit, not the ground around Rio.",
         "node_type": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "max_active_nodes": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "max_active_nodes": "(R) One placement per site in the timed course; no respawns.",
         "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "key": "quest-coins-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 90004,
       "node_type": "quest-coins-2",
-      "max_active_nodes": 3,
+      "max_active_nodes": 7,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "(R) quest 3951175 step 1 gets a node type of its own: it shared quest-coins with another step, so one click could not tell them apart. Every other field is quest-coins's (2026-11-09)",
-        "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "zone_definition_id": "(R) Private sg_coin_cloud_climb visit, not the ground around Rio.",
         "node_type": "(R) quest 3951175 step 1 gets a node type of its own: it shared quest-coins with another step, so one click could not tell them apart. Every other field is quest-coins's (2026-11-09)",
-        "max_active_nodes": "(R) every spot placed: 3",
+        "max_active_nodes": "(R) One placement per site in the timed course; no respawns.",
         "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -15689,96 +15689,240 @@
     {
       "id": 186,
       "pool_key": "quest-coins",
-      "zone_definition_id": 1,
+      "zone_definition_id": 90004,
       "position": [
-        -1348.15,
-        -26.47,
-        323.84
+        158,
+        1.822,
+        100.5
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) moved 5.0 m from [-1348.15, -29.23, 328.84]: the old spot was on steep ground: it changes 5.2 m within 1.5 m; the editor probes find open ground here: terrain y -26.47, 0.73 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 41 walkable cells joined to it (2026-11-09)",
+        "position": "(R) PC sg_coin_cloud_climb_0_0.gcnk walkable ground 1.222 m + 0.60 m. Lower coin trail.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 187,
       "pool_key": "quest-coins",
-      "zone_definition_id": 1,
+      "zone_definition_id": 90004,
       "position": [
-        -1361.29,
-        -30.15,
-        336.24
+        158,
+        1.996,
+        106
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) moved 9.0 m from [-1353.09, -28.94, 332.53]: the old spot was on steep ground: it changes 2.8 m within 1.5 m; the editor probes find open ground here: terrain y -30.15, 0.69 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 41 walkable cells joined to it (2026-11-09)",
+        "position": "(R) PC sg_coin_cloud_climb_0_0.gcnk walkable ground 1.396 m + 0.60 m. Lower coin trail.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 188,
       "pool_key": "quest-coins",
-      "zone_definition_id": 1,
+      "zone_definition_id": 90004,
       "position": [
-        -1359.15,
-        -24.61,
-        327.53
+        154,
+        2.122,
+        111
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) moved 4.0 m from [-1357.62, -26.25, 331.23]: the old spot was on steep ground: it changes 1.4 m within 1.5 m; the editor probes find open ground here: terrain y -24.61, 0.63 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 43 walkable cells joined to it (2026-11-09)",
+        "position": "(R) PC sg_coin_cloud_climb_0_0.gcnk walkable ground 1.522 m + 0.60 m. Lower coin trail.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 100010,
       "pool_key": "quest-coins-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 90004,
       "position": [
-        -1353.02,
-        -24.8,
-        320.01
+        148,
+        2.119,
+        122
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Rio Cloudjumps 9500000523 (-1353.4, -24.4, 327.0), on the 6-15 m ring quest_wire.py uses; the Cloud World itself is not a place the server has. 7.0 m from that point; the editor probes find open ground here: terrain y -24.8, 0.3 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 43 walkable cells joined to it (2026-11-09)",
+        "position": "(R) PC sg_coin_cloud_climb_0_0.gcnk walkable ground 1.519 m + 0.60 m. Lower coin trail.",
         "heading": "(R) no facing recorded; 0.0 as the other quest pick-ups"
       }
     },
     {
       "id": 100011,
       "pool_key": "quest-coins-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 90004,
       "position": [
-        -1362.68,
-        -25.26,
-        323.26
+        155,
+        1.811,
+        132
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Rio Cloudjumps 9500000523 (-1353.4, -24.4, 327.0), on the 6-15 m ring quest_wire.py uses; the Cloud World itself is not a place the server has. 10.0 m from that point; the editor probes find open ground here: terrain y -25.26, 0.44 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 41 walkable cells joined to it (2026-11-09)",
+        "position": "(R) PC sg_coin_cloud_climb_0_0.gcnk walkable ground 1.211 m + 0.60 m. Lower coin trail.",
         "heading": "(R) no facing recorded; 0.0 as the other quest pick-ups"
       }
     },
     {
       "id": 100012,
       "pool_key": "quest-coins-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 90004,
       "position": [
-        -1363.99,
-        -26.88,
-        329.97
+        169,
+        1.99,
+        129
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Rio Cloudjumps 9500000523 (-1353.4, -24.4, 327.0), on the 6-15 m ring quest_wire.py uses; the Cloud World itself is not a place the server has. 11.0 m from that point; the editor probes find open ground here: terrain y -26.88, 0.75 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 41 walkable cells joined to it (2026-11-09)",
+        "position": "(R) PC sg_coin_cloud_climb_0_0.gcnk walkable ground 1.39 m + 0.60 m. Lower coin trail.",
+        "heading": "(R) no facing recorded; 0.0 as the other quest pick-ups"
+      }
+    },
+    {
+      "id": 100917,
+      "pool_key": "quest-coins",
+      "zone_definition_id": 90004,
+      "position": [
+        158.0,
+        2.25,
+        115.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) sg_coin_cloud_climbAreas.xml jump sphere 4276, 1.25 m above its center.",
+        "heading": "(R) no facing recorded; 0.0 as the other quest pick-ups"
+      }
+    },
+    {
+      "id": 100918,
+      "pool_key": "quest-coins-2",
+      "zone_definition_id": 90004,
+      "position": [
+        158.0,
+        11.25,
+        129.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) sg_coin_cloud_climbAreas.xml jump sphere 4277, 1.25 m above its center.",
+        "heading": "(R) no facing recorded; 0.0 as the other quest pick-ups"
+      }
+    },
+    {
+      "id": 100919,
+      "pool_key": "quest-coins",
+      "zone_definition_id": 90004,
+      "position": [
+        167.0,
+        21.25,
+        120.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) sg_coin_cloud_climbAreas.xml jump sphere 4278, 1.25 m above its center.",
+        "heading": "(R) no facing recorded; 0.0 as the other quest pick-ups"
+      }
+    },
+    {
+      "id": 100920,
+      "pool_key": "quest-coins-2",
+      "zone_definition_id": 90004,
+      "position": [
+        150.0,
+        32.25,
+        120.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) sg_coin_cloud_climbAreas.xml jump sphere 4279, 1.25 m above its center.",
+        "heading": "(R) no facing recorded; 0.0 as the other quest pick-ups"
+      }
+    },
+    {
+      "id": 100921,
+      "pool_key": "quest-coins",
+      "zone_definition_id": 90004,
+      "position": [
+        179.0,
+        31.25,
+        131.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) sg_coin_cloud_climbAreas.xml jump sphere 4280, 1.25 m above its center.",
+        "heading": "(R) no facing recorded; 0.0 as the other quest pick-ups"
+      }
+    },
+    {
+      "id": 100922,
+      "pool_key": "quest-coins-2",
+      "zone_definition_id": 90004,
+      "position": [
+        159.0,
+        27.25,
+        147.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) sg_coin_cloud_climbAreas.xml jump sphere 4281, 1.25 m above its center.",
+        "heading": "(R) no facing recorded; 0.0 as the other quest pick-ups"
+      }
+    },
+    {
+      "id": 100923,
+      "pool_key": "quest-coins",
+      "zone_definition_id": 90004,
+      "position": [
+        166.0,
+        50.25,
+        160.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) sg_coin_cloud_climbAreas.xml jump sphere 4282, 1.25 m above its center.",
+        "heading": "(R) no facing recorded; 0.0 as the other quest pick-ups"
+      }
+    },
+    {
+      "id": 100924,
+      "pool_key": "quest-coins-2",
+      "zone_definition_id": 90004,
+      "position": [
+        137.0,
+        27.25,
+        140.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) sg_coin_cloud_climbAreas.xml jump sphere 4283, 1.25 m above its center.",
+        "heading": "(R) no facing recorded; 0.0 as the other quest pick-ups"
+      }
+    },
+    {
+      "id": 100925,
+      "pool_key": "quest-coins",
+      "zone_definition_id": 90004,
+      "position": [
+        156.0,
+        59.25,
+        167.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) sg_coin_cloud_climbAreas.xml jump sphere 4284, 1.25 m above its center.",
         "heading": "(R) no facing recorded; 0.0 as the other quest pick-ups"
       }
     },

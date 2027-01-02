@@ -37,8 +37,8 @@
       "name_id": 408915,
       "description_id": 408916,
       "icon_id": 33751,
-      "weapon_name_id": 11056,
-      "weapon_definition_id": 4914,
+      "weapon_name_id": 6300012,
+      "weapon_definition_id": 912012,
       "weapon_class": 10
     },
     {
@@ -77,7 +77,7 @@
     "source": [
       {
         "kind": "reconstructed",
-        "evidence": "(R) Druid 13 borrows Wizard starter wand 4914 (class 10), not its abilities. Tooth and Nail 63810 uses Global.Text 408915/408916 and Images.txt 33751. The Druid job and rank milestones survive in Global.Text 117799 and 117823-117909, not a retail starter kit."
+        "evidence": "(R) Druid 13 uses the starter Nature Wand 912012 (class 10) with its own abilities. Tooth and Nail 63810 uses Global.Text 408915/408916 and Images.txt 33751. The Druid job and rank milestones survive in Global.Text 117799 and 117823-117909, not a retail starter kit."
       },
       {
         "kind": "client",

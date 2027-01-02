@@ -32,13 +32,16 @@
 //!
 //! Traffic is reconstructed. The surveyed route still controls height and the configured pace
 //! is the free-running schedule. Following loses ground; a clear straight lets a driver recover
-//! that loss, never get ahead of schedule. Actual crossings, not the schedule, close AI laps.
+//! that loss. Only real pickup boosts advance the schedule; missile hits cost time.
+//! Actual crossings, not the schedule, close AI laps.
 use crate::{
     content::{SourceTag, check_sources},
     derby::DrivingBank,
     kart_entry::{self, ProxiedVehicle},
+    kart_pickups::{BOOST_ITEM_TYPE, MINE_ITEM_TYPE, MISSILE_ITEM_TYPE, PickupSet, SHIELD_ITEM_TYPE},
+    kart_weapons::{Driver, Drivers, WeaponKind, WeaponObservation, WeaponPose, WeaponState},
     kart_progress_native::{self, ProgressPayload},
-    kart_service::{GateRule, KartServiceContent, ScheduledFrame},
+    kart_service::{GateRule, KartServiceContent, SHIELD_DURATION_MS, ScheduledFrame},
 };
 use serde::Deserialize;
 use std::{
@@ -71,6 +74,9 @@ const GAP_M: f64 = 4.0;
 const BOOST_MS: u64 = 2_500;
 const BOOST_MPS: f64 = 2.5;
 const BOOST_BIT: u8 = 4;
+// (R) Contact effects ramp in/out over several pose updates, never move a kart directly.
+pub(crate) const HIT_MS: u64 = 1_500;
+const RAMP_MS: u64 = 350;
 
 fn d_pose() -> u64 {
     50
@@ -409,6 +415,24 @@ impl KartAi {
         Ok(Some(Self { file, shared }))
     }
 
+    /// (R) Rest the local chassis on the same surveyed starting road as the AI.
+    pub(crate) fn local_grid(
+        &self,
+        scene: &str,
+        mut position: [f32; 3],
+        basis: [f32; 9],
+    ) -> Option<([f32; 3], [f32; 9])> {
+        let road = self.file.roads.get(scene)?;
+        position[1] = road.approach[0][1] as f32;
+        let basis = road.banks.iter().find_map(|bank| bank.sample(position[0], position[2]))
+            .map_or(basis, |(_, [gx, gz])| {
+                let (x, z) = (f64::from(basis[6]), f64::from(basis[8]));
+                let n = x.hypot(z).max(1e-9);
+                road_basis(x / n, z / n, f64::from(gx), f64::from(gz))
+            });
+        Some((position, basis))
+    }
+
     /// The field row `row` races against on `scene`, when the file names that track. `basis` is the
     /// track's start basis (row-major 3 x 3, forward in row 2) and `race.start_position` the local grid.
     pub fn field(
@@ -507,6 +531,9 @@ impl KartAi {
                 model_id,
                 speed: top_speed * spec_pace,
                 drive: Drive::default(),
+                preferred: 0.0,
+                pose: None,
+                pickup_sample: None,
                 ahead: a_m,
                 grid_lane: r_m,
                 inset,
@@ -516,6 +543,13 @@ impl KartAi {
             });
         }
         racers.sort_by_key(|r| r.slot);
+        // (R) The quickest kart takes the surveyed line. The others keep some
+        // of their grid side through the lap, reserving the shoulders for passes.
+        let fastest = racers.iter().map(|r| r.speed).fold(0.0, f64::max);
+        for r in &mut racers {
+            // A central grid slot has no preferred side (f64::signum treats +0 as right).
+            r.preferred = r.grid_lane.clamp(-1.0, 1.0) * ((1.0 - r.speed / fastest) * 8.0).min(1.2);
+        }
         Some(AiField {
             shared: Arc::clone(&self.shared),
             driver_npcs: self.file.driver_npcs,
@@ -536,6 +570,7 @@ impl KartAi {
             max_race_ms: race.bounds.max_race_ms,
             max_speed: f64::from(race.bounds.max_speed_mps),
             local_traffic: None,
+            local_sample: None,
             registered_ms: 0,
             next_pose_ms: 0,
             next_board_ms: 0,
@@ -646,6 +681,19 @@ fn dist2(a: [f64; 3], b: [f64; 3]) -> f64 {
     (a[0] - b[0]).hypot(a[2] - b[2])
 }
 
+fn road_basis(sin: f64, cos: f64, gx: f64, gz: f64) -> [f32; 9] {
+    let slope = gx * sin + gz * cos;
+    let flat = 1.0 / slope.hypot(1.0);
+    let (fx, fy, fz) = (sin * flat, slope * flat, cos * flat);
+    let uy = 1.0 / (1.0 + gx * gx + gz * gz).sqrt();
+    let (ux, uz) = (-gx * uy, -gz * uy);
+    [
+        uy * fz - uz * fy, uz * fx - ux * fz, ux * fy - uy * fx,
+        ux, uy, uz,
+        fx, fy, fz,
+    ].map(|v| v as f32)
+}
+
 #[derive(Clone, Debug)]
 struct Racer {
     slot: u8,
@@ -655,6 +703,10 @@ struct Racer {
     /// Metres per second along the loop.
     speed: f64,
     drive: Drive,
+    preferred: f64,
+    /// Pose already sampled for the wire, and last contact check (race clock, XYZ).
+    pose: Option<(u64, WeaponPose)>,
+    pickup_sample: Option<(u64, [f32; 3])>,
     /// Metres ahead of the local grid slot at the start.
     ahead: f64,
     grid_lane: f64,
@@ -667,6 +719,11 @@ struct Racer {
 #[derive(Clone, Copy, Debug, Default)]
 struct Drive {
     lost_m: f64,
+    /// Signed item gain is independent of the recoverable traffic delay.
+    item_m: f64,
+    boost_until: u64,
+    shield_until: u64,
+    slow_until: u64,
     speed: f64,
     lane: f64,
     lateral_speed: f64,
@@ -674,6 +731,33 @@ struct Drive {
     lap_start: f64,
     last_lap: f64,
     best: f64,
+}
+
+impl Drive {
+    fn free_speed(&self, speed: f64, at_ms: u64) -> f64 {
+        let ramp = |left: u64, duration: u64| {
+            left.min(duration - left).min(RAMP_MS) as f64 / RAMP_MS as f64
+        };
+        if at_ms < self.slow_until {
+            speed * (1.0 - 0.55 * ramp(self.slow_until - at_ms, HIT_MS))
+        } else if at_ms < self.boost_until {
+            speed + BOOST_MPS * ramp(self.boost_until - at_ms, BOOST_MS)
+        } else {
+            speed
+        }
+    }
+
+    // (R) Blend the preferred line into a full pass. Ease the steering at
+    // both ends instead of instantly changing lateral speed by a lane/sec.
+    fn offset(&self, preferred: f64) -> f64 {
+        let u = self.lane.abs() / LANE_M;
+        // Ease the first and last 200 ms only. A full smoothstep falls short of
+        // the reserved shoulder mid-pass when the kart ahead brakes.
+        let edge = u.min(1.0 - u);
+        let ease = edge * (1.0 - 5.0 * edge).max(0.0).powi(2);
+        let blend = if u < 0.5 { u - ease } else { u + ease };
+        preferred + (self.lane.signum() * LANE_M - preferred) * blend
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -739,6 +823,7 @@ pub struct AiField {
     max_race_ms: u64,
     max_speed: f64,
     local_traffic: Option<LocalTraffic>,
+    local_sample: Option<(u64, [f32; 3])>,
     registered_ms: u64,
     next_pose_ms: u64,
     next_board_ms: u64,
@@ -748,6 +833,10 @@ pub struct AiField {
     /// Race second the local racer's current lap began.
     local_lap_start_s: f64,
     finished: Option<LocalFinish>,
+}
+
+fn basis_from_rows([a, b, c, d, e, f, g, h, i]: [f32; 9]) -> [[f32; 3]; 3] {
+    [[a, b, c], [d, e, f], [g, h, i]]
 }
 
 fn f32le(out: &mut Vec<u8>, values: &[f32]) {
@@ -769,14 +858,14 @@ impl AiField {
 
     /// An unfinished driver's projection includes all delays and recovery to date.
     fn finish_s(&self, r: &Racer) -> f64 {
-        ((self.total - r.ahead).max(1.0) + r.drive.lost_m) / r.speed
+        ((self.total - r.ahead).max(1.0) + r.drive.lost_m - r.drive.item_m) / r.speed
     }
 
     fn progress(&self, r: &Racer, t_s: f64) -> f64 {
         if t_s >= self.finish_s(r) {
             self.total
         } else {
-            r.ahead + r.speed * t_s.max(0.0) - r.drive.lost_m
+            r.ahead + r.speed * t_s.max(0.0) - r.drive.lost_m + r.drive.item_m
         }
     }
 
@@ -964,8 +1053,11 @@ impl AiField {
         self.started_ms = Some(now_ms);
         self.simulated_ms = 0;
         self.local_traffic = None;
+        self.local_sample = None;
         for r in &mut self.racers {
             r.drive = Drive { speed: r.speed, ..Drive::default() };
+            r.pose = None;
+            r.pickup_sample = None;
         }
         self.next_pose_ms = now_ms;
         self.next_board_ms = now_ms;
@@ -973,6 +1065,138 @@ impl AiField {
         self.laps_done = 0;
         self.local_lap_start_s = 0.0;
         self.finished = None;
+    }
+
+    fn current_pose(&self, r: &Racer) -> WeaponPose {
+        if let Some((at, pose)) = r.pose && at == self.simulated_ms {
+            return pose;
+        }
+        let (position, basis, _) = self.pose_at(r, self.simulated_ms as f64 / 1000.0);
+        WeaponPose { position: position.map(|v| v as f32), basis: basis_from_rows(basis) }
+    }
+
+    /// All legs use the same unwrapped distance as the standings, including the
+    /// one-way start chute. The path, not a chord between karts, supplies height.
+    pub(crate) fn road_at(&self, progress: f64) -> [f32; 3] {
+        self.position_at(self.s_grid + progress).map(|v| v as f32)
+    }
+
+    pub(crate) fn local_shot(&self) -> (f64, Option<u8>) {
+        let t = self.simulated_ms as f64 / 1000.0;
+        let target = self.racers.iter().filter(|r| t < self.finish_s(r))
+            .map(|r| (r.slot, self.progress(r, t)))
+            .filter(|(_, progress)| *progress > self.p_local)
+            .min_by(|a, b| a.1.total_cmp(&b.1));
+        (self.p_local, target.map(|(slot, _)| slot))
+    }
+
+    /// One coherent view of the heat for pickups, mine sweeps and missile guidance.
+    pub(crate) fn drivers(&mut self, local: Option<(u64, WeaponObservation)>) -> Drivers {
+        let mut drivers = [None; MAX_AI + 1];
+        let at = self.simulated_ms;
+        let t = at as f64 / 1000.0;
+        let sample = |guid, progress, pose: WeaponPose, previous: &mut Option<(u64, [f32; 3])>| {
+            let from = previous.replace((at, pose.position))
+                .filter(|(last, p)| at - last <= 250 && distance_sq(p.map(f64::from),
+                    pose.position.map(f64::from)) <= (self.max_speed * (at - last) as f64 / 1000.0 + 3.0).powi(2))
+                .map_or(pose.position, |(_, p)| p);
+            Some(Driver { guid, progress, pose, from })
+        };
+        if self.started_ms.is_none() || self.finished.is_some() {
+            return drivers;
+        }
+        if let Some((guid, obs)) = local {
+            let centre = self.road_at(self.p_local);
+            let [x, y, z] = obs.pose.position;
+            if (x - centre[0]).hypot(z - centre[2]) < 14.0 && (y - centre[1]).abs() < 5.0 {
+                drivers[0] = sample(guid, self.p_local, obs.pose, &mut self.local_sample);
+            }
+        }
+        if drivers[0].is_none() {
+            self.local_sample = None;
+        }
+        for i in 0..self.racers.len() {
+            let r = &self.racers[i];
+            if t < self.finish_s(r) {
+                let slot = r.slot as usize;
+                drivers[slot] = sample(r.guid, self.progress(r, t), self.current_pose(r),
+                    &mut self.racers[i].pickup_sample);
+            }
+        }
+        drivers
+    }
+
+    /// A shield absorbs one contact without destroying the remaining protection.
+    pub(crate) fn weapon_hit(&mut self, slot: u8, now_ms: u64) {
+        let Some(start) = self.started_ms else { return };
+        if self.finished.is_some() || now_ms < start.saturating_add(self.simulated_ms) {
+            return;
+        }
+        self.advance(now_ms);
+        let t = self.simulated_ms as f64 / 1000.0;
+        let Some(i) = self.racers.iter().position(|r| r.slot == slot && t < self.finish_s(r)) else {
+            return;
+        };
+        let d = &mut self.racers[i].drive;
+        if self.simulated_ms >= d.shield_until && self.simulated_ms >= d.slow_until {
+            d.boost_until = 0;
+            d.slow_until = self.simulated_ms + HIT_MS;
+        }
+    }
+
+    /// (R) Drive through boxes on the chosen line. A disappearing or respawning
+    /// box never changes the steering. No player grant/use frames for remote AI.
+    pub(crate) fn race_pickups(
+        &mut self,
+        pickups: &mut PickupSet,
+        drivers: &Drivers,
+        mut weapons: Option<&mut WeaponState>,
+        now_ms: u64,
+        race_end_ms: u64,
+        replies: &mut Vec<Vec<u8>>,
+    ) {
+        let Some(start) = self.started_ms else { return };
+        if self.finished.is_some() || now_ms > race_end_ms || now_ms < start.saturating_add(self.simulated_ms)
+            || pickups.specs().is_empty()
+        {
+            return;
+        }
+        let at = self.simulated_ms;
+        for r in &mut self.racers {
+            let Some(driver) = drivers[r.slot as usize] else { continue };
+            let d = &mut r.drive;
+            if at < d.slow_until || at < d.boost_until || at < d.shield_until {
+                continue;
+            }
+            let obs = WeaponObservation { pose: driver.pose, at_ms: now_ms };
+            // Don't spend a box if there is no target or no room for its actor.
+            let usable = |item| match item {
+                BOOST_ITEM_TYPE | SHIELD_ITEM_TYPE => true,
+                MISSILE_ITEM_TYPE | MINE_ITEM_TYPE => weapons.as_ref().is_some_and(|state| {
+                    drivers.iter().flatten().any(|other| if item == MISSILE_ITEM_TYPE {
+                        other.progress > driver.progress
+                    } else {
+                        other.progress < driver.progress
+                    }) && state.status(r.guid, &obs, now_ms, race_end_ms).is_ok()
+                }),
+                _ => false,
+            };
+            match pickups.claim_for_ai(driver.from, driver.pose.position, now_ms, race_end_ms, replies, usable) {
+                Some(BOOST_ITEM_TYPE) => d.boost_until = at + BOOST_MS,
+                Some(SHIELD_ITEM_TYPE) => d.shield_until = at + SHIELD_DURATION_MS,
+                Some(item) => {
+                    let kind = if item == MISSILE_ITEM_TYPE { WeaponKind::Missile } else { WeaponKind::Mine };
+                    let state = weapons.as_deref_mut().expect("weapon enabled at claim");
+                    let target = drivers.iter().enumerate().filter_map(|(slot, other)| {
+                        let p = other.as_ref()?.progress;
+                        (p > driver.progress).then_some((slot as u8, p))
+                    }).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(slot, _)| slot);
+                    replies.extend(state.fire(kind, r.guid, &obs, now_ms, race_end_ms, Some((driver.progress, target)))
+                        .expect("weapon capacity and pose checked before consuming the box"));
+                }
+                None => {}
+            }
+        }
     }
 
     fn position_at(&self, arc: f64) -> [f64; 3] {
@@ -1032,12 +1256,19 @@ impl AiField {
     fn plan(&self, r: &Racer, arc: f64, t: f64, step_ms: u64) -> Drive {
         let mut d = r.drive;
         let dt = step_ms as f64 / 1000.0;
-        let mut limit = r.speed + BOOST_MPS;
+        let pace = d.free_speed(r.speed, self.simulated_ms + step_ms / 2).min(self.max_speed);
+        if self.banks.is_none() {
+            d.speed = pace;
+            return d;
+        }
+        let mut limit = (r.speed + BOOST_MPS).min(self.max_speed);
         let mut free = [true; 3]; // left, centre, right
         let mut catching = false;
         // Anticipate converging grid lanes, but don't steer away from the surveyed
         // approach or spend a boost while the starting offsets are still fading.
         let grid = self.grid_fade(t + PREVIEW_S);
+        // Reserve by passing corridor. A driver's preferred line within the
+        // centre lane must not occupy the neighbouring passing lane as well.
         let our_lane = d.lane + grid * r.grid_lane;
         let mut merge_limit = r.speed;
         let mut alongside = false;
@@ -1047,7 +1278,7 @@ impl AiField {
             if gap == 0.0 && slot > r.slot {
                 return;
             }
-            let future = gap + (other.speed - r.speed) * PREVIEW_S;
+            let future = gap + (other.speed - pace) * PREVIEW_S;
             if gap.min(future) > GAP_M + BOOST_MPS * PREVIEW_S || gap.max(future) < -GAP_M {
                 return;
             }
@@ -1123,9 +1354,14 @@ impl AiField {
         let step = LANE_M * dt / PREVIEW_S;
         let before = d.lane;
         d.lane += (target - d.lane).clamp(-step, step);
-        d.lateral_speed = (d.lane - before) / dt;
+        let old_line = r.drive.offset(r.preferred * (1.0 - self.grid_fade(t)));
+        let new_line = d.offset(r.preferred * (1.0 - self.grid_fade(t + dt)));
+        d.lateral_speed = (new_line - old_line) / dt;
 
-        d.speed = r.speed.min(limit);
+        d.speed = pace.min(limit);
+        if self.simulated_ms < d.slow_until || self.simulated_ms < d.boost_until {
+            return d;
+        }
         if d.speed < r.speed {
             // (R) A bounded recovery burst after yielding, not a free speed multiplier
             // or a claim on any of the local racer's item boxes.
@@ -1159,17 +1395,17 @@ impl AiField {
                     continue;
                 }
                 running = true;
-                *d = if self.banks.is_some() {
-                    self.plan(r, self.s_grid + p, t, step)
+                *d = self.plan(r, self.s_grid + p, t, step);
+                let to_finish = (self.total - p) / d.speed;
+                let delta = (d.speed - r.speed) * dt.min(to_finish);
+                if self.simulated_ms < d.slow_until || self.simulated_ms < d.boost_until {
+                    d.item_m += delta;
                 } else {
-                    r.drive
-                };
+                    d.lost_m = (d.lost_m - delta).max(0.0);
+                }
                 if d.speed == 0.0 {
-                    d.lost_m += r.speed * dt;
                     continue;
                 }
-                let to_finish = (self.total - p) / d.speed;
-                d.lost_m = (d.lost_m + (r.speed - d.speed) * dt.min(to_finish)).max(0.0);
                 let done = self.laps_of(p);
                 let until = if to_finish <= dt { self.laps } else { self.laps_of(p + dt * d.speed) };
                 for k in done..until {
@@ -1265,8 +1501,19 @@ impl AiField {
             // The world-space grid offset is no longer perpendicular after a bend.
             pos[1] += (sin * x + cos * z) * fade * dy / n;
         }
-        pos[0] += cos * r.drive.lane;
-        pos[2] -= sin * r.drive.lane;
+        let joined = 1.0 - self.grid_fade(t_s);
+        let line = r.drive.offset(r.preferred * joined);
+        // (R) The surveyed waypoints include sharp corners at gates and boxes.
+        // Round their XZ approach and exit, keeping the measured height profile.
+        // Use a longer chord for the lane normal so adjacent lanes turn together.
+        let entry = self.position_at(arc - 6.0);
+        let exit = self.position_at(arc + 6.0);
+        let dx = dx + joined * (0.5 * (exit[0] - entry[0]) - dx);
+        let dz = dz + joined * (0.5 * (exit[2] - entry[2]) - dz);
+        let width = dx.hypot(dz).max(1e-9);
+        let (sin, cos) = (dx / width, dz / width);
+        pos[0] += cos * line + (entry[0] + exit[0] - 2.0 * center[0]) * 0.25 * joined;
+        pos[2] += -sin * line + (entry[2] + exit[2] - 2.0 * center[2]) * 0.25 * joined;
         let (height, gx, gz) = self.road_plane(pos, [a, center, b], [sin * dy / n, cos * dy / n], merging);
         pos[1] = height;
         let (speed, across) = if t_s >= self.finish_s(r) {
@@ -1287,16 +1534,7 @@ impl AiField {
         } else {
             (sin, cos)
         };
-        let slope = gx * sin + gz * cos;
-        let flat = 1.0 / slope.hypot(1.0);
-        let (fx, fy, fz) = (sin * flat, slope * flat, cos * flat);
-        let uy = 1.0 / (1.0 + gx * gx + gz * gz).sqrt();
-        let (ux, uz) = (-gx * uy, -gz * uy);
-        let basis = [
-            uy * fz - uz * fy, uz * fx - ux * fz, ux * fy - uy * fx,
-            ux, uy, uz,
-            fx, fy, fz,
-        ].map(|v| v as f32);
+        let basis = road_basis(sin, cos, gx, gz);
         // Progress and standings use horizontal distance, even on a grade.
         (pos, basis, [vx, vy, vz].map(|v| v as f32))
     }
@@ -1463,7 +1701,8 @@ impl AiField {
             self.next_pose_ms = now_ms.saturating_add(self.pose_interval_ms);
             let t = now_ms.saturating_sub(started) as f64 / 1000.0;
             let clock = now_ms.saturating_sub(self.registered_ms);
-            for r in &self.racers {
+            for i in 0..self.racers.len() {
+                let r = &self.racers[i];
                 let (pos, basis, vel) = self.pose_at(r, t);
                 let controls = if t >= self.finish_s(r) {
                     0
@@ -1473,6 +1712,10 @@ impl AiField {
                     0x40
                 };
                 let body = self.pose_body(pos, basis, vel, r.slot, clock, controls);
+                self.racers[i].pose = Some((self.simulated_ms, WeaponPose {
+                    position: pos.map(|v| v as f32),
+                    basis: basis_from_rows(basis),
+                }));
                 out.push(kart_entry::encode_inner(kart_entry::CLIENT_DATA_SUBTYPE, &body));
             }
         }
@@ -1572,6 +1815,83 @@ pub fn set_npc_count(race: &mut KartServiceContent, count: u32) {
             *value = count;
         }
     }
+}
+
+#[test]
+fn frost_crates_give_real_boost_distance_and_temporary_missile_protection() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let ai = KartAi::load(&dir).unwrap().unwrap();
+    let scene = "sh_kt_track";
+    let track = crate::kart_tracks::load(&dir).unwrap().remove(scene).unwrap();
+    let mut field = ai.field(Some(37), scene, &track.race, track.start_basis()).unwrap();
+    assert!(field.drivers(None).iter().all(Option::is_none));
+    let start = 12_345;
+    field.start(start);
+    let mut clear = field.clone();
+    let mut boxes = PickupSet::new(track.race.pickups.clone()).unwrap();
+    let mut replies = Vec::new();
+    let mut boosted = false;
+    let mut protected = false;
+    let position = |field: &AiField, slot| field.current_pose(
+        field.racers.iter().find(|r| r.slot == slot).unwrap()).position;
+    let distance = |a: [f32; 3], b: [f32; 3]| distance_sq(a.map(f64::from), b.map(f64::from)).sqrt();
+    for now in (start..=start + 18_000).step_by(50) {
+        field.tick(now, 42, false);
+        clear.tick(now, 42, false);
+        let drivers = field.drivers(None);
+        field.race_pickups(&mut boxes, &drivers, None, now, start + 100_000, &mut replies);
+        for frame in replies.drain(..) {
+            let handle = u32::from_le_bytes(frame[4..8].try_into().unwrap());
+            assert_eq!(frame, crate::kart_pickups::encode_destroy(handle));
+            let spec = boxes.specs().iter().find(|s| s.handle == handle).unwrap();
+            let (slot, pos) = drivers.iter().enumerate()
+                .filter_map(|(slot, d)| Some((slot as u8, d.as_ref()?.pose.position)))
+                .find(|(_, p)| distance(*p, spec.position) <= f64::from(spec.radius))
+                .expect("a driver must actually touch the live box");
+            match spec.item_type {
+                BOOST_ITEM_TYPE => {
+                    assert_eq!(position(&clear, slot), pos, "collection cannot teleport a racer");
+                    let mut fast = field.clone();
+                    let mut normal = clear.clone();
+                    let speed = |frames: &[Vec<u8>]| {
+                        let p = frames.iter().find(|p| (p[80] >> 3) & 7 == slot).unwrap();
+                        let read = |i: usize| f32::from_le_bytes(p[i..i + 4].try_into().unwrap());
+                        read(52).hypot(read(60))
+                    };
+                    let early = speed(&fast.tick(now + 50, 42, false).0)
+                        - speed(&normal.tick(now + 50, 42, false).0);
+                    let full = speed(&fast.tick(now + 500, 42, false).0)
+                        - speed(&normal.tick(now + 500, 42, false).0);
+                    assert!(early > 0.0 && early < full && (2.4..=2.51).contains(&full));
+                    fast.tick(now + 3_000, 42, false);
+                    normal.tick(now + 3_000, 42, false);
+                    let gained = distance(position(&fast, slot), position(&normal, slot));
+                    assert!((4.0..7.0).contains(&gained), "earned distance {gained}");
+                    boosted = true;
+                }
+                SHIELD_ITEM_TYPE => {
+                    let mut hit = field.clone();
+                    hit.weapon_hit(slot, now);
+                    hit.tick(now + 500, 42, false);
+                    let mut clean = field.clone();
+                    clean.tick(now + 500, 42, false);
+                    assert_eq!(position(&hit, slot), position(&clean, slot));
+                    let expiry = now + SHIELD_DURATION_MS;
+                    hit.weapon_hit(slot, expiry);
+                    clean.tick(expiry, 42, false);
+                    assert_eq!(position(&hit, slot), position(&clean, slot));
+                    hit.tick(expiry + 1_000, 42, false);
+                    clean.tick(expiry + 1_000, 42, false);
+                    assert!(distance(position(&hit, slot), position(&clean, slot)) > 8.0);
+                    protected = true;
+                }
+                _ => panic!("AI consumed a player weapon"),
+            }
+        }
+    }
+    assert!(boosted && protected);
+    field.tick(start + 300_000, 42, false);
+    assert!(field.drivers(None).iter().all(Option::is_none), "finished karts are not targets");
 }
 
 #[test]

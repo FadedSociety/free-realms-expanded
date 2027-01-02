@@ -452,12 +452,12 @@ fn a_character_that_is_not_guid_1_lands_its_self_aimed_basic() {
 #[test]
 fn druid_four_native_buttons_work_in_battle_with_the_starter_wand() {
     let fixture = kit_fixture();
-    for file in ["profiles.json", "item-table.json", "job_xp_curve.json"] {
+    for file in ["profiles.json", "item-table.json", "item-table-supplement.json", "job_xp_curve.json"] {
         fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release").join(file),
             fixture.content().join(file)).unwrap();
     }
     let (mut game, mut who, _) = fresh_game(&fixture, 13);
-    assert_eq!(equipped_weapon(&fixture, &game, 13, 10), 4914);
+    assert_eq!(equipped_weapon(&fixture, &game, 13, 10), 912_012);
     let (position, target, _) = start_cave(&mut game, &who);
     who.zone_id = 411;
     who.position = position;

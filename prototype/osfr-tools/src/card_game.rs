@@ -308,8 +308,9 @@ pub struct DeckPrize {
 /// The most copies of one card a sync carries for a character (the client's own `default.cln`
 /// holds up to 100).
 const MAX_EARNED_COPIES: i32 = 100;
-/// ponytail: a card login writes every copy in one frame (about 10 bytes each), so purchases stop
-/// here; split that frame if a player ever needs more.
+/// SendInstances carries the base collection and earned copies in one 64 KiB frame.
+/// At most 11 bytes per instance (including a five-byte id and two-byte copy index).
+const MAX_BASE_COPIES: usize = 1_600;
 const MAX_TOTAL_COPIES: usize = 4_000;
 /// The client's own deck rules: at least 40 cards, at most 3 of a card.
 pub const MIN_DECK_CARDS: usize = 40;
@@ -385,6 +386,25 @@ pub struct EarnedCards {
 }
 
 impl EarnedCards {
+    /// Early packs and prizes used same-name prototypes without collector numbers.
+    /// Move earned copies and saved deck references together, without replaying rewards.
+    pub(crate) fn upgrade_prototypes(&mut self) {
+        for (old, numbered) in [
+            (100_008_820, 100_010_135), // Extend Claws
+            (100_008_834, 100_010_149), // Steam Engineer
+        ] {
+            if let Some(copies) = self.copies.remove(&old) {
+                let held = self.copies.entry(numbered).or_default();
+                *held = held.saturating_add(copies);
+                for card in self.decks.iter_mut().flat_map(|deck| &mut deck.cards) {
+                    if *card == old {
+                        *card = numbered;
+                    }
+                }
+            }
+        }
+    }
+
     pub fn is_empty(&self) -> bool {
         self.copies.is_empty() && self.beaten.is_empty() && self.decks.is_empty()
     }
@@ -480,18 +500,6 @@ impl EarnedCards {
     }
 }
 
-/// `starter` with `earned` folded in, one row per archetype in `starter`'s order.
-pub fn collection_with(starter: &[StarterCard], earned: &[StarterCard]) -> Vec<StarterCard> {
-    let mut all = starter.to_vec();
-    for card in earned {
-        match all.iter_mut().find(|row| row.archetype_id == card.archetype_id) {
-            Some(row) => row.copies += card.copies,
-            None => all.push(card.clone()),
-        }
-    }
-    all
-}
-
 /// The Card Duelist job profile (`job_xp_curve.json`, 466 `activity_xp` per duel).
 pub const CARD_DUELIST_PROFILE: i32 = 120;
 
@@ -529,6 +537,30 @@ pub struct Lobby {
     /// also lists.
     #[serde(default)]
     pub collection: Vec<StarterCard>,
+    /// Other playable archetypes, one copy each. These belong to the binder, not the
+    /// starter deck sent to the challenge dialog.
+    #[serde(default)]
+    pub additional_cards: Vec<i32>,
+}
+
+impl Lobby {
+    /// Login and deck validation use this same ordered list. The sync's ModID includes
+    /// every copy, so an old starter-only cache is refreshed without changing the save.
+    pub fn collection_with(&self, earned: &[StarterCard]) -> Vec<StarterCard> {
+        let mut all = Vec::with_capacity(self.collection.len() + self.additional_cards.len());
+        all.extend_from_slice(&self.collection);
+        all.extend(self.additional_cards.iter().map(|&archetype_id| StarterCard {
+            archetype_id,
+            copies: 1,
+        }));
+        for card in earned {
+            match all.iter_mut().find(|row| row.archetype_id == card.archetype_id) {
+                Some(row) => row.copies += card.copies,
+                None => all.push(card.clone()),
+            }
+        }
+        all
+    }
 }
 
 /// T825: one card archetype of the starter collection and how many copies of it the player owns.
@@ -936,17 +968,13 @@ impl Content {
                 "card lobby needs the root group 1, a role 1 to 5 and a type 0 to 255",
             ));
         }
-        // (R) bounds: distinct positive archetypes (at most 100, so one SendInstances stays
-        // small) and 1..=16 copies each. The 16 is a server choice for a small starter, not a
-        // client limit: the client's default collection lists 16 instances of a card (two have
-        // 100).
-        let collection = self
-            .launch
-            .iter()
-            .flat_map(|l| &l.lobby)
-            .flat_map(|l| &l.collection);
-        let mut seen = std::collections::BTreeSet::new();
-        for card in collection {
+        // Only the starter rows become a deck. Bound the whole binder separately.
+        let Some(lobby) = self.launch.as_ref().and_then(|launch| launch.lobby.as_ref()) else {
+            return Ok(());
+        };
+        let mut seen = BTreeSet::new();
+        let mut copies = lobby.additional_cards.len();
+        for card in &lobby.collection {
             if card.archetype_id < 1
                 || !(1..=16).contains(&card.copies)
                 || !seen.insert(card.archetype_id)
@@ -955,10 +983,18 @@ impl Content {
                     "card starter collection needs distinct positive archetypes, 1 to 16 copies each",
                 ));
             }
+            copies += card.copies as usize;
         }
         if seen.len() > 100 {
             return Err(invalid(
                 "card starter collection has at most 100 archetypes",
+            ));
+        }
+        if copies > MAX_BASE_COPIES
+            || lobby.additional_cards.iter().any(|&id| id <= 0 || !seen.insert(id))
+        {
+            return Err(invalid(
+                "card collection needs distinct positive archetypes and at most 1600 base copies",
             ));
         }
         Ok(())
@@ -1168,6 +1204,58 @@ mod tests {
         assert!(!serde_json::to_string(&back).unwrap().contains("decks"));
     }
 
+    #[test]
+    fn saved_prototype_copies_and_decks_upgrade_together_once() {
+        let mut saved: EarnedCards = serde_json::from_str(
+            r#"{"copies":{"100008820":2,"100008834":1,"100010135":1},"beaten":[521],
+                "decks":[{"id":"a","name":"Mine","cards":[100008820,100008834,100008820]}]}"#,
+        ).unwrap();
+        saved.upgrade_prototypes();
+        saved.upgrade_prototypes();
+        assert_eq!(saved.copies, BTreeMap::from([(100_010_135, 3), (100_010_149, 1)]));
+        assert_eq!(saved.decks[0].cards, [100_010_135, 100_010_149, 100_010_135]);
+        assert!(saved.decks[0].storable(&saved.rows()));
+        assert!(!saved.pay_prize(521, &[100_010_135]));
+    }
+
+    #[test]
+    fn shipped_card_collection_refreshes_the_cache_and_fits_one_frame() {
+        use crate::card_service::{MAX_FRAME, collection_mod_id, sync_send_instances};
+
+        let cards = Content::load(&crate::content::bundled_content().join(CONTENT_FILE)).unwrap();
+        let launch = cards.launch().unwrap();
+        let lobby = launch.lobby.as_ref().unwrap();
+        let base = lobby.collection_with(&[]);
+        let ids: BTreeSet<_> = base.iter().map(|card| card.archetype_id).collect();
+        assert_eq!(ids.len(), 689);
+        assert_eq!(base.iter().map(|card| card.copies).sum::<i32>(), 719);
+        assert_ne!(collection_mod_id(&base), collection_mod_id(&lobby.collection));
+        // Both Barons have distinct rules. The last set's Heroes are collectible too.
+        for id in [100_010_135, 100_010_149, 100_011_653, 100_023_686, 100_023_995, 100_024_441] {
+            assert!(ids.contains(&id), "missing collectible {id}");
+        }
+        for id in [1_900_001, 100_008_820, 100_008_834, 100_010_247, 100_024_076] {
+            assert!(!ids.contains(&id), "pack, prototype, POD or loot row {id}");
+        }
+        let packs = launch.packs.as_ref().unwrap();
+        let grants = packs.pools.values()
+            .flat_map(|p| p.common.iter().chain(&p.uncommon).chain(&p.rare))
+            .chain(packs.starter_decks.iter().flat_map(|deck| &deck.cards))
+            .chain(launch.prizes.iter().flat_map(|prize| &prize.cards));
+        for id in grants {
+            assert!(ids.contains(id), "noncollectible pack or prize row {id}");
+        }
+
+        let mut earned = EarnedCards::default();
+        for &id in ids.iter().take(MAX_TOTAL_COPIES / MAX_EARNED_COPIES as usize) {
+            earned.copies.insert(id, MAX_EARNED_COPIES);
+        }
+        let full = lobby.collection_with(&earned.rows());
+        assert_eq!(full.len(), ids.len());
+        assert_eq!(full.iter().map(|card| card.copies).sum::<i32>(), 719 + MAX_TOTAL_COPIES as i32);
+        assert!(sync_send_instances(&full).len() + 4 <= MAX_FRAME);
+    }
+
     /// A collection refuses a pack that would pass either bound.
     #[test]
     fn a_full_collection_has_no_room_for_a_pack() {
@@ -1204,9 +1292,15 @@ mod tests {
         let mut earned = EarnedCards::default();
         assert!(earned.pay_prize(504, &[7, 8, 8]));
         assert!(!earned.pay_prize(504, &[7, 8, 8]), "once per deck");
-        let starter = [StarterCard { archetype_id: 8, copies: 3 }];
+        let lobby = Lobby {
+            group_id: 1,
+            lobby_type: 1,
+            role: 1,
+            collection: vec![StarterCard { archetype_id: 8, copies: 3 }],
+            additional_cards: Vec::new(),
+        };
         assert_eq!(
-            collection_with(&starter, &earned.rows()),
+            lobby.collection_with(&earned.rows()),
             [
                 StarterCard { archetype_id: 8, copies: 5 },
                 StarterCard { archetype_id: 7, copies: 1 }

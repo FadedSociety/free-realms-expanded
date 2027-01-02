@@ -985,22 +985,29 @@ fn dialogue_quests_reach_their_own_end_screen_and_pay_once() {
 
 #[test]
 fn travel_and_pickup_quests_reach_their_own_end_screen_and_pay_once() {
+    check_pickup_routes(false);
+}
+
+#[test]
+fn private_pickup_routes_include_cloud_world_and_pay_once() {
+    check_pickup_routes(true);
+}
+
+fn check_pickup_routes(private: bool) {
     // Only the private trips need the opening world's return scene. Keep its
     // movement-triggered tutorial rewards out of the regional travel routes.
-    for private in [false, true] {
-        let fixture = if private { Fixture::new() } else { Fixture::minimal(CHARACTER) };
-        fixture.copy_content("quest_nodes.json");
-        check_records(fixture, "pickup and travel", |quest| {
-            let steps = &quest.objectives;
-            !matches!(quest.id, sunstone::HARLEY | sunstone::MITCH | 3_958_653)
-                && battles::route(quest.id).is_none()
-                && steps.iter().any(|o| o["kind"] != "talk_to_npc")
-                && steps.iter().all(|o| matches!(
-                    o["kind"].as_str(), Some("visit_position" | "emote_at" | "trick_or_treat" | "collect_node" | "talk_to_npc")
-                ) || (quest.id == 3_953_175 && o["kind"] == "interact_actor"))
-                && angling::starts_in_hole(quest) == private
-        });
-    }
+    let fixture = if private { Fixture::new() } else { Fixture::minimal(CHARACTER) };
+    fixture.copy_content("quest_nodes.json");
+    check_records(fixture, "pickup and travel", |quest| {
+        let steps = &quest.objectives;
+        !matches!(quest.id, sunstone::HARLEY | sunstone::MITCH | 3_958_653)
+            && battles::route(quest.id).is_none()
+            && steps.iter().any(|o| o["kind"] != "talk_to_npc")
+            && steps.iter().all(|o| matches!(
+                o["kind"].as_str(), Some("visit_position" | "emote_at" | "trick_or_treat" | "collect_node" | "talk_to_npc")
+            ) || (quest.id == 3_953_175 && o["kind"] == "interact_actor"))
+            && (angling::starts_in_hole(quest) || matches!(quest.id, 3_951_174 | 3_951_175)) == private
+    });
 }
 
 #[test]
@@ -1984,10 +1991,30 @@ impl Client {
         quantity: u32,
         nodes: &osfr_tools::harvest_nodes::GatheringNodes,
     ) {
-        use npc_quest_chain::{counts, objective_update, pick, removed};
+        use npc_quest_chain::{coins, counts, objective_update, pick, removed};
         let sites: Vec<_> = nodes.actors()
             .filter(|node| nodes.pickup_kind(node.guid) == Some(key))
             .collect();
+        if matches!(quest, 3_951_174 | 3_951_175) {
+            let home = self.at.clone();
+            let site = sites[0];
+            let trip = self.send(osfr_tools::chat::local_request("realm explore cloud")).unwrap();
+            let scene = trip.scene_zoning.unwrap();
+            assert_eq!(scene.scene, "sg_coin_cloud_climb");
+            assert_eq!(site.zone_id, scene.id as u32);
+            self.at = character_at_for(CHARACTER, site.zone_id, site.position);
+            self.game.initialize_world(&self.at, self.now).unwrap();
+            let before = coins(&self.game);
+            let reply = self.send(npc_interact(site.guid)).unwrap();
+            assert!(removed(&reply, site.guid));
+            assert!(objective_update(&reply, quest, index as u32 + 1, quantity));
+            assert_eq!(coins(&self.game), before + 1);
+            let back = self.send(osfr_tools::chat::local_request("realm explore return")).unwrap();
+            assert_eq!(back.scene_zoning.unwrap().position[..3], home.position);
+            self.at = home;
+            self.game.initialize_world(&self.at, self.now).unwrap();
+            return;
+        }
         if quest == 3_954_882 {
             let [site] = sites.as_slice() else { panic!("one site per ingredient") };
             if index == 0 {

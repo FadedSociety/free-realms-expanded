@@ -6,7 +6,8 @@
     "Defaults (R): per account; the original codes work again; event rows only while their event runs (live_event, the event_calendar.json key); the rows the wiki says kept reappearing repeat every 24 hours; everything else once. tradeable is the wiki's word for profile rows and the client item's own no-trade flag for the rest.",
     "Dropped source facts: the profile offers were for US accounts only (no country gate here); watching the ad (no ad here); the member packs were for paying members (free here).",
     "Limited rows: stock_per_event (claims the realm may make per event run, all time without an event), per_player (claims one player may make per run) and stock_group (rows of one group share both counters), B2's shop fields; null is unlimited.",
-    "unresolved lists the items that cannot be given yet and why: missing work (an item row to build, a source to find), never not-applicable."
+    "unresolved lists the items that cannot be given yet and why: missing work (an item row to build, a source to find), never not-applicable.",
+    "Keys starting with restored- are reconstructed archive gifts (R), not original promotional codes. Use realm archive to browse, realm redeem CODE to queue a gift and Marketplace > Claim to collect it once per character."
   ],
   "sources": {
     "profile": "https://eq2.fanbyte.com/wiki/Free_Items_(FR)",
@@ -3465,6 +3466,2669 @@
       "stock_group": null,
       "note": "(R) A commemorative ride, once per account. Not for sale. The original was an attendee award.",
       "evidence": "Free Realms Wiki, Fan Faire 2011 Bicycle, revision 50286: exclusive registration reward. (R) Standing reissue instead of an attendance check."
+    },
+    {
+      "key": "restored-hawkleaf",
+      "name": "Branch Druid outfit and wand",
+      "items": [
+        {
+          "item_id": 912000,
+          "count": 1,
+          "name_id": 3835
+        },
+        {
+          "item_id": 912001,
+          "count": 1,
+          "name_id": 3837
+        },
+        {
+          "item_id": 912002,
+          "count": 1,
+          "name_id": 3833
+        },
+        {
+          "item_id": 912003,
+          "count": 1,
+          "name_id": 3831
+        },
+        {
+          "item_id": 912004,
+          "count": 1,
+          "name_id": 3839
+        },
+        {
+          "item_id": 912005,
+          "count": 1,
+          "name_id": 2172
+        },
+        {
+          "item_id": 912012,
+          "count": 1,
+          "name_id": 6300012
+        }
+      ],
+      "source": "code",
+      "code": "HAWKLEAF",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-serpentthorn",
+      "name": "Viper Druid outfit",
+      "items": [
+        {
+          "item_id": 912006,
+          "count": 1,
+          "name_id": 3845
+        },
+        {
+          "item_id": 912007,
+          "count": 1,
+          "name_id": 3847
+        },
+        {
+          "item_id": 912008,
+          "count": 1,
+          "name_id": 3843
+        },
+        {
+          "item_id": 912009,
+          "count": 1,
+          "name_id": 3841
+        },
+        {
+          "item_id": 912010,
+          "count": 1,
+          "name_id": 3849
+        },
+        {
+          "item_id": 912011,
+          "count": 1,
+          "name_id": 2174
+        }
+      ],
+      "source": "code",
+      "code": "SERPENTTHORN",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-druidbears",
+      "name": "Five Druid Bear companions",
+      "items": [
+        {
+          "item_id": 912020,
+          "count": 1,
+          "name_id": 408905
+        },
+        {
+          "item_id": 912021,
+          "count": 1,
+          "name_id": 6300021
+        },
+        {
+          "item_id": 912022,
+          "count": 1,
+          "name_id": 6300022
+        },
+        {
+          "item_id": 912023,
+          "count": 1,
+          "name_id": 6300023
+        },
+        {
+          "item_id": 912024,
+          "count": 1,
+          "name_id": 6300024
+        }
+      ],
+      "source": "code",
+      "code": "DRUIDBEARS",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-beartoys",
+      "name": "Druid Bear decorations",
+      "items": [
+        {
+          "item_id": 911170,
+          "count": 1,
+          "name_id": 5102853
+        },
+        {
+          "item_id": 911171,
+          "count": 1,
+          "name_id": 5102854
+        },
+        {
+          "item_id": 911172,
+          "count": 1,
+          "name_id": 5102855
+        },
+        {
+          "item_id": 911173,
+          "count": 1,
+          "name_id": 5102856
+        },
+        {
+          "item_id": 911174,
+          "count": 1,
+          "name_id": 5102857
+        }
+      ],
+      "source": "code",
+      "code": "BEARTOYS",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-feathered",
+      "name": "Feathered weapons",
+      "items": [
+        {
+          "item_id": 914007,
+          "count": 1,
+          "name_id": 442917
+        },
+        {
+          "item_id": 914108,
+          "count": 1,
+          "name_id": 442918
+        },
+        {
+          "item_id": 914200,
+          "count": 1,
+          "name_id": 442919
+        },
+        {
+          "item_id": 914201,
+          "count": 1,
+          "name_id": 442920
+        },
+        {
+          "item_id": 914210,
+          "count": 1,
+          "name_id": 442922
+        }
+      ],
+      "source": "code",
+      "code": "FEATHERED",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-awakened",
+      "name": "Awakened weapons",
+      "items": [
+        {
+          "item_id": 914006,
+          "count": 1,
+          "name_id": 442927
+        },
+        {
+          "item_id": 914008,
+          "count": 1,
+          "name_id": 442923
+        },
+        {
+          "item_id": 914109,
+          "count": 1,
+          "name_id": 442924
+        },
+        {
+          "item_id": 914202,
+          "count": 1,
+          "name_id": 442925
+        },
+        {
+          "item_id": 914203,
+          "count": 1,
+          "name_id": 442926
+        },
+        {
+          "item_id": 914211,
+          "count": 1,
+          "name_id": 442928
+        }
+      ],
+      "source": "code",
+      "code": "AWAKENED",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-armory",
+      "name": "Spider Bite, Scimitar and Milo's Staff",
+      "items": [
+        {
+          "item_id": 914199,
+          "count": 1,
+          "name_id": 6302199
+        },
+        {
+          "item_id": 914204,
+          "count": 1,
+          "name_id": 6302204
+        },
+        {
+          "item_id": 914212,
+          "count": 1,
+          "name_id": 6302212
+        }
+      ],
+      "source": "code",
+      "code": "ARMORY",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-sparkles",
+      "name": "Sparkle Parachute and novelties",
+      "items": [
+        {
+          "item_id": 914013,
+          "count": 1,
+          "name_id": 33878
+        },
+        {
+          "item_id": 914019,
+          "count": 1,
+          "name_id": 1800
+        },
+        {
+          "item_id": 914039,
+          "count": 1,
+          "name_id": 6302039
+        },
+        {
+          "item_id": 914110,
+          "count": 1,
+          "name_id": 6302110
+        },
+        {
+          "item_id": 914111,
+          "count": 1,
+          "name_id": 7669
+        }
+      ],
+      "source": "code",
+      "code": "SPARKLES",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-mystic",
+      "name": "Wizard hats",
+      "items": [
+        {
+          "item_id": 914009,
+          "count": 1,
+          "name_id": 6302009
+        },
+        {
+          "item_id": 914010,
+          "count": 1,
+          "name_id": 6302010
+        },
+        {
+          "item_id": 914011,
+          "count": 1,
+          "name_id": 6302011
+        },
+        {
+          "item_id": 914012,
+          "count": 1,
+          "name_id": 6302012
+        }
+      ],
+      "source": "code",
+      "code": "MYSTIC",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-dwarfbiker",
+      "name": "Brawler biker gear",
+      "items": [
+        {
+          "item_id": 914000,
+          "count": 1,
+          "name_id": 6302000
+        },
+        {
+          "item_id": 914001,
+          "count": 1,
+          "name_id": 6302001
+        },
+        {
+          "item_id": 914002,
+          "count": 1,
+          "name_id": 6302002
+        },
+        {
+          "item_id": 914003,
+          "count": 1,
+          "name_id": 6302003
+        },
+        {
+          "item_id": 914004,
+          "count": 1,
+          "name_id": 6302004
+        },
+        {
+          "item_id": 914005,
+          "count": 1,
+          "name_id": 6302005
+        }
+      ],
+      "source": "code",
+      "code": "DWARFBIKER",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-courier",
+      "name": "Courier cap and shoes",
+      "items": [
+        {
+          "item_id": 914014,
+          "count": 1,
+          "name_id": 6302014
+        },
+        {
+          "item_id": 914015,
+          "count": 1,
+          "name_id": 6302015
+        },
+        {
+          "item_id": 914016,
+          "count": 1,
+          "name_id": 6302016
+        },
+        {
+          "item_id": 914017,
+          "count": 1,
+          "name_id": 6302017
+        },
+        {
+          "item_id": 914018,
+          "count": 1,
+          "name_id": 6302018
+        }
+      ],
+      "source": "code",
+      "code": "COURIER",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-ringside",
+      "name": "Brawler clothes",
+      "items": [
+        {
+          "item_id": 914021,
+          "count": 1,
+          "name_id": 6302021
+        },
+        {
+          "item_id": 914022,
+          "count": 1,
+          "name_id": 6302022
+        },
+        {
+          "item_id": 914023,
+          "count": 1,
+          "name_id": 33986
+        },
+        {
+          "item_id": 914024,
+          "count": 1,
+          "name_id": 6302024
+        },
+        {
+          "item_id": 914030,
+          "count": 1,
+          "name_id": 34020
+        },
+        {
+          "item_id": 914031,
+          "count": 1,
+          "name_id": 6302031
+        },
+        {
+          "item_id": 914032,
+          "count": 1,
+          "name_id": 6302032
+        }
+      ],
+      "source": "code",
+      "code": "RINGSIDE",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-pauldrons",
+      "name": "Brawler shoulder pads",
+      "items": [
+        {
+          "item_id": 914025,
+          "count": 1,
+          "name_id": 6302025
+        },
+        {
+          "item_id": 914026,
+          "count": 1,
+          "name_id": 6302026
+        },
+        {
+          "item_id": 914027,
+          "count": 1,
+          "name_id": 6302027
+        },
+        {
+          "item_id": 914028,
+          "count": 1,
+          "name_id": 6302028
+        },
+        {
+          "item_id": 914029,
+          "count": 1,
+          "name_id": 6302029
+        }
+      ],
+      "source": "code",
+      "code": "PAULDRONS",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-skaters",
+      "name": "Street skater clothes",
+      "items": [
+        {
+          "item_id": 914033,
+          "count": 1,
+          "name_id": 442343
+        },
+        {
+          "item_id": 914043,
+          "count": 1,
+          "name_id": 2380
+        },
+        {
+          "item_id": 914099,
+          "count": 1,
+          "name_id": 442342
+        },
+        {
+          "item_id": 914101,
+          "count": 1,
+          "name_id": 442346
+        },
+        {
+          "item_id": 914102,
+          "count": 1,
+          "name_id": 442341
+        }
+      ],
+      "source": "code",
+      "code": "SKATERS",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-derbyteam",
+      "name": "Derby jerseys",
+      "items": [
+        {
+          "item_id": 914034,
+          "count": 1,
+          "name_id": 6302034
+        },
+        {
+          "item_id": 914035,
+          "count": 1,
+          "name_id": 6302035
+        },
+        {
+          "item_id": 914036,
+          "count": 1,
+          "name_id": 6302036
+        },
+        {
+          "item_id": 914037,
+          "count": 1,
+          "name_id": 6302037
+        },
+        {
+          "item_id": 914038,
+          "count": 1,
+          "name_id": 6302038
+        }
+      ],
+      "source": "code",
+      "code": "DERBYTEAM",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-workshop",
+      "name": "Workshop gear and hammer",
+      "items": [
+        {
+          "item_id": 914041,
+          "count": 1,
+          "name_id": 6302041
+        },
+        {
+          "item_id": 914042,
+          "count": 1,
+          "name_id": 6302042
+        },
+        {
+          "item_id": 914044,
+          "count": 1,
+          "name_id": 6302044
+        },
+        {
+          "item_id": 914078,
+          "count": 1,
+          "name_id": 6302078
+        },
+        {
+          "item_id": 914086,
+          "count": 1,
+          "name_id": 6302086
+        },
+        {
+          "item_id": 914106,
+          "count": 1,
+          "name_id": 6302106
+        },
+        {
+          "item_id": 914107,
+          "count": 1,
+          "name_id": 6302107
+        }
+      ],
+      "source": "code",
+      "code": "WORKSHOP",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-freewheel",
+      "name": "Freewheeler biker outfit",
+      "items": [
+        {
+          "item_id": 914049,
+          "count": 1,
+          "name_id": 19034
+        },
+        {
+          "item_id": 914050,
+          "count": 1,
+          "name_id": 19036
+        },
+        {
+          "item_id": 914051,
+          "count": 1,
+          "name_id": 19032
+        },
+        {
+          "item_id": 914052,
+          "count": 1,
+          "name_id": 19030
+        },
+        {
+          "item_id": 914053,
+          "count": 1,
+          "name_id": 19038
+        }
+      ],
+      "source": "code",
+      "code": "FREEWHEEL",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-greaser",
+      "name": "Greaser biker outfit",
+      "items": [
+        {
+          "item_id": 914054,
+          "count": 1,
+          "name_id": 19024
+        },
+        {
+          "item_id": 914055,
+          "count": 1,
+          "name_id": 19026
+        },
+        {
+          "item_id": 914056,
+          "count": 1,
+          "name_id": 19022
+        },
+        {
+          "item_id": 914057,
+          "count": 1,
+          "name_id": 19020
+        },
+        {
+          "item_id": 914058,
+          "count": 1,
+          "name_id": 19028
+        },
+        {
+          "item_id": 914100,
+          "count": 1,
+          "name_id": 797
+        }
+      ],
+      "source": "code",
+      "code": "GREASER",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-milliner",
+      "name": "Hats and bobbleheads",
+      "items": [
+        {
+          "item_id": 914040,
+          "count": 1,
+          "name_id": 5102487
+        },
+        {
+          "item_id": 914045,
+          "count": 1,
+          "name_id": 442334
+        },
+        {
+          "item_id": 914046,
+          "count": 1,
+          "name_id": 6302046
+        },
+        {
+          "item_id": 914059,
+          "count": 1,
+          "name_id": 6302059
+        },
+        {
+          "item_id": 914068,
+          "count": 1,
+          "name_id": 6302068
+        },
+        {
+          "item_id": 914072,
+          "count": 1,
+          "name_id": 6302072
+        },
+        {
+          "item_id": 914080,
+          "count": 1,
+          "name_id": 6302080
+        },
+        {
+          "item_id": 914083,
+          "count": 1,
+          "name_id": 5103250
+        }
+      ],
+      "source": "code",
+      "code": "MILLINER",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-hatbox",
+      "name": "Helmets and hats",
+      "items": [
+        {
+          "item_id": 914065,
+          "count": 1,
+          "name_id": 442337
+        },
+        {
+          "item_id": 914066,
+          "count": 1,
+          "name_id": 442335
+        },
+        {
+          "item_id": 914067,
+          "count": 1,
+          "name_id": 6302067
+        },
+        {
+          "item_id": 914070,
+          "count": 1,
+          "name_id": 6302070
+        },
+        {
+          "item_id": 914071,
+          "count": 1,
+          "name_id": 6302071
+        },
+        {
+          "item_id": 914085,
+          "count": 1,
+          "name_id": 9148
+        }
+      ],
+      "source": "code",
+      "code": "HATBOX",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-disguise",
+      "name": "Costumes and Robbie backpack",
+      "items": [
+        {
+          "item_id": 914020,
+          "count": 1,
+          "name_id": 6700
+        },
+        {
+          "item_id": 914047,
+          "count": 1,
+          "name_id": 17434
+        },
+        {
+          "item_id": 914048,
+          "count": 1,
+          "name_id": 6302048
+        },
+        {
+          "item_id": 914060,
+          "count": 1,
+          "name_id": 6302060
+        },
+        {
+          "item_id": 914062,
+          "count": 1,
+          "name_id": 6302062
+        },
+        {
+          "item_id": 914077,
+          "count": 1,
+          "name_id": 17436
+        },
+        {
+          "item_id": 914087,
+          "count": 1,
+          "name_id": 17438
+        }
+      ],
+      "source": "code",
+      "code": "DISGUISE",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-clockwork",
+      "name": "Clockwork Cowboy",
+      "items": [
+        {
+          "item_id": 914061,
+          "count": 1,
+          "name_id": 18301
+        },
+        {
+          "item_id": 914064,
+          "count": 1,
+          "name_id": 18299
+        },
+        {
+          "item_id": 914069,
+          "count": 1,
+          "name_id": 18300
+        },
+        {
+          "item_id": 914081,
+          "count": 1,
+          "name_id": 18298
+        },
+        {
+          "item_id": 914084,
+          "count": 1,
+          "name_id": 18297
+        }
+      ],
+      "source": "code",
+      "code": "CLOCKWORK",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-losttreasure",
+      "name": "Lost Treasure outfit",
+      "items": [
+        {
+          "item_id": 914073,
+          "count": 1,
+          "name_id": 6302073
+        },
+        {
+          "item_id": 914074,
+          "count": 1,
+          "name_id": 6302074
+        },
+        {
+          "item_id": 914075,
+          "count": 1,
+          "name_id": 6302075
+        },
+        {
+          "item_id": 914076,
+          "count": 1,
+          "name_id": 6302076
+        }
+      ],
+      "source": "code",
+      "code": "LOSTTREASURE",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-heroines",
+      "name": "Costumes and treasure gear (girls)",
+      "items": [
+        {
+          "item_id": 914063,
+          "count": 1,
+          "name_id": 6302063
+        },
+        {
+          "item_id": 914079,
+          "count": 1,
+          "name_id": 6302079
+        },
+        {
+          "item_id": 914082,
+          "count": 1,
+          "name_id": 6302082
+        },
+        {
+          "item_id": 914103,
+          "count": 1,
+          "name_id": 6302103
+        },
+        {
+          "item_id": 914104,
+          "count": 1,
+          "name_id": 6302104
+        },
+        {
+          "item_id": 914105,
+          "count": 1,
+          "name_id": 6302105
+        }
+      ],
+      "source": "code",
+      "code": "HEROINES",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-herbalist",
+      "name": "Herbalist baskets and wraps",
+      "items": [
+        {
+          "item_id": 914088,
+          "count": 1,
+          "name_id": 6302088
+        },
+        {
+          "item_id": 914089,
+          "count": 1,
+          "name_id": 6302089
+        },
+        {
+          "item_id": 914090,
+          "count": 1,
+          "name_id": 6302090
+        },
+        {
+          "item_id": 914091,
+          "count": 1,
+          "name_id": 6302091
+        },
+        {
+          "item_id": 914092,
+          "count": 1,
+          "name_id": 6302092
+        },
+        {
+          "item_id": 914093,
+          "count": 1,
+          "name_id": 6302093
+        }
+      ],
+      "source": "code",
+      "code": "HERBALIST",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-bamboo",
+      "name": "Herbalist staves",
+      "items": [
+        {
+          "item_id": 914205,
+          "count": 1,
+          "name_id": 6302205
+        },
+        {
+          "item_id": 914206,
+          "count": 1,
+          "name_id": 6302206
+        },
+        {
+          "item_id": 914207,
+          "count": 1,
+          "name_id": 6302207
+        },
+        {
+          "item_id": 914208,
+          "count": 1,
+          "name_id": 6302208
+        },
+        {
+          "item_id": 914209,
+          "count": 1,
+          "name_id": 6302209
+        }
+      ],
+      "source": "code",
+      "code": "BAMBOO",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-raceteam",
+      "name": "Racing jackets and jerseys",
+      "items": [
+        {
+          "item_id": 914094,
+          "count": 1,
+          "name_id": 6302094
+        },
+        {
+          "item_id": 914095,
+          "count": 1,
+          "name_id": 6302095
+        },
+        {
+          "item_id": 914096,
+          "count": 1,
+          "name_id": 6302096
+        },
+        {
+          "item_id": 914097,
+          "count": 1,
+          "name_id": 6302097
+        },
+        {
+          "item_id": 914098,
+          "count": 1,
+          "name_id": 6302098
+        }
+      ],
+      "source": "code",
+      "code": "RACETEAM",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-atom",
+      "name": "Atomic outfit",
+      "items": [
+        {
+          "item_id": 914112,
+          "count": 1,
+          "name_id": 6302112
+        },
+        {
+          "item_id": 914113,
+          "count": 1,
+          "name_id": 6302113
+        },
+        {
+          "item_id": 914114,
+          "count": 1,
+          "name_id": 6302114
+        },
+        {
+          "item_id": 914115,
+          "count": 1,
+          "name_id": 6302115
+        },
+        {
+          "item_id": 914116,
+          "count": 1,
+          "name_id": 6302116
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-ATOM",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-epichero",
+      "name": "Epic Hero outfit",
+      "items": [
+        {
+          "item_id": 914117,
+          "count": 1,
+          "name_id": 6302117
+        },
+        {
+          "item_id": 914118,
+          "count": 1,
+          "name_id": 6302118
+        },
+        {
+          "item_id": 914119,
+          "count": 1,
+          "name_id": 6302119
+        },
+        {
+          "item_id": 914135,
+          "count": 1,
+          "name_id": 6302135
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-EPICHERO",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-gloamed",
+      "name": "Gloam Villain outfit",
+      "items": [
+        {
+          "item_id": 914120,
+          "count": 1,
+          "name_id": 6302120
+        },
+        {
+          "item_id": 914121,
+          "count": 1,
+          "name_id": 6302121
+        },
+        {
+          "item_id": 914122,
+          "count": 1,
+          "name_id": 6302122
+        },
+        {
+          "item_id": 914123,
+          "count": 1,
+          "name_id": 6302123
+        },
+        {
+          "item_id": 914124,
+          "count": 1,
+          "name_id": 6302124
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-GLOAMED",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-herobasic",
+      "name": "Stupendous outfit",
+      "items": [
+        {
+          "item_id": 914125,
+          "count": 1,
+          "name_id": 5103045
+        },
+        {
+          "item_id": 914126,
+          "count": 1,
+          "name_id": 5103046
+        },
+        {
+          "item_id": 914127,
+          "count": 1,
+          "name_id": 5103047
+        },
+        {
+          "item_id": 914128,
+          "count": 1,
+          "name_id": 5103048
+        },
+        {
+          "item_id": 914129,
+          "count": 1,
+          "name_id": 5103049
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-HEROBASIC",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-heroblue",
+      "name": "Blue Hero outfit",
+      "items": [
+        {
+          "item_id": 914130,
+          "count": 1,
+          "name_id": 6302130
+        },
+        {
+          "item_id": 914131,
+          "count": 1,
+          "name_id": 6302131
+        },
+        {
+          "item_id": 914132,
+          "count": 1,
+          "name_id": 6302132
+        },
+        {
+          "item_id": 914133,
+          "count": 1,
+          "name_id": 6302133
+        },
+        {
+          "item_id": 914134,
+          "count": 1,
+          "name_id": 6302134
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-HEROBLUE",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-herored",
+      "name": "Red Hero outfit",
+      "items": [
+        {
+          "item_id": 914136,
+          "count": 1,
+          "name_id": 6302136
+        },
+        {
+          "item_id": 914137,
+          "count": 1,
+          "name_id": 6302137
+        },
+        {
+          "item_id": 914138,
+          "count": 1,
+          "name_id": 6302138
+        },
+        {
+          "item_id": 914139,
+          "count": 1,
+          "name_id": 6302139
+        },
+        {
+          "item_id": 914140,
+          "count": 1,
+          "name_id": 6302140
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-HERORED",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-heroyellow",
+      "name": "Yellow Hero outfit",
+      "items": [
+        {
+          "item_id": 914141,
+          "count": 1,
+          "name_id": 6302141
+        },
+        {
+          "item_id": 914143,
+          "count": 1,
+          "name_id": 6302143
+        },
+        {
+          "item_id": 914145,
+          "count": 1,
+          "name_id": 6302145
+        },
+        {
+          "item_id": 914147,
+          "count": 1,
+          "name_id": 6302147
+        },
+        {
+          "item_id": 914149,
+          "count": 1,
+          "name_id": 6302149
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-HEROYELLOW",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-heroyellow-tech",
+      "name": "Yellow Hero Tech outfit",
+      "items": [
+        {
+          "item_id": 914142,
+          "count": 1,
+          "name_id": 5103230
+        },
+        {
+          "item_id": 914144,
+          "count": 1,
+          "name_id": 5103231
+        },
+        {
+          "item_id": 914146,
+          "count": 1,
+          "name_id": 5103232
+        },
+        {
+          "item_id": 914148,
+          "count": 1,
+          "name_id": 5103233
+        },
+        {
+          "item_id": 914150,
+          "count": 1,
+          "name_id": 5103234
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-HEROYELLOW-TECH",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-lightning",
+      "name": "Lightning outfit",
+      "items": [
+        {
+          "item_id": 914151,
+          "count": 1,
+          "name_id": 6302151
+        },
+        {
+          "item_id": 914152,
+          "count": 1,
+          "name_id": 6302152
+        },
+        {
+          "item_id": 914153,
+          "count": 1,
+          "name_id": 6302153
+        },
+        {
+          "item_id": 914154,
+          "count": 1,
+          "name_id": 6302154
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-LIGHTNING",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-robo",
+      "name": "Robo Hero outfit",
+      "items": [
+        {
+          "item_id": 914155,
+          "count": 1,
+          "name_id": 5103235
+        },
+        {
+          "item_id": 914156,
+          "count": 1,
+          "name_id": 5103236
+        },
+        {
+          "item_id": 914157,
+          "count": 1,
+          "name_id": 5103237
+        },
+        {
+          "item_id": 914158,
+          "count": 1,
+          "name_id": 5103238
+        },
+        {
+          "item_id": 914159,
+          "count": 1,
+          "name_id": 5103239
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-ROBO",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-rogue",
+      "name": "Rogue outfit",
+      "items": [
+        {
+          "item_id": 914160,
+          "count": 1,
+          "name_id": 6302160
+        },
+        {
+          "item_id": 914161,
+          "count": 1,
+          "name_id": 6302161
+        },
+        {
+          "item_id": 914162,
+          "count": 1,
+          "name_id": 6302162
+        },
+        {
+          "item_id": 914163,
+          "count": 1,
+          "name_id": 6302163
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-ROGUE",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-slime",
+      "name": "Slime outfit",
+      "items": [
+        {
+          "item_id": 914164,
+          "count": 1,
+          "name_id": 5103245
+        },
+        {
+          "item_id": 914165,
+          "count": 1,
+          "name_id": 5103246
+        },
+        {
+          "item_id": 914166,
+          "count": 1,
+          "name_id": 5103247
+        },
+        {
+          "item_id": 914167,
+          "count": 1,
+          "name_id": 5103248
+        },
+        {
+          "item_id": 914168,
+          "count": 1,
+          "name_id": 5103249
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-SLIME",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-villainbasic",
+      "name": "Dastardly outfit",
+      "items": [
+        {
+          "item_id": 914169,
+          "count": 1,
+          "name_id": 5103050
+        },
+        {
+          "item_id": 914170,
+          "count": 1,
+          "name_id": 5103051
+        },
+        {
+          "item_id": 914171,
+          "count": 1,
+          "name_id": 5103052
+        },
+        {
+          "item_id": 914172,
+          "count": 1,
+          "name_id": 5103053
+        },
+        {
+          "item_id": 914173,
+          "count": 1,
+          "name_id": 5103054
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-VILLAINBASIC",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-villaingreen",
+      "name": "Green Villain outfit",
+      "items": [
+        {
+          "item_id": 914174,
+          "count": 1,
+          "name_id": 5103240
+        },
+        {
+          "item_id": 914175,
+          "count": 1,
+          "name_id": 5103241
+        },
+        {
+          "item_id": 914176,
+          "count": 1,
+          "name_id": 5103242
+        },
+        {
+          "item_id": 914177,
+          "count": 1,
+          "name_id": 5103243
+        },
+        {
+          "item_id": 914178,
+          "count": 1,
+          "name_id": 5103244
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-VILLAINGREEN",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-villainpurple",
+      "name": "Purple Villain outfit",
+      "items": [
+        {
+          "item_id": 914179,
+          "count": 1,
+          "name_id": 6302179
+        },
+        {
+          "item_id": 914181,
+          "count": 1,
+          "name_id": 6302181
+        },
+        {
+          "item_id": 914183,
+          "count": 1,
+          "name_id": 6302183
+        },
+        {
+          "item_id": 914185,
+          "count": 1,
+          "name_id": 6302185
+        },
+        {
+          "item_id": 914187,
+          "count": 1,
+          "name_id": 6302187
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-VILLAINPURPLE",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-villainpurple-tech",
+      "name": "Purple Villain Tech outfit",
+      "items": [
+        {
+          "item_id": 914180,
+          "count": 1,
+          "name_id": 6302180
+        },
+        {
+          "item_id": 914182,
+          "count": 1,
+          "name_id": 6302182
+        },
+        {
+          "item_id": 914184,
+          "count": 1,
+          "name_id": 6302184
+        },
+        {
+          "item_id": 914186,
+          "count": 1,
+          "name_id": 6302186
+        },
+        {
+          "item_id": 914188,
+          "count": 1,
+          "name_id": 6302188
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-VILLAINPURPLE-TECH",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-villainshark",
+      "name": "Shark Villain outfit",
+      "items": [
+        {
+          "item_id": 914189,
+          "count": 1,
+          "name_id": 6302189
+        },
+        {
+          "item_id": 914190,
+          "count": 1,
+          "name_id": 6302190
+        },
+        {
+          "item_id": 914191,
+          "count": 1,
+          "name_id": 6302191
+        },
+        {
+          "item_id": 914192,
+          "count": 1,
+          "name_id": 6302192
+        },
+        {
+          "item_id": 914193,
+          "count": 1,
+          "name_id": 6302193
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-VILLAINSHARK",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-suit-wasp",
+      "name": "Wasp outfit",
+      "items": [
+        {
+          "item_id": 914194,
+          "count": 1,
+          "name_id": 6302194
+        },
+        {
+          "item_id": 914195,
+          "count": 1,
+          "name_id": 6302195
+        },
+        {
+          "item_id": 914196,
+          "count": 1,
+          "name_id": 6302196
+        },
+        {
+          "item_id": 914197,
+          "count": 1,
+          "name_id": 6302197
+        },
+        {
+          "item_id": 914198,
+          "count": 1,
+          "name_id": 6302198
+        }
+      ],
+      "source": "code",
+      "code": "SUIT-WASP",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-bikerhome",
+      "name": "Freewheelers furniture",
+      "items": [
+        {
+          "item_id": 913000,
+          "count": 1,
+          "name_id": 33910
+        },
+        {
+          "item_id": 913008,
+          "count": 1,
+          "name_id": 33912
+        },
+        {
+          "item_id": 913010,
+          "count": 1,
+          "name_id": 33920
+        },
+        {
+          "item_id": 913035,
+          "count": 1,
+          "name_id": 33918
+        },
+        {
+          "item_id": 913060,
+          "count": 1,
+          "name_id": 33914
+        },
+        {
+          "item_id": 913072,
+          "count": 1,
+          "name_id": 33938
+        }
+      ],
+      "source": "code",
+      "code": "BIKERHOME",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-brickwork",
+      "name": "Rectangle blocks",
+      "items": [
+        {
+          "item_id": 913001,
+          "count": 1,
+          "name_id": 6301001
+        },
+        {
+          "item_id": 913002,
+          "count": 1,
+          "name_id": 6301002
+        },
+        {
+          "item_id": 913003,
+          "count": 1,
+          "name_id": 6301003
+        },
+        {
+          "item_id": 913004,
+          "count": 1,
+          "name_id": 6301004
+        },
+        {
+          "item_id": 913005,
+          "count": 1,
+          "name_id": 6301005
+        },
+        {
+          "item_id": 913006,
+          "count": 1,
+          "name_id": 6301006
+        },
+        {
+          "item_id": 913007,
+          "count": 1,
+          "name_id": 6301007
+        },
+        {
+          "item_id": 913034,
+          "count": 1,
+          "name_id": 442356
+        }
+      ],
+      "source": "code",
+      "code": "BRICKWORK",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-racecourse",
+      "name": "Racetrack and portal decorations",
+      "items": [
+        {
+          "item_id": 913012,
+          "count": 1,
+          "name_id": 442367
+        },
+        {
+          "item_id": 913014,
+          "count": 1,
+          "name_id": 6301014
+        },
+        {
+          "item_id": 913016,
+          "count": 1,
+          "name_id": 6301016
+        },
+        {
+          "item_id": 913017,
+          "count": 1,
+          "name_id": 5103
+        },
+        {
+          "item_id": 913018,
+          "count": 1,
+          "name_id": 6301018
+        },
+        {
+          "item_id": 913027,
+          "count": 1,
+          "name_id": 7215
+        },
+        {
+          "item_id": 913028,
+          "count": 1,
+          "name_id": 7213
+        },
+        {
+          "item_id": 913073,
+          "count": 1,
+          "name_id": 15035
+        }
+      ],
+      "source": "code",
+      "code": "RACECOURSE",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-snowlodge",
+      "name": "Snowhill Lodge furniture",
+      "items": [
+        {
+          "item_id": 913022,
+          "count": 1,
+          "name_id": 26347
+        },
+        {
+          "item_id": 913023,
+          "count": 1,
+          "name_id": 26351
+        },
+        {
+          "item_id": 913024,
+          "count": 1,
+          "name_id": 26355
+        },
+        {
+          "item_id": 913025,
+          "count": 1,
+          "name_id": 26357
+        },
+        {
+          "item_id": 913026,
+          "count": 1,
+          "name_id": 26353
+        },
+        {
+          "item_id": 913009,
+          "count": 1,
+          "name_id": 134443
+        },
+        {
+          "item_id": 913079,
+          "count": 1,
+          "name_id": 140854
+        }
+      ],
+      "source": "code",
+      "code": "SNOWLODGE",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-partytime",
+      "name": "Party decorations",
+      "items": [
+        {
+          "item_id": 913013,
+          "count": 1,
+          "name_id": 390634
+        },
+        {
+          "item_id": 913015,
+          "count": 1,
+          "name_id": 436134
+        },
+        {
+          "item_id": 913029,
+          "count": 1,
+          "name_id": 442800
+        },
+        {
+          "item_id": 913030,
+          "count": 1,
+          "name_id": 442801
+        },
+        {
+          "item_id": 913031,
+          "count": 1,
+          "name_id": 147983
+        },
+        {
+          "item_id": 913032,
+          "count": 1,
+          "name_id": 147982
+        },
+        {
+          "item_id": 913077,
+          "count": 1,
+          "name_id": 29789
+        },
+        {
+          "item_id": 913078,
+          "count": 1,
+          "name_id": 6633
+        }
+      ],
+      "source": "code",
+      "code": "PARTYTIME",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-gingerbread",
+      "name": "Cookie furniture and snacks",
+      "items": [
+        {
+          "item_id": 913036,
+          "count": 1,
+          "name_id": 5103144
+        },
+        {
+          "item_id": 913037,
+          "count": 1,
+          "name_id": 5103145
+        },
+        {
+          "item_id": 913038,
+          "count": 1,
+          "name_id": 5103146
+        },
+        {
+          "item_id": 913040,
+          "count": 1,
+          "name_id": 401608
+        },
+        {
+          "item_id": 913045,
+          "count": 1,
+          "name_id": 5103142
+        }
+      ],
+      "source": "code",
+      "code": "GINGERBREAD",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-kitchen",
+      "name": "Kitchen and pantry",
+      "items": [
+        {
+          "item_id": 913039,
+          "count": 1,
+          "name_id": 5102830
+        },
+        {
+          "item_id": 913046,
+          "count": 1,
+          "name_id": 5102822
+        },
+        {
+          "item_id": 913047,
+          "count": 1,
+          "name_id": 5102824
+        },
+        {
+          "item_id": 913048,
+          "count": 1,
+          "name_id": 5102828
+        },
+        {
+          "item_id": 913050,
+          "count": 1,
+          "name_id": 5102677
+        }
+      ],
+      "source": "code",
+      "code": "KITCHEN",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-furnishings",
+      "name": "Hearth and study",
+      "items": [
+        {
+          "item_id": 913041,
+          "count": 1,
+          "name_id": 5103143
+        },
+        {
+          "item_id": 913042,
+          "count": 1,
+          "name_id": 5102826
+        },
+        {
+          "item_id": 913043,
+          "count": 1,
+          "name_id": 442794
+        },
+        {
+          "item_id": 913044,
+          "count": 1,
+          "name_id": 5102675
+        },
+        {
+          "item_id": 913049,
+          "count": 1,
+          "name_id": 9970
+        },
+        {
+          "item_id": 913033,
+          "count": 1,
+          "name_id": 442826
+        }
+      ],
+      "source": "code",
+      "code": "FURNISHINGS",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-sunstone",
+      "name": "Sunstone cacti and rocks",
+      "items": [
+        {
+          "item_id": 913051,
+          "count": 1,
+          "name_id": 33922
+        },
+        {
+          "item_id": 913052,
+          "count": 1,
+          "name_id": 959
+        },
+        {
+          "item_id": 913053,
+          "count": 1,
+          "name_id": 33924
+        },
+        {
+          "item_id": 913054,
+          "count": 1,
+          "name_id": 33926
+        },
+        {
+          "item_id": 913055,
+          "count": 1,
+          "name_id": 33930
+        },
+        {
+          "item_id": 913056,
+          "count": 1,
+          "name_id": 33928
+        },
+        {
+          "item_id": 913057,
+          "count": 1,
+          "name_id": 6301057
+        }
+      ],
+      "source": "code",
+      "code": "SUNSTONE",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-garden",
+      "name": "Garden, trees and spooky decor",
+      "items": [
+        {
+          "item_id": 913011,
+          "count": 1,
+          "name_id": 6301011
+        },
+        {
+          "item_id": 913019,
+          "count": 1,
+          "name_id": 434304
+        },
+        {
+          "item_id": 913020,
+          "count": 1,
+          "name_id": 9198
+        },
+        {
+          "item_id": 913021,
+          "count": 1,
+          "name_id": 6301021
+        },
+        {
+          "item_id": 913058,
+          "count": 1,
+          "name_id": 33934
+        },
+        {
+          "item_id": 913059,
+          "count": 1,
+          "name_id": 33936
+        }
+      ],
+      "source": "code",
+      "code": "GARDEN",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-posters",
+      "name": "Posters and wanted notices",
+      "items": [
+        {
+          "item_id": 913061,
+          "count": 1,
+          "name_id": 17460
+        },
+        {
+          "item_id": 913062,
+          "count": 1,
+          "name_id": 17466
+        },
+        {
+          "item_id": 913066,
+          "count": 1,
+          "name_id": 442371
+        },
+        {
+          "item_id": 913067,
+          "count": 1,
+          "name_id": 442372
+        },
+        {
+          "item_id": 913068,
+          "count": 1,
+          "name_id": 17462
+        },
+        {
+          "item_id": 913069,
+          "count": 1,
+          "name_id": 442373
+        },
+        {
+          "item_id": 913070,
+          "count": 1,
+          "name_id": 17464
+        },
+        {
+          "item_id": 913071,
+          "count": 1,
+          "name_id": 442374
+        }
+      ],
+      "source": "code",
+      "code": "POSTERS",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
+    },
+    {
+      "key": "restored-precursor",
+      "name": "Precursor blocks and fencing",
+      "items": [
+        {
+          "item_id": 913063,
+          "count": 1,
+          "name_id": 1722
+        },
+        {
+          "item_id": 913064,
+          "count": 1,
+          "name_id": 1723
+        },
+        {
+          "item_id": 913065,
+          "count": 1,
+          "name_id": 1719
+        },
+        {
+          "item_id": 913074,
+          "count": 1,
+          "name_id": 6301074
+        },
+        {
+          "item_id": 913075,
+          "count": 1,
+          "name_id": 6301075
+        },
+        {
+          "item_id": 913076,
+          "count": 1,
+          "name_id": 6301076
+        }
+      ],
+      "source": "code",
+      "code": "PRECURSOR",
+      "per": "character",
+      "repeatable": false,
+      "repeat_hours": null,
+      "live_event": null,
+      "tradeable": false,
+      "enabled": true,
+      "stock_per_event": null,
+      "per_player": null,
+      "stock_group": null,
+      "note": "(R) Archive collection. Claim once per character.",
+      "evidence": "PC actor, texture and ImageSet bindings; see item-table-supplement.json, source.archive. The code and bundle are reconstructed."
     }
   ],
   "unresolved": [

@@ -8890,7 +8890,7 @@
       "title_string_id": 430164,
       "intro_text_string_id": 430163,
       "giver_npc_id": 9500000523,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [3951174],
       "objectives": [
         {
           "kind": "collect_node",
@@ -8930,7 +8930,7 @@
         },
         {
           "kind": "wiki",
-          "evidence": "Repeatable: the wiki marks it repeatable (https://fr.fanbyte.com/wiki/FR_Quest%3ACoin_Clean-Up)."
+          "evidence": "Cloudy Days (fr_quest_cloudy_days_e7ba57) unlocks Rio's daily Coin Clean-Up. Repeatable: https://fr.fanbyte.com/wiki/FR_Quest%3ACoin_Clean-Up."
         },
         {
           "kind": "wiki",

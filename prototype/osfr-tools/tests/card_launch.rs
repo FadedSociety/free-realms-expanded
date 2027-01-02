@@ -212,7 +212,8 @@ fn a_launch_block_names_the_lobby_within_bounds() {
             group_id: 1,
             lobby_type: 1,
             role: 1,
-            collection: Vec::new()
+            collection: Vec::new(),
+            additional_cards: Vec::new(),
         })
     );
     assert_eq!(with_launch(120_000).unwrap().launch().unwrap().lobby, None);
@@ -287,6 +288,23 @@ fn a_lobby_names_its_starter_collection_within_bounds() {
     };
     assert!(starter(archetypes(100), "archetypes-100").is_ok());
     assert!(starter(archetypes(101), "archetypes-101").is_err());
+}
+
+#[test]
+fn card_binder_rejects_duplicate_ids_and_overfull_syncs() {
+    let mut content = launch_json(120_000);
+    content["launch"]["lobby"] = json!({
+        "group_id": 1, "lobby_type": 1, "role": 1,
+        "collection": [{"archetype_id": 1, "copies": 3}]
+    });
+    for (index, ids) in [json!([0]), json!([1]), json!([2, 2])].into_iter().enumerate() {
+        content["launch"]["lobby"]["additional_cards"] = ids;
+        assert!(load(&content, &format!("binder-invalid-{index}")).is_err());
+    }
+    for count in [1597, 1598] {
+        content["launch"]["lobby"]["additional_cards"] = json!((2..2 + count).collect::<Vec<_>>());
+        assert_eq!(load(&content, &format!("binder-{count}")).is_ok(), count == 1597);
+    }
 }
 
 #[test]

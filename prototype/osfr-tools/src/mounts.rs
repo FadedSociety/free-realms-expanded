@@ -731,7 +731,10 @@ impl MountService {
         let previous = self.parachute;
         if definition != previous.map(|(id, _)| id) {
             self.parachute = definition.and_then(|id| {
-                let stats = RideStats::parachute(inventory.definition_record(id)?)?;
+                // (R) The Sparkle variant has its own model but no surviving glide stats.
+                // Use the captured chute's tuning, retaining the worn variant for outfit changes.
+                let tuning = if id == 914_019 { 18_092 } else { id };
+                let stats = RideStats::parachute(inventory.definition_record(tuning)?)?;
                 Some((id, stats))
             });
         }

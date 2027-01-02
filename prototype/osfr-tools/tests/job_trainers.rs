@@ -994,7 +994,7 @@ fn druid_is_learned_from_yariths_visible_green_watch_actor_without_a_prerequisit
     assert_eq!(world.content_key(YARITH), Some(YARITH));
 
     let content = Content::six_job();
-    for file in ["profiles.json", "item-table.json", "job_xp_curve.json"] {
+    for file in ["profiles.json", "item-table.json", "item-table-supplement.json", "job_xp_curve.json"] {
         fs::copy(data().with_file_name("release").join(file), content.0.join(file)).unwrap();
     }
     for file in ["weapon_kits.json", "status_effects.json"] {
@@ -1015,7 +1015,7 @@ fn druid_is_learned_from_yariths_visible_green_watch_actor_without_a_prerequisit
     let selected = bodies(&switch(&mut gateway, 13, 2_900).unwrap());
     assert!(selected.iter().any(|p| p.starts_with(&[38, 0, 21, 0])));
     assert_eq!(gameplay_json(&gateway)["profiles"]["active"], 13);
-    assert_eq!(owned_count(&gateway, 4914), 1, "a single starter wand");
+    assert_eq!(owned_count(&gateway, 912_012), 1, "a single Druid starter wand");
 
     let snapshot = gateway.snapshot();
     let who = wolf_character(snapshot.character.guid);

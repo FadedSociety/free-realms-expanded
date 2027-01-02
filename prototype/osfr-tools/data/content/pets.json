@@ -54576,6 +54576,66 @@
       "texture_alias": null,
       "members_only": false,
       "src": "Spring Chicken Pack: PC text 435321, ImageSets.txt 7390, Models.txt 3763; Sanctuary-main@10f129e ClientItemDefinitions 950022 confirms the Pet Pal model and icon. Local item id (R)."
+    },
+    {
+      "item_id": 912020,
+      "model_id": 1566,
+      "name_id": 408905,
+      "name": "Druid Bear",
+      "image_set_id": 7811,
+      "icon_tint_id": null,
+      "tint_alias": null,
+      "texture_alias": "druid-chestarmor",
+      "members_only": false,
+      "src": "PC text 408905, ImageSets.txt 7811 item_pet_bear_m_druid_druid-chestarmor, Models.txt 1566. Sanctuary ClientItemDefinitions 950001 (Arcadius) confirms the pet model and icon. Local adoption item and name binding (R)."
+    },
+    {
+      "item_id": 912021,
+      "model_id": 1566,
+      "name_id": 6300021,
+      "name": "Antlered Druid Bear",
+      "image_set_id": 7811,
+      "icon_tint_id": null,
+      "tint_alias": null,
+      "texture_alias": "druid-antlers",
+      "members_only": false,
+      "src": "PC bear_m_druid.adr druid-antlers. Local adoption item, name and shared chestarmor portrait (R)."
+    },
+    {
+      "item_id": 912022,
+      "model_id": 1566,
+      "name_id": 6300022,
+      "name": "Unarmored Druid Bear",
+      "image_set_id": 7811,
+      "icon_tint_id": null,
+      "tint_alias": null,
+      "texture_alias": "druid-basic",
+      "members_only": false,
+      "src": "PC bear_m_druid.adr druid-basic. Local adoption item, name and shared chestarmor portrait (R)."
+    },
+    {
+      "item_id": 912023,
+      "model_id": 1566,
+      "name_id": 6300023,
+      "name": "Helmeted Druid Bear",
+      "image_set_id": 7811,
+      "icon_tint_id": null,
+      "tint_alias": null,
+      "texture_alias": "druid-helmet",
+      "members_only": false,
+      "src": "PC bear_m_druid.adr druid-helmet. Local adoption item, name and shared chestarmor portrait (R)."
+    },
+    {
+      "item_id": 912024,
+      "model_id": 1566,
+      "name_id": 6300024,
+      "name": "Horned Druid Bear",
+      "image_set_id": 7811,
+      "icon_tint_id": null,
+      "tint_alias": null,
+      "texture_alias": "druid-horn",
+      "members_only": false,
+      "src": "PC bear_m_druid.adr druid-horn. Local adoption item, name and shared chestarmor portrait (R)."
     }
   ],
   "adoption_displays": {

@@ -266,6 +266,68 @@ fn open_menu(game: &mut Gameplay, character: &CharacterState, npc: u64, label: u
     option_id(&menu.replies, label)
 }
 
+#[test]
+fn rio_cloud_world_warp_keeps_both_quest_cards_and_turnins() {
+    const RIO: u64 = 9_500_000_523;
+    let content = crate::content::bundled_content();
+    let mut game = Gameplay::load_session(&content, None).unwrap();
+    game.encounter = Some(EncounterEngine::load(&content, None).unwrap());
+    game.set_role(AccountRole::Player);
+    game.set_dev_tools(false);
+    game.bind_npc_quest_catalogue(&content, CHARACTER_GUID).unwrap();
+    let home = CharacterState {
+        zone_id: 0,
+        position: game.npc_table().unwrap().actor_position(RIO).unwrap(),
+        ..character(&game, RIO)
+    };
+    let talk = |game: &mut Gameplay, now| {
+        let menu = game.handle_in_world(&interact(RIO), &home, now).unwrap();
+        let row = option_id(&menu.replies, 3300);
+        game.handle_in_world(&select(RIO, row as u32), &home, now + 1).unwrap()
+    };
+    let mut offer = talk(&mut game, NOW);
+    for (now, quest, kind) in [
+        (NOW + 2, 3_951_174, "quest-coins"),
+        (NOW + 90_000, 3_951_175, "quest-coins-2"),
+    ] {
+        assert!(offer.replies.iter().any(|p| {
+            p.starts_with(&[49, 0, 1, 0]) && crate::le::u32(p, 6) == Some(quest)
+        }));
+        game.handle_in_world(&gateway_packets::quest_reply(quest, true), &home, now).unwrap();
+        let menu = game.handle_in_world(&interact(RIO), &home, now + 1).unwrap();
+        let warp = select(RIO, option_id(&menu.replies, 430171) as u32);
+        let far = CharacterState { position: [0.; 3], ..home.clone() };
+        assert!(game.handle_in_world(&warp, &far, now + 2).unwrap().scene_zoning.is_none());
+        game.field_engaged = true;
+        assert!(game.handle_in_world(&warp, &home, now + 3).unwrap().scene_zoning.is_none());
+        game.field_engaged = false;
+        let trip = game.handle_in_world(&warp, &home, now + 4).unwrap();
+        assert_eq!(trip.replies[0], END_DIALOG);
+        let scene = trip.scene_zoning.unwrap();
+        assert_eq!(scene.scene, "sg_coin_cloud_climb");
+        let mut visitor = CharacterState {
+            zone_id: scene.id as u32,
+            position: scene.position[..3].try_into().unwrap(),
+            ..home.clone()
+        };
+        game.initialize_world(&visitor, now + 5).unwrap();
+        assert!(game.update_npc_visibility(&visitor).unwrap().is_empty());
+        let nodes = game.gathering_nodes.as_ref().unwrap();
+        visitor.position = nodes.actors().find(|n| nodes.pickup_kind(n.guid) == Some(kind)).unwrap().position;
+        game.on_location(&visitor, now + 1000).unwrap();
+        let back = game.handle_in_world(&[122, 0], &visitor, now + 2000).unwrap();
+        assert_eq!(back.scene_zoning.unwrap().position[..3], home.position);
+        // Even after the travel cooldown the original 26/10 cannot start another trip.
+        assert!(game.handle_in_world(&warp, &home, now + 61_000).unwrap().scene_zoning.is_none());
+        let report = talk(&mut game, now + 61_001);
+        assert!(report.replies.iter().any(|p| {
+            p.starts_with(&[49, 0, 13, 0]) && crate::le::u32(p, 14) == Some(quest)
+        }));
+        offer = game.handle_in_world(&gateway_packets::quest_end_reply(quest), &home, now + 61_003).unwrap();
+        assert!(game.npc_quests.as_ref().unwrap().state().is_done(quest));
+    }
+}
+
 fn start_mining(game: &mut Gameplay, character: &CharacterState) {
     {
         let profiles = game.profiles.as_mut().unwrap();

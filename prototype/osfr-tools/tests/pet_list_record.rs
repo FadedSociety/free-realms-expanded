@@ -327,6 +327,44 @@ fn rescue_reward_adopts_the_cactoid_pet_pal_and_leaves_the_housing_toy() {
 }
 
 #[test]
+fn druid_bear_grant_keeps_five_distinct_coats_after_reload_and_leaves_the_housing_toy() {
+    let release = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let mut inventory = Inventory::load(&release, None).unwrap();
+    let mut service = PetService::new(PetContent::bundled().unwrap()).unwrap();
+    let bears = [
+        (912_020, 408_905, "druid-chestarmor"),
+        (912_021, 6_300_021, "druid-antlers"),
+        (912_022, 6_300_022, "druid-basic"),
+        (912_023, 6_300_023, "druid-helmet"),
+        (912_024, 6_300_024, "druid-horn"),
+    ];
+    inventory.grant(0, 911_172, 1).unwrap(); // Housing toy with the same chestarmor alias.
+    let grant = inventory.grant_bundle(0, &bears.map(|(item, _, _)| (item, 1))).unwrap();
+    let replies = service.adopt_granted(&grant.granted, &mut inventory, 20).unwrap();
+    let records = list(replies.last().expect("updated roster"));
+    assert_eq!(records.len(), bears.len());
+    let mut loaded = PetService::from_document(PetContent::bundled().unwrap(), service.document_value()).unwrap();
+    assert!(!loaded.reconcile_inventory(&mut inventory, 21).changed);
+    assert_eq!(inventory.state().items.len(), 1);
+    assert_eq!(inventory.state().items[0].definition_id, 911_172);
+    for (item, name, alias) in bears {
+        let pet = records.iter().find(|r| r.name_text_1c == name).unwrap();
+        assert_eq!((pet.image_set_fc, pet.tint_100), (7811, 0));
+        assert!(!pet.vanity_104 && !pet.members_30);
+        let bar: Vec<_> = pet.tricks_34.iter().map(|t| (t[1], t[3], t[9])).collect();
+        assert_eq!(bar, [(3058, 1764, 1), (3059, 1762, 1), (3060, 1763, 1)]);
+        loaded
+            .handle(&pet_wire::summon(pet.id), 33, [0.0; 3], PetBusy::default(), 22)
+            .unwrap()
+            .unwrap();
+        let actor = loaded.view(33).unwrap();
+        assert_eq!(actor.species_id, item as u32);
+        assert_eq!(actor.model_id, 1566);
+        assert_eq!(actor.texture_alias, alias);
+    }
+}
+
+#[test]
 fn a_crab_record_is_vanity_with_no_tricks() {
     let (_, record) = adopt(CRAB_ITEM, 0);
     assert!(record.vanity_104);

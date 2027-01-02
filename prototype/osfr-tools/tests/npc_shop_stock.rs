@@ -835,6 +835,30 @@ fn quote(packets: &[Vec<u8>], id: i32) -> piece_096::ItemDefinition {
 }
 
 #[test]
+fn pc_icons_repair_silver_ore_and_identified_fixtures_only() {
+    let release = content_dir().with_file_name("release");
+    let mut inventory = Inventory::load(&release, None).unwrap();
+    let grant = inventory.grant(0, 2742, 1).unwrap();
+    let ore = quote(&grant.replies, 2742);
+    assert_eq!((ore.name_id, ore.icon_id), (21941, 686));
+    for id in 23627..=23634 {
+        let row = inventory.presentation(id).unwrap();
+        assert_eq!((row.icon_id, row.icon_tint), (686, 118), "silver collection {id}");
+    }
+    let flakes = inventory.presentation(2725).unwrap();
+    assert_eq!((flakes.name_id, flakes.icon_id), (23237, 686)); // Frosted Snow Flakes
+    for (id, icon) in [
+        (16024, 6837), (16843, 6830), (16844, 6831), (16873, 6664),
+        (18162, 6445), (18163, 6814), (18165, 6815), (18166, 6816), (18170, 6786),
+    ] {
+        assert_eq!(inventory.presentation(id).unwrap().icon_id, icon, "fixture {id}");
+    }
+    for id in 825..=829 {
+        assert_eq!(inventory.presentation(id).unwrap().icon_id, 189, "no model for {id}");
+    }
+}
+
+#[test]
 fn coin_shop_wind_wheels_keep_their_model_art_and_tint() {
     let release = content_dir().with_file_name("release");
     let mut game = Gameplay::load(&release, None).unwrap();

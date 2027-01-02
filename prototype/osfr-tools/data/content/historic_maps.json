@@ -1,0 +1,38 @@
+[
+  {
+    "key": "gloam",
+    "scene": "gl_gloam_invasion",
+    "zone_id": 90001,
+    "sky": "sky_shrouded_gloam.xml",
+    "arrive": [510, 40.226, 345],
+    "heading": [0.6, 0, 0.8],
+    "source": "(R) Private visit facing the warpstone dais. PC _4_4.gcnk CRC32 94986084, mesh Y 40.026 m + 0.20 m; sky, heading and zone ID reconstructed."
+  },
+  {
+    "key": "racetrack",
+    "scene": "gw_racetrack_01",
+    "zone_id": 90002,
+    "sky": "sky_sunstone_valley24.xml",
+    "arrive": [492, 70.735, 321],
+    "heading": [-1, 0, 0],
+    "source": "(R) Private visit facing the track checkpoint. PC _4_4.gcnk CRC32 ccc2643b, mesh Y 70.535 m + 0.20 m; sky, heading and zone ID reconstructed."
+  },
+  {
+    "key": "rumbledome",
+    "scene": "ssv_rumbledome_lot_01",
+    "zone_id": 90003,
+    "sky": "sky_sunstone_valley24.xml",
+    "arrive": [447, 61.633, 465],
+    "heading": [0, 0, 1],
+    "source": "(R) Private visit outside the arena on the empty lot, not the GW encounter. PC _4_4.gcnk CRC32 c6b4712d, mesh Y 61.433 m + 0.20 m; sky, heading and zone ID reconstructed."
+  },
+  {
+    "key": "cloud",
+    "scene": "sg_coin_cloud_climb",
+    "zone_id": 90004,
+    "sky": "sky_shrouded_glade24.xml",
+    "arrive": [158, 1.285, 97],
+    "heading": [0, 0, 1],
+    "source": "PC sg_coin_cloud_climb_0_0.gcnk CRC32 f3da8afb, terrain Y 1.085 + 0.20 m facing jump pad 4276. sg_coin_cloud_climbAreas.xml 4276-4284: nine native AutoJump areas. Global.Text 430171 Cloud World. (R) Landing, sky, zone ID, timed coin placement and practice access."
+  }
+]

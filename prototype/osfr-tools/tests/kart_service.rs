@@ -509,8 +509,10 @@ fn early_go_rebases_countdown_without_clock_underflow_and_restores() {
     assert!(restored.tick(100).unwrap().replies().is_empty());
     assert_eq!(restored.phase(), RacePhase::Countdown);
     restored.tick(100 + 13_241 - 8_694).unwrap();
+    assert_eq!(restored.phase(), RacePhase::Countdown);
+    restored.tick(100 + 14_505 - 8_694).unwrap();
     assert_eq!(restored.phase(), RacePhase::Racing);
-    assert_eq!(restored.snapshot().unwrap().race_started_ms, 4_647);
+    assert_eq!(restored.snapshot().unwrap().race_started_ms, 5_911);
     let mut corrupt = snapshot;
     corrupt.countdown_offset_ms += 1;
     assert!(matches!(
@@ -1226,6 +1228,8 @@ fn preparation_loads_vehicle_but_waits_for_go_and_survives_restore() {
     assert!(restored.start_countdown(at(131_000)).is_err());
     assert_eq!(restored.snapshot().unwrap(), begun);
     restored.tick(at(135_000)).unwrap();
+    assert_eq!(restored.phase(), RacePhase::Countdown);
+    restored.tick(at(136_000)).unwrap();
     assert_eq!(restored.phase(), RacePhase::Racing);
 }
 
@@ -1372,7 +1376,7 @@ fn absolute_clock_binds_schedule_to_begin_time() {
         subtypes(replies(&due)),
         vec![GAME_STATE_SUBTYPE, NPC_COUNT_SUBTYPE]
     );
-    // The race starts at the countdown-0 instant, not at begin and not at tick time.
+    // The countdown completes before the native racing state.
     let before_start = service.tick(at(13_240)).unwrap();
     assert_eq!(
         u16::from_le_bytes([
@@ -1392,9 +1396,12 @@ fn absolute_clock_binds_schedule_to_begin_time() {
     );
     assert_eq!(service.phase(), RacePhase::Countdown);
     service.tick(at(13_241)).unwrap();
+    assert_eq!(service.phase(), RacePhase::Countdown);
+    service.tick(at(14_504)).unwrap();
+    assert_eq!(service.phase(), RacePhase::Countdown);
+    service.tick(at(14_505)).unwrap();
     assert_eq!(service.phase(), RacePhase::Racing);
-    let started_at = service.snapshot().unwrap().race_started_ms;
-    assert_eq!(started_at, at(13_241));
+    assert_eq!(service.snapshot().unwrap().race_started_ms, at(14_505));
 }
 
 #[test]
@@ -1446,7 +1453,7 @@ fn schedule_emits_the_recovered_order_and_starts_the_race() {
     assert_eq!(
         service.phase(),
         RacePhase::Racing,
-        "countdown 0 starts the race"
+        "state 9 releases the grid"
     );
     assert!(
         replies(&service.tick(at(14_505)).unwrap()).is_empty(),
@@ -1549,7 +1556,7 @@ fn coverage_requires_distinct_non_finish_gates_even_after_restore() {
 }
 
 #[test]
-fn a_finish_before_the_last_grid_state_does_not_reopen_the_race() {
+fn early_gate_claims_cannot_finish_a_race_before_the_grid_releases() {
     let mut content = synthetic_content();
     content.laps = 1;
     content.progress_template.lap_limit = 1;
@@ -1558,15 +1565,13 @@ fn a_finish_before_the_last_grid_state_does_not_reopen_the_race() {
     service.begin(context, BEGIN_MS).unwrap();
     service.tick(at(13_241)).unwrap();
     for gate in 1..=4 {
-        gate_claim(&mut service, &context, gate as f32, at(13_241 + gate * 200));
+        let result = gate_claim(&mut service, &context, gate as f32, at(13_241 + gate * 200));
+        assert_eq!(refusal(&result), &ServiceRefusal::InvalidPhase { phase: RacePhase::Countdown });
     }
+    assert_eq!(service.session().unwrap().next_checkpoint(), Some(1));
+    assert_eq!(service.tick(at(14_505)).unwrap().replies(), [inner(GAME_STATE_SUBTYPE, &9_i32.to_le_bytes())]);
+    drive_lap(&mut service, &context, 15_000);
     assert_eq!(service.phase(), RacePhase::Finished);
-    // The scheduled state 9 would undo the results state 10.
-    assert!(service.tick(at(14_505)).unwrap().replies().is_empty());
-    assert_eq!(
-        service.tick(at(18_000)).unwrap().replies(),
-        [inner(GAME_STATE_SUBTYPE, &11_i32.to_le_bytes())]
-    );
 }
 
 /// The finish holds the board, then state 11 brings its Close X, once.
@@ -1687,7 +1692,7 @@ fn foreign_guid_session_and_countdown_are_refused() {
 fn out_of_order_skipped_and_stale_gates_are_refused() {
     let (mut service, context) = started();
     assert_eq!(
-        refusal(&gate_claim(&mut service, &context, 3.0, at(15_000))),
+        refusal(&gate_claim(&mut service, &context, 3.0, at(15_505))),
         &ServiceRefusal::SkippedGate {
             expected: 1,
             got: 3
@@ -2573,14 +2578,15 @@ fn flush_spends_banked_credit_and_cannot_mint_time() {
         .collect();
     content.start_position = [0.0, 0.0, 0.0];
     let (mut service, context) = racing(content);
-    // Gate 1 at 60 m after the 2.759 s countdown-0-to-claim leg: ~105.5 m of spare is banked.
+    // Gate 1 at 60 m after 2.759 s of driving: ~105.5 m of spare is banked.
+    let first = service.snapshot().unwrap().race_started_ms + 2_759;
     assert!(matches!(
-        claim(&mut service, &context, [60.0, 0.0, 0.0], at(16_000)),
+        claim(&mut service, &context, [60.0, 0.0, 0.0], first),
         ServiceOutcome::Handled { .. }
     ));
     // 16 ms later: inside the rate floor, so only the bank can pay for the next 60 m.
     assert!(matches!(
-        claim(&mut service, &context, [120.0, 0.0, 0.0], at(16_016)),
+        claim(&mut service, &context, [120.0, 0.0, 0.0], first + 16),
         ServiceOutcome::Handled { .. }
     ));
     // The bank holds ~45.5 m now; the next flush cannot pay for 60 m and is refused.
@@ -2589,7 +2595,7 @@ fn flush_spends_banked_credit_and_cannot_mint_time() {
             &mut service,
             &context,
             [180.0, 0.0, 0.0],
-            at(16_032)
+            first + 32
         )),
         ServiceRefusal::ClaimRate { .. }
     ));
@@ -2687,7 +2693,7 @@ fn teleports_rate_and_budget_are_refused() {
     // floor still refuses it.
     let (mut service, context) = started();
     assert_eq!(
-        refusal(&gate_claim(&mut service, &context, 1.0, at(13_242))),
+        refusal(&gate_claim(&mut service, &context, 1.0, at(14_506))),
         &ServiceRefusal::ClaimRate { delta_ms: 1 }
     );
     // A normal claim banks the spare travel time of its leg.
@@ -2753,7 +2759,7 @@ fn a_high_rate_gate_stream_cannot_finish_or_offer_a_reward() {
     let (mut service, context) = started();
     for step in 0..64u64 {
         let index = (step % 4) as f32 + 1.0;
-        let _ = gate_claim(&mut service, &context, index, at(13_242 + step));
+        let _ = gate_claim(&mut service, &context, index, at(14_506 + step));
     }
     assert_eq!(service.session().unwrap().next_checkpoint(), Some(1));
     assert_eq!(service.phase(), RacePhase::Racing);
@@ -2804,7 +2810,7 @@ fn gate_claim_after_the_race_window_is_refused_before_the_tick_aborts() {
     let (mut service, context) = racing(content);
     let before = service.snapshot().expect("snapshot before the timed claim");
 
-    let timed = gate_claim(&mut service, &context, 1.0, at(13_241 + 60_001));
+    let timed = gate_claim(&mut service, &context, 1.0, before.race_started_ms + 60_001);
     assert_eq!(
         refusal(&timed),
         &ServiceRefusal::RaceTimeout {
@@ -2820,7 +2826,7 @@ fn gate_claim_after_the_race_window_is_refused_before_the_tick_aborts() {
     assert_eq!(service.phase(), RacePhase::Racing);
     assert!(!service.finish_flag());
 
-    let aborted = service.tick(at(13_241 + 60_001)).unwrap();
+    let aborted = service.tick(before.race_started_ms + 60_001).unwrap();
     assert!(matches!(
         aborted,
         ServiceOutcome::Handled { abort: true, .. }
@@ -2926,7 +2932,7 @@ fn pickup_grants_wait_for_the_native_racing_toolbar_transition() {
     let mut service = enabled(content.clone());
     service.begin(context, BEGIN_MS).unwrap();
     let countdown_zero = service.tick(at(13_241)).unwrap();
-    assert_eq!(service.phase(), RacePhase::Racing);
+    assert_eq!(service.phase(), RacePhase::Countdown);
     assert!(
         !countdown_zero
             .replies()
@@ -2940,7 +2946,7 @@ fn pickup_grants_wait_for_the_native_racing_toolbar_transition() {
     );
     assert_eq!(
         refusal(&service.handle_inner(&claim, at(13_300)).unwrap()),
-        &ServiceRefusal::PickupsNotSpawned
+        &ServiceRefusal::InvalidPhase { phase: RacePhase::Countdown }
     );
     assert!(service.snapshot().unwrap().queued_items.is_empty());
 
@@ -3062,7 +3068,7 @@ fn a_full_item_queue_refuses_before_any_box_is_consumed() {
     // A legitimate first checkpoint moves the movement anchor off the start line, so the later
     // collection is a normal bounded leg instead of an idle jump against the step window.
     assert!(matches!(
-        gate_claim(&mut service, &context, 1.0, at(14_000)),
+        gate_claim(&mut service, &context, 1.0, start + 750),
         ServiceOutcome::Handled { .. }
     ));
     let award = inner(BOOST_REQUEST_SUBTYPE, &context.player_guid.to_le_bytes());

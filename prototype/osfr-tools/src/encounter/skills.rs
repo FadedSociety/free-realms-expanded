@@ -392,6 +392,26 @@ impl EncounterEngine {
             ability: ability.definition_id,
             on_kind: target_actor_kind_id,
         });
+        // A lesson can put a learned Archer move on the bar independently of
+        // the weapon kit. Launch before a lethal strike removes its targets.
+        let arrow = if profile_id == 35 && offensive && !targets.is_empty() {
+            let (trail, impact) = match ability.definition_id {
+                62019 => (15479, ability.effect_id), // Explosive Arrow
+                62020 => (16056, 5307), // Multi-Arrow's old effect is the trail
+                62022 => (16050, ability.effect_id), // Stunning Shot
+                _ => (15501, ability.effect_id),
+            };
+            self.wire_state.data.projectile(
+                "5060", self.me(), targets.iter().copied(), 1102, trail, impact,
+            )
+        } else {
+            None
+        };
+        let launched = arrow.is_some();
+        if let Some((_, packet)) = arrow {
+            out.replies.push(wire::cast(self.me(), self.me(), ability.definition_id));
+            out.replies.push(packet);
+        }
         if offensive {
             if self.active() && !self.armed {
                 self.armed = true;
@@ -488,22 +508,12 @@ impl EncounterEngine {
                 }
             }
         }
-        // (R) Reuse verified same-job swing where exact clips are unrecovered.
-        out.replies.push(animation(
-            self.me(),
-            if ability.animation_id > 0 {
-                ability.animation_id
-            } else {
-                1099
-            },
-            false,
-        ));
-        if ability.effect_id > 0 {
-            out.replies.push(composite_effect(
-                self.me(),
-                ability.effect_id,
-                position,
-            ));
+        if !launched {
+            let motion = if ability.animation_id > 0 { ability.animation_id } else { 1099 };
+            out.replies.push(animation(self.me(), motion, false));
+            if ability.effect_id > 0 {
+                out.replies.push(composite_effect(self.me(), ability.effect_id, position));
+            }
         }
         self.energy -= ability.energy_cost;
         if ability.energy_cost > 0 {

@@ -6,16 +6,16 @@
 //! - asset: the client's `FabledRealms.map`, sha256
 //!   `edd298b4341a367a5d0e3e19d3e2de04f63911de4c12bc5dcacb1e75bae75565`, zone 0
 //!   (FabledRealms; `scripts/build_terrain.py:49`);
-//! - decoded at `lab/reports/stage7-route-geometry` (2,019 nodes, 2,151 undirected edges);
+//! - decoded at `lab/reports/stage7-route-geometry`, supplemented with walkable cave ramps
+//!   and side passages from placed collision;
 //! - shape: `{schema_version, source, zone, snap_radius_m, max_route_m,
 //!   nodes: [[id, x, y, z, [neighbour ids]]]}`; node ids are `0..n` in array order.
 //!
 //! At load we recompute every edge length from the positions and refuse a non-finite
 //! position or length, a missing neighbour, or a one-way edge. The two tuned values must
 //! stay inside their bounds. (R) The server's route is a reconstruction: each end snaps to
-//! the nearest node by planar x/z distance within `snap_radius_m`, A* runs over the 3D
-//! edge lengths, and the caller falls back to a straight line when either end has no node
-//! in range, no path exists, or the whole route is longer than `max_route_m`.
+//! the nearest road segment in 3D within `snap_radius_m`. A* runs between these projections
+//! so a moving player need not walk back to the last junction on each refresh.
 use serde::Deserialize;
 use std::{
     cmp::Ordering,
@@ -103,10 +103,10 @@ fn distance(a: [f32; 3], b: [f32; 3]) -> f32 {
     ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) + (a[2] - b[2]).powi(2)).sqrt()
 }
 
-/// Planar x/z distance: the route graph is walked on the ground, and the request's y may
-/// be a camera height or an authored node height.
-fn planar(a: [f32; 3], b: [f32; 3]) -> f32 {
-    ((a[0] - b[0]).powi(2) + (a[2] - b[2]).powi(2)).sqrt()
+struct Snap {
+    edge: [u32; 2],
+    point: [f32; 3],
+    approach: f32,
 }
 
 impl RoadGraph {
@@ -197,58 +197,85 @@ impl RoadGraph {
         self.zone
     }
 
-    /// The node positions from the node nearest `from` to the node nearest `to`, both
-    /// within `snap_radius_m`, or `None` for no node in range, no path, or a route longer
-    /// than `max_route_m` (from and to legs included).
+    /// Include the approach and exit in the distance limit, but return only the road.
     pub fn route(&self, from: [f32; 3], to: [f32; 3]) -> Option<Vec<[f32; 3]>> {
-        let (start, start_leg) = self.nearest(from)?;
-        let (goal, goal_leg) = self.nearest(to)?;
-        let (path, length) = self.astar(start, goal)?;
-        if start_leg + length + goal_leg > self.max_route_m {
-            return None;
+        let start = self.nearest(from)?;
+        let goal = self.nearest(to)?;
+        let budget = self.max_route_m - start.approach - goal.approach;
+        if start.edge == goal.edge {
+            return (distance(start.point, goal.point) <= budget)
+                .then(|| vec![start.point, goal.point]);
         }
-        Some(
-            path.into_iter()
-                .map(|node| self.nodes[node as usize].position)
-                .collect(),
-        )
+        self.astar(start, goal, budget)
     }
 
-    /// The nearest node by planar x/z distance, if it is within the snap radius.
-    /// Lowest index wins a tie, so the result is deterministic.
-    fn nearest(&self, point: [f32; 3]) -> Option<(u32, f32)> {
-        let mut best: Option<(u32, f32)> = None;
-        for (index, node) in self.nodes.iter().enumerate() {
-            let length = planar(node.position, point);
-            if best.is_none_or(|(_, shortest)| length < shortest) {
-                best = Some((index as u32, length));
+    fn nearest(&self, point: [f32; 3]) -> Option<Snap> {
+        let mut best = None;
+        let mut limit = self.snap_radius_m;
+        for (i, node) in self.nodes.iter().enumerate() {
+            let a = node.position;
+            let mut consider = |j, p| {
+                let d = distance(p, point);
+                if d < limit || (best.is_none() && d == limit) {
+                    limit = d;
+                    best = Some(Snap {
+                        edge: [i as u32, j],
+                        point: p,
+                        approach: d,
+                    });
+                }
+            };
+            if node.edges.is_empty() {
+                consider(i as u32, a);
+            }
+            for &(j, length) in &node.edges {
+                if j < i as u32 {
+                    continue;
+                }
+                let b = self.nodes[j as usize].position;
+                let dot: f32 = (0..3).map(|k| (point[k] - a[k]) * (b[k] - a[k])).sum();
+                let t = if length > 0.0 {
+                    (dot / (length * length)).clamp(0.0, 1.0)
+                } else {
+                    0.0
+                };
+                consider(j, std::array::from_fn(|k| a[k] + t * (b[k] - a[k])));
             }
         }
-        best.filter(|(_, length)| *length <= self.snap_radius_m)
+        best
     }
 
-    fn heuristic(&self, node: u32, goal: u32) -> f32 {
-        distance(
-            self.nodes[node as usize].position,
-            self.nodes[goal as usize].position,
-        )
-    }
-
-    /// A* over the recomputed edge lengths; `(nodes from start to goal, length)`.
-    fn astar(&self, start: u32, goal: u32) -> Option<(Vec<u32>, f32)> {
+    // A projection connects to both ends of its edge. The straight-line heuristic
+    // is exact on the goal edge, so the first endpoint popped is the best exit.
+    fn astar(&self, start: Snap, goal: Snap, budget: f32) -> Option<Vec<[f32; 3]>> {
+        let position = |id: u32| self.nodes[id as usize].position;
         let mut cost = vec![f32::INFINITY; self.nodes.len()];
         let mut came_from = vec![u32::MAX; self.nodes.len()];
         let mut closed = vec![false; self.nodes.len()];
         let mut queue = BinaryHeap::new();
-        cost[start as usize] = 0.0;
-        queue.push(Queue {
-            estimate: self.heuristic(start, goal),
-            node: start,
-        });
+        for node in start.edge {
+            let initial = distance(start.point, position(node));
+            cost[node as usize] = initial;
+            queue.push(Queue {
+                estimate: initial + distance(position(node), goal.point),
+                node,
+            });
+        }
         while let Some(entry) = queue.pop() {
-            let node = entry.node;
-            if node == goal {
-                break;
+            if entry.estimate > budget {
+                return None;
+            }
+            let mut node = entry.node;
+            if goal.edge.contains(&node) {
+                let mut path = vec![goal.point];
+                while node != u32::MAX {
+                    path.push(position(node));
+                    node = came_from[node as usize];
+                }
+                path.push(start.point);
+                path.reverse();
+                path.dedup_by(|a, b| distance(*a, *b) < 0.001);
+                return Some(path);
             }
             if std::mem::replace(&mut closed[node as usize], true) {
                 continue;
@@ -259,25 +286,13 @@ impl RoadGraph {
                     cost[next as usize] = candidate;
                     came_from[next as usize] = node;
                     queue.push(Queue {
-                        estimate: candidate + self.heuristic(next, goal),
+                        estimate: candidate + distance(position(next), goal.point),
                         node: next,
                     });
                 }
             }
         }
-        if !cost[goal as usize].is_finite() {
-            return None;
-        }
-        let mut path = vec![goal];
-        while *path.last()? != start {
-            let previous = came_from[*path.last()? as usize];
-            if previous == u32::MAX {
-                return None;
-            }
-            path.push(previous);
-        }
-        path.reverse();
-        Some((path, cost[goal as usize]))
+        None
     }
 }
 

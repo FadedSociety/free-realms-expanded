@@ -29,29 +29,12 @@
 //!   10 m. A non-empty reply replaces the route with the nodes (start to goal) and the
 //!   client re-requests as the player moves.
 //!
-//! Route (T554): the client ships its own road graph (`FabledRealms.map`), and kind 1 and
-//! kind 2 follow it on its zone (`road_graph`). Each end snaps to the nearest road node
-//! within the graph's `snap_radius_m`; A* over the roads gives the polyline, resampled
-//! every [`STEP`] metres and ground-snapped. An end with no node in range, no path, a
-//! route longer than `max_route_m`, another zone, or no loaded graph falls back to the
-//! straight line.
-//!
-//! (R) Not recovered, chosen here: kind 2 gets the same path as kind 1; the reply echoes
-//! the request's `kind` (the client routes the reply by it) and `aux`; the fallback is a
-//! straight line sampled every [`STEP`] metres (no obstacle avoidance); road nodes in the
-//! reply carry w = 1.0; the request handle and tail are ignored; the rate cap; "own zone"
-//! means both points are covered by the zone's height grid and the start is within 300 m
-//! of the server's position for the player.
+//! Both kinds follow the same walkable route. Keep the client's requested destination:
+//! it can be a splice point, not the quest pin. The controller can cancel a blocked walk
+//! before the next refresh, so check the first answer as well as subsequent ones.
+use crate::{road_graph::RoadGraph, terrain::Terrain};
 
-//! (R) Stall retry, reconstructed: no client message reports arrival, so the server can only
-//! notice a stall on the next ask. After a kind-2 reply it remembers the target, the player's
-//! position and the time; on the next kind-2 ask for the same target, a player still more than
-//! 10 m from it who has moved less than 2 m is stalled and gets a different line — the straight
-//! route, with its final anchor shifted 3 m to the side when that repeats the last reply.
-use crate::{
-    road_graph::RoadGraph,
-    terrain::{HeightGrid, Terrain},
-};
+mod detour;
 
 const FAMILY: u16 = 98;
 const REQUEST: u8 = 1;
@@ -78,9 +61,8 @@ const ARRIVAL_M: f32 = 10.0;
 /// (R) Metres of movement that counts as still moving. The client re-asks every 5 s while
 /// the route is open, so a blocked walker moves less than this between asks.
 const STALL_M: f32 = 2.0;
-/// (R) Metres to shift the final anchor sideways when the straight line repeats the last
-/// reply, so the stalled walker gets a different attempt.
-const OFFSET_M: f32 = 3.0;
+/// `009cead0` removes close pairs in XZ before walking. Check the resulting chords.
+const MERGE_M: f32 = 0.75;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Refusal {
@@ -107,7 +89,7 @@ struct LastWalk {
     target: [f32; 4],
     player: [f32; 3],
     at_ms: u64,
-    /// Stalled asks in a row for this target; each gets a line unlike the one before.
+    /// Alternate the side of the first step on an open-ground retry.
     stalls: u32,
 }
 
@@ -201,22 +183,31 @@ impl Pathing {
         if self.used >= MAX_PER_SECOND {
             return Err(Refusal::TooFast);
         }
-        let Some(grid) = terrain.and_then(|t| t.grid(zone)) else {
+        let Some(terrain) = terrain.filter(|t| t.grid(zone).is_some() || t.obstacles().has(zone))
+        else {
             self.used += 1;
             return Ok(reply(request.kind, request.aux, &[]));
         };
-        if grid.height_at(from[0], from[2]).is_none() || grid.height_at(to[0], to[2]).is_none() {
+        let covered = |[x, y, z, _]: [f32; 4]| {
+            terrain.height_at(zone, x, z).is_some()
+                || terrain
+                    .obstacles()
+                    .room_floor(zone, [x, y, z], 2.0)
+                    .is_some()
+        };
+        if !covered(from) || !covered(to) {
             return Err(Refusal::OutOfZone);
         }
         self.used += 1;
-        let road_anchors = route_anchors(road, zone, from, to);
+        let nodes = road
+            .filter(|graph| graph.zone() == zone)
+            .and_then(|graph| graph.route(xyz(from), xyz(to)));
         let stalled = request.kind == 2
             && self.last_walk.as_ref().is_some_and(|last| {
                 let same_target = sq(to[0], last.target[0]) + sq(to[2], last.target[2]) <= 1.0;
                 let not_arrived =
                     sq(player[0], to[0]) + sq(player[2], to[2]) > ARRIVAL_M * ARRIVAL_M;
-                let barely_moved = sq(player[0], last.player[0])
-                    + sq(player[2], last.player[2])
+                let barely_moved = sq(player[0], last.player[0]) + sq(player[2], last.player[2])
                     < STALL_M * STALL_M;
                 // The request must not predate the remembered reply; a backwards clock makes
                 // the remembered state unreliable.
@@ -226,21 +217,46 @@ impl Pathing {
             Some(last) if stalled => last.stalls.saturating_add(1),
             _ => 0,
         };
-        let anchors = if stalled {
-            // Skip the road graph: the straight line between the client's own two points.
-            let straight = route_anchors(None, zone, from, to);
-            if stalls == 1 && road_anchors != straight {
-                straight
-            } else {
-                // The straight line was the last reply (the road graph fell back to it, or the
-                // walker stalled on it too): shift the end sideways, to the other side on each
-                // further stall, so no two stalled replies in a row are the same line.
-                offset_final(straight, grid, if stalls % 2 == 1 { 1.0 } else { -1.0 })
+        let mut points = Vec::with_capacity(MAX_POINTS);
+        if let Some(nodes) = &nodes
+            && run(from, to) > MERGE_M
+        {
+            let mut anchors = Vec::with_capacity(nodes.len() + 2);
+            anchors.push(from);
+            for &[x, y, z] in nodes {
+                let p = [x, y, z, 1.0];
+                if run(*anchors.last().unwrap(), p) > MERGE_M {
+                    anchors.push(p);
+                }
             }
-        } else {
-            road_anchors
-        };
-        let points = sample(grid, &anchors);
+            // Preserve both ends even when the player is already on the road.
+            while anchors.len() > 1 && run(*anchors.last().unwrap(), to) <= MERGE_M {
+                anchors.pop();
+            }
+            anchors.push(to);
+            // Two nearby points off the same stretch of road needn't walk to
+            // it and back. A blocked connector still goes through local search.
+            if anchors.len() > 2 && !(anchors.len() <= 4 && run(from, to) <= STEP) {
+                sample(terrain, zone, &anchors, true, &mut points);
+            }
+        }
+        // An off-road retry can step around a snag, but never move the destination
+        // (possibly a client splice) or throw away a valid road for a blind shortcut.
+        if points.is_empty() && stalled && nodes.is_none() && run(from, to) > STEP {
+            let side = if stalls % 2 == 1 { 1.0 } else { -1.0 };
+            let dx = (to[0] - from[0]) / run(from, to);
+            let dz = (to[2] - from[2]) / run(from, to);
+            let step = [
+                from[0] + dx * 3.0 - dz * side * 2.0,
+                from[1],
+                from[2] + dz * 3.0 + dx * side * 2.0,
+                1.0,
+            ];
+            sample(terrain, zone, &[from, step, to], false, &mut points);
+        }
+        if points.is_empty() {
+            sample(terrain, zone, &[from, to], false, &mut points);
+        }
         // Remember this kind-2 reply so the next ask can tell a stalled walker from one
         // still moving. Only a reply with nodes is worth remembering.
         if request.kind == 2 && !points.is_empty() {
@@ -255,101 +271,82 @@ impl Pathing {
     }
 }
 
-/// The polyline to sample: the road route for this zone when one applies, else the
-/// straight line between the client's own two points.
-fn route_anchors(
-    road: Option<&RoadGraph>,
+fn xyz([x, y, z, _]: [f32; 4]) -> [f32; 3] {
+    [x, y, z]
+}
+
+fn run(a: [f32; 4], b: [f32; 4]) -> f32 {
+    (a[0] - b[0]).hypot(a[2] - b[2])
+}
+
+/// A height grid cannot distinguish stacked walkways. Use the closest dry floor
+/// near the interpolated road elevation rather than the roof or the water below.
+fn ground(terrain: &Terrain, zone: u32, p: [f32; 4], road: bool) -> Option<f32> {
+    let [x, y, z, _] = p;
+    let ground = terrain.height_at(zone, x, z);
+    if !terrain.obstacles().has(zone) {
+        return ground.map(|h| if road && h > y + 5.0 { y } else { h });
+    }
+    let floor = terrain.obstacles().room_floor(zone, xyz(p), 1.25);
+    match (ground, floor) {
+        (Some(h), Some(f)) if (y - h).abs() <= (y - f).abs() => Some(h),
+        (_, Some(f)) => Some(f),
+        (Some(h), None) if h <= y + 2.0 => Some(h),
+        _ => None,
+    }
+}
+
+/// Keep turns exactly: uniform samples across a bend can cut through the inside wall.
+/// Thin only the intermediate samples on long routes, never the junctions.
+fn sample(
+    terrain: &Terrain,
     zone: u32,
-    from: [f32; 4],
-    to: [f32; 4],
-) -> Vec<[f32; 4]> {
-    let nodes = road
-        .filter(|graph| graph.zone() == zone)
-        .and_then(|graph| graph.route([from[0], from[1], from[2]], [to[0], to[1], to[2]]));
-    let Some(nodes) = nodes else {
-        return vec![from, to];
-    };
-    let mut anchors = Vec::with_capacity(nodes.len() + 2);
-    anchors.push(from);
-    anchors.extend(nodes.into_iter().map(|p| [p[0], p[1], p[2], 1.0]));
-    anchors.push(to);
-    anchors
-}
-
-/// One point every [`STEP`] metres along the x/z polyline, with the ground height between
-/// the client's own ends and the last height held across a hole in the grid.
-fn sample(grid: &HeightGrid, anchors: &[[f32; 4]]) -> Vec<[f32; 4]> {
-    let run: f32 = anchors
-        .windows(2)
-        .map(|pair| ((pair[1][0] - pair[0][0]).powi(2) + (pair[1][2] - pair[0][2]).powi(2)).sqrt())
-        .sum();
-    let segments = ((run / STEP).ceil() as usize).clamp(1, MAX_POINTS - 1);
-    let first = anchors.first().copied().unwrap_or([0.0; 4]);
-    let last = anchors.last().copied().unwrap_or(first);
-    let mut y = first[1];
-    (0..=segments)
-        .map(|i| {
-            // The ends are the client's own points; between them follow the ground,
-            // holding the last height across a hole in the grid.
-            let mut point = match i {
-                0 => first,
-                _ if i == segments => last,
-                _ => along(anchors, run * i as f32 / segments as f32),
-            };
-            if i != 0 && i != segments {
-                y = grid.height_at(point[0], point[2]).unwrap_or(y);
-                point[1] = y;
-            }
-            point
-        })
-        .collect()
-}
-
-/// The point `distance` metres along the polyline, clamped to its ends; zero-length
-/// segments (a road node equal to a client point) are skipped.
-fn along(anchors: &[[f32; 4]], distance: f32) -> [f32; 4] {
-    let mut left = distance.max(0.0);
+    anchors: &[[f32; 4]],
+    road: bool,
+    points: &mut Vec<[f32; 4]>,
+) {
+    if anchors.len() > MAX_POINTS {
+        return;
+    }
+    let total: f32 = anchors.windows(2).map(|w| run(w[0], w[1])).sum();
+    let step = STEP.max(total / (MAX_POINTS - anchors.len()).max(1) as f32);
+    points.push(anchors[0]);
     for pair in anchors.windows(2) {
         let (a, b) = (pair[0], pair[1]);
-        let length = ((b[0] - a[0]).powi(2) + (b[2] - a[2]).powi(2)).sqrt();
-        if length > 0.0 && left <= length {
-            let t = left / length;
-            return std::array::from_fn(|k| a[k] + (b[k] - a[k]) * t);
+        let count = (run(a, b) / step).ceil().max(1.0) as usize;
+        for i in 1..count {
+            let t = i as f32 / count as f32;
+            points.push(std::array::from_fn(|k| a[k] + (b[k] - a[k]) * t));
         }
-        left -= length;
+        points.push(b);
     }
-    anchors.last().copied().unwrap_or([0.0; 4])
-}
-
-/// Shift the final anchor [`OFFSET_M`] metres to one side (`side` 1.0 or -1.0, perpendicular
-/// to the last segment), on the ground [`sample`] snaps to, so a straight line that repeats
-/// the last reply becomes a different attempt for a stalled walker.
-fn offset_final(anchors: Vec<[f32; 4]>, grid: &HeightGrid, side: f32) -> Vec<[f32; 4]> {
-    let mut anchors = anchors;
-    if anchors.is_empty() {
-        return anchors;
+    let last = points.len() - 1;
+    for i in 0..=last {
+        let p = points[i];
+        let Some(y) = ground(terrain, zone, p, road) else {
+            // Some pins mark the centre of a solid prop, not a floor. Stop at
+            // the supported approach, never drop to a different storey.
+            if i == last
+                && i > 1
+                && run(points[i - 1], p) <= 3.0
+                && (points[i - 1][1] - p[1]).abs() < 1.0
+            {
+                points.pop();
+                break;
+            }
+            points.clear();
+            return;
+        };
+        if (i != 0 && i != last) || (y - p[1]).abs() > 0.6 {
+            points[i][1] = y;
+        }
     }
-    // Direction of the last segment; a single point has no direction, so shift along x.
-    let (dx, dz) = if anchors.len() >= 2 {
-        let prev = anchors[anchors.len() - 2];
-        let last = anchors[anchors.len() - 1];
-        (last[0] - prev[0], last[2] - prev[2])
-    } else {
-        (1.0, 0.0)
-    };
-    let length = (dx * dx + dz * dz).sqrt();
-    // Perpendicular to the segment: (-dz, dx), normalised.
-    let (px, pz) = if length > 0.0 {
-        (-dz / length, dx / length)
-    } else {
-        (0.0, 1.0)
-    };
-    let last_idx = anchors.len() - 1;
-    anchors[last_idx][0] += px * OFFSET_M * side;
-    anchors[last_idx][2] += pz * OFFSET_M * side;
-    // Put the shifted anchor on the ground the sample snaps to.
-    if let Some(height) = grid.height_at(anchors[last_idx][0], anchors[last_idx][2]) {
-        anchors[last_idx][1] = height;
+    if !detour::repair(terrain, zone, points) {
+        points.clear();
+    } else if !terrain.obstacles().has(zone) {
+        // A heightfield can check the grade, but not identify the client's deck.
+        // Keep its exact splice coordinates when we have no collision to confirm Y.
+        points[0] = anchors[0];
+        *points.last_mut().unwrap() = *anchors.last().unwrap();
     }
-    anchors
 }

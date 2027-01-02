@@ -174,6 +174,32 @@ fn warrior_weapon_skills_credit_one_primary_even_for_three_hits_or_a_taunt() {
 }
 
 #[test]
+fn archer_lesson_and_non_kit_basic_fire_once_without_a_melee_swing() {
+    let f = Fixture::new(100_000, 0);
+    let mut jobs = OpeningAbilities::load(&kit_fixture::shipped("")).unwrap();
+    jobs.load_job_abilities(&kit_fixture::shipped("job_abilities.json")).unwrap();
+    let arrow = jobs.job_bar(35, 5)[1].unwrap();
+    let mut unrecorded = f.load(35, 5);
+    let basic = unrecorded.attack(100, [0.; 3], 35, 0, 1000).unwrap();
+    assert_eq!(basic.replies[0], osfr_tools::encounter::wire::animation(1, 1102, false));
+
+    std::fs::copy(kit_fixture::shipped("combat_wire.json"), f.0.join("combat_wire.json")).unwrap();
+    let mut e = f.load(35, 5);
+    let basic = e.attack(100, [0.; 3], 35, 0, 1000).unwrap();
+    let lesson = e.job_ability(arrow, 100, [0.; 3], 35, 3000).unwrap();
+    assert_eq!(lesson.abilities_used, [(62019, Some(400))]);
+    for (out, count) in [(basic, 1_u32), (lesson, 3)] {
+        let p = &out.replies[1];
+        assert_eq!(&p[..4], &[36, 0, 4, 0]);
+        assert_eq!(p[12..16], count.to_le_bytes());
+        let data = &p[16 + 32 * count as usize..];
+        assert_eq!(data[8..12], 1102_i32.to_le_bytes());
+        assert_eq!(&data[143..163], b"arrow_projectile.adr");
+        assert!(!out.replies.iter().any(|p| p.starts_with(&[35, 0, 8, 0])));
+    }
+}
+
+#[test]
 fn the_four_legacy_warrior_moves_credit_landed_hits_but_not_a_stale_target() {
     let f = Fixture::new(100_000, 0);
     let mut e = f.load(32, 15);

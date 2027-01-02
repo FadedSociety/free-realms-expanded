@@ -57,6 +57,7 @@ mod pirates_arena;
 mod coin_authoring;
 mod combat_sim;
 mod developer_chat;
+mod exploration;
 mod collection_pickup;
 mod explorer_chest;
 mod nekark_treasure;
@@ -453,6 +454,7 @@ pub struct Gameplay {
     housing: Option<housing::HousingSession>,
     /// T514: the fishing hole the player is in (`gameplay/fishing_scene.rs`). Session-only.
     fishing_hole: Option<fishing_scene::FishingHole>,
+    exploration: Option<Arc<exploration::Visit>>,
     /// T852: the save's state for every module this content set skips; `state()` writes it back.
     dormant: Arc<content_presence::Dormant>,
     /// T852: the `gameplay_module_skipped` records this load wrote, for tests and diagnostics.
@@ -741,7 +743,8 @@ impl Gameplay {
             .as_ref()
             .map(|s| s.upgraded_rides.clone())
             .unwrap_or_default();
-        let earned_cards = state.as_ref().map(|s| s.earned_cards.clone()).unwrap_or_default();
+        let mut earned_cards = state.as_mut().map(|s| std::mem::take(&mut s.earned_cards)).unwrap_or_default();
+        earned_cards.upgrade_prototypes();
         let mut warp = Box::new(travel::registry(directory)?);
         let saved_derby = state.as_ref().and_then(|s| s.derby.clone());
         let saved_hunt = state.as_ref().and_then(|s| s.artifact_hunt.clone());
@@ -1431,6 +1434,7 @@ impl Gameplay {
             dormant: Arc::new(dormant),
             presence: Arc::new(presence),
             fishing_hole: None,
+            exploration: None,
             style_cards: style_card_use::StyleCards::saved(saved_look),
             inventory,
             categories,
@@ -1900,6 +1904,7 @@ impl Gameplay {
 
     pub(crate) fn needs_personal_tick(&self, now_ms: u64) -> bool {
         self.plant_pick_until.is_some_and(|end| now_ms >= end)
+            || self.exploration.as_ref().is_some_and(|v| v.expired(now_ms))
             || self.housing.as_ref().is_some_and(|h| h.contact_due(now_ms))
             || self.farm_due(now_ms) || self.fishing_hole.is_some() || self.mitch.is_some() || self.harley.is_some()
             || self.npc_quests.as_ref().is_some_and(|quests| {
@@ -2002,6 +2007,7 @@ impl Gameplay {
     ) -> io::Result<Outcome> {
         self.advance_playtime(now_ms);
         if self.snow_seat.is_some() { return self.snow_loaded(character, now_ms); }
+        if self.exploration.is_some() { return self.exploration_loaded(character, now_ms); }
         self.reset_invasion_input();
         self.bank_target = None;
         if !self.pending_plant_regrowth.is_empty() && let Some(view) = &mut self.npc_visibility {
@@ -2156,6 +2162,7 @@ impl Gameplay {
     }
 
     pub fn on_location(&mut self, character: &CharacterState, now_ms: u64) -> io::Result<Outcome> {
+        if self.exploration.is_some() { return self.cloud_pickup(character, now_ms, None); }
         if self.snow_seat.is_some() {
             self.snow_move(character);
             return Ok(Outcome::default());
@@ -2232,6 +2239,12 @@ impl Gameplay {
     pub fn tick(&mut self, character: &CharacterState, now_ms: u64) -> io::Result<Outcome> {
         self.advance_playtime(now_ms);
         if self.snow_seat.is_some() { return self.snow_tick(character, now_ms); }
+        if let Some(visit) = &self.exploration {
+            if visit.matches(character) && visit.expired(now_ms) {
+                return self.end_exploration();
+            }
+            return Ok(Outcome::default());
+        }
         let counters_before = self.achievement_counters();
         self.note_achievement_region(character);
         let fishing = self.supervise_fishing(character, now_ms)?;
@@ -2383,6 +2396,7 @@ impl Gameplay {
         now_ms: u64,
     ) -> io::Result<Outcome> {
         if self.snow_seat.is_some() { return self.snow_input(inner, character, now_ms); }
+        if self.exploration.is_some() { return self.exploration_input(inner, character, now_ms); }
         if let Some(encounter) = &mut self.encounter {
             encounter.set_player_guid(character.guid);
         }
@@ -3789,18 +3803,8 @@ impl Gameplay {
         let first = command.split_whitespace().next().unwrap_or_default();
         let ordinary = matches!(
             first,
-            "help"
-                | "status"
-                | "quest"
-                | "quests"
-                | "attack"
-                | "respawn"
-                | "inventory"
-                | "exit"
-                | "retry"
-                | "accept"
-                | "turnin"
-                | "redeem"
+            "help" | "status" | "quest" | "quests" | "attack" | "respawn" | "inventory"
+                | "exit" | "retry" | "accept" | "turnin" | "redeem" | "archive" | "explore"
         ) || (first == "race" && self.kart_entry.is_none()) || crate::mail::chat::is_reader(command);
         Ok(!ordinary && !self.may_run(command))
     }

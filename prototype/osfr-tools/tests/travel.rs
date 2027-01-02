@@ -273,6 +273,52 @@ fn seaside_merchant_arrival_faces_the_shop_without_moving_the_town() {
     let ordinary = game.handle_in_world(&op90(13), &at(arrival.position), 13_000).unwrap();
     assert_eq!(ordinary.relocation.unwrap().position, town);
 }
+
+#[test]
+fn frontier_markers_cross_the_barriers_and_allow_a_return_without_discovery() {
+    let terrain = Arc::new(terrain_support::load());
+    let grid = terrain.grid(0).unwrap();
+    let mut game = game();
+    game.set_terrain(Some(Arc::clone(&terrain)));
+    let mut here = at(START);
+    let rows = atlas(&game.initialize_world(&here, 500).unwrap());
+    let pass = rows.iter().find(|r| r.id == 15).unwrap();
+    assert_eq!((pass.name_id, pass.notification_type), (41393, 8));
+
+    // Bounds bracket the surviving groves, far bank of the dam and valley north of the wall.
+    let mut now = 1_000;
+    for (name, page, xs, zs) in [
+        (74160, "sacredgrove", -1520.0..-1400.0, 1523.0..1610.0),
+        (1648, "sunstone", 930.0..1000.0, 2460.0..2510.0),
+        (74161, "sacredgrove", -2300.0..-2150.0, -430.0..-350.0),
+        (163, "sacredgrove", 680.0..760.0, 420.0..480.0),
+    ] {
+        let pin = rows.iter().find(|r| r.name_id == name).unwrap();
+        assert_eq!(pin.atlas_name, page);
+        assert_eq!((pin.notification_type, pin.sub_name_id), (6, 382845));
+        if name == 74161 {
+            // Stock Sacred Grove mapOffsets: leave room for the Pass icon and the marker.
+            assert!(((pin.x - pass.x) * 0.215).hypot((pin.z - pass.z) * 0.206) > 24.0);
+        }
+        let trip = game.handle_in_world(&op90(i64::from(pin.id)), &here, now).unwrap();
+        let [x, y, z] = trip.relocation.expect("no prior visit required").position;
+        assert!(xs.contains(&x) && zs.contains(&z), "{name}: {x}, {z}");
+        assert!((0.0..=1.0).contains(&(y - grid.height_at(x, z).unwrap())));
+        for (sx, sz) in terrain_support::disc_points(x, z) {
+            assert!(terrain_support::slope_degrees(grid, sx, sz) <= 25.0, "{name}");
+        }
+
+        // Use only the starting stone, never an admin move or a pre-attuned frontier stone.
+        now += 6_000;
+        let back = game.handle_in_world(&op90(7), &at([x, y, z]), now).unwrap();
+        here = at(back.relocation.expect("return to Cobblestone Village").position);
+        assert!((here.position[0] - START[0]).hypot(here.position[2] - START[2]) < 30.0);
+        now += 6_000;
+    }
+    let locked = game.handle_in_world(&op90(15), &here, now).unwrap();
+    assert!(locked.relocation.is_none() && text(&locked).contains("not attuned"));
+}
+
 /// The stranding audit for arrivals: every point, reached by the real request, puts the
 /// character on the terrain or, for cave mouths, at the point's own floor.
 #[test]
@@ -292,7 +338,6 @@ fn every_point_is_a_teleport_that_lands_on_walkable_ground() {
         game.on_location(&at(here), now).unwrap();
         now += 1;
     }
-    let (mut on_ground, mut interior) = (0, 0);
     let mut interiors = Vec::new();
     for point in points.iter().filter(|p| p["live_event"] != "halloween") {
         let (id, name) = (
@@ -306,6 +351,7 @@ fn every_point_is_a_teleport_that_lands_on_walkable_ground() {
             .iter()
             .any(|kind| point["notification_type"] == *kind)
         {
+            assert_eq!(id, 147, "{name}: only Precursor Ruins is unavailable");
             assert!(out.relocation.is_none(), "{id} {name}");
             continue;
         }
@@ -367,7 +413,6 @@ fn every_point_is_a_teleport_that_lands_on_walkable_ground() {
                     point["notification_type"], 3,
                     "{id} {name}: only dungeon gates"
                 );
-                interior += 1;
                 interiors.push(name);
             }
             Some(ground) => {
@@ -376,12 +421,10 @@ fn every_point_is_a_teleport_that_lands_on_walkable_ground() {
                     (0.0..=10.0).contains(&above),
                     "{id} {name}: {above} m over the ground"
                 );
-                on_ground += 1;
             }
             // No terrain under the point: its own height.
             None => {
                 assert_eq!(to.position[1], spawn[1], "{id} {name}");
-                interior += 1;
                 interiors.push(name);
             }
         }
@@ -395,8 +438,8 @@ fn every_point_is_a_teleport_that_lands_on_walkable_ground() {
     }
     // Cracked Claw now lands on the outside approach. Halloween Harry (140) is closed here.
     assert_eq!(
-        (on_ground, interior),
-        (128, 7),
+        interiors.len(),
+        7,
         "measured against the zone 0 grid; kept at their own height: {interiors:?}"
     );
 }

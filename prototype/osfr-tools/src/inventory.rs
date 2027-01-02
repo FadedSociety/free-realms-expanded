@@ -764,12 +764,7 @@ impl Inventory {
             // to a capture or the standalone original table.
             if name != "item-table.json" {
                 prepare_farm_clothing(&mut definitions, &captured_definition_ids);
-                if let Some(row) = definitions.get_mut(&18119)
-                    && !captured_definition_ids.contains(&row.id)
-                    && let Some(icon) = wind_wheel_icon(row)
-                {
-                    row.bytes[12..16].copy_from_slice(&icon.to_le_bytes());
-                }
+                prepare_pc_icons(&mut definitions, &captured_definition_ids);
                 for &(id, expected_name, image) in crate::pets::PC_PET_IMAGES {
                     if let Some(row) = definitions.get_mut(&id)
                         && !captured_definition_ids.contains(&id)
@@ -2373,15 +2368,56 @@ fn past_model_strings(bytes: &[u8]) -> Option<usize> {
     skip_text(bytes, skip_text(bytes, 46)?)
 }
 
-// Tintable Wind Wheel shares 18118's wheel_02 art, not 18117's wheel_01.
-// Preserve any pack that supplies its own image instead of the PC error tile.
-fn wind_wheel_icon(row: &Definition) -> Option<i32> {
-    (row.id == 18119
-        && row.model == "hsg_deco_wheel_02.adr"
-        && row.texture == "fun-windwheeltint-L1"
-        && le::i32(&row.bytes, 4) == Some(147946)
-        && le::i32(&row.bytes, 12) == Some(189))
-        .then_some(6766)
+// (R) Item, original NameId, model, texture, PC image set. Resources/Images:
+// ImageSets.txt -> ImageSetMappings.txt -> Images.txt (sizes 5–7 and masks 8–10).
+// 189 is undefined.dds. Use the editor's art for the same fixture in shops and bags.
+// Ghost ship and barrier use the PC fixture hulls (Models.txt 2094 and 3079).
+// The water actors belong to hsg_{oasis,pool_basic,pool_toilet}_01.agr; use the
+// whole fixture's art. Orange trampolines share the matching size + texture pair.
+const PC_FIXTURE_ICONS: &[(i32, i32, &str, &str, i32)] = &[
+    (9046, -1, "hsg_pirateship_ghost_01.adr", "pirate-shipghost-L1", 6346),
+    (16014, 44085, "hsg_archway_blackspore_01.adr", "deco-bsarchalpha-L1", 6749),
+    (16024, 44095, "hsg_bridge_small_04.adr", "hsg-cloudbridge-L1", 6837),
+    (16025, 44096, "hsg_cloud_03.adr", "fun-cloud01light-L1", 6836),
+    (16834, 118873, "hsg_castle_interior_pillow_01.adr", "fun-castleinteriorpillow-L1", 6828),
+    (16843, 118882, "hsg_hedge_urn_01.adr", "deco-urn-L1", 6830),
+    (16844, 118883, "hsg_hedge_urn_02.adr", "deco-urnbroke-L1", 6831),
+    (16849, 118888, "hsg_pots_01.adr", "deco-pottery-L1", 6832),
+    (16869, 147851, "hsg_oasis_water_01.adr", "pirate-oasiswater-L1", 6345),
+    (16873, 147855, "hsg_pool_basic_water_01.adr", "fun-poolbasicwater-L1", 6664),
+    (16875, 147857, "hsg_tents_med_03.adr", "fun-hsgtents03-L1", 6478),
+    (18112, 147941, "hsg_constructionbarrier_01.adr", "fun-barriertnt-L1", 6708),
+    (18114, 147943, "hsg_cot_01.adr", "bed-cot-L1", 6829),
+    (18119, 147946, "hsg_deco_wheel_02.adr", "fun-windwheeltint-L1", 6766),
+    (18137, 147966, "hsg_pool_toilet_water_01.adr", "fun-pooltoiletwater-L1", 6689),
+    (18149, 147978, "hsg_stage_01.adr", "entertainment-stage_01-L1", 6833),
+    (18162, 147990, "hsg_trampoline_large_01_orange.adr", "fun-trampolinelarge-L1", 6445),
+    (18163, 147992, "hsg_trampoline_large_01_orange.adr", "fun-trampolinesmall-L1", 6814),
+    (18165, 147994, "hsg_trampoline_med_01_orange.adr", "fun-trampolinelarge-L1", 6815),
+    (18166, 147995, "hsg_trampoline_small_01_orange.adr", "fun-trampolinesmall-L1", 6816),
+    (18170, 147999, "hsg_windmill_02.adr", "fun-windmillmetal_L1", 6786),
+];
+
+fn prepare_pc_icons(definitions: &mut BTreeMap<i32, Definition>, captured: &BTreeSet<i32>) {
+    let mut repair = |id, name, model: &str, texture: &str, old, icon: i32| {
+        if let Some(row) = definitions.get_mut(&id)
+            && !captured.contains(&id)
+            && row.model == model && row.texture == texture
+            && le::i32(&row.bytes, 4) == Some(name)
+            && le::i32(&row.bytes, 12) == Some(old)
+        {
+            row.bytes[12..16].copy_from_slice(&icon.to_le_bytes());
+        }
+    };
+    // (R) Silver Ore and its eight collection pieces: 701 is unmapped on PC.
+    // The archive's icon_minigame_ore_silver_32 maps to 686, also used by 2725.
+    repair(2742, 21941, "", "", 701, 686);
+    for (id, name) in (23627..=23634).zip(67240..) {
+        repair(id, name, "", "", 701, 686);
+    }
+    for &(id, name, model, texture, icon) in PC_FIXTURE_ICONS {
+        repair(id, name, model, texture, 189, icon);
+    }
 }
 
 // Only the editor copy: leave captured items, prices and other content packs alone.
@@ -2404,37 +2440,24 @@ fn repair_tray_display(definition: &Definition, record: &mut [u8]) {
     if name != 0 {
         record[4..8].copy_from_slice(&name.to_le_bytes());
     }
-    // ImageSets.txt -> ImageSetMappings.txt -> Images.txt. 189 is the error
-    // tile, 6351 points to absent images. Water pieces use their pool's icon.
+    // Captures and standalone tables keep the original icon outside the tray.
     let icon: i32 = match (source, le::i32(record, 12)) {
         (2713, Some(0)) => 8746,
         (3067, Some(0)) => 6438,
         (3068, Some(0)) => 6433,
         (3069, Some(0)) => 6444,
-        (9046, Some(189)) => 6346,
-        (16014, Some(189)) => 6749,
-        (16024, Some(189)) => 6837,
-        (16025, Some(189)) => 6836,
-        (16834, Some(189)) => 6828,
-        (16843, Some(189)) => 6830,
-        (16844, Some(189)) => 6831,
-        (16849, Some(189)) => 6832,
-        (16869, Some(189)) => 6345,
-        (16873, Some(189)) => 6664,
-        (16875, Some(189)) => 6478,
-        (16887, Some(6351)) | (18165, Some(189)) => 6815,
-        (18112, Some(189)) => 6708,
-        (18114, Some(189)) => 6829,
-        (18137, Some(189)) => 6689,
-        (18149, Some(189)) => 6833,
-        (18162, Some(189)) => 6445,
-        (18163, Some(189)) => 6814,
-        (18166, Some(189)) => 6816,
-        (18170, Some(189)) => 6786,
-        _ => {
-            let Some(icon) = wind_wheel_icon(definition) else { return };
+        (16887, Some(6351)) => 6815, // 6351 points to absent images.
+        (_, Some(189)) => {
+            let Some(&(_, name, model, texture, icon)) = PC_FIXTURE_ICONS.iter()
+                .find(|&&(id, ..)| id == source) else { return };
+            if definition.model != model || definition.texture != texture
+                || le::i32(&definition.bytes, 4) != Some(name)
+            {
+                return;
+            }
             icon
         }
+        _ => return,
     };
     record[12..16].copy_from_slice(&icon.to_le_bytes());
 }

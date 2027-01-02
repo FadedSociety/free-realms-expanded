@@ -537,6 +537,21 @@ mod tests {
         assert_eq!(claim_answer(5, false, &[]), [108, 0, 4, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0]);
     }
 
+    #[test]
+    fn archive_bear_pack_needs_room_for_the_entire_adoption() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let mut game = Gameplay::load(&root.join("data/release"), None).unwrap();
+        let catalog = Catalog::load(&root.join("data/content")).unwrap();
+        let bears = catalog.by_code("DRUIDBEARS").unwrap().items();
+        let before = game.state().inventory;
+        let refused = game.gift_grant(10, &[(bears[0].0, 51)], 100);
+        assert!(refused.unwrap_err().to_string().contains("pet slots"));
+        assert_eq!(game.state().inventory, before);
+        assert!(game.pets_document().is_none());
+        game.gift_grant(0, &bears, 200).unwrap();
+        assert_eq!(game.pets_document().unwrap()["pets"].as_array().unwrap().len(), 5);
+    }
+
     /// Every shipped gift grants from the release content alone: each item has a definition the
     /// inventory loads (the captured rows, the item table and the retired rows of its
     /// supplement), a 108/6 can describe it, and mail's reward path takes the whole gift into a

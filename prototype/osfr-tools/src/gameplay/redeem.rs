@@ -46,6 +46,14 @@ impl Gameplay {
         items: &[(i32, u32)],
         now_ms: u64,
     ) -> io::Result<Vec<Vec<u8>>> {
+        // A claim settles the entire parcel. Do not consume it and strand unadopted pets.
+        let pets: u64 = items.iter()
+            .filter(|(id, _)| self.pets.is_adoption_item(*id))
+            .map(|(_, count)| u64::from(*count))
+            .sum();
+        if pets > self.pets.room() as u64 {
+            return Err(io::Error::other(format!("this gift needs {pets} free pet slots")));
+        }
         match self.mail_grant(coins, items, now_ms) {
             Ok(granted) => Ok(granted.replies),
             Err(error) if crate::inventory::is_full_error(&error) => {
@@ -53,6 +61,29 @@ impl Gameplay {
             }
             Err(error) => Err(error),
         }
+    }
+
+    /// Browse the reconstructed codes, without revealing private GM or event codes.
+    pub(super) fn archive_gifts(&self, command: &str, out: &mut Outcome) -> io::Result<()> {
+        const PAGE: usize = 8;
+        let catalog = crate::gifts::Catalog::load(&self.gift_content_dir())?;
+        let entries = catalog.gifts.iter()
+            .filter(|gift| gift.enabled && gift.key.starts_with("restored-"))
+            .filter_map(|gift| Some((gift.code.as_deref()?, gift.name.as_str())));
+        let pages = entries.clone().count().div_ceil(PAGE);
+        if pages == 0 {
+            out.replies.push(chat::system("No archive gifts are available."));
+            return Ok(());
+        }
+        let page = command.split_whitespace().nth(1)
+            .and_then(|n| n.parse::<usize>().ok()).unwrap_or(1).clamp(1, pages);
+        out.replies.push(chat::system(&format!(
+            "Archive {page}/{pages}: realm archive <page> to browse. Use realm redeem CODE, then Marketplace > Claim."
+        )));
+        for (code, name) in entries.skip((page - 1) * PAGE).take(PAGE) {
+            out.replies.push(chat::system(&format!("{code}: {name}")));
+        }
+        Ok(())
     }
 
     pub(super) fn realm_redeem(

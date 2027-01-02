@@ -748,10 +748,8 @@ fn ordinary_entry_finishes_pays_exactly_once_and_returns_in_the_prior_job() {
     );
     assert_eq!(
         paid.elapsed_seconds,
-        Some(9),
-        "T787/F854: the paid finish reports the whole two-lap race from the scheduled \
-         countdown-zero start (eight one-second gates plus the 1.45 s by which the test's \
-         green tick follows that start), never the last lap (0) or the best lap (4)"
+        Some(8),
+        "Both four-second laps count, but the grid hold before the green light does not"
     );
     assert_eq!((coins(&inventory), xp(&profiles)), (40, 60));
 

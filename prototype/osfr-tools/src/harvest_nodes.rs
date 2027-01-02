@@ -1279,7 +1279,7 @@ pub fn apply_node_changes(visibility: &mut NpcVisibility, changes: Vec<NodeChang
 /// T524: a node's AddNpc spawn. `content_spawn_template` supplies the captured constants; the
 /// node's [`NodePresentation`] overrides the fields its kind owns (AddNpc reader `00921a10`
 /// field sequence, writer `startup_world::write_npc_body`).
-fn node_spawn(node: &NodeActor, interactable: bool) -> NpcSpawn {
+pub(crate) fn node_spawn(node: &NodeActor, interactable: bool) -> NpcSpawn {
     let mut spawn = content_spawn_template();
     spawn.actor_id = node.guid;
     spawn.model_id = node.model_id as i32;

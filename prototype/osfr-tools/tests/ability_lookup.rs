@@ -97,10 +97,10 @@ fn druid_bar_sends_ranked_definitions_and_restores_skills_after_temporary_action
         power_ups::Slot,
     };
     let abilities = roster();
-    assert_eq!(abilities.starter_weapon(13), Some(4914));
-    let wand = WeaponFacts { item_id: 4914, power: 1, icon_id: 14434, ..Default::default() };
+    assert_eq!(abilities.starter_weapon(13), Some(912_012));
+    let wand = WeaponFacts { item_id: 912_012, power: 1, icon_id: 7856, ..Default::default() };
     let activate = |level, held, fourth| {
-        abilities.activation_equipped(13, level, held, WeaponLabel::Equipped(11056), Some(&wand), fourth).unwrap()
+        abilities.activation_equipped(13, level, held, WeaponLabel::Equipped(6_300_012), Some(&wand), fourth).unwrap()
     };
     let word = |p: &[u8], at: usize| i32::from_le_bytes(p[at..at + 4].try_into().unwrap());
     for (level, names, descriptions) in [

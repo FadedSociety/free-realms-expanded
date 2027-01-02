@@ -101,7 +101,7 @@ static COURSES: LazyLock<BTreeMap<String, Course>> = LazyLock::new(|| {
         .map(|(scene, package)| (scene, package.race)).collect();
     tracks.insert(base.context.scene.scene, base.race.unwrap());
     tracks.into_iter().map(|(scene, race)| {
-        let green = race.schedule.iter().find(|s| s.frame == ScheduledFrame::Countdown(0)).unwrap().at_ms;
+        let green = race.schedule.iter().find(|s| s.frame == ScheduledFrame::GameState(9)).unwrap().at_ms;
         let mut path = Vec::new();
         if let Some(GateRule::Coverage { finish_gate, .. }) = race.gate_rule {
             for n in ai["tracks"][&scene]["drive_gates"].as_array().unwrap() {

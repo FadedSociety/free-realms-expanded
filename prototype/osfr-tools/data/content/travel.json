@@ -3,7 +3,8 @@
   "source": [
     "Rows: the community FreeRealms-Legacy server's point-of-interest table (AGPL-3.0, see NOTICE), the table the 2014 client accepts as message 57 (reader 00b98b70).",
     "spawn/facing: spawn_source identifies captured 38/12 replies or (R) reconstructed approaches. Unmarked spawns use the reference table (community reconstruction).",
-    "Names are labels for chat lines and the admin move command; the client draws its own text from name_id."
+    "Names are labels for chat lines and the admin move command; the client draws its own text from name_id.",
+    "(R) Frontier rows 164-167: stock PC names, Adventurer icon 1334 and Press to Teleport text. Local location IDs follow the banker rows. These are open Atlas markers, not stones to discover behind the barriers. Arrivals use FabledRealms terrain plus 0.5 m, clear of placed collision."
   ],
   "rules": {
     "comment": "(R) all reconstructed and tunable. attune_radius_m: a stone is found inside this planar distance of its row (the stone bodies stand up to 17 m from their rows). undiscovered: 'disabled' sends a stone not found yet as notification type 8 (the Atlas's greyed icon, no teleport), 'hidden' leaves it out.",
@@ -3909,6 +3910,130 @@
       "atlas": "sacredgrove",
       "unknown_15": 0,
       "live_event": "snow_days"
+    },
+    {
+      "id": 164,
+      "name": "Black Forest",
+      "name_id": 74160,
+      "location_id": 258360,
+      "position": [
+        -1382.0,
+        17.8,
+        1518.0
+      ],
+      "spawn": [
+        -1488.0,
+        61.4,
+        1582.0
+      ],
+      "facing": [
+        0.462223,
+        0.0,
+        -0.886764
+      ],
+      "heading": 2.661,
+      "icon_id": 1334,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 258360,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Pin the construction barricades east of Stillwater Crossing. Arrive in the grove beyond them facing the giant tree on the ridge."
+    },
+    {
+      "id": 165,
+      "name": "Glimmerdeep",
+      "name_id": 1648,
+      "location_id": 258361,
+      "position": [
+        956.0,
+        17.8,
+        2326.0
+      ],
+      "spawn": [
+        984.0,
+        17.5,
+        2482.0
+      ],
+      "facing": [
+        -0.292885,
+        0.0,
+        -0.956148
+      ],
+      "heading": -2.844,
+      "icon_id": 1334,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 258361,
+      "atlas": "sunstone",
+      "unknown_15": 0,
+      "spawn_source": "(R) Pin the Sunstone cave gate. Arrive on the dry opposite bank facing the dam at 959, 2401, not in the gate or reservoir."
+    },
+    {
+      "id": 166,
+      "name": "Lavender Coast",
+      "name_id": 74161,
+      "location_id": 258362,
+      "position": [
+        -2240.0,
+        0.2,
+        -406.0
+      ],
+      "spawn": [
+        -2240.0,
+        0.2,
+        -406.0
+      ],
+      "facing": [
+        0.640184,
+        0.0,
+        0.768221
+      ],
+      "heading": 0.695,
+      "icon_id": 1334,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 258362,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Beyond the roadblock at -2105, -330, looking back down the wooded trail. Pin the clearing instead of the roadblock to keep the Lavender Coast Pass stone selectable."
+    },
+    {
+      "id": 167,
+      "name": "Silver Hills",
+      "name_id": 163,
+      "location_id": 258363,
+      "position": [
+        648.0,
+        42.2,
+        449.0
+      ],
+      "spawn": [
+        728.0,
+        36.9,
+        450.0
+      ],
+      "facing": [
+        -0.999922,
+        0.0,
+        -0.012499
+      ],
+      "heading": -1.583,
+      "icon_id": 1334,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 258363,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Pin the crystal barrier north of Snowhill. Arrive on the snowy valley floor beyond it looking south at the wall."
     }
   ]
 }

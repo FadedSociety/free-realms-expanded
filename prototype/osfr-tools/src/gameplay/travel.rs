@@ -527,7 +527,16 @@ mod tests {
             "snow_days".to_owned(),
         ]));
         let listed = rows(&registry);
-        assert_eq!(listed.len(), 137, "136 reference rows and the comic alias");
+        let content: ContentFile =
+            serde_json::from_str(include_str!("../../data/content/travel.json")).unwrap();
+        assert_eq!(listed.len(), content.points.len());
+        for (row, point) in listed.iter().zip(content.points) {
+            let expected = match point.notification_type {
+                WARPSTONE_NOTIFICATION => 8,
+                kind => kind,
+            };
+            assert_eq!((row.id, row.notification_type), (point.id, expected));
+        }
         let kind = |rows: &[PointOfInterestDefinition], t: i32| {
             rows.iter().filter(|r| r.notification_type == t).count()
         };
@@ -536,7 +545,7 @@ mod tests {
             (0, 18),
             "18 stones, none found"
         );
-        assert_eq!((kind(&listed, 3), kind(&listed, 6)), (42, 75));
+        assert_eq!(kind(&listed, 3), 42);
         // Standing at the Seaside stone (row 13) finds it: 57 again, now as type 7.
         let found = registry.visit(&context([-636.96, 9.31, -1041.615]));
         assert!(

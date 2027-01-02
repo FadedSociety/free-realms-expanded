@@ -556,11 +556,28 @@ impl EncounterEngine {
         if hit.dealt > 0 && hit.effect.is_none() {
             hit.effect = Some(self.wire_state.data.hit_effects.pick(hit.critical, hit.health == 0));
         }
-        if self.rules.player_hit_wire {
+        // Weapon kits launch once per cast, not once per damage roll. Only
+        // a bare legacy swing (no kit) still needs a launch here.
+        let bow = hit.swing && self.player_profile == 35;
+        if bow {
+            hit.swing = false;
+        }
+        let mut packets = if self.rules.player_hit_wire {
             self.wire_state.data.player_hit_live(&hit)
         } else {
             player_hit(&hit)
+        };
+        if bow {
+            if let Some((id, launch)) = self.wire_state.data.projectile(
+                "5060", hit.attacker, std::iter::once(hit.target), 1102, 15501, 5409,
+            ) {
+                packets.insert(0, launch);
+                packets.insert(0, cast(hit.attacker, hit.attacker, id));
+            } else {
+                packets.insert(0, animation(hit.attacker, 1102, false));
+            }
         }
+        packets
     }
 
     pub(super) fn enemy_death_packets(&self, guid: u64, delay_ms: u32, replies: &mut Vec<Vec<u8>>) {

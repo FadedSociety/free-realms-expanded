@@ -658,10 +658,8 @@ fn a_loaded_game_answers_road_routes_from_its_content_set() {
     assert!(decode(&reply(1, 99, 3_000)).points.is_empty());
 }
 
-/// A88 15.1: the client re-asks every 5 s while the route is open and there is no arrival
-/// message, so a stalled walker is only noticed on the next ask. The second ask for the same
-/// target from the same spot gets a different line: the straight route with its final anchor
-/// shifted 3 m to the side, on the ground.
+/// A repeat on open ground can try a different first step, but the last point
+/// must still connect to the client's own route.
 #[test]
 fn a_stalled_take_me_there_ask_gets_a_different_line() {
     let (terrain, mut path) = (terrain(), Pathing::default());
@@ -669,7 +667,11 @@ fn a_stalled_take_me_there_ask_gets_a_different_line() {
     let packet = request(2, from, to);
     let first = decode(&ask(&mut path, &terrain, &packet, 0).unwrap().unwrap());
     let second = decode(&ask(&mut path, &terrain, &packet, 5_000).unwrap().unwrap());
-    assert_ne!(second.points, first.points, "the stalled ask must get a different line");
+    assert_ne!(
+        second.points, first.points,
+        "the stalled ask must get a different line"
+    );
+    assert_eq!(first.points.last(), second.points.last());
 }
 
 /// Lead review (A88 15.1): a walker still stuck after the stalled reply must not get that same
@@ -682,7 +684,10 @@ fn a_walker_stalled_twice_gets_yet_another_line() {
     let first = decode(&ask(&mut path, &terrain, &packet, 0).unwrap().unwrap());
     let second = decode(&ask(&mut path, &terrain, &packet, 5_000).unwrap().unwrap());
     let third = decode(&ask(&mut path, &terrain, &packet, 10_000).unwrap().unwrap());
-    assert_ne!(third.points, second.points, "a second stall must not repeat the first stalled line");
+    assert_ne!(
+        third.points, second.points,
+        "a second stall must not repeat the first stalled line"
+    );
     assert_ne!(second.points, first.points);
 }
 
@@ -692,13 +697,28 @@ fn a_walker_stalled_twice_gets_yet_another_line() {
 fn a_moved_player_gets_the_normal_route_again() {
     let (terrain, mut path) = (terrain(), Pathing::default());
     let (from, to) = ([10.0, 1.0, 10.0, 1.0], [110.0, 1.0, 10.0, 1.0]);
-    assert!(ask(&mut path, &terrain, &request(2, from, to), 0).unwrap().is_ok());
+    assert!(
+        ask(&mut path, &terrain, &request(2, from, to), 0)
+            .unwrap()
+            .is_ok()
+    );
     let packet = request(2, [15.0, 1.0, 10.0, 1.0], to);
     let reply = path
-        .answer(&packet, ZONE, [15.0, 1.0, 10.0], Some(&terrain), None, 5_000)
+        .answer(
+            &packet,
+            ZONE,
+            [15.0, 1.0, 10.0],
+            Some(&terrain),
+            None,
+            5_000,
+        )
         .unwrap()
         .unwrap();
-    assert_eq!(reply, straight_reply(&terrain, &packet), "a moved player gets the normal route");
+    assert_eq!(
+        reply,
+        straight_reply(&terrain, &packet),
+        "a moved player gets the normal route"
+    );
 }
 
 /// Kind 1 is never stalled and never remembered, so a breadcrumb ask for the same target
@@ -707,8 +727,195 @@ fn a_moved_player_gets_the_normal_route_again() {
 fn a_breadcrumb_ask_is_unaffected_by_the_stall_rule() {
     let (terrain, mut path) = (terrain(), Pathing::default());
     let (from, to) = ([10.0, 1.0, 10.0, 1.0], [110.0, 1.0, 10.0, 1.0]);
-    assert!(ask(&mut path, &terrain, &request(2, from, to), 0).unwrap().is_ok());
+    assert!(
+        ask(&mut path, &terrain, &request(2, from, to), 0)
+            .unwrap()
+            .is_ok()
+    );
     let packet = request(1, from, to);
     let reply = ask(&mut path, &terrain, &packet, 5_000).unwrap().unwrap();
-    assert_eq!(reply, straight_reply(&terrain, &packet), "kind 1 is unaffected");
+    assert_eq!(
+        reply,
+        straight_reply(&terrain, &packet),
+        "kind 1 is unaffected"
+    );
+}
+
+#[test]
+fn refresh_projects_onto_the_current_deck_without_backtracking() {
+    let mut doc = five_node_graph();
+    doc["nodes"] = serde_json::json!([
+        [0, 0, 0, 0, [1]],
+        [1, 100, 0, 0, [0]],
+        [2, 0, 9, 1, [3]],
+        [3, 100, 9, 1, [2]]
+    ]);
+    let graph = road_graph(doc);
+    let path = graph.route([43., 9., 0.], [96., 9., 1.]).unwrap();
+    assert_eq!(path, [[43., 9., 1.], [96., 9., 1.]]);
+    assert_eq!(graph.route([43., 0., 0.], [96., 9., 1.]), None);
+}
+
+#[test]
+fn take_me_there_walks_around_a_wall_and_rejoins_the_requested_road() {
+    use osfr_tools::obstacles::ZoneObstacles;
+    let dir = temp_dir("splice");
+    fs::create_dir_all(&dir).unwrap();
+    let grid = terrain_support::surface([-20.; 2], [40.; 2], 2., |_, _| 0.);
+    let [a, b, c, d] = [[3., 0., -2.], [3., 0., 2.], [3., 4., 2.], [3., 4., -2.]];
+    let wall = ZoneObstacles::from_world_triangles(vec![[a, b, c], [a, c, d]], 8.).unwrap();
+    fs::write(dir.join("zone_7.hgt"), grid.to_bytes()).unwrap();
+    fs::write(dir.join("zone_7.obs"), wall.to_bytes()).unwrap();
+    let t = Terrain::load(&dir).unwrap();
+    fs::remove_dir_all(dir).unwrap();
+    let graph = road_graph(five_node_graph());
+    let from = [0.3, 0., 0., 1.];
+    let to = [20., 0., 0., 1.];
+    let mut session = Pathing::default();
+    for now in [0, 5000] {
+        let reply = session.answer(
+            &request(2, from, to),
+            ZONE,
+            [0.3, 0., 0.],
+            Some(&t),
+            Some(&graph),
+            now,
+        );
+        let path = decode(&reply.unwrap().unwrap()).points;
+        assert_eq!(path.first(), Some(&from));
+        assert_eq!(path.last(), Some(&to));
+        assert!(path.iter().any(|p| p[2].abs() > 2.));
+        for pair in path.windows(2) {
+            let [p, q] = [pair[0], pair[1]].map(|[x, y, z, _]| [x, y, z]);
+            assert!((p[0] - q[0]).hypot(p[2] - q[2]) > 0.75);
+            assert!(!wall.segment_blocked(p, q, 0.5, 1.8));
+        }
+    }
+}
+
+/// Exercise the real request and response with the same placed collision shipped
+/// to the gateway. Small source-only trees may not contain the private mesh.
+#[test]
+fn looking_for_volunteers_walks_every_leg_on_the_cavern_floor() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../lab/terrain");
+    if !dir.join("zone_0.obs").exists() {
+        return;
+    }
+    let terrain = Terrain::load(&dir).unwrap();
+    assert!(terrain.obstacles().has(0));
+    let graph = shipped_graph();
+    let content = node_content::content_dir();
+    // The Farnum farm road crosses a damaged corral on the stock graph.
+    // Exercise it with the same world bake as the underground case.
+    let roads = json::read(&content.join(CONTENT_FILE));
+    let road = |id: usize| {
+        let row = &roads["nodes"][id];
+        [
+            row[1].as_f64().unwrap() as f32,
+            row[2].as_f64().unwrap() as f32,
+            row[3].as_f64().unwrap() as f32,
+            1.,
+        ]
+    };
+    let [a, b] = [road(732), road(733)];
+    let result = Pathing::default().answer(
+        &request(2, a, b),
+        0,
+        [a[0], a[1], a[2]],
+        Some(&terrain),
+        Some(&graph),
+        0,
+    );
+    let path = decode(&result.unwrap().unwrap()).points;
+    assert!(path.len() >= 2, "no farm route");
+    assert_eq!(path.last().map(|p| [p[0], p[2]]), Some([b[0], b[2]]));
+    for pair in path.windows(2) {
+        let [p, q] = [pair[0], pair[1]].map(|[x, y, z, _]| [x, y, z]);
+        assert!(
+            !terrain.obstacles().segment_blocked(0, p, q, 0.5, 1.8),
+            "fence: {pair:?}"
+        );
+    }
+    let quests = json::read(&content.join("quests/wiki_quests.json"));
+    let npcs = json::read(&content.join("npcs/sanctuary.json"));
+    let quest = quests["records"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|q| q["id"] == 3955201)
+        .unwrap();
+    let npc = |id: &serde_json::Value| {
+        npcs["records"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|n| n["npc_id"] == *id)
+            .unwrap()
+    };
+    let pos = |v: &serde_json::Value| -> [f32; 4] {
+        let [x, y, z]: [f32; 3] = serde_json::from_value(v["position"].clone()).unwrap();
+        [x, y, z, 1.]
+    };
+    let mut from = pos(npc(&quest["giver_npc_id"]));
+    let mut session = Pathing::default();
+    let mut now = 0;
+    let mut walk = |start: [f32; 4], to: [f32; 4], radius: f32| {
+        now += 5000;
+        let [x, y, z, _] = start;
+        let reply = session.answer(
+            &request(2, start, to),
+            0,
+            [x, y, z],
+            Some(&terrain),
+            Some(&graph),
+            now,
+        );
+        let path = decode(&reply.unwrap().unwrap()).points;
+        assert!(
+            (2..=MAX_POINTS).contains(&path.len()),
+            "no route: {start:?} -> {to:?}"
+        );
+        assert_eq!(path[0], start);
+        for pair in path.windows(2) {
+            let [a, b] = [pair[0], pair[1]].map(|[x, y, z, _]| [x, y, z]);
+            let run = (a[0] - b[0]).hypot(a[2] - b[2]);
+            assert!(run > 0.75, "client would prune {pair:?}");
+            assert!(
+                !terrain.obstacles().segment_blocked(0, a, b, 0.5, 1.8),
+                "wall {pair:?}"
+            );
+            let steps = run.ceil() as usize;
+            for i in 0..=steps {
+                let t = i as f32 / steps as f32;
+                let [x, y, z] = std::array::from_fn(|k| a[k] + t * (b[k] - a[k]));
+                assert!(
+                    terrain
+                        .obstacles()
+                        .dry_surface_below(0, x, z, y + 0.8, 1.6)
+                        .is_some(),
+                    "unsupported {x},{y},{z} on {pair:?}"
+                );
+            }
+        }
+        let end = path.last().unwrap();
+        assert!((0..3).map(|i| (end[i] - to[i]).powi(2)).sum::<f32>() <= radius * radius);
+        path
+    };
+    for goal in quest["objectives"].as_array().unwrap() {
+        let (to, radius) = if goal["kind"] == "visit_position" {
+            (pos(goal), goal["radius"].as_f64().unwrap() as f32)
+        } else {
+            (pos(npc(&goal["npc_id"])), 2.)
+        };
+        let path = walk(from, to, radius);
+        walk(from, to, radius);
+        let i = path.len() / 2;
+        let refresh = walk(path[i], to, radius);
+        let advance: f32 = [0, 2]
+            .into_iter()
+            .map(|k| (refresh[1][k] - path[i][k]) * (path[i + 1][k] - path[i][k]))
+            .sum();
+        assert!(advance > 0., "walk reversed on refresh at {:?}", path[i]);
+        from = *path.last().unwrap();
+    }
 }

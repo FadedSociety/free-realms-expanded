@@ -105,7 +105,7 @@ struct Connection {
     /// The 411's name, for the lobbies joined later.
     name: String,
     sync: SyncStep,
-    /// The collection this login synced: the starter set plus what the character has earned.
+    /// The collection this login synced: starter, other collectibles and earned copies.
     cards: Vec<osfr_tools::card_game::StarterCard>,
     headshot: Vec<u8>,
     deck_commands: u32,
@@ -356,10 +356,7 @@ impl Connection {
                         Some(Ok(character)) => {
                             self.headshot = std::mem::take(&mut headshot);
                             if let Some(lobby) = lobby {
-                                self.cards = osfr_tools::card_game::collection_with(
-                                    &lobby.collection,
-                                    &earned,
-                                );
+                                self.cards = lobby.collection_with(&earned);
                                 // A deck saved before a collection change is not proof of ownership.
                                 // Check the same merged collection this login is about to sync.
                                 if scenario.is_some() {
@@ -1193,12 +1190,13 @@ pub(super) mod tests {
             lobby_type: 1,
             role: 1,
             collection: starter.clone(),
+            additional_cards: vec![15],
         });
-        // Both saved the same list; only the first still owns its fortieth card.
+        // Both get one binder copy; only the first earned a second.
         let deck = BuiltDeck {
             id: "d".into(),
             name: "My deck".into(),
-            cards: (1..=13).flat_map(|id| [id; 3]).chain([15]).collect(),
+            cards: (1..=13).flat_map(|id| [id; 3]).chain([15, 15]).collect(),
         };
         let earned = StarterCard { archetype_id: 15, copies: 1 };
         let mut first = client(&card);
@@ -1208,16 +1206,14 @@ pub(super) mod tests {
             (&mut second, 8, vec![], 1),
         ] {
             let mut owned = starter.clone();
-            owned.extend_from_slice(&cards);
+            owned.push(StarterCard { archetype_id: 15, copies: expected });
             let login = (guid, Some(6), cards, vec![deck.clone()], Vec::new());
             assert!(log_in_to(&mut card, window, "", &guid.to_string(), Ok(login)).0);
             for id in [94, 486, 92] {
                 assert_eq!(card_service::class_id(&answer(&mut card, window, 3)).unwrap(), id);
             }
-            let body = answer(&mut card, window, 3);
-            let mut reader = card_service::Reader::new(&body);
-            reader.headers(card_service::POPULATE_ONLINE_DECKS).unwrap();
-            assert_eq!(reader.int().unwrap(), expected);
+            let offered = if expected == 2 { std::slice::from_ref(&deck) } else { &[] };
+            assert_eq!(answer(&mut card, window, 3), card_service::online_decks(&starter, offered));
             assert_eq!(
                 answer(&mut card, window, 3),
                 card_service::sync_start(card_service::account_id(guid), &owned)
@@ -1275,6 +1271,7 @@ pub(super) mod tests {
             lobby_type: 1,
             role: 1,
             collection: cards.clone(),
+            additional_cards: Vec::new(),
         };
         card.lobby = Some(lobby);
         let guid = 5041u64;
@@ -1399,6 +1396,7 @@ pub(super) mod tests {
             lobby_type: 1,
             role: 1,
             collection: cards,
+            additional_cards: Vec::new(),
         });
         let mut player = client(&card);
         log_in(&mut card, &mut player, "", "78", Ok(5041));
@@ -1519,7 +1517,8 @@ pub(super) mod tests {
                 group_id: 1,
                 lobby_type: 5,
                 role: 2,
-                collection: Vec::new()
+                collection: Vec::new(),
+                additional_cards: Vec::new(),
             }),
             "the listener gets the content's lobby, not a default"
         );

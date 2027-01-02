@@ -36,8 +36,8 @@
 //! `Racing`, past the window or across a clock regression - those edges belong to the service.
 //!
 //! AUTHORITY. This module never touches economy, gates, phases or saves. It answers one question -
-//! which live box did this owned claim position touch - and consumes that box exactly once, after
-//! the caller stages its own grant. A refused claim changes nothing, including the pending
+//! which live box did a racer touch - and consumes that box exactly once. Only a player receives
+//! a queue grant. A refused claim changes nothing, including the pending
 //! respawn schedule. `reset` is for a new race only.
 
 use crate::kart_entry;
@@ -532,32 +532,75 @@ impl PickupSet {
         now_ms: u64,
         race_end_ms: u64,
     ) -> Result<Vec<Vec<u8>>, PickupRefusal> {
-        let Some(spec) = self.specs.iter().find(|spec| spec.handle == staged.handle) else {
-            return Err(PickupRefusal::UnknownHandle {
-                handle: staged.handle,
-            });
+        let item_type = self.consume(staged.handle, now_ms, race_end_ms)?;
+        Ok(vec![encode_grant(item_type), encode_destroy(staged.handle)])
+    }
+
+    /// Remote drivers share the live boxes, never the player's item queue.
+    /// Sweep a short movement segment so a small box between two samples still counts.
+    pub(crate) fn claim_for_ai(
+        &mut self,
+        from: [f32; 3],
+        to: [f32; 3],
+        now_ms: u64,
+        race_end_ms: u64,
+        replies: &mut Vec<Vec<u8>>,
+        can_use: impl Fn(u32) -> bool,
+    ) -> Option<u32> {
+        let [dx, dy, dz] = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
+        let length_sq = dx * dx + dy * dy + dz * dz;
+        let mut nearest = None;
+        let mut best = f32::INFINITY;
+        for spec in &self.specs {
+            let x = spec.position[0] - from[0];
+            let y = spec.position[1] - from[1];
+            let z = spec.position[2] - from[2];
+            let t = if length_sq > 0.0 {
+                ((x * dx + y * dy + z * dz) / length_sq).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            let distance_sq = (x - dx * t).powi(2) + (y - dy * t).powi(2) + (z - dz * t).powi(2);
+            if distance_sq <= spec.radius * spec.radius
+                && distance_sq < best
+                && !self.is_consumed(spec.handle)
+                && can_use(spec.item_type)
+            {
+                nearest = Some(spec.handle);
+                best = distance_sq;
+            }
+        }
+        let handle = nearest?;
+        let item = self.consume(handle, now_ms, race_end_ms).ok()?;
+        replies.push(encode_destroy(handle));
+        Some(item)
+    }
+
+    fn consume(
+        &mut self,
+        handle: u32,
+        now_ms: u64,
+        race_end_ms: u64,
+    ) -> Result<u32, PickupRefusal> {
+        let Some(spec) = self.specs.iter().find(|spec| spec.handle == handle) else {
+            return Err(PickupRefusal::UnknownHandle { handle });
         };
-        if self.consumed.contains(&staged.handle) {
-            return Err(PickupRefusal::AlreadyConsumed {
-                handle: staged.handle,
-            });
+        if self.consumed.contains(&handle) {
+            return Err(PickupRefusal::AlreadyConsumed { handle });
         }
         let item_type = spec.item_type;
-        self.consumed.push(staged.handle);
+        self.consumed.push(handle);
         if let Some(policy) = self.respawn {
-            if self.respawns_used(staged.handle) < policy.max_respawns {
+            if self.respawns_used(handle) < policy.max_respawns {
                 let due_ms = now_ms.saturating_add(policy.delay_ms);
                 if due_ms <= race_end_ms {
-                    self.pending.push(PendingRespawn {
-                        handle: staged.handle,
-                        due_ms,
-                    });
+                    self.pending.push(PendingRespawn { handle, due_ms });
                     self.pending
                         .sort_by_key(|pending| (pending.due_ms, pending.handle));
                 }
             }
         }
-        Ok(vec![encode_grant(item_type), encode_destroy(staged.handle)])
+        Ok(item_type)
     }
 
     /// Returns every pending box whose delay has elapsed: `33/15` frames in due order, each with
@@ -721,6 +764,36 @@ impl PickupSet {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ai_sweeps_only_usable_boxes_and_shares_the_players_respawn_budget() {
+        let mut weapon = PickupSpec::native(1, [0.0; 3]);
+        weapon.item_type = MISSILE_ITEM_TYPE;
+        let mut boost = PickupSpec::native(2, [0.0; 3]);
+        boost.radius = 0.25;
+        let bridge = PickupSpec::native(3, [0.0, 10.0, 0.0]);
+        let mut set = PickupSet::with_respawn(
+            vec![weapon, boost, bridge],
+            Some(PickupRespawn { delay_ms: 1_000, max_respawns: 1 }),
+        ).unwrap();
+        let mut frames = Vec::new();
+        assert_eq!(
+            set.claim_for_ai([-1.0, 0.0, 0.0], [1.0, 0.0, 0.0], 100, 5_000, &mut frames,
+                |item| item == BOOST_ITEM_TYPE),
+            Some(BOOST_ITEM_TYPE)
+        );
+        assert_eq!(frames, [encode_destroy(2)]);
+        assert_eq!(set.claim_for_ai([0.0; 3], [0.0; 3], 150, 5_000, &mut frames,
+            |item| item != MISSILE_ITEM_TYPE), None);
+        assert!(set.is_live(1) && set.is_live(3));
+        assert!(set.due_respawns(1_099).is_empty());
+        assert_eq!(set.due_respawns(1_100), [encode_create(&boost)]);
+        let player = set.claim(42, 42, [0.0; 3], 1_150, 5_000).unwrap();
+        assert_eq!(player.replies, [encode_grant(MISSILE_ITEM_TYPE), encode_destroy(1)]);
+        let player = set.claim(42, 42, [0.0; 3], 1_200, 5_000).unwrap();
+        assert_eq!(player.replies, [encode_grant(BOOST_ITEM_TYPE), encode_destroy(2)]);
+        assert_eq!(set.due_respawns(5_000), [encode_create(&weapon)]);
+    }
 
     /// A token is opaque outside this module; forged inside it, the granted type must still come
     /// from the definition, never from the token.

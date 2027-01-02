@@ -2946,6 +2946,16 @@
   },
   {
    "item_ids": [
+    912020,
+    912021,
+    912022,
+    912023,
+    912024
+   ],
+   "reason": "(R) Each character can redeem the Druid Bears once with realm redeem DRUIDBEARS and collect them in the Claim window, not on an earn ladder."
+  },
+  {
+   "item_ids": [
     2171,
     2172,
     2226,

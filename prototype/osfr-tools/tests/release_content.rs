@@ -1128,6 +1128,33 @@ fn a_fresh_character_starts_every_job_at_rank_one() {
 }
 
 #[test]
+fn archive_is_browsable_by_players_and_sparkle_glides_on_login() {
+    let merged = merged_content("archive");
+    let who = Gateway::content_state(&merged).unwrap();
+    let mut save = Gameplay::load(&merged, None).unwrap().state();
+    let mut bag = Inventory::load(&merged, Some(save.inventory)).unwrap();
+    bag.grant(0, 914_019, 1).unwrap();
+    bag.equip_owned_definition(914_019, 1).unwrap();
+    save.inventory = bag.state().clone();
+    let mut game = Gameplay::load(&merged, Some(save)).unwrap();
+    game.set_dev_tools(false);
+    game.set_role(osfr_tools::account_store::AccountRole::Player);
+    game.initialize_world(&who, 1).unwrap();
+    assert_eq!(Gameplay::speed_modifiers(Some(&game)).mount_multiplier, 1.8);
+    for (time, command, code) in [
+        (2_000, "realm archive", "HAWKLEAF"),
+        (4_000, "realm archive 999999", "PRECURSOR"),
+    ] {
+        let request = osfr_tools::chat::local_request(command);
+        let out = game.handle_in_world(&request, &who, time).unwrap();
+        let text = String::from_utf8_lossy(&out.replies.concat()).into_owned();
+        assert!(text.contains(code) && text.contains("realm redeem CODE"), "{text}");
+        assert!(!text.contains("GETSPOOKY"));
+    }
+    fs::remove_dir_all(merged).unwrap();
+}
+
+#[test]
 fn learned_druid_relogs_with_the_same_native_record_active_or_inactive() {
     let merged = merged_content("druid-relog");
     let character = Gateway::content_state(&merged).unwrap();
@@ -1147,7 +1174,11 @@ fn learned_druid_relogs_with_the_same_native_record_active_or_inactive() {
         bag.equip_owned_definition(item, 13).unwrap();
     }
     assert!(bag.has_required_profile_slots(13));
-    assert_eq!(bag.equipped_weapon_for_class(13, 10), Some(4914));
+    assert_eq!(bag.equipped_weapon_for_class(13, 10), Some(912_012));
+    for &item in jobs.starter_items(13) {
+        let look = bag.look(item).unwrap();
+        assert!(matches!(look.texture.as_str(), "druid-hawkleaf-L1" | "druid-hawk-L1"));
+    }
     jobs.activate(13).unwrap();
     jobs.set_experience(jobs.curve(13).xp_for(15));
     let learned = jobs.add_packet(13, &bag).unwrap();
@@ -1218,7 +1249,7 @@ fn every_release_file_loads_through_its_real_loader() {
 
 /// L073: without these the journal shows "<STRING 0 NOT FOUND>" for the reconstructed opening
 /// objectives. The labels bind to this release's opening.json (the loader refuses otherwise), and
-/// every locale row the launcher adds is exactly one label's text under its text id's row hash.
+/// every locale row the launcher adds must be accounted for by content using that hash.
 #[test]
 fn the_opening_labels_bind_and_carry_their_locale_rows() {
     let release = release_dir();
@@ -1270,6 +1301,15 @@ fn the_opening_labels_bind_and_carry_their_locale_rows() {
             assert!(!text.trim().is_empty(), "quest {} intro {id}", quest["id"]);
         }
     }
+    let supplement = read_json(&release.join("item-table-supplement.json"));
+    for item in supplement["rows"].as_array().unwrap() {
+        let name = item[1][0].as_i64().unwrap();
+        if (6_300_000..6_400_000).contains(&name) {
+            let hash = u64::from(osfr_tools::world_text::locale_hash(name as i32));
+            assert!(rows.remove(&hash).is_some_and(|s| !s.trim().is_empty()),
+                "missing archive name {name} for item {}", item[0]);
+        }
+    }
     let mut used = std::collections::BTreeSet::new();
     for entry in journal["entries"].as_array().unwrap() {
         for (id, text) in [("name_id", "name"), ("description_id", "description")] {
@@ -1282,7 +1322,7 @@ fn the_opening_labels_bind_and_carry_their_locale_rows() {
     assert_eq!(
         used.len(),
         rows.len(),
-        "every locale row is an opening label"
+        "every remaining locale row is an opening label"
     );
 }
 

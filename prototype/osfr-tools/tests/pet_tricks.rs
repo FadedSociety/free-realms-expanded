@@ -167,6 +167,39 @@ fn trick_requests_decode_with_exact_lengths() {
 }
 
 #[test]
+fn adopted_druid_bear_follows_and_performs_its_three_non_gesture_tricks() {
+    let mut service = PetService::new(PetContent::bundled().unwrap()).unwrap();
+    let mut fixture = InventoryFixture::with_items(&[(10, 912_020, 1)]);
+    send(&mut service, &mut fixture, &pet_wire::summon_by_item(912_020, 0), START);
+    let bear = service.view(OWNER).expect("adopted and summoned");
+    assert_eq!(bear.name, "Druid Bear");
+    assert_eq!(bear.actor_guid, PetService::pet_guid(OWNER, bear.pet_id));
+    service.follow_owner(OWNER, [0.0; 3], |_, _| Some(0.0), None, false, START);
+    let movement = service.follow_owner(
+        OWNER, [0.0, 0.0, 6.0], |_, _| Some(0.0), None, false, START + 500,
+    );
+    assert!(movement.shared.iter().any(|packet| {
+        packet.starts_with(&[125, 0]) && packet[2..10] == bear.actor_guid.to_le_bytes()
+    }));
+    assert_eq!(movement.private, movement.shared);
+    let mut now = START + 1_000;
+    let dog_trick = send(&mut service, &mut fixture, &perform_trick(TRICK), now);
+    assert_refused(&dog_trick, bear.pet_id, TRICK, "not a bear trick");
+    for (id, animation) in [(3058, 5002), (3059, 5012), (3060, 5022)] {
+        let start = send(&mut service, &mut fixture, &perform_trick(id), now);
+        assert_eq!(start.accepted_trick, Some(id));
+        // With no gesture points the client immediately reports 53/8. It must not skip the show.
+        send(&mut service, &mut fixture, &trick_result(id), now);
+        let tick = service.care_tick(&mut fixture.inventory, now + 3_500);
+        let played = animation_packet(bear.actor_guid, animation, false);
+        assert!(tick.private.contains(&played) && tick.shared.contains(&played));
+        now += 11_000;
+        let end = service.care_tick(&mut fixture.inventory, now);
+        assert_eq!(traffic(&end.private), ending(bear.pet_id, id));
+    }
+}
+
+#[test]
 fn a_known_trick_runs_kind_1_lock_owner_animation_pet_animation_then_the_result_and_the_unlocks() {
     let (mut service, mut fixture, pet) = ready();
     let (delay, run) = (

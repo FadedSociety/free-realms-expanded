@@ -36,6 +36,9 @@ impl Gameplay {
         now_ms: u64,
         out: &mut Outcome,
     ) -> io::Result<bool> {
+        if command == "help" && self.encounter.is_some() {
+            out.replies.push(chat::system(exploration::USAGE));
+        }
         let tool = self.may_run(command);
         if tool && self.developer_npx_off(command, out) {
             return Ok(true);
@@ -54,6 +57,14 @@ impl Gameplay {
         // Same byte offsets as `command` (ASCII lowercasing keeps lengths): literal names keep
         // their case.
         let raw = &text.trim()["realm ".len()..];
+        if command.split_whitespace().next() == Some("explore") {
+            self.explore(command, character, now_ms, out)?;
+            return Ok(true);
+        }
+        if command.split_whitespace().next() == Some("archive") {
+            self.archive_gifts(command, out)?;
+            return Ok(true);
+        }
         // L081: every player may redeem a code (no role gate).
         if command.split_whitespace().next() == Some("redeem") {
             let words: Vec<&str> = raw.split_whitespace().collect();

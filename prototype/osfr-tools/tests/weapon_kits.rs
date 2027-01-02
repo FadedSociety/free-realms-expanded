@@ -795,6 +795,60 @@ fn self_addressed_basic_honours_a_click_over_a_nearer_enemy_until_defeat() {
     }
 }
 
+fn assert_bow_launch(out: &osfr_tools::encounter::EncounterOutcome, me: u64) {
+    let mut victims: Vec<_> = kit_fixture::hits(out).iter().map(|h| h.1).collect();
+    victims.sort_unstable();
+    victims.dedup();
+    assert!(!victims.is_empty());
+    let launch = &out.replies[1];
+    assert_eq!(&launch[..4], &[36, 0, 4, 0]);
+    assert_eq!(launch[4..12], me.to_le_bytes());
+    assert_eq!(launch[12..16], (victims.len() as u32).to_le_bytes());
+    let (rows, data) = launch[16..].split_at(victims.len() * 32);
+    let mut arrows: Vec<_> = rows.chunks_exact(32)
+        .map(|r| u64::from_le_bytes(r[20..28].try_into().unwrap())).collect();
+    arrows.sort_unstable();
+    assert_eq!(arrows, victims);
+    assert!(matches!(i32::from_le_bytes(data[8..12].try_into().unwrap()), 1102 | 1106..=1108));
+    assert_eq!(&data[143..163], b"arrow_projectile.adr");
+    assert!(!out.replies[2..].iter().any(|p| matches!(
+        p.get(..4), Some([36, 0, 3 | 4, 0] | [35, 0, 8, 0])
+    )), "no second draw or hand-to-hand swing");
+}
+
+#[test]
+fn equipped_bows_fire_at_the_actual_field_targets_at_every_power() {
+    let f = Fixture::new(100_000, 0, false);
+    std::fs::copy(shipped("combat_wire.json"), f.0.join("combat_wire.json")).unwrap();
+    let base = f.load(35, 20);
+    let kits: Value = serde_json::from_slice(&std::fs::read(shipped("weapon_kits.json")).unwrap()).unwrap();
+    for k in table().kits().filter(|k| k.job == 35) {
+        let Some(items) = kits["kits"][&k.id]["items"].as_object() else { continue };
+        for ids in items.values() {
+            let weapon = WeaponFacts { item_id: ids[0].as_i64().unwrap() as i32, ..Default::default() };
+            let bar = table().bar(35, 20, &weapon);
+            let mut e = base.clone();
+            e.equip_weapon(35, weapon);
+            let out = e.attack(101, [0.; 3], 35, 0, 1000).unwrap();
+            assert_eq!(out.replies[0], wire::cast(1, 1, bar.slots[0].as_ref().unwrap().ability_id));
+            assert_bow_launch(&out, 1);
+        }
+    }
+}
+
+#[test]
+fn barrage_against_one_enemy_never_replays_the_generic_captured_swing() {
+    let f = Fixture::new(100_000, 0, false);
+    std::fs::copy(shipped("combat_wire.json"), f.0.join("combat_wire.json")).unwrap();
+    f.patch("field_enemies.json", |v| v["enemies"].as_array_mut().unwrap().truncate(1));
+    for level in [1, 3, 5, 9, 20] {
+        let mut e = f.load(35, level);
+        let out = e.cast_slot(0, 100, [0.; 3], 35, 1000).unwrap();
+        assert_bow_launch(&out, 1);
+        assert_eq!(out.replies[1][56..60], 1102_i32.to_le_bytes());
+    }
+}
+
 #[test]
 fn dungeon_casts_hit_the_visible_slope_not_the_deck_overhead() {
     use osfr_tools::{obstacles::ZoneObstacles, terrain::Terrain};
@@ -804,6 +858,7 @@ fn dungeon_casts_hit_the_visible_slope_not_the_deck_overhead() {
     const ME: u64 = 77;
     const ARCHER: i32 = 35;
     let f = Fixture::new(100_000, 0, false);
+    fs::copy(shipped("combat_wire.json"), f.0.join("combat_wire.json")).unwrap();
     let fight = json!({
         "schema_version": 1, "id": 610, "kind": "dungeon", "place": fight_kit::arena(),
         "kinds": fight_kit::kinds(), "source": fight_kit::source(),
@@ -860,6 +915,9 @@ fn dungeon_casts_hit_the_visible_slope_not_the_deck_overhead() {
         let out = run.cast_slot(slot, target, at, ARCHER, 1300).unwrap();
         let victims: std::collections::BTreeSet<_> = kit_fixture::hits(&out).iter().map(|h| h.1).collect();
         assert_eq!(victims, expected.iter().copied().collect(), "{name} slot {slot}");
+        if slot == 0 || name != "archer/barrage+volley" {
+            assert_bow_launch(&out, ME);
+        }
     }
 }
 
